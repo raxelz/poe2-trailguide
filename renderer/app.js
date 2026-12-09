@@ -477,7 +477,90 @@ const Campaign = {
     $('#upNext').innerHTML = nx ? `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}${!isCur ? ' · <a href="#" id="setCur">set this as current</a>' : ''}` : 'Campaign complete — off to the Atlas! 🗺';
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
   },
+  // one character's progress, as stored (see Chars)
+  snapshot() { return { cur: this.cur, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }; },
+  load(p) {
+    p = p || {};
+    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
+    this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.auto = p.auto || {};
+    this.visited = {}; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
+    this.view = this.flat[this.cur]?.act || 0; this.sel = null;
+    this.infer(); this.save(); this.render();
+  },
   reset() { this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+};
+
+// ═════════════════════════════════════════════════════════════════════════
+// CHARACTERS: which character the campaign progress belongs to
+// The game log names a character only when it levels up, dies or gets a reward, so: the last named character is assumed,
+// a different name asks "switch?", and entering The Riverbank after the campaign was under way means a new character.
+// ═════════════════════════════════════════════════════════════════════════
+const Chars = {
+  list: {}, active: null, latest: null, ignored: [], progress: {}, pending: null, open: false,
+  init() {
+    this.list = store.get('chars', {}); this.active = store.get('activeChar', null);
+    this.ignored = store.get('charIgnored', []); this.progress = store.get('charProgress', {});
+    document.addEventListener('click', (e) => { if (this.open && !e.target.closest('#charBar')) { this.open = false; this.draw(); } });
+    this.draw();
+  },
+  persist() { store.set('chars', this.list); store.set('activeChar', this.active); store.set('charIgnored', this.ignored); store.set('charProgress', this.progress); },
+  // should log events change the tracked progress right now? Not while the log shows a different character, or while we ask about a new one.
+  live() { return !(this.pending && this.pending.type === 'new') && (!this.latest || !this.active || this.latest === this.active); },
+  // a level-up line names a character (the catch-up at startup sends the newest one)
+  onLevel(d) {
+    if (!d || !d.name) return;
+    const n = d.name;
+    if (this.ignored.includes(n) && n !== this.active) return; // someone else's level-up (a party member): not ours, never ask about it again
+    this.latest = n;
+    const known = !!this.list[n];
+    const c = (this.list[n] ||= {}); c.cls = d.cls || c.cls; c.level = d.level; c.seen = Date.now(); delete c.temp;
+    if (!this.active) { this.active = n; }
+    else if (n !== this.active && !known && this.list[this.active]?.temp) { // the placeholder made at The Riverbank now has its real name
+      const old = this.active; delete this.list[old]; this.active = n; // its progress is the live one, nothing stored under the old name
+      toast('Tracking ' + n);
+    } else if (n !== this.active) this.pending = { type: 'name', name: n };
+    this.persist(); this.draw();
+  },
+  // The Riverbank is where every character starts; nobody comes back to it
+  onZone(name, catchup) {
+    if (catchup || !this.active || (this.pending && this.pending.type === 'new')) return;
+    if (Campaign.norm(name) !== 'riverbank' || Campaign.cur === 0) return;
+    this.pending = { type: 'new' }; this.draw();
+  },
+  newName() { let i = 1; while (this.list['New character' + (i > 1 ? ' ' + i : '')]) i++; return 'New character' + (i > 1 ? ' ' + i : ''); },
+  switchTo(name, fresh) {
+    if (name === this.active) { this.pending = null; this.open = false; this.draw(); return; }
+    if (this.active) this.progress[this.active] = Campaign.snapshot();
+    this.active = name; this.pending = null; this.open = false;
+    Campaign.load(fresh ? null : this.progress[name]); delete this.progress[name];
+    const c = this.list[name]; if (c && c.level && !c.temp) Xp.onLevel({ name, level: c.level });
+    if (fresh && c && c.temp) this.latest = name; // nothing is known about the log's character yet: this is the one being played
+    this.persist(); this.draw();
+    // the startup scan only covers the log's current character
+    if (!fresh && name === this.latest) window.api.logScan().then((ev) => Campaign.replay(ev)).catch(() => {});
+    toast('Now tracking ' + name);
+  },
+  newCharacter() { const n = this.newName(); this.list[n] = { temp: true, seen: Date.now() }; this.switchTo(n, true); },
+  stay() { const p = this.pending; this.pending = null; if (p && p.type === 'name') { this.ignored.push(p.name); delete this.list[p.name]; this.latest = this.active; } this.persist(); this.draw(); },
+  forget(name) { if (name === this.active) return; delete this.list[name]; delete this.progress[name]; if (!this.ignored.includes(name)) this.ignored.push(name); this.persist(); this.draw(); },
+  label(n) { const c = this.list[n] || {}; return `<b>${esc(n)}</b>${c.cls ? ' · ' + esc(c.cls) : ''}${c.level ? ' · Lv ' + c.level : ''}`; },
+  draw() {
+    const bar = $('#charBar'); if (!bar) return;
+    const names = Object.keys(this.list).sort((a, b) => (this.list[b].seen || 0) - (this.list[a].seen || 0));
+    let h = this.active
+      ? `<button class="charbtn" id="charBtn" title="Which character the campaign progress belongs to. Click to switch."><span class="lbl">Tracking</span>${this.label(this.active)} ▾</button>`
+      : '<span class="muted small">Tracking: no character seen yet (the name shows up at your first level-up)</span>';
+    if (this.open) h += `<div class="charlist">${names.map((n) => `<div class="crow ${n === this.active ? 'on' : ''}" data-n="${esc(n)}"><span class="cm">${n === this.active ? '✓ ' : ''}${this.label(n)}</span>${n === this.active ? '' : '<button class="cx" title="Forget this character (deletes its saved progress)">✕</button>'}</div>`).join('')}<div class="crow" id="charNew"><span class="cm">＋ Start a new character</span></div></div>`;
+    const p = this.pending;
+    if (p && p.type === 'name') h += `<div class="charnew"><span>New character in the log: ${this.label(p.name)}. Track it instead of ${esc(this.active)}?</span><button id="charYes">Switch</button><button id="charNo">Stay</button></div>`;
+    if (p && p.type === 'new') h += `<div class="charnew"><span>You just entered The Riverbank, the start of the campaign. Is this a new character?</span><button id="charYes">New character</button><button id="charNo">Same one</button></div>`;
+    bar.innerHTML = h;
+    const btn = $('#charBtn'); if (btn) btn.onclick = () => { this.open = !this.open; this.draw(); };
+    $$('#charBar .crow[data-n]').forEach((r) => (r.onclick = (e) => { if (e.target.closest('.cx')) { if (confirm('Forget ' + r.dataset.n + ' and its saved progress?')) this.forget(r.dataset.n); } else this.switchTo(r.dataset.n); }));
+    const nw = $('#charNew'); if (nw) nw.onclick = () => this.newCharacter();
+    const y = $('#charYes'); if (y) y.onclick = () => (p.type === 'name' ? this.switchTo(p.name) : this.newCharacter());
+    const no = $('#charNo'); if (no) no.onclick = () => (p.type === 'name' ? this.stay() : (this.pending = null, this.draw()));
+  }
 };
 
 // lightbox for reward pictures
@@ -1243,22 +1326,24 @@ $('#btnQuit').onclick = () => window.api.quit();
   Xp.init();
   await Timer.init();
   Hub.init();
-  window.api.onZone((d) => { Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
-  window.api.onZone((d) => Campaign.onEnter(d.zone));
-  window.api.onSay((d) => Campaign.onSay(d.who, d.text));
-  window.api.onReward((d) => Campaign.onReward(d.text));
+  Chars.init();
+  window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
+  window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
+  window.api.onZone((d) => { if (Chars.live()) Campaign.onEnter(d.zone); });
+  window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text); });
+  window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text); });
   window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
   if (cu?.status) showLog(cu.status);
   if (cu) {
-    if (cu.level) Xp.onLevel(cu.level);
+    if (cu.level) { Xp.onLevel(cu.level); Chars.onLevel(cu.level); }
     if (cu.area) Xp.onArea(cu.area);
-    if (cu.zone) { Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); }
+    if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); }
   }
   // in the background: look through the log of the current campaign run for steps that look done
-  window.api.logScan().then((ev) => Campaign.replay(ev)).catch(() => {});
-  window.api.onLevel((d) => { Xp.onLevel(d); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
+  window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
+  window.api.onLevel((d) => { Chars.onLevel(d); Xp.onLevel(d); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });
