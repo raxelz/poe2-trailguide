@@ -40,7 +40,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     this.flat = [];
@@ -53,7 +53,9 @@ const Campaign = {
     this.dismissed = p.dismissed || {};
     this.auto = p.auto || {};
     // "log" entries in route.json: { who, say } = a spoken line, { recv, zone? } = a "You have received …" line (in that zone)
-    const logs = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, name: this.plain(t.text), l }))));
+    const logs = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, zone: this.norm(z.name), name: this.plain(t.text), l }))));
+    // { who, inc: true }: every time that character speaks in this zone counts one towards a counted step (11 s apart at least)
+    this.incIdx = logs.filter((e) => e.l.inc).map((e) => ({ id: e.id, act: e.act, zone: e.zone, name: e.name, who: this.sayNorm(e.l.who) })); this.incTimes = {};
     this.sayIdx = logs.filter((e) => e.l.say).map((e) => ({ id: e.id, act: e.act, name: e.name, who: this.sayNorm(e.l.who), say: this.sayNorm(e.l.say) }));
     this.recvIdx = logs.filter((e) => e.l.recv).map((e) => ({ id: e.id, act: e.act, name: e.name, key: this.recvKey(e.l.recv), zone: e.l.zone ? this.norm(e.l.zone) : '' }));
     // steps that are plainly something the log records, found from their wording:
@@ -185,7 +187,24 @@ const Campaign = {
     this.save(); this.render();
     toast(`✔ Ticked from the log: ${hit.name} (received ${String(text).replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, '$1')})`, 6000);
   },
-  onSay(who, text) {
+  // Counted steps that the log can count (e.g. each Freythorn altar makes The King in the Mists speak): raises the count, never lowers it.
+  // Reaching N only suggests the step (pulsing); returns how many steps changed.
+  incSay(who, time, zoneName) {
+    if (!this.incIdx.length) return 0;
+    const w = this.sayNorm(who), c = this.logCtx(zoneName), t = Date.parse(String(time || '').replace(/\//g, '-').replace(' ', 'T')) || 0; let n = 0;
+    for (const h of this.incIdx) {
+      if (h.who !== w || h.zone !== c.zone || !c.acts.has(h.act) || this.done[h.id] || this.dismissed[h.id]) continue;
+      const list = (this.incTimes[h.id] ||= []);
+      if (t && list.length && t - list[list.length - 1] < 11000) continue; // the same activation (or an event seen twice)
+      if (t && list.includes(t)) continue;
+      list.push(t || Date.now());
+      const max = this.stepMap[h.id]?.count || 1, got = Math.min(list.length, max);
+      if (got > (this.counts[h.id] || 0)) { this.counts[h.id] = got; n++; if (got >= max) this.hint[h.id] = true; }
+    }
+    return n;
+  },
+  onSay(who, text, time) {
+    if (this.incSay(who, time, null)) { this.save(); this.render(); toast('✔ Counted from the log: ' + this.incIdx.filter((h) => h.who === this.sayNorm(who)).map((h) => `${h.name} ${this.counts[h.id] || 0}/${this.stepMap[h.id]?.count || '?'}`).join(', '), 5000); }
     const hits = this.sayIdx.length ? this.matchSay(who, text) : [];
     if (!hits.length) return;
     hits.forEach((h) => (this.hint[h.id] = true)); this.infer();
@@ -219,7 +238,10 @@ const Campaign = {
     for (const e of (events || []).slice(from)) {
       if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } }
       else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || ''); if (hit) { this.autoTick(hit.id); ticked++; } }
-      else { for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { this.hint[hit.id] = true; hinted++; } }
+      else {
+        hinted += this.incSay(e.d.who, e.d.time, e.zone || '');
+        for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { this.hint[hit.id] = true; hinted++; }
+      }
     }
     hinted += this.infer();
     this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
@@ -1380,7 +1402,7 @@ $('#btnQuit').onclick = () => window.api.quit();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onEnter(d.zone); });
-  window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text); });
+  window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text); });
   window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed

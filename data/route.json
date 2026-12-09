@@ -477,6 +477,7 @@
     "tasks": [
      {
       "id": "act1-freythorn-activate-altars",
+      "log": [{ "who": "The King in the Mists", "inc": true }],
       "count": 3,
       "text": "Activate 3 small {item:Ritual Altars}",
       "required": true
