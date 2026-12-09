@@ -412,11 +412,12 @@ const Campaign = {
     const st = this.zoneStatus(gi), cs = this.countsText(st);
     const txt = {
       done: st.n ? `✓ All done: ${cs}` : '✓ All steps done',
-      cur: st.complete ? (st.n ? `✓ All done: ${cs}` : '✓ All steps done') : st.n ? cs : 'Nothing to pick up here',
+      cur: st.complete ? (st.n ? `✓ All done: ${cs}` : '✓ All steps done') : st.n ? cs : '',
       missed: `⚠ Passed, not ticked: ${st.permLeft.map((t) => this.mainPerms(t)[0].text).join(', ')} (${cs})`,
-      passed: st.n ? `Passed: ${cs}` : 'Passed: nothing to pick up here',
+      passed: st.n ? `Passed: ${cs}` : 'Passed',
       ahead: st.n ? `Not visited yet: ${st.rec.n ? st.rec.n + ' recommended' : ''}${st.rec.n && st.opt.n ? ' · ' : ''}${st.opt.n ? st.opt.n + ' optional' : ''}` : 'Not visited yet'
     }[st.state];
+    if (!txt) return '';
     return `<div class="zst ${st.state}" title="Passed = the game log shows you moved on. Only steps you tick count as picked up.">${esc(txt)}</div>`;
   },
   markup(s) {
@@ -599,7 +600,10 @@ const Campaign = {
         ${t.img ? this.picHtml(t.img) : ''}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
       </li>`;
-    $('#tasks').innerHTML = power.map(li).join('') || '<li class="none">Nothing to pick up here — just pass through.</li>';
+    // a zone with no power-ups shows no section for them at all
+    $('#powerHead').classList.toggle('hidden', !power.length);
+    $('#tasks').classList.toggle('hidden', !power.length);
+    $('#tasks').innerHTML = power.map(li).join('');
     $('#route').innerHTML = route.map(li).join('');
     $('#zoneNotes').innerHTML = (z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
     $('#routeN').textContent = `(${route.length})`;
