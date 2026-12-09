@@ -96,7 +96,7 @@ const Campaign = {
   // tick / untick a step; ticking it also ends the "potentially done" pulse
   // Unticking is a decision too: a step you untick is never ticked or suggested by the log again.
   toggleDone(id) {
-    if (this.done[id]) { delete this.done[id]; delete this.auto[id]; this.dismissed[id] = true; }
+    if (this.done[id]) { delete this.done[id]; delete this.auto[id]; this.dismissed[id] = Date.now(); }
     else { this.done[id] = true; delete this.hint[id]; delete this.dismissed[id]; delete this.auto[id]; }
     this.lastInferred = this.done[id] ? this.infer() : 0; // ticking a late step can show earlier ones as probably done
     this.save();
@@ -141,7 +141,7 @@ const Campaign = {
     pill.textContent = c + '/' + t.count; pill.classList.toggle('full', done); pill.classList.toggle('part', !done && c > 0);
   },
   // a step the game log clearly says was received ("You have received …"): ticked for you, marked "from log"
-  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; },
+  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; },
   // English only: spoken log lines ("Speaker: text") that show a step was probably done, e.g. a boss's after-the-kill line.
   // We only suggest it (pulsing tick); the player confirms by ticking.
   sayNorm(s) { return String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); },
@@ -157,10 +157,14 @@ const Campaign = {
   },
   // a step can be suggested only while the player has not decided about it (ticked it, or dismissed the suggestion)
   open(id) { return !this.done[id] && !this.hint[id] && !this.dismissed[id]; },
-  matchReward(text, zoneName) {
-    const key = this.recvKey(text), c = this.logCtx(zoneName);
+  // when a step was unticked / its suggestion dismissed (ms); saves from older versions held a plain true, i.e. "a while ago"
+  dtime(id) { const v = this.dismissed[id]; return typeof v === 'number' ? v : v ? 1 : 0; },
+  // a log time ("2026/12/09 23:43:48") as ms; 0 when unknown
+  ts(time) { return Date.parse(String(time || '').replace(/\//g, '-').replace(' ', 'T')) || 0; },
+  matchReward(text, zoneName, time) {
+    const key = this.recvKey(text), c = this.logCtx(zoneName), t = this.ts(time) || Date.now();
     // a step that only has the older "suggestion" state can still be ticked; one you ticked, unticked or dismissed cannot
-    return this.recvIdx.find((h) => c.acts.has(h.act) && h.key === key && (!h.zone || h.zone === c.zone) && !this.done[h.id] && !this.dismissed[h.id]);
+    return this.recvIdx.find((h) => c.acts.has(h.act) && h.key === key && (!h.zone || h.zone === c.zone) && !this.done[h.id] && (!this.dismissed[h.id] || t > this.dtime(h.id))); // a reward received AFTER you unticked the step ticks it again
   },
   matchSay(who, text, zoneName) {
     const w = this.sayNorm(who), t = this.sayNorm(text), c = this.logCtx(zoneName);
@@ -180,8 +184,8 @@ const Campaign = {
     if (!this.infer() && !hits.length) return;
     this.save(); this.render();
   },
-  onReward(text) {
-    const hit = this.recvIdx.length && this.matchReward(text);
+  onReward(text, time) {
+    const hit = this.recvIdx.length && this.matchReward(text, undefined, time);
     if (!hit) return;
     this.autoTick(hit.id); this.infer();
     this.save(); this.render();
@@ -237,7 +241,7 @@ const Campaign = {
     for (const id of Object.keys(this.auto)) if ((this.stepAct[id] ?? 0) > reachAct) { delete this.auto[id]; delete this.done[id]; }
     for (const e of (events || []).slice(from)) {
       if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } }
-      else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || ''); if (hit) { this.autoTick(hit.id); ticked++; } }
+      else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || '', e.d.time); if (hit) { this.autoTick(hit.id); ticked++; } }
       else {
         hinted += this.incSay(e.d.who, e.d.time, e.zone || '');
         for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { this.hint[hit.id] = true; hinted++; }
@@ -252,7 +256,7 @@ const Campaign = {
     toast(`✔ Log scan: ${parts.join(', ')}. Untick or right-click to undo.`, 8000);
   },
   // "no, that wasn't it": remove the suggestion for good (the scan won't suggest it again)
-  dismissHint(id) { delete this.hint[id]; this.dismissed[id] = true; this.save(); this.render(); },
+  dismissHint(id) { delete this.hint[id]; this.dismissed[id] = Date.now(); this.save(); this.render(); },
   norm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
@@ -1403,7 +1407,7 @@ $('#btnQuit').onclick = () => window.api.quit();
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onEnter(d.zone); });
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
-  window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text); });
+  window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
   window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
