@@ -903,6 +903,7 @@
      },
      {
       "id": "act2-halani-gates-kill-jamanra",
+      "log": [{ "who": "Jamanra, the Risen King", "say": "We will finish this, but not today." }],
       "text": "Kill {boss:Jamanra} (first encounter)",
       "required": true,
       "boss": true
