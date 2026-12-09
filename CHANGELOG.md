@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Campaign: the Azarian kill is ticked** from his last words, "She didn't... want me...".
 - **Campaign: The Heart of Keth is detected from Azarian's first line.** The game writes no zone change for it, so the "Enter The Heart of Keth" step ticks and the map moves there when he speaks.
 - **Campaign: Iktab & Ekbab are suggested as done** when Iktab says "Hak-grum". He also says it when the fight starts, so it only pulses and never ticks on its own.
 - **Campaign: lines that only follow the deed now tick the step** (not just suggest it): Asala opening a Halani gate, Risu once freed and after Rudja dies, the last words after Geonor / Lachlann / The Bloated Miller, and so on. The plain "Talk to X" suggestions stay suggestions.

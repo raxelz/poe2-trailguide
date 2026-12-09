@@ -1129,6 +1129,7 @@
     "tasks": [
      {
       "id": "act2-heart-of-keth-kill-azarian",
+      "log": [{ "who": "Azarian, the Forsaken Son", "say": "She didn't... want me..." }],
       "text": "Kill {boss:Azarian}",
       "required": true,
       "boss": true
