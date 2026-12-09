@@ -891,6 +891,7 @@
     "tasks": [
      {
       "id": "act2-halani-gates-summon-asala",
+      "log": [{ "who": "Sekhema Asala", "say": "Hold them back while I open the gate!" }, { "who": "Sekhema Asala", "say": "Advance with me!" }],
       "text": "Summon {npc:Asala} to open gates",
       "required": true,
       "notesAfter": [
