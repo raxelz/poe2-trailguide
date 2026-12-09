@@ -827,6 +827,7 @@
      },
      {
       "id": "act2-mawdun-mine-talk-risu",
+      "log": [{ "who": "Risu, Faridun Defector", "say": "Winds praise you!" }],
       "text": "Talk to {npc:Risu} in cage",
       "note": "Freeing Risu enables route shortcut"
      },
