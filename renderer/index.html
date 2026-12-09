@@ -39,10 +39,22 @@
       <div id="buffs"></div>
       <div id="actSum"></div>
       <div class="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
-      <details id="mapLegend"><summary>Map legend</summary>
-        <div><span><b class="lstar">★</b> permanent buff</span><span><b class="lloot">◆</b> free gem/item</span><span>⚡ great EXP</span><span><b class="lwp">WP</b> waypoint</span><span><b class="ltown">⌂</b> town</span><span>click to preview</span></div>
-        <div><span>In a circle: <b class="lrec">picked up / recommended</b></span><span><b class="lopt">picked up / optional</b></span><span><b class="lok">green</b> recommended done</span><span><b class="lok">✓</b> all done</span></div>
-        <div><span><b class="lbang">!</b> passed, permanent buff not ticked</span><span>grey = passed</span><span><b class="lok">green ring</b> = potentially done</span></div>
+      <details id="mapLegend"><summary>ⓘ Map legend</summary>
+        <div class="lgrid">
+          <span><b class="lstar">★</b>permanent buff</span>
+          <span><b class="lloot">◆</b>free gem / item</span>
+          <span><b>⚡</b>great EXP</span>
+          <span><b class="lwp">WP</b>waypoint</span>
+          <span><b><svg width="11" height="11" viewBox="0 0 12 12"><path d="M1.5 11V5L6 1.2 10.5 5v6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></b>town</span>
+          <span><b class="lbang">!</b>passed, buff not ticked</span>
+          <span><b class="lrec">0/1</b>recommended picked up</span>
+          <span><b class="lopt">0/1</b>optional picked up</span>
+          <span><b class="lok">●</b>green: recommended done</span>
+          <span><b class="lok">✓</b>all done</span>
+          <span><b class="lok">○</b>ring: potentially done</span>
+          <span><b class="lgrey">●</b>grey: passed</span>
+        </div>
+        <div class="ltip">Click a zone to preview it.</div>
       </details>
       <div class="nowbar">
         <button id="prevZone" title="Previous (Ctrl+Shift+←)">‹</button>
