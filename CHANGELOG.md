@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Campaign: igniting the Water Goddess is ticked** from her last words, "At last... death... Thank you...".
 - **Campaign: the Azarian kill is ticked** from his last words, "She didn't... want me...".
 - **Campaign: The Heart of Keth is detected from Azarian's first line.** The game writes no zone change for it, so the "Enter The Heart of Keth" step ticks and the map moves there when he speaks.
 - **Campaign: Iktab & Ekbab are suggested as done** when Iktab says "Hak-grum". He also says it when the fight starts, so it only pulses and never ticks on its own.

@@ -1136,6 +1136,7 @@
      },
      {
       "id": "act2-heart-of-keth-water-goddess",
+      "log": [{ "who": "The Water Goddess", "say": "At last... death..." }],
       "text": "Talk to {npc:Water Goddess} → {item:Everburning Cinders} → ignite",
       "required": true,
       "img": {
