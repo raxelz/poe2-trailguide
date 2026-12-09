@@ -1113,6 +1113,7 @@
      },
      {
       "id": "act2-buried-shrines-enter-heart",
+      "log": [{ "who": "Azarian, the Forsaken Son", "say": "You left a child to die." }],
       "text": "Enter {loc:The Heart of Keth}"
      }
     ],

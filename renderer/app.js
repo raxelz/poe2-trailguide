@@ -237,6 +237,8 @@ const Campaign = {
     sure.forEach((h) => this.autoTick(h.id)); maybe.forEach((h) => (this.hint[h.id] = true)); this.infer();
     this.save(); this.render();
     if (sure.length) toast(`✔ Ticked from the log: ${sure.map((h) => h.name).join(', ')}`, 5000);
+    // some areas never show up as a zone in the log (The Heart of Keth): a line that proves you walked in moves you there too
+    for (const h of sure) { const into = this.enterIdx.find((e) => e.id === h.id && e.exact); if (into) { this.visit(into.zone); this.onZone(into.zone); } }
     if (maybe.length) toast(`✔ Detected as potentially done: ${maybe.map((h) => h.name).join(', ')}. Tick to confirm`, 5000);
   },
   // Background scan at startup: the log lines since the campaign was last started (read by main.js, each with its zone).

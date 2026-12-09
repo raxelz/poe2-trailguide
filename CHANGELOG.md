@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Campaign: The Heart of Keth is detected from Azarian's first line.** The game writes no zone change for it, so the "Enter The Heart of Keth" step ticks and the map moves there when he speaks.
 - **Campaign: Iktab & Ekbab are suggested as done** when Iktab says "Hak-grum". He also says it when the fight starts, so it only pulses and never ticks on its own.
 - **Campaign: lines that only follow the deed now tick the step** (not just suggest it): Asala opening a Halani gate, Risu once freed and after Rudja dies, the last words after Geonor / Lachlann / The Bloated Miller, and so on. The plain "Talk to X" suggestions stay suggestions.
 - **Campaign fix: an "Enter X" step is only ticked from the log once you were in the step's own zone.** Walking into a zone that appears twice in the route (The Halani Gates, first for Asala and later after Traitor's Passage) used to tick the later "Enter The Halani Gates" step too early.
