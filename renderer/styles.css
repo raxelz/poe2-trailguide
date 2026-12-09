@@ -87,6 +87,22 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 .npc { color: var(--npc); } .boss { color: var(--boss); font-weight: 600; } .loc { color: var(--loc); } .item { color: var(--item); }
 #upNext { margin-top: 8px; font-size: 12px; color: var(--muted); } #upNext b { color: var(--text); }
 #logState { margin-top: 8px; }
+/* campaign: ★ Buffs view */
+#buffs { display: none; }
+#tab-campaign.buffs-on > #buffs { display: block; }
+#tab-campaign.buffs-on > :is(#actSum, .mapwrap, .nowbar, #zoneGuide, .phead, #tasks, #routeBox, #upNext) { display: none; }
+#buffs .bsum { font-size: 13px; margin: 2px 0 6px; } #buffs .bsum b { color: var(--gold2); font-size: 15px; }
+#buffs .bchips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 5px; font-size: 11px; } #buffs .bchips .lbl { color: var(--muted); margin-right: 2px; }
+#buffs .perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; font-size: 10.5px; }
+#buffs .alt { background: #2f2a3d; color: var(--item); padding: 0 6px; border-radius: 3px; font-size: 10.5px; }
+.blist { list-style: none; padding: 0; margin: 2px 0 8px; }
+.blist li { display: grid; grid-template-columns: 22px 1fr; gap: 2px 6px; padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,.04); cursor: pointer; }
+.blist li::before { content: ""; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid #6b5530; border-radius: 4px; grid-row: span 2; }
+.blist li.missed::before { border-color: var(--gold2); box-shadow: 0 0 4px rgba(243,207,122,.6); } .blist li.missed .t { color: var(--gold2); }
+.blist li.done { opacity: .45; } .blist li.done .t { text-decoration: line-through; }
+.blist li.done::before { content: "✓"; background: #29402a; border-color: #4e7a4c; color: var(--green); display: grid; place-items: center; font-size: 12px; }
+.blist .rw { grid-column: 2; display: flex; gap: 4px; flex-wrap: wrap; } .blist .t { grid-column: 2; font-size: 12.5px; }
+.blist .zl { color: var(--muted); font-size: 11px; margin-left: 4px; text-decoration: none; }
 
 /* regex */
 .seg { display: flex; gap: 4px; margin-bottom: 8px; } .seg button { flex: 1; } .seg button.on { background: #5a4120; border-color: var(--gold); }

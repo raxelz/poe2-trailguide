@@ -40,7 +40,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {},
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     this.flat = [];
@@ -68,14 +68,21 @@ const Campaign = {
       pick = back.length ? back[back.length - 1] : idx.find((i) => i > this.cur);
     }
     if (pick == null) return;
-    this.go(pick, true);
+    this.go(pick, true, catchup); // no warnings while catching up from the log
   },
-  go(i, auto) {
+  go(i, auto, quiet) {
+    const from = this.cur;
     this.cur = Math.max(0, Math.min(this.flat.length - 1, i));
     this.view = this.flat[this.cur].act;
     this.sel = null;
     this.save(); this.render();
-    if (auto) toast('▶ ' + this.flat[this.cur].name);
+    if (!auto) return;
+    // moved on automatically: warn about permanent buffs in the zones we just left that aren't ticked off
+    const missed = quiet || !store.get('warnPerm', true) ? [] : this.permList().filter((p) => p.gi >= from && p.gi < this.cur && !this.done[p.t.id]);
+    if (missed.length) {
+      const names = missed.slice(0, 2).map((p) => `${p.main[0].text} (${p.z.name})`).join(', ') + (missed.length > 2 ? ` +${missed.length - 2} more` : '');
+      toast(`▶ ${this.flat[this.cur].name}  ·  ⚠ not ticked off: ${names}`, 7000);
+    } else toast('▶ ' + this.flat[this.cur].name);
   },
   step(d) { this.go(this.cur + d); },
   zoneIsDone(gi) { const z = this.flat[gi]; return gi < this.cur || (z.tasks.length && z.tasks.every((t) => this.done[t.id])); },
@@ -84,8 +91,12 @@ const Campaign = {
   },
   render() {
     const acts = this.acts;
-    $('#actPills').innerHTML = acts.map((a, i) => `<button data-a="${i}" class="${i === this.view ? 'on' : ''}">${esc(a.label)}</button>`).join('');
-    $$('#actPills button').forEach((b) => (b.onclick = () => { this.view = +b.dataset.a; this.sel = null; this.render(); }));
+    $('#actPills').innerHTML = acts.map((a, i) => `<button data-a="${i}" class="${i === this.view && !this.showBuffs ? 'on' : ''}">${esc(a.label)}</button>`).join('')
+      + `<button id="buffsBtn" class="${this.showBuffs ? 'on' : ''}" title="All permanent buffs of the campaign">★ Buffs</button>`;
+    $$('#actPills button[data-a]').forEach((b) => (b.onclick = () => { this.showBuffs = false; this.view = +b.dataset.a; this.sel = null; this.render(); }));
+    $('#buffsBtn').onclick = () => { this.showBuffs = !this.showBuffs; this.render(); };
+    $('#tab-campaign').classList.toggle('buffs-on', this.showBuffs);
+    if (this.showBuffs) this.drawBuffs();
     this.drawMap();
     const showIdx = this.sel ?? (this.flat[this.cur].act === this.view ? this.cur : this.flat.findIndex((z) => z.act === this.view));
     this.showZone(showIdx);
@@ -144,17 +155,58 @@ const Campaign = {
     const kinds = new Set(); z.tasks.forEach((t) => (t.rewards || []).forEach((r) => kinds.add(r.kind)));
     return kinds.has('perm') ? 'perm' : kinds.size ? 'loot' : '';
   },
-  // act header: total of all permanent buffs in the act
-  actSummary(ai) {
+  // permanent-buff rewards of a step, without the "(alt)" alternatives
+  mainPerms(t) { return (t.rewards || []).filter((r) => r.kind === 'perm' && !/\(alt\)/.test(r.text)); },
+  // "+10% Cold Res" style rewards are added up ("+20% Cold Res"); anything else is listed as it is
+  sumPerms(rewards) {
     const sums = new Map(), other = [];
-    for (const z of this.acts[ai].zones) for (const t of z.tasks) for (const r of t.rewards || []) {
-      if (r.kind !== 'perm' || /\(alt\)/.test(r.text)) continue;
+    for (const r of rewards) {
       const m = r.text.match(/^\+(\d+)(%?) (.+?)(?: \(.*\))?$/);
       if (m) { const k = m[2] + '|' + m[3]; sums.set(k, (sums.get(k) || 0) + +m[1]); } else if (!other.includes(r.text)) other.push(r.text);
     }
     const rank = (k) => (/Skill Points/.test(k) ? 0 : /Spirit/.test(k) ? 1 : /Life/.test(k) ? 2 : 3);
-    const chips = [...sums].sort((a, b) => rank(a[0]) - rank(b[0])).map(([k, v]) => { const [pct, label] = k.split('|'); return `+${v}${pct} ${label}`; }).concat(other);
+    return [...sums].sort((a, b) => rank(a[0]) - rank(b[0])).map(([k, v]) => { const [pct, label] = k.split('|'); return `+${v}${pct} ${label}`; }).concat(other);
+  },
+  // act header: total of all permanent buffs in the act
+  actSummary(ai) {
+    const chips = this.sumPerms(this.acts[ai].zones.flatMap((z) => z.tasks.flatMap((t) => this.mainPerms(t))));
     return chips.length ? `<span class="lbl">Permanent in this act:</span>` + chips.map((c) => `<span class="perm">${esc(c)}</span>`).join('') : '';
+  },
+  // every step that gives a permanent buff, in route order
+  permList() {
+    const out = [];
+    this.flat.forEach((z, gi) => z.tasks.forEach((t) => {
+      const main = this.mainPerms(t);
+      if (main.length) out.push({ gi, z, t, main, alt: (t.rewards || []).filter((r) => r.kind === 'perm' && /\(alt\)/.test(r.text)) });
+    }));
+    return out;
+  },
+  // "★ Buffs" view: every permanent buff of the whole campaign; tick them off as you get them
+  drawBuffs() {
+    const list = this.permList(), got = list.filter((p) => this.done[p.t.id]), left = list.filter((p) => !this.done[p.t.id]);
+    const chips = (items) => (items.length ? this.sumPerms(items.flatMap((p) => p.main)).map((c) => `<span class="perm">${esc(c)}</span>`).join('') : '<span class="muted">—</span>');
+    const row = (p) => {
+      const missed = !this.done[p.t.id] && p.gi < this.cur;
+      return `<li data-id="${esc(p.t.id)}" class="${this.done[p.t.id] ? 'done' : ''} ${missed ? 'missed' : ''}" title="${missed ? 'You have passed this zone: tick it if you got it' : ''}">
+        <span class="rw">${p.main.map((r) => `<span class="perm">${this.markup(r.text)}</span>`).join('')}${p.alt.map((r) => `<span class="alt">or ${this.markup(r.text.replace(/\s*\(alt\)/, ''))}</span>`).join('')}</span>
+        <span class="t">${this.markup(p.t.text)} <a href="#" class="zl" data-gi="${p.gi}">${esc(p.z.name)} ↗</a></span>
+      </li>`;
+    };
+    $('#buffs').innerHTML = `
+      <div class="bsum"><b>${got.length} / ${list.length}</b> permanent buffs ticked off${got.length < list.length ? '' : ' 🎉'}</div>
+      <div class="bchips"><span class="lbl">Collected:</span>${chips(got)}</div>
+      <div class="bchips"><span class="lbl">Still to get:</span>${chips(left)}</div>
+      ${this.acts.map((a, ai) => {
+        const ps = list.filter((p) => p.z.act === ai); if (!ps.length) return '';
+        return `<h4 class="phead">${esc(a.label)} <span class="muted">${ps.filter((p) => this.done[p.t.id]).length}/${ps.length}</span></h4><ol class="blist">${ps.map(row).join('')}</ol>`;
+      }).join('')}
+      <div class="muted small">Ticks are shared with the zone view. Highlighted rows are buffs in zones you have already passed.</div>`;
+    $$('#buffs li[data-id]').forEach((el) => (el.onclick = (e) => {
+      const zl = e.target.closest('.zl');
+      if (zl) { e.preventDefault(); this.showBuffs = false; this.sel = +zl.dataset.gi; this.view = this.flat[this.sel].act; this.render(); return; }
+      const id = el.dataset.id; this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id];
+      this.save(); this.drawBuffs(); this.drawMap();
+    }));
   },
   // reward / area pictures (from poe2wiki.net, CC BY-NC 3.0), bundled in data/wiki
   picUrl(f) { return 'p4data://wiki/' + encodeURIComponent(f); },
@@ -801,7 +853,9 @@ async function initSettings() {
   $('#logPick').onclick = async () => { const p = await window.api.pickLog(); if (p) $('#logPath').value = p; };
   $('#logApply').onclick = async () => showLog(await window.api.startLog($('#logPath').value.trim()));
   $('#opacity').oninput = (e) => window.api.setSettings({ opacity: +e.target.value });
-  $('#resetProgress').onclick = () => { Campaign.reset(); toast('Campaign progress reset'); };
+  $('#warnPerm').checked = store.get('warnPerm', true);
+  $('#warnPerm').onchange = () => store.set('warnPerm', $('#warnPerm').checked);
+  $('#resetProgress').onclick =() => { Campaign.reset(); toast('Campaign progress reset'); };
   $('#openData').onclick = () => window.api.openDataFolder();
   $('#saveSettings').onclick = async () => {
     S.links = { twitch: $('#lnTwitch').value.trim(), youtube: $('#lnYoutube').value.trim(), support: $('#lnSupport').value.trim(), builds: $('#lnBuilds').value.trim() };

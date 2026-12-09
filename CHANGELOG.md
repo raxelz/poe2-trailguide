@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- **★ Buffs view** (Campaign tab): every permanent buff of the campaign in one list, with a running total of what you have and what is still to get. Ticks are shared with the zone view. Rows for zones you have already passed are highlighted.
+- **Missed-buff warning**: when the companion moves you on to the next zone and a permanent buff in the zone you left isn't ticked off, a message tells you which one. Not shown while catching up from the log; can be turned off under ⚙ → Campaign.
+
 ## 0.11.3
 - The timer tab is labelled "Timer" instead of the ⏱ symbol.
 
