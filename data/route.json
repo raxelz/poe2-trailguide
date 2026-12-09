@@ -750,6 +750,7 @@
    },
    {
     "id": "ardura-caravan",
+    "needs": ["act2-vastiri-outskirts-kill-rathbreaker", "act2-vastiri-outskirts-tp-start", "act2-vastiri-outskirts-talk-zarka"],
     "name": "The Ardura Caravan",
     "tags": [
      "town",
