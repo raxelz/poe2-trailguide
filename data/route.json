@@ -809,6 +809,7 @@
     "tasks": [
      {
       "id": "act2-mawdun-mine-kill-rudja",
+      "log": [{ "who": "Risu, Faridun Defector", "say": "Quickly, break the lock!" }],
       "text": "Kill {boss:Rudja}",
       "required": true,
       "boss": true,
