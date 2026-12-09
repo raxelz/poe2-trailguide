@@ -65,6 +65,13 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #map .wp { fill: var(--blue); font: 700 8px sans-serif; text-anchor: middle; pointer-events: none; }
 #map .pulse { fill: none; stroke: var(--gold2); stroke-width: 2; opacity: .8; animation: pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
+/* "looks done" suggestion (a boss line was heard in the log): the tick pulses green until you tick the step */
+@keyframes hintPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(108,191,106,0); } 50% { box-shadow: 0 0 0 5px rgba(108,191,106,.6); } }
+@keyframes hintRing { 50% { opacity: .35; } }
+#tasks li.hint::before, .blist li.hint::before { animation: hintPulse 1.3s ease-in-out infinite; border-color: var(--green); }
+#tasks li.hint::before { background: #29402a; color: var(--green); }
+#map .node.hint .ring { stroke: var(--green); stroke-width: 2; animation: hintRing 1.3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { #tasks li.hint::before, .blist li.hint::before, #map .node.hint .ring { animation: none; } }
 #map .legend { fill: var(--muted); font: 9.5px sans-serif; }
 
 .nowbar { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }

@@ -3,6 +3,7 @@
 ## Unreleased
 - **★ Buffs view** (Campaign tab): every permanent buff of the campaign in one list, with a running total of what you have and what is still to get. Ticks are shared with the zone view. Rows for zones you have already passed are highlighted.
 - **Missed-buff warning**: when the companion moves you on to the next zone and a permanent buff in the zone you left isn't ticked off, a message tells you which one. Not shown while catching up from the log; can be turned off under ⚙ → Campaign.
+- **"Looks done" hints** (English game only): some bosses and NPCs say a line you only hear once the step is done (e.g. Geonor after his defeat, Una when you hand over the lute). The companion reads these lines from Client.txt and makes that step's tick pulse green, with a short message. It never ticks for you: tick the step to confirm. More lines can be added to a step in route.json as a "log" entry.
 
 ## 0.11.3
 - The timer tab is labelled "Timer" instead of the ⏱ symbol.

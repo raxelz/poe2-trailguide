@@ -497,6 +497,7 @@
     "tasks": [
      {
       "id": "act1-ogham-farmlands-unas-lute",
+      "log": [{ "who": "Una", "say": "It's beautiful. I accept." }],
       "text": "{item:Una's Lute Box} in house near checkpoint → {item:Una's Lute}",
       "required": true,
       "rewards": [
@@ -651,6 +652,7 @@
      },
      {
       "id": "act1-ogham-manor-kill-geonor",
+      "log": [{ "who": "Geonor, the Putrid Wolf", "say": "The madness... It consumed my being." }],
       "text": "Downstairs → kill {boss:Geonor} (Act Boss)",
       "required": true,
       "boss": true,

@@ -315,6 +315,10 @@ const ZONE_RE = /You have entered ([^\r\n]+?)\.\s*$/;
 const SCENE_RE = /\[SCENE\] Set Source \[([^\]\r\n]+)\]/;
 const LEVEL_RE = /: (.+?) \(([^)]+)\) is now level (\d+)/;
 const GEN_RE = /Generating level (\d+) area "([^"]+)"/;
+// spoken lines: "Count Geonor: Easy prey!" (NPCs, bosses, monsters). Chat channels start with # $ % & @ and are skipped.
+const SAY_RE = /\[INFO Client \d+\] ([^\s#$%&@:[][^:\r\n]{0,60}): (.+?)\s*$/;
+// engine / system lines that look the same ("Enumerated adapter: …", "Tile hash: …")
+const SAY_NOISE_RE = /^(Enumerated|Tile hash|Doodad hash|Successfully|Connecting|Tried|Unable|Got|Wiping|Found|Attempting|Online)\b/;
 let tail = null, catchup = null, logStatus = null;
 
 function candidateLogPaths() {
@@ -351,7 +355,9 @@ function parseLines(text, send) {
     m = line.match(ZONE_RE) || line.match(SCENE_RE);
     if (m && m[1].trim() !== '(null)') { send('zone', { zone: m[1].trim(), time: line.slice(0, 19) }); continue; }
     m = line.match(LEVEL_RE);
-    if (m) send('level', { name: m[1], cls: m[2], level: +m[3] });
+    if (m) { send('level', { name: m[1], cls: m[2], level: +m[3] }); continue; }
+    m = line.match(SAY_RE);
+    if (m && !SAY_NOISE_RE.test(m[1])) send('say', { who: m[1], text: m[2], time: line.slice(0, 19) });
   }
 }
 function stopTail() { if (tail) { fs.unwatchFile(tail.path); tail = null; } }
@@ -372,7 +378,7 @@ function startTail(p) {
         let text = buf.toString('utf8');
         if (start > 0) text = text.slice(text.indexOf('\n') + 1); // first line may be cut off; the previous step overlaps it
         let z = null, a = null, l = null;
-        parseLines(text, (t, d) => { if (t === 'zone') z = d; else if (t === 'area') a = d; else l = d; });
+        parseLines(text, (t, d) => { if (t === 'zone') z = d; else if (t === 'area') a = d; else if (t === 'level') l = d; });
         if (!lastZone) lastZone = z; if (!lastArea) lastArea = a; if (!lastLevel) lastLevel = l;
         if (start === 0) break;
         end += 4096; // small overlap so a line split across steps is still seen whole

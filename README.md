@@ -54,6 +54,7 @@ Focused on what makes your character stronger.
 - **Route steps**: the walking directions, folded away by default.
 - **★ Buffs**: the last pill next to the acts lists every permanent buff in the campaign, with totals for what you have ticked off and what is still missing. Click a row to tick it, or its zone name to jump there.
 - **Missed-buff warning**: when you move on and a permanent buff in the zone you left isn't ticked off, a message names it (ticking is manual, so tick buffs as you get them). Turn it off under ⚙ → Campaign.
+- **"Looks done" hints** (English game only): when the log has a line that only plays once a step is done (e.g. Geonor after his defeat), that step's tick pulses green. It is only a suggestion; tick the step to confirm. Steps get hints through an optional "log" entry in route.json ("who" and "say"); not every boss says something, so most steps still need a manual tick.
 - It advances automatically when Client.txt logs "You have entered …". Double-click a stop to set it as current.
 League and seasonal content is left out on purpose.
 

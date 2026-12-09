@@ -40,7 +40,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, sayIdx: [], showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     this.flat = [];
@@ -48,12 +48,33 @@ const Campaign = {
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
     this.done = p.done || {};
+    this.hint = p.hint || {};
+    this.sayIdx = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, who: this.sayNorm(l.who), say: this.sayNorm(l.say), name: this.plain(t.text) }))));
     this.view = this.flat[this.cur]?.act || 0;
     $('#prevZone').onclick = () => this.step(-1);
     $('#nextZone').onclick = () => this.step(+1);
     this.render();
   },
-  save() { store.set('progress', { cur: this.cur, done: this.done }); },
+  save() { store.set('progress', { cur: this.cur, done: this.done, hint: this.hint }); },
+  // tick / untick a step; ticking it also ends the "looks done" pulse
+  toggleDone(id) {
+    this.done[id] = !this.done[id];
+    if (!this.done[id]) delete this.done[id]; else delete this.hint[id];
+    this.save();
+  },
+  // English only: spoken log lines ("Speaker: text") that show a step was probably done, e.g. a boss's after-the-kill line.
+  // We only suggest it (pulsing tick); the player confirms by ticking.
+  sayNorm(s) { return String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); },
+  plain(s) { return String(s).replace(/\{\w+:([^}]+)\}/g, '$1'); },
+  onSay(who, text) {
+    if (!this.sayIdx.length) return;
+    const w = this.sayNorm(who), t = this.sayNorm(text), act = this.flat[this.cur]?.act;
+    const hits = this.sayIdx.filter((h) => h.act === act && h.who === w && t.startsWith(h.say) && !this.done[h.id] && !this.hint[h.id]);
+    if (!hits.length) return;
+    hits.forEach((h) => (this.hint[h.id] = true));
+    this.save(); this.render();
+    toast(`✔ Looks done: ${hits[0].name} — tick it off`, 5000);
+  },
   norm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
@@ -124,7 +145,7 @@ const Campaign = {
       const { x, y } = pos[i], tags = z.tags || [];
       const town = tags.includes('town');
       const pw = this.zonePower(z);
-      const cls = ['node', town ? 'town' : '', pw === 'perm' ? 'perm' : '', z.gi === this.cur ? 'cur' : '', this.zoneIsDone(z.gi) && z.gi !== this.cur ? 'done' : '', z.gi === this.sel ? 'sel' : ''].join(' ');
+      const cls = ['node', town ? 'town' : '', pw === 'perm' ? 'perm' : '', z.gi === this.cur ? 'cur' : '', this.zoneIsDone(z.gi) && z.gi !== this.cur ? 'done' : '', z.gi === this.sel ? 'sel' : '', z.tasks.some((t) => this.hint[t.id] && !this.done[t.id]) ? 'hint' : ''].join(' ');
       const shape = town ? `<rect class="body" x="${x - 14}" y="${y - 14}" width="28" height="28" rx="6"/>` : `<circle class="body" cx="${x}" cy="${y}" r="15"/>`;
       const label = z.name.replace(/\s*\((.*?)\)/, ' ·$1').replace(/\s*—.*$/, '').replace(/^The /, '');
       const short = label.length > 17 ? label.slice(0, 16) + '…' : label;
@@ -187,7 +208,7 @@ const Campaign = {
     const chips = (items) => (items.length ? this.sumPerms(items.flatMap((p) => p.main)).map((c) => `<span class="perm">${esc(c)}</span>`).join('') : '<span class="muted">—</span>');
     const row = (p) => {
       const missed = !this.done[p.t.id] && p.gi < this.cur;
-      return `<li data-id="${esc(p.t.id)}" class="${this.done[p.t.id] ? 'done' : ''} ${missed ? 'missed' : ''}" title="${missed ? 'You have passed this zone: tick it if you got it' : ''}">
+      return `<li data-id="${esc(p.t.id)}" class="${this.done[p.t.id] ? 'done' : ''} ${missed ? 'missed' : ''} ${this.hint[p.t.id] && !this.done[p.t.id] ? 'hint' : ''}" title="${missed ? 'You have passed this zone: tick it if you got it' : ''}">
         <span class="rw">${p.main.map((r) => `<span class="perm">${this.markup(r.text)}</span>`).join('')}${p.alt.map((r) => `<span class="alt">or ${this.markup(r.text.replace(/\s*\(alt\)/, ''))}</span>`).join('')}</span>
         <span class="t">${this.markup(p.t.text)} <a href="#" class="zl" data-gi="${p.gi}">${esc(p.z.name)} ↗</a></span>
       </li>`;
@@ -204,8 +225,7 @@ const Campaign = {
     $$('#buffs li[data-id]').forEach((el) => (el.onclick = (e) => {
       const zl = e.target.closest('.zl');
       if (zl) { e.preventDefault(); this.showBuffs = false; this.sel = +zl.dataset.gi; this.view = this.flat[this.sel].act; this.render(); return; }
-      const id = el.dataset.id; this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id];
-      this.save(); this.drawBuffs(); this.drawMap();
+      this.toggleDone(el.dataset.id); this.drawBuffs(); this.drawMap();
     }));
   },
   // reward / area pictures (from poe2wiki.net, CC BY-NC 3.0), bundled in data/wiki
@@ -220,7 +240,7 @@ const Campaign = {
     const power = z.tasks.filter((t) => this.isPower(t)).sort((a, b) => best(a) - best(b));
     const route = z.tasks.filter((t) => !this.isPower(t));
     const li = (t) => `
-      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''}">
+      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''}">
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
         <span class="t">${this.markup(t.text)}</span>
         ${t.img ? this.picHtml(t.img) : ''}
@@ -238,14 +258,14 @@ const Campaign = {
     $$('#zonePic .pic, #tasks .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
     $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.onclick = (e) => {
       if (e.target.closest('a, .pic')) return;
-      const id = el.dataset.id; this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id];
-      this.save(); el.classList.toggle('done', !!this.done[id]); this.drawMap();
+      const id = el.dataset.id; this.toggleDone(id);
+      el.classList.toggle('done', !!this.done[id]); el.classList.remove('hint'); this.drawMap();
     }));
     const nx = this.flat[gi + 1];
     $('#upNext').innerHTML = nx ? `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}${!isCur ? ' · <a href="#" id="setCur">set this as current</a>' : ''}` : 'Campaign complete — off to the Atlas! 🗺';
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
   },
-  reset() { this.cur = 0; this.done = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  reset() { this.cur = 0; this.done = {}; this.hint = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
 
 // lightbox for reward pictures
@@ -1010,6 +1030,7 @@ $('#btnQuit').onclick = () => window.api.quit();
   await Timer.init();
   Hub.init();
   window.api.onZone((d) => { Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
+  window.api.onSay((d) => Campaign.onSay(d.who, d.text));
   window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
