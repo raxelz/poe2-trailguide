@@ -484,6 +484,7 @@
      },
      {
       "id": "act1-freythorn-kill-king-in-mists",
+      "log": [{ "who": "The King in the Mists", "say": "We will meet again..." }, { "recv": "+30 Spirit", "zone": "Freythorn" }],
       "needs": ["act1-freythorn-activate-altars", "z:freythorn"],
       "text": "Big Ritual Altar → kill {boss:The King in the Mists}",
       "required": true,
@@ -1984,6 +1985,7 @@
      },
      {
       "id": "act3-azak-bog-kill-ignagduk",
+      "log": [{ "recv": "+30 Spirit", "zone": "Azak Bog" }],
       "text": "Kill {boss:Ignagduk, the Bog Witch} → use {item:Gemrot Skull}",
       "required": true,
       "boss": true,
@@ -3298,6 +3300,7 @@
     "tasks": [
      {
       "id": "interludes-kriar-village-kill-lythara",
+      "log": [{ "recv": "+40 Spirit", "zone": "Kriar Village" }],
       "text": "Slay {boss:Lythara, the Wayward Spear}",
       "required": true,
       "boss": true,
