@@ -910,6 +910,7 @@
      },
      {
       "id": "act2-halani-gates-checkpoint",
+      "log": [{ "who": "Sekhema Asala", "say": "Quickly! He conjures the very sands against us!" }, { "who": "Sekhema Asala", "say": "This is no natural sandstorm!" }],
       "text": "Stairs up, search checkpoint area"
      }
     ],
