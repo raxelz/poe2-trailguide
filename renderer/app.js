@@ -1270,7 +1270,7 @@ function sendHotRect() {
 }
 window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);
-$('#btnHide').onclick = () => window.api.hide();
+$('#btnHide').onclick = () => window.api.minimize(); // the hotkey (Ctrl+Shift+Space) and the tray icon still show/hide it without the taskbar
 // timer view when a run is going (running or paused) from any tab, or when collapsing from the timer tab
 $('#btnMin').onclick = () => { const timer = !!(Timer.run && Timer.run.end == null) || $('#tab-timer').classList.contains('on'); if (!timer) ensureDivineIcon(); window.api.collapse(true, timer ? 'timer' : 'orb'); };
 // collapsed icon = the game's Divine Orb picture (loaded from the image server, remembered); gold diamond as fallback

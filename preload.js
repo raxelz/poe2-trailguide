@@ -29,6 +29,7 @@ contextBridge.exposeInMainWorld('api', {
   openEconomy: () => ipcRenderer.invoke('win:economy'),
   pin: (on) => ipcRenderer.invoke('win:pin', on),
   hide: () => ipcRenderer.invoke('win:hide'),
+  minimize: () => ipcRenderer.invoke('win:minimize'),
   quit: () => ipcRenderer.invoke('win:quit'),
   setHotRect: (r) => ipcRenderer.send('win:hot-rect', r),
   setClickThrough: (on) => ipcRenderer.invoke('win:clickthrough', on),

@@ -246,19 +246,21 @@ function createWindow() {
   const remember = () => {
     clearTimeout(saveT);
     saveT = setTimeout(() => {
-      if (win.isDestroyed()) return;
+      if (win.isDestroyed() || win.isMinimized()) return; // a minimised window reports a position off screen
       if (collapsed) { const [x, y] = win.getPosition(); settings.bubble = { x, y }; } else settings.bounds = win.getBounds();
       saveSettings();
     }, 400);
   };
   win.on('moved', remember); win.on('resized', remember);
-  win.on('resize', () => { if (collapsed) { const b = win.getBounds(); if (b.width !== mini().w || b.height !== mini().h) win.setBounds(ORB_BOUNDS(b.x, b.y)); } });
+  win.on('restore', () => win.setAlwaysOnTop(true, 'screen-saver')); // back on top of the game after a minimise
+  win.on('resize', () => { if (collapsed && !win.isMinimized()) { const b = win.getBounds(); if (b.width !== mini().w || b.height !== mini().h) win.setBounds(ORB_BOUNDS(b.x, b.y)); } });
   win.webContents.once('did-finish-load', () => { if (settings.collapsed) setCollapsed(true, settings.collapseKind); sendOrbState(); });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
 function toggleWindow() {
   if (!win) return;
+  if (win.isMinimized()) { win.restore(); return; }
   if (win.isVisible()) win.hide(); else { win.showInactive(); win.setAlwaysOnTop(true, 'screen-saver'); }
 }
 function setClickThrough(on) {
@@ -585,6 +587,7 @@ ipcMain.handle('data:folder', () => { const d = path.join(app.getPath('userData'
 ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text)); return true; });
 ipcMain.handle('open', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle('win:hide', () => win.hide());
+ipcMain.handle('win:minimize', () => win.minimize()); // a real minimise: it stays on the taskbar
 ipcMain.handle('win:economy', () => openEconomy());
 // which hotkeys are really active (false = another program has that key)
 ipcMain.handle('hotkeys:status', () => Object.fromEntries(Object.entries(settings.hotkeys).filter(([, a]) => a).map(([k, a]) => { try { return [k, globalShortcut.isRegistered(a)]; } catch { return [k, false]; } })));

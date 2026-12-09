@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The "—" button now minimizes** to the taskbar instead of hiding the window completely (Ctrl+Shift+Space and the tray icon still show / hide it).
 - **Campaign: character switching.** A badge at the top of the Campaign tab shows which character is tracked (name, class, level). Each character keeps its own progress; click the badge to switch, start a new character, or forget one. A new name in the log (or entering The Riverbank mid-campaign) asks whether to switch; while the log shows another character, its events are not applied to the tracked one.
 - **Campaign: "before you leave" checklist** (setting, off by default). When the log moves you on to the next area, a panel lists the pickups and bosses you have not ticked in the area you just left: tick what you did get, tick all the detected ones at once, or leave the rest for later. Each area is offered once.
 - **Campaign: earlier steps are inferred.** Steps and zones in route.json can list what must have happened before them ("needs"). Reaching or ticking a later point (the Memorial Gate opening, entering Act 2, using the Inscribed Ultimatum, …) now suggests the earlier steps too, with the same pulsing "potentially done" look. Nothing is ticked automatically for these.
