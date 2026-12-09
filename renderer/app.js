@@ -64,7 +64,7 @@ const Campaign = {
     this.enterIdx = []; this.talkIdx = [];
     this.flat.forEach((z) => z.tasks.forEach((t) => {
       const en = [...t.text.matchAll(/\benter \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
-      if (last) this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→') });
+      if (last) this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→'), from: z.id });
       const tk = t.text.match(/^talk to \{npc:([^}]+)\}/i);
       if (tk) this.talkIdx.push({ id: t.id, act: z.act, zone: this.norm(z.name), who: this.sayNorm(tk[1]), name: this.plain(t.text) });
       // "Exit to X", "TP to X", "Travel to X", "Sail to X", "Return to X", "TP back to town": done once the log shows you in X
@@ -188,7 +188,7 @@ const Campaign = {
   // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
   matchEnter(zoneName) {
     const c = this.logCtx(zoneName);
-    return this.enterIdx.filter((h) => h.zone === c.zone && c.acts.has(h.act) && !this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.visited['z:' + h.from]));
+    return this.enterIdx.filter((h) => h.zone === c.zone && c.acts.has(h.act) && !this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.visited['z:' + h.from] || this.flat[this.cur]?.id === h.from)); // only after you were in the step's own zone
   },
   onEnter(zoneName) {
     const hits = this.matchEnter(zoneName);
