@@ -40,7 +40,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, sayIdx: [], showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     this.flat = [];
@@ -49,32 +49,147 @@ const Campaign = {
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
     this.done = p.done || {};
     this.hint = p.hint || {};
-    this.sayIdx = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, who: this.sayNorm(l.who), say: this.sayNorm(l.say), name: this.plain(t.text) }))));
+    this.dismissed = p.dismissed || {};
+    this.auto = p.auto || {};
+    // "log" entries in route.json: { who, say } = a spoken line, { recv, zone? } = a "You have received …" line (in that zone)
+    const logs = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, name: this.plain(t.text), l }))));
+    this.sayIdx = logs.filter((e) => e.l.say).map((e) => ({ id: e.id, act: e.act, name: e.name, who: this.sayNorm(e.l.who), say: this.sayNorm(e.l.say) }));
+    this.recvIdx = logs.filter((e) => e.l.recv).map((e) => ({ id: e.id, act: e.act, name: e.name, key: this.recvKey(e.l.recv), zone: e.l.zone ? this.norm(e.l.zone) : '' }));
+    // steps that are plainly something the log records, found from their wording:
+    //   "Enter {loc:X}"   = entering zone X (ticked when the log shows it; only suggested if more steps follow after a "→")
+    //   "Talk to {npc:X}" = X speaking in this zone (suggested only: an NPC can also speak as you walk past)
+    this.enterIdx = []; this.talkIdx = [];
+    this.flat.forEach((z) => z.tasks.forEach((t) => {
+      const en = [...t.text.matchAll(/\benter \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
+      if (last) this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→') });
+      const tk = t.text.match(/^talk to \{npc:([^}]+)\}/i);
+      if (tk) this.talkIdx.push({ id: t.id, act: z.act, zone: this.norm(z.name), who: this.sayNorm(tk[1]), name: this.plain(t.text) });
+    }));
+    // "needs" in route.json: what must have happened before a step or zone ("z:id" = having been in that zone).
+    // Seeing a later point proves the earlier ones, so those get suggested too (see infer()).
+    this.needs = {}; this.zoneIds = {}; this.visited = {};
+    this.flat.forEach((z) => {
+      (this.zoneIds[this.norm(z.name)] ||= []).push(z.id);
+      if (z.needs) this.needs['z:' + z.id] = z.needs;
+      z.tasks.forEach((t) => { if (t.needs) this.needs[t.id] = t.needs; });
+    });
+    if (this.infer()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
     $('#prevZone').onclick = () => this.step(-1);
     $('#nextZone').onclick = () => this.step(+1);
     this.render();
   },
-  save() { store.set('progress', { cur: this.cur, done: this.done, hint: this.hint }); },
-  // tick / untick a step; ticking it also ends the "looks done" pulse
+  save() { store.set('progress', { cur: this.cur, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }); },
+  // tick / untick a step; ticking it also ends the "potentially done" pulse
+  // Unticking is a decision too: a step you untick is never ticked or suggested by the log again.
   toggleDone(id) {
-    this.done[id] = !this.done[id];
-    if (!this.done[id]) delete this.done[id]; else delete this.hint[id];
+    if (this.done[id]) { delete this.done[id]; delete this.auto[id]; this.dismissed[id] = true; }
+    else { this.done[id] = true; delete this.hint[id]; delete this.dismissed[id]; delete this.auto[id]; }
+    this.lastInferred = this.done[id] ? this.infer() : 0; // ticking a late step can show earlier ones as probably done
     this.save();
   },
+  // The log showed you in this zone (a zone that was only passed through still counts as visited).
+  visit(zoneName) { for (const id of this.zoneIds[this.norm(zoneName)] || []) this.visited['z:' + id] = true; },
+  // Logical derivation: if a step is done or suggested, or a zone was visited, everything it "needs" must have happened
+  // before, and so on back along the chain. Those earlier steps get the pulsing suggestion (never an automatic tick);
+  // steps you ticked, unticked or dismissed are left alone. Returns how many new suggestions it made.
+  infer() {
+    const seen = new Set(), stack = []; let n = 0;
+    const push = (k) => { if (!seen.has(k)) { seen.add(k); stack.push(k); } };
+    for (const id of Object.keys(this.needs)) {
+      if (id.startsWith('z:') ? this.visited[id] : (this.done[id] || this.hint[id]) && !this.dismissed[id]) push(id);
+    }
+    while (stack.length) {
+      for (const k of this.needs[stack.pop()] || []) {
+        if (!k.startsWith('z:') && !this.done[k] && !this.hint[k] && !this.dismissed[k]) { this.hint[k] = true; n++; }
+        push(k);
+      }
+    }
+    return n;
+  },
+  // a step the game log clearly says was received ("You have received …"): ticked for you, marked "from log"
+  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; },
   // English only: spoken log lines ("Speaker: text") that show a step was probably done, e.g. a boss's after-the-kill line.
   // We only suggest it (pulsing tick); the player confirms by ticking.
   sayNorm(s) { return String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); },
   plain(s) { return String(s).replace(/\{\w+:([^}]+)\}/g, '$1'); },
-  onSay(who, text) {
-    if (!this.sayIdx.length) return;
-    const w = this.sayNorm(who), t = this.sayNorm(text), act = this.flat[this.cur]?.act;
-    const hits = this.sayIdx.filter((h) => h.act === act && h.who === w && t.startsWith(h.say) && !this.done[h.id] && !this.hint[h.id]);
-    if (!hits.length) return;
-    hits.forEach((h) => (this.hint[h.id] = true));
-    this.save(); this.render();
-    toast(`✔ Looks done: ${hits[0].name} — tick it off`, 5000);
+  // "+10% to [Resistances|Cold Resistance]" and "+10% Cold Resistance" both become "+10% cold resistance"
+  recvKey(s) { return this.sayNorm(String(s).replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, '$1').replace(/^(\+?\d+%?) to /, '$1 ')); },
+  // the game logs permanent rewards ("You have received 2 Passive Skill Points."); route.json says which step each belongs to
+  // where a log line happened: its zone and the act(s) that zone belongs to. No zone given = where you are now.
+  logCtx(zoneName) {
+    if (zoneName == null) { const z = this.flat[this.cur]; return { zone: this.norm(z?.name || ''), acts: new Set(z ? [z.act] : []) }; }
+    const n = this.norm(zoneName);
+    return { zone: n, acts: new Set(this.flat.filter((z) => this.norm(z.name) === n).map((z) => z.act)) };
   },
+  // a step can be suggested only while the player has not decided about it (ticked it, or dismissed the suggestion)
+  open(id) { return !this.done[id] && !this.hint[id] && !this.dismissed[id]; },
+  matchReward(text, zoneName) {
+    const key = this.recvKey(text), c = this.logCtx(zoneName);
+    // a step that only has the older "suggestion" state can still be ticked; one you ticked, unticked or dismissed cannot
+    return this.recvIdx.find((h) => c.acts.has(h.act) && h.key === key && (!h.zone || h.zone === c.zone) && !this.done[h.id] && !this.dismissed[h.id]);
+  },
+  matchSay(who, text, zoneName) {
+    const w = this.sayNorm(who), t = this.sayNorm(text), c = this.logCtx(zoneName);
+    // one line can belong to several steps (Lachlann's "It's open!" means both Key Pieces were handed in)
+    const hits = this.sayIdx.filter((h) => c.acts.has(h.act) && h.who === w && t.startsWith(h.say) && this.open(h.id));
+    return hits.length ? hits : this.talkIdx.filter((h) => c.acts.has(h.act) && h.who === w && h.zone === c.zone && this.open(h.id));
+  },
+  // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
+  matchEnter(zoneName) {
+    const c = this.logCtx(zoneName);
+    return this.enterIdx.filter((h) => h.zone === c.zone && c.acts.has(h.act) && !this.done[h.id] && !this.dismissed[h.id]);
+  },
+  onEnter(zoneName) {
+    const hits = this.matchEnter(zoneName);
+    this.visit(zoneName);
+    hits.forEach((h) => (h.exact ? this.autoTick(h.id) : (this.hint[h.id] = true)));
+    if (!this.infer() && !hits.length) return;
+    this.save(); this.render();
+  },
+  onReward(text) {
+    const hit = this.recvIdx.length && this.matchReward(text);
+    if (!hit) return;
+    this.autoTick(hit.id); this.infer();
+    this.save(); this.render();
+    toast(`✔ Ticked from the log: ${hit.name} (received ${String(text).replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, '$1')})`, 6000);
+  },
+  onSay(who, text) {
+    const hits = this.sayIdx.length ? this.matchSay(who, text) : [];
+    if (!hits.length) return;
+    hits.forEach((h) => (this.hint[h.id] = true)); this.infer();
+    this.save(); this.render();
+    toast(`✔ Detected as potentially done: ${hits.map((h) => h.name).join(', ')}. Tick to confirm`, 5000);
+  },
+  // Background scan at startup: the log lines since the campaign was last started (read by main.js, each with its zone).
+  // Steps you have already ticked or dismissed are left alone; everything else only gets the pulsing suggestion.
+  replay(events) {
+    let ticked = 0, hinted = 0;
+    // Nobody can arrive at The Riverbank (the very first zone) from a later act: if the log shows later-act zones and then the
+    // Riverbank, those earlier zones belonged to another character that never got a name line, so they are ignored.
+    let from = 0, maxAct = 0;
+    (events || []).forEach((e, i) => {
+      if (e.t !== 'zone') return;
+      const z = this.flat.find((x) => this.norm(x.name) === this.norm(e.d.zone));
+      if (!z) return;
+      if (z.id === 'riverbank' && maxAct > 0) { from = i; maxAct = 0; }
+      maxAct = Math.max(maxAct, z.act);
+    });
+    for (const e of (events || []).slice(from)) {
+      if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } }
+      else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || ''); if (hit) { this.autoTick(hit.id); ticked++; } }
+      else { for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { this.hint[hit.id] = true; hinted++; } }
+    }
+    hinted += this.infer();
+    if (!ticked && !hinted) return;
+    this.save(); this.render();
+    const parts = [];
+    if (ticked) parts.push(`${ticked} step${ticked > 1 ? 's' : ''} ticked from the log`);
+    if (hinted) parts.push(`${hinted} detected as potentially done (pulsing)`);
+    toast(`✔ Log scan: ${parts.join(', ')}. Untick or right-click to undo.`, 8000);
+  },
+  // "no, that wasn't it": remove the suggestion for good (the scan won't suggest it again)
+  dismissHint(id) { delete this.hint[id]; this.dismissed[id] = true; this.save(); this.render(); },
   norm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
@@ -106,7 +221,45 @@ const Campaign = {
     } else toast('▶ ' + this.flat[this.cur].name);
   },
   step(d) { this.go(this.cur + d); },
-  zoneIsDone(gi) { const z = this.flat[gi]; return gi < this.cur || (z.tasks.length && z.tasks.every((t) => this.done[t.id])); },
+  // What we actually know about a zone. Only YOUR ticks (or a suggestion you confirm) count as picked up:
+  //   done   = every pickup here (steps that give a gem, buff, item…) is ticked
+  //   missed = you have moved past it, but a permanent buff here is not ticked
+  //   passed = you have moved past it; nothing is confirmed (the game log only tells us where you went)
+  //   cur / ahead = you are here / not visited yet
+  zoneStatus(gi) {
+    const z = this.flat[gi], power = z.tasks.filter((t) => this.isPower(t)), ticked = power.filter((t) => this.done[t.id]).length;
+    const permLeft = power.filter((t) => !this.done[t.id] && this.mainPerms(t).length);
+    // recommended = pickups not marked optional in the route data; optional = the rest
+    const count = (list) => ({ d: list.filter((t) => this.done[t.id]).length, n: list.length });
+    const rec = count(power.filter((t) => !t.optional)), opt = count(power.filter((t) => t.optional));
+    // a zone with pickups is complete when they are all ticked; one without any is complete when all its steps are ticked
+    const complete = power.length ? ticked === power.length : z.tasks.length > 0 && z.tasks.every((t) => this.done[t.id]);
+    const state = gi === this.cur ? 'cur' : complete ? 'done' : gi < this.cur ? (permLeft.length ? 'missed' : 'passed') : 'ahead';
+    return { state, complete, n: power.length, ticked, permLeft, rec, opt };
+  },
+  // text inside a map circle: ✓ when everything is done, otherwise recommended done/total (and optional below it);
+  // zones with nothing to pick up show their number
+  nodeText(gi, i, x, y) {
+    const s = this.zoneStatus(gi);
+    if (s.complete) return `<text class="num" x="${x}" y="${y}">✓</text>`;
+    if (!s.n) return `<text class="num" x="${x}" y="${y}">${i + 1}</text>`;
+    const r = s.rec.n ? `${s.rec.d}/${s.rec.n}` : '', o = s.opt.n ? `${s.opt.d}/${s.opt.n}` : '';
+    if (r && o) return `<text class="cnt rec" x="${x}" y="${y - 4}">${r}</text><text class="cnt opt" x="${x}" y="${y + 7}">${o}</text>`;
+    return `<text class="cnt ${r ? 'rec' : 'opt'}" x="${x}" y="${y}">${r || o}</text>`;
+  },
+  // "2/3 recommended · 1/2 optional"
+  countsText(st) { return [st.rec.n ? `${st.rec.d}/${st.rec.n} recommended` : '', st.opt.n ? `${st.opt.d}/${st.opt.n} optional` : ''].filter(Boolean).join(' · '); },
+  statusHtml(gi) {
+    const st = this.zoneStatus(gi), cs = this.countsText(st);
+    const txt = {
+      done: st.n ? `✓ All done: ${cs}` : '✓ All steps done',
+      cur: st.complete ? (st.n ? `✓ All done: ${cs}` : '✓ All steps done') : st.n ? cs : 'Nothing to pick up here',
+      missed: `⚠ Passed, not ticked: ${st.permLeft.map((t) => this.mainPerms(t)[0].text).join(', ')} (${cs})`,
+      passed: st.n ? `Passed: ${cs}` : 'Passed: nothing to pick up here',
+      ahead: st.n ? `Not visited yet: ${st.rec.n ? st.rec.n + ' recommended' : ''}${st.rec.n && st.opt.n ? ' · ' : ''}${st.opt.n ? st.opt.n + ' optional' : ''}` : 'Not visited yet'
+    }[st.state];
+    return `<div class="zst ${st.state}" title="Passed = the game log shows you moved on. Only steps you tick count as picked up.">${esc(txt)}</div>`;
+  },
   markup(s) {
     return esc(s).replace(/\{(npc|boss|loc|item):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`);
   },
@@ -128,7 +281,7 @@ const Campaign = {
     const W = 460, cols = 4, padX = 62, padY = 34, rowH = 74;
     const colW = (W - padX * 2) / (cols - 1);
     const rows = Math.ceil(zones.length / cols);
-    const H = padY * 2 + (rows - 1) * rowH + 22;
+    const H = padY * 2 + (rows - 1) * rowH + 46;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     // serpentine layout: row 0 left→right, row 1 right→left, …
     const pos = zones.map((_, i) => {
@@ -139,21 +292,26 @@ const Campaign = {
     for (let i = 0; i < zones.length - 1; i++) {
       const a = pos[i], b = pos[i + 1];
       const d = a.y === b.y ? `M${a.x},${a.y} L${b.x},${b.y}` : `M${a.x},${a.y} C${a.x + (a.x > W / 2 ? 46 : -46)},${a.y} ${b.x + (b.x > W / 2 ? 46 : -46)},${b.y} ${b.x},${b.y}`;
-      out += `<path class="edge ${zones[i + 1].gi <= this.cur ? 'done' : ''}" d="${d}"/>`;
+      out += `<path class="edge ${zones[i + 1].gi <= this.cur ? 'passed' : ''}" d="${d}"/>`;
     }
     zones.forEach((z, i) => {
       const { x, y } = pos[i], tags = z.tags || [];
       const town = tags.includes('town');
       const pw = this.zonePower(z);
-      const cls = ['node', town ? 'town' : '', pw === 'perm' ? 'perm' : '', z.gi === this.cur ? 'cur' : '', this.zoneIsDone(z.gi) && z.gi !== this.cur ? 'done' : '', z.gi === this.sel ? 'sel' : '', z.tasks.some((t) => this.hint[t.id] && !this.done[t.id]) ? 'hint' : ''].join(' ');
-      const shape = town ? `<rect class="body" x="${x - 14}" y="${y - 14}" width="28" height="28" rx="6"/>` : `<circle class="body" cx="${x}" cy="${y}" r="15"/>`;
+      const zs = this.zoneStatus(z.gi), st = zs.state;
+      const recDone = zs.rec.n > 0 && zs.rec.d === zs.rec.n && !zs.complete; // everything recommended is ticked, optional ones remain
+      // "missed" only adds a badge; the circle itself looks like any other passed zone
+      const cls = ['node', town ? 'town' : '', pw === 'perm' ? 'perm' : '', st === 'missed' ? 'passed missed' : st, z.gi === this.sel ? 'sel' : '', z.tasks.some((t) => this.hint[t.id] && !this.done[t.id]) ? 'hint' : '', recDone ? 'recdone' : ''].join(' ');
+      // towns are drawn as a little house: walls with a pointed roof
+      const shape = town ? `<path class="body" d="M${x - 14},${y + 14} V${y - 3} L${x},${y - 17} L${x + 14},${y - 3} V${y + 14} Z"/>` : `<circle class="body" cx="${x}" cy="${y}" r="15"/>`;
       const label = z.name.replace(/\s*\((.*?)\)/, ' ·$1').replace(/\s*—.*$/, '').replace(/^The /, '');
       const short = label.length > 17 ? label.slice(0, 16) + '…' : label;
       out += `<g class="${cls}" data-gi="${z.gi}">
         ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
         ${shape}
-        <text class="num" x="${x}" y="${y}">${this.zoneIsDone(z.gi) && z.gi !== this.cur ? '✓' : i + 1}</text>
+        ${this.nodeText(z.gi, i, x, town ? y + 3 : y)}
+        ${st === 'missed' ? `<g class="miss"><circle cx="${x - 13}" cy="${y + 13}" r="6.5"/><text x="${x - 13}" y="${y + 13.5}">!</text></g>` : ''}
         ${tags.includes('waypoint') ? `<text class="wp" x="${x + 15}" y="${y - 13}">WP</text>` : ''}
         ${Guide.get(z.name)?.great ? `<text class="bolt" x="${x + 16}" y="${y + 9}">⚡</text>` : ''}
         ${pw === 'perm' ? `<text class="star" x="${x - 16}" y="${y - 12}">★</text>` : pw === 'loot' ? `<text class="loot" x="${x - 15}" y="${y - 12}">◆</text>` : ''}
@@ -161,7 +319,9 @@ const Campaign = {
         <title>${esc(z.name)}${z.level ? ' — lvl ' + esc(z.level) : ''}</title>
       </g>`;
     });
-    out += `<text class="legend" x="8" y="${H - 6}">★ permanent buff   ◆ free gem/item   ⚡ great EXP   WP waypoint   · click to preview</text>`;
+    out += `<text class="legend" x="8" y="${H - 30}"><tspan class="lstar">★</tspan> permanent buff   <tspan class="lloot">◆</tspan> free gem/item   ⚡ great EXP   <tspan class="lwp">WP</tspan> waypoint   <tspan class="ltown">⌂</tspan> town   · click to preview</text>`
+      + `<text class="legend" x="8" y="${H - 18}">In a circle: <tspan class="lrec">picked up / recommended</tspan> · <tspan class="lopt">picked up / optional</tspan> · <tspan class="lok">green</tspan> recommended done · <tspan class="lok">✓</tspan> all done</text>`
+      + `<text class="legend" x="8" y="${H - 6}"><tspan class="lbang">!</tspan> passed, permanent buff not ticked  ·  grey = passed  ·  <tspan class="lok">green ring</tspan> = potentially done</text>`;
     svg.innerHTML = out;
     $$('#map .node').forEach((g) => (g.onclick = (e) => {
       const gi = +g.dataset.gi;
@@ -179,19 +339,26 @@ const Campaign = {
   // permanent-buff rewards of a step, without the "(alt)" alternatives
   mainPerms(t) { return (t.rewards || []).filter((r) => r.kind === 'perm' && !/\(alt\)/.test(r.text)); },
   // "+10% Cold Res" style rewards are added up ("+20% Cold Res"); anything else is listed as it is
-  sumPerms(rewards) {
-    const sums = new Map(), other = [];
+  sumPerms(rewards) { return this.permChips(rewards).map((c) => c.text); },
+  // the same, with progress: rewards may carry done:true; a chip is 'done' when all of it is obtained, 'part' when some is ("+10/20% Cold Res")
+  permChips(rewards) {
+    const sums = new Map(), other = new Map();
     for (const r of rewards) {
       const m = r.text.match(/^\+(\d+)(%?) (.+?)(?: \(.*\))?$/);
-      if (m) { const k = m[2] + '|' + m[3]; sums.set(k, (sums.get(k) || 0) + +m[1]); } else if (!other.includes(r.text)) other.push(r.text);
+      if (m) { const k = m[2] + '|' + m[3], e = sums.get(k) || { v: 0, got: 0 }; e.v += +m[1]; if (r.done) e.got += +m[1]; sums.set(k, e); }
+      else { const e = other.get(r.text) || { n: 0, got: 0 }; e.n++; if (r.done) e.got++; other.set(r.text, e); }
     }
     const rank = (k) => (/Skill Points/.test(k) ? 0 : /Spirit/.test(k) ? 1 : /Life/.test(k) ? 2 : 3);
-    return [...sums].sort((a, b) => rank(a[0]) - rank(b[0])).map(([k, v]) => { const [pct, label] = k.split('|'); return `+${v}${pct} ${label}`; }).concat(other);
+    const state = (got, all) => (!got ? '' : got === all ? 'done' : 'part');
+    return [...sums].sort((a, b) => rank(a[0]) - rank(b[0])).map(([k, e]) => {
+      const [pct, label] = k.split('|'), s = state(e.got, e.v);
+      return { text: s === 'part' ? `+${e.got}/${e.v}${pct} ${label}` : `+${e.v}${pct} ${label}`, state: s };
+    }).concat([...other].map(([text, e]) => ({ text, state: state(e.got, e.n) })));
   },
   // act header: total of all permanent buffs in the act
   actSummary(ai) {
-    const chips = this.sumPerms(this.acts[ai].zones.flatMap((z) => z.tasks.flatMap((t) => this.mainPerms(t))));
-    return chips.length ? `<span class="lbl">Permanent in this act:</span>` + chips.map((c) => `<span class="perm">${esc(c)}</span>`).join('') : '';
+    const chips = this.permChips(this.acts[ai].zones.flatMap((z) => z.tasks.flatMap((t) => this.mainPerms(t).map((r) => ({ ...r, done: !!this.done[t.id] })))));
+    return chips.length ? `<span class="lbl">Permanent in this act:</span>` + chips.map((c) => `<span class="perm ${c.state}"${c.state ? ` title="${c.state === 'done' ? 'Obtained (ticked)' : 'Partly obtained'}"` : ''}>${esc(c.text)}</span>`).join('') : '';
   },
   // every step that gives a permanent buff, in route order
   permList() {
@@ -208,9 +375,10 @@ const Campaign = {
     const chips = (items) => (items.length ? this.sumPerms(items.flatMap((p) => p.main)).map((c) => `<span class="perm">${esc(c)}</span>`).join('') : '<span class="muted">—</span>');
     const row = (p) => {
       const missed = !this.done[p.t.id] && p.gi < this.cur;
-      return `<li data-id="${esc(p.t.id)}" class="${this.done[p.t.id] ? 'done' : ''} ${missed ? 'missed' : ''} ${this.hint[p.t.id] && !this.done[p.t.id] ? 'hint' : ''}" title="${missed ? 'You have passed this zone: tick it if you got it' : ''}">
+      return `<li data-id="${esc(p.t.id)}" class="${this.done[p.t.id] ? 'done' : ''} ${missed ? 'missed' : ''} ${this.hint[p.t.id] && !this.done[p.t.id] ? 'hint' : ''} ${this.auto[p.t.id] && this.done[p.t.id] ? 'auto' : ''}" title="${missed ? 'You have passed this zone: tick it if you got it' : ''}">
         <span class="rw">${p.main.map((r) => `<span class="perm">${this.markup(r.text)}</span>`).join('')}${p.alt.map((r) => `<span class="alt">or ${this.markup(r.text.replace(/\s*\(alt\)/, ''))}</span>`).join('')}</span>
         <span class="t">${this.markup(p.t.text)} <a href="#" class="zl" data-gi="${p.gi}">${esc(p.z.name)} ↗</a></span>
+        ${this.hint[p.t.id] && !this.done[p.t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
       </li>`;
     };
     $('#buffs').innerHTML = `
@@ -226,7 +394,9 @@ const Campaign = {
       const zl = e.target.closest('.zl');
       if (zl) { e.preventDefault(); this.showBuffs = false; this.sel = +zl.dataset.gi; this.view = this.flat[this.sel].act; this.render(); return; }
       this.toggleDone(el.dataset.id); this.drawBuffs(); this.drawMap();
+      if (this.lastInferred) this.render();
     }));
+    $$('#buffs li.hint').forEach((el) => (el.oncontextmenu = (e) => { e.preventDefault(); this.dismissHint(el.dataset.id); }));
   },
   // reward / area pictures (from poe2wiki.net, CC BY-NC 3.0), bundled in data/wiki
   picUrl(f) { return 'p4data://wiki/' + encodeURIComponent(f); },
@@ -235,14 +405,15 @@ const Campaign = {
     const z = this.flat[gi]; if (!z) return;
     const isCur = gi === this.cur;
     $('#actSum').innerHTML = this.actSummary(z.act);
-    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${isCur ? '<span class="here">YOU ARE HERE</span>' : ''}`;
+    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${isCur ? '<span class="here">YOU ARE HERE</span>' : ''}${this.statusHtml(gi)}`;
     const best = (t) => Math.min(...t.rewards.map((r) => this.KIND_ORDER[r.kind] ?? 9));
     const power = z.tasks.filter((t) => this.isPower(t)).sort((a, b) => best(a) - best(b));
     const route = z.tasks.filter((t) => !this.isPower(t));
     const li = (t) => `
-      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''}">
+      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
         <span class="t">${this.markup(t.text)}</span>
+        ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${t.img ? this.picHtml(t.img) : ''}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
       </li>`;
@@ -253,19 +424,22 @@ const Campaign = {
     $('#zoneGuide').innerHTML = Guide.html(z.name, Xp.manual.char || Xp.char?.level);
     const box = $('#routeBox');
     box.classList.toggle('hidden', !route.length && !(z.notes || []).length);
-    box.open = store.get('routeOpen', false);
+    box.open = store.get('routeOpen', false) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
     box.ontoggle = () => store.set('routeOpen', box.open);
     $$('#zonePic .pic, #tasks .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
     $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.onclick = (e) => {
       if (e.target.closest('a, .pic')) return;
       const id = el.dataset.id; this.toggleDone(id);
-      el.classList.toggle('done', !!this.done[id]); el.classList.remove('hint'); this.drawMap();
+      el.classList.toggle('done', !!this.done[id]); el.classList.remove('hint'); el.querySelector('.seen')?.remove(); this.drawMap(); $('#actSum').innerHTML = this.actSummary(z.act);
+      if (this.lastInferred) this.render(); // other steps now look done too
+      const zs = $('#nowTitle .zst'); if (zs) zs.outerHTML = this.statusHtml(gi);
     }));
+    $$('#tasks li.hint, #route li.hint').forEach((el) => (el.oncontextmenu = (e) => { e.preventDefault(); this.dismissHint(el.dataset.id); }));
     const nx = this.flat[gi + 1];
     $('#upNext').innerHTML = nx ? `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}${!isCur ? ' · <a href="#" id="setCur">set this as current</a>' : ''}` : 'Campaign complete — off to the Atlas! 🗺';
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
   },
-  reset() { this.cur = 0; this.done = {}; this.hint = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  reset() { this.cur = 0; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
 
 // lightbox for reward pictures
@@ -1030,7 +1204,9 @@ $('#btnQuit').onclick = () => window.api.quit();
   await Timer.init();
   Hub.init();
   window.api.onZone((d) => { Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
+  window.api.onZone((d) => Campaign.onEnter(d.zone));
   window.api.onSay((d) => Campaign.onSay(d.who, d.text));
+  window.api.onReward((d) => Campaign.onReward(d.text));
   window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
@@ -1040,6 +1216,8 @@ $('#btnQuit').onclick = () => window.api.quit();
     if (cu.area) Xp.onArea(cu.area);
     if (cu.zone) { Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); }
   }
+  // in the background: look through the log of the current campaign run for steps that look done
+  window.api.logScan().then((ev) => Campaign.replay(ev)).catch(() => {});
   window.api.onLevel((d) => { Xp.onLevel(d); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));

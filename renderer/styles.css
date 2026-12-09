@@ -48,15 +48,20 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 .mapwrap { background: radial-gradient(ellipse at center, #2a2216 0%, #15120d 80%); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
 #map { width: 100%; display: block; }
 #map .edge { stroke: #6b5530; stroke-width: 2.2; fill: none; stroke-dasharray: 5 4; }
-#map .edge.done { stroke: #3f5d3e; stroke-dasharray: none; }
+#map .edge.passed { stroke: #8a7447; stroke-dasharray: none; }
 #map .node { cursor: pointer; }
-#map .node circle.body, #map .node rect.body { fill: #2b2318; stroke: #7d6537; stroke-width: 2; }
-#map .node.town rect.body { fill: #1c2a38; stroke: var(--blue); }
-#map .node.perm circle.body, #map .node.perm rect.body { stroke: var(--gold); stroke-width: 2.5; }
+#map .node circle.body, #map .node path.body { fill: #2b2318; stroke: #7d6537; stroke-width: 2; stroke-linejoin: round; }
+/* towns are told apart by their house shape only; they use the same colours as every other zone */
 #map .star { fill: var(--gold2); font: 700 13px sans-serif; text-anchor: middle; pointer-events: none; filter: drop-shadow(0 0 3px rgba(243,207,122,.7)); }
 #map .loot { fill: var(--item); font: 700 10px sans-serif; text-anchor: middle; pointer-events: none; }
-#map .node.done circle.body, #map .node.done rect.body { fill: #1d261b; stroke: #4e7a4c; }
-#map .node.cur circle.body, #map .node.cur rect.body { fill: #4a3412; stroke: var(--gold2); stroke-width: 3; }
+#map .node.done circle.body, #map .node.done path.body { fill: #1d261b; stroke: #4e7a4c; }
+/* passed = moved on, nothing confirmed (dim, dashed); missed = passed with a permanent buff not ticked (amber "!") */
+#map .node.passed circle.body, #map .node.passed path.body { fill: #1f1c17; stroke: #5b5242; stroke-width: 2; }
+#map .node.passed .num, #map .node.passed .label { opacity: .55; }
+/* everything recommended is ticked (optional ones may remain): green circle and green count, like a finished zone */
+#map .node.recdone circle.body, #map .node.recdone path.body { fill: #1d261b; stroke: #4e7a4c; stroke-width: 2; }
+#map .node.recdone .cnt.rec { fill: var(--green); opacity: 1; }
+#map .node.cur circle.body, #map .node.cur path.body { fill: #4a3412; stroke: var(--gold2); stroke-width: 3; }
 #map .node.sel .ring { stroke: var(--text); }
 #map .ring { fill: none; stroke: transparent; stroke-width: 1.5; stroke-dasharray: 3 3; }
 #map .num { fill: var(--text); font: 700 11px "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
@@ -65,18 +70,39 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #map .wp { fill: var(--blue); font: 700 8px sans-serif; text-anchor: middle; pointer-events: none; }
 #map .pulse { fill: none; stroke: var(--gold2); stroke-width: 2; opacity: .8; animation: pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
-/* "looks done" suggestion (a boss line was heard in the log): the tick pulses green until you tick the step */
+/* "potentially done" suggestion (a boss line was heard in the log): the tick pulses green until you tick the step */
 @keyframes hintPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(108,191,106,0); } 50% { box-shadow: 0 0 0 5px rgba(108,191,106,.6); } }
 @keyframes hintRing { 50% { opacity: .35; } }
 #tasks li.hint::before, .blist li.hint::before { animation: hintPulse 1.3s ease-in-out infinite; border-color: var(--green); }
 #tasks li.hint::before { background: #29402a; color: var(--green); }
-#map .node.hint .ring { stroke: var(--green); stroke-width: 2; animation: hintRing 1.3s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { #tasks li.hint::before, .blist li.hint::before, #map .node.hint .ring { animation: none; } }
+#map .node.hint .ring { stroke: var(--green); stroke-width: 2.5; stroke-dasharray: none; animation: hintRing 1.3s ease-in-out infinite; filter: drop-shadow(0 0 3px rgba(108,191,106,.85)); }
+/* the step itself: whole row highlighted green, with a note saying why (also inside the folded "Route steps" list) */
+@keyframes hintRow { 0%, 100% { background: rgba(108,191,106,.07); } 50% { background: rgba(108,191,106,.22); } }
+#tasks li.hint:not(.done), #route li.hint:not(.done), .blist li.hint:not(.done) { animation: hintRow 1.3s ease-in-out infinite; box-shadow: inset 3px 0 0 var(--green); border-radius: 4px; opacity: 1; }
+#route li.hint:not(.done)::before { background: #29402a; color: var(--green); animation: hintPulse 1.3s ease-in-out infinite; }
+.seen { grid-column: 2; font-size: 11px; color: var(--green); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { #tasks li.hint::before, .blist li.hint::before, #route li.hint::before, #map .node.hint .ring, #tasks li.hint, #route li.hint, .blist li.hint { animation: none; } }
 #map .legend { fill: var(--muted); font: 9.5px sans-serif; }
+#map .legend .lrec { fill: var(--gold2); } #map .legend .lopt { fill: var(--item); }
+/* legend markers in the same colours as on the map */
+#map .legend .lstar { fill: var(--gold2); font-weight: 700; } #map .legend .lloot { fill: var(--item); font-weight: 700; }
+#map .legend .lwp { fill: var(--blue); font-weight: 700; } #map .legend .ltown { fill: var(--muted); font-weight: 700; } #map .legend .lok { fill: var(--green); font-weight: 700; } #map .legend .lbang { fill: var(--gold2); font-weight: 700; }
+/* progress inside a circle: recommended (gold) over optional (purple) */
+#map .cnt { font: 700 9.5px "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#map .cnt.rec { fill: var(--gold2); } #map .cnt.opt { fill: var(--item); font-size: 8.5px; }
+/* passed, but a permanent buff there is not ticked: a small amber badge, not a different outline */
+#map .miss { pointer-events: none; } #map .miss circle { fill: var(--gold2); }
+#map .miss text { fill: #1a1208; font: 700 10px "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; }
+#map .node.passed .cnt { opacity: .6; }
+#map .node.done .num { fill: var(--green); font-size: 16px; }
+/* ticked automatically from the game log */
+#tasks li.auto .t::before, .blist li.auto .t::before { content: "from log · "; color: var(--green); font-size: 11px; }
 
 .nowbar { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
 .nowbar button { padding: 2px 10px; font-size: 16px; line-height: 1; }
 #nowTitle { flex: 1; font-weight: 600; font-size: 14px; color: var(--gold2); }
+#nowTitle .zst { font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+#nowTitle .zst.done { color: var(--green); } #nowTitle .zst.missed { color: var(--gold2); }
 #nowTitle .lv { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
 #nowTitle .here { font-size: 10px; background: var(--gold); color: #1a1208; border-radius: 3px; padding: 0 4px; margin-left: 6px; vertical-align: 2px; }
 #zoneNotes .note { font-size: 12px; border-left: 3px solid var(--gold); padding: 3px 8px; margin: 4px 0; background: rgba(0,0,0,.2); border-radius: 0 4px 4px 0; }
@@ -86,7 +112,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #tasks li::before { content: counter(t); width: 20px; height: 20px; border-radius: 50%; background: #3a2c16; color: var(--gold2); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
 #tasks li.req::before { background: #5a2a1e; color: #ffd0c4; }
 #tasks li.opt { opacity: .78; } #tasks li.opt .t::after { content: " (optional)"; color: var(--muted); font-size: 11px; }
-#tasks li.done { opacity: .4; } #tasks li.done .t { text-decoration: line-through; } #tasks li.done::before { content: "✓"; background: #29402a; color: var(--green); }
+#tasks li.done { opacity: 1; } #tasks li.done .t { color: var(--muted); text-decoration: line-through var(--green) 2px; } #tasks li.done .rw, #tasks li.done .pic, #tasks li.done .tn { opacity: .4; } #tasks li.done::before { content: "✓"; background: #29402a; color: var(--green); }
 #tasks .rw { grid-column: 2; display: flex; gap: 4px; flex-wrap: wrap; }
 #tasks .rw span { font-size: 10.5px; padding: 0 6px; border-radius: 3px; background: #2f2a3d; color: var(--item); }
 #tasks .rw span.gem { background: #1f3326; color: #9fe29c; } #tasks .rw span.perm { background: #3d2a1f; color: #ffc08a; }
@@ -106,7 +132,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 .blist li { display: grid; grid-template-columns: 22px 1fr; gap: 2px 6px; padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,.04); cursor: pointer; }
 .blist li::before { content: ""; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid #6b5530; border-radius: 4px; grid-row: span 2; }
 .blist li.missed::before { border-color: var(--gold2); box-shadow: 0 0 4px rgba(243,207,122,.6); } .blist li.missed .t { color: var(--gold2); }
-.blist li.done { opacity: .45; } .blist li.done .t { text-decoration: line-through; }
+.blist li.done { opacity: 1; } .blist li.done .t { color: var(--muted); text-decoration: line-through var(--green) 2px; } .blist li.done .rw { opacity: .4; }
 .blist li.done::before { content: "✓"; background: #29402a; border-color: #4e7a4c; color: var(--green); display: grid; place-items: center; font-size: 12px; }
 .blist .rw { grid-column: 2; display: flex; gap: 4px; flex-wrap: wrap; } .blist .t { grid-column: 2; font-size: 12.5px; }
 .blist .zl { color: var(--muted); font-size: 11px; margin-left: 4px; text-decoration: none; }
@@ -200,6 +226,8 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #actSum { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 6px; font-size: 11px; }
 #actSum .lbl { color: var(--muted); margin-right: 2px; }
 #actSum .perm, #tasks .rw span.perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; }
+/* obtained: struck through in green and faded; partly obtained ("+10/20% Cold Res") stays as it is */
+#actSum .perm.done { text-decoration: line-through var(--green) 2px; color: #a58a72; background: #2a2119; }
 .phead { margin: 6px 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); }
 #tasks li { grid-template-columns: 22px 1fr; }
 #tasks li .rw { grid-column: 2; order: -1; } #tasks li .t { grid-column: 2; font-size: 12px; color: var(--muted); }
@@ -212,7 +240,7 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #route { list-style: none; padding: 0; margin: 4px 0; counter-reset: t; }
 #route li { counter-increment: t; display: grid; grid-template-columns: 22px 1fr; gap: 2px 6px; padding: 4px; font-size: 12px; cursor: pointer; opacity: .85; }
 #route li::before { content: counter(t); width: 18px; height: 18px; border-radius: 50%; background: #2a241b; color: var(--muted); font-size: 10px; display: grid; place-items: center; }
-#route li.done { opacity: .35; } #route li.done .t { text-decoration: line-through; }
+#route li.done { opacity: 1; } #route li.done .t { color: var(--muted); text-decoration: line-through var(--green) 2px; } #route li.done .tn { opacity: .4; }
 #route .tn { grid-column: 2; font-size: 11px; color: var(--muted); }
 #tasks .tn, #route .tn { white-space: pre-line; }
 

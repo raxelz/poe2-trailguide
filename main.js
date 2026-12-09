@@ -317,6 +317,10 @@ const LEVEL_RE = /: (.+?) \(([^)]+)\) is now level (\d+)/;
 const GEN_RE = /Generating level (\d+) area "([^"]+)"/;
 // spoken lines: "Count Geonor: Easy prey!" (NPCs, bosses, monsters). Chat channels start with # $ % & @ and are skipped.
 const SAY_RE = /\[INFO Client \d+\] ([^\s#$%&@:[][^:\r\n]{0,60}): (.+?)\s*$/;
+// rewards: ": Faladune has received +10% to [Resistances|Cold Resistance]." / ": You have received 2 Passive Skill Points."
+const REWARD_RE = /\[INFO Client \d+\] : (?:(.+?) has|You have) received (.+?)\.\s*$/;
+// lines that name a character: level-ups, deaths, personal rewards
+const NAME_RE = /\[INFO Client \d+\] : (.+?) (?:\([^)\r\n]+\) is now level \d+|has been slain|has received )[^\r\n]*/;
 // engine / system lines that look the same ("Enumerated adapter: …", "Tile hash: …")
 const SAY_NOISE_RE = /^(Enumerated|Tile hash|Doodad hash|Successfully|Connecting|Tried|Unable|Got|Wiping|Found|Attempting|Online)\b/;
 let tail = null, catchup = null, logStatus = null;
@@ -356,9 +360,56 @@ function parseLines(text, send) {
     if (m && m[1].trim() !== '(null)') { send('zone', { zone: m[1].trim(), time: line.slice(0, 19) }); continue; }
     m = line.match(LEVEL_RE);
     if (m) { send('level', { name: m[1], cls: m[2], level: +m[3] }); continue; }
+    m = line.match(REWARD_RE);
+    if (m) { if (!/^\d+ Weapon Set /.test(m[2])) send('reward', { who: m[1] || null, text: m[2], time: line.slice(0, 19) }); continue; }
     m = line.match(SAY_RE);
     if (m && !SAY_NOISE_RE.test(m[1])) send('say', { who: m[1], text: m[2], time: line.slice(0, 19) });
   }
+}
+// Background scan for the "potentially done" hints: spoken lines and rewards from the current character's run
+// (since the log last named a different character), each tagged with the zone it happened in. Reads in 4 MB steps and yields
+// between them, so the window never stalls; a 60 MB log takes well under a second of work.
+async function scanRun(p) {
+  if (!p) return [];
+  const st = fs.statSync(p), CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024, yieldUi = () => new Promise((r) => setImmediate(r));
+  const events = [], fd = fs.openSync(p, 'r');
+  try {
+    // 1. whose log is this? The current character is the last one named in the log; the window starts right
+    // after the last line that names somebody else. No other name = same character, however many sessions.
+    let start = Math.max(0, st.size - MAX), cur = null;
+    search: for (let end = st.size; end > 0 && st.size - end < MAX;) {
+      const from = Math.max(0, end - CH), buf = Buffer.alloc(end - from);
+      fs.readSync(fd, buf, 0, buf.length, from);
+      const text = buf.toString('latin1'), found = [], re = new RegExp(NAME_RE.source, 'g'); // latin1 keeps string index = byte offset
+      let m; while ((m = re.exec(text))) found.push({ name: m[1], at: m.index + m[0].length });
+      for (let k = found.length - 1; k >= 0; k--) {
+        if (cur === null) cur = found[k].name;
+        else if (found[k].name !== cur) {
+          const nl = text.indexOf('\n', found[k].at);
+          start = from + (nl < 0 ? text.length : nl + 1);
+          break search;
+        }
+      }
+      if (from === 0) break;
+      end = from + 512; // overlap, so a line cut by the step edge is still seen whole
+      await yieldUi();
+    }
+    // 2. read forward from there, line by line, remembering the zone
+    let zone = '', carry = Buffer.alloc(0);
+    for (let pos = start; pos < st.size && events.length < 50000;) {
+      const buf = Buffer.alloc(Math.min(CH, st.size - pos));
+      fs.readSync(fd, buf, 0, buf.length, pos); pos += buf.length;
+      const all = Buffer.concat([carry, buf]), nl = pos >= st.size ? all.length - 1 : all.lastIndexOf(10);
+      if (nl < 0) { carry = all; continue; }
+      carry = all.subarray(nl + 1);
+      parseLines(all.subarray(0, nl + 1).toString('utf8'), (t, d) => {
+        if (t === 'zone') { zone = d.zone; events.push({ t, d, zone }); }
+        else if (t === 'say' || t === 'reward') events.push({ t, d, zone });
+      });
+      await yieldUi();
+    }
+  } finally { fs.closeSync(fd); }
+  return events;
 }
 function stopTail() { if (tail) { fs.unwatchFile(tail.path); tail = null; } }
 function startTail(p) {
@@ -502,6 +553,7 @@ ipcMain.handle('log:areas', (_e, sinceStamp) => {
   if (!sinceStamp && !out.some((e) => e.id === 'G1_1')) return []; // no campaign start found
   return out.reverse();
 });
+ipcMain.handle('log:scan', () => scanRun(tail?.path || settings.logPath).catch((e) => { console.error(e); return []; }));
 ipcMain.handle('log:catchup', () => ({ ...(catchup || {}), status: logStatus }));
 ipcMain.handle('log:start', (_e, p) => { settings.logPath = p; saveSettings(); return (logStatus = startTail(p)); });
 ipcMain.handle('ninja:get', (_e, rel) => ninjaGet(rel));

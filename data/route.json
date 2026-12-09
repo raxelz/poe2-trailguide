@@ -19,6 +19,7 @@
      },
      {
       "id": "act1-riverbank-kill-bloated-miller",
+      "log": [{ "who": "Mortimer", "say": "Well done!" }],
       "text": "Kill {boss:The Bloated Miller}",
       "required": true,
       "boss": true
@@ -32,6 +33,7 @@
    },
    {
     "id": "clearfell-encampment",
+    "needs": ["act1-riverbank-kill-bloated-miller"],
     "name": "Clearfell Encampment",
     "level": "2",
     "tags": [
@@ -62,11 +64,13 @@
    },
    {
     "id": "clearfell",
+    "needs": ["z:clearfell-encampment"],
     "name": "Clearfell",
     "level": "2-3",
     "tasks": [
      {
       "id": "act1-clearfell-kill-beira",
+      "log": [{ "recv": "+10% Cold Resistance" }],
       "text": "Kill {boss:Beira of the Rotten Pack} (north)",
       "required": true,
       "boss": true,
@@ -118,6 +122,7 @@
    },
    {
     "id": "the-grelwood",
+    "needs": ["z:clearfell"],
     "name": "The Grelwood",
     "level": "3-5",
     "tags": [
@@ -180,6 +185,7 @@
    },
    {
     "id": "the-red-vale",
+    "needs": ["z:the-grelwood"],
     "name": "The Red Vale",
     "level": "5-6",
     "tags": [
@@ -193,6 +199,7 @@
      },
      {
       "id": "act1-the-red-vale-kill-rust-king",
+      "needs": ["act1-the-red-vale-find-obelisks", "z:the-red-vale"],
       "text": "{boss:The Rust King} spawns on last obelisk",
       "required": true,
       "boss": true,
@@ -212,6 +219,7 @@
    },
    {
     "id": "grim-tangle",
+    "needs": ["z:the-grelwood"],
     "name": "Grim Tangle",
     "level": "6",
     "tags": [
@@ -244,6 +252,7 @@
    },
    {
     "id": "cemetery-of-the-eternals",
+    "needs": ["z:grim-tangle"],
     "name": "Cemetery of the Eternals",
     "level": "6-9",
     "notes": [
@@ -270,6 +279,7 @@
      },
      {
       "id": "act1-cemetery-kill-draven",
+      "log": [{ "who": "Lachlann the Lost", "say": "At last! It's open!" }],
       "text": "{loc:Mausoleum of the Praetor} → {boss:Draven} → Key Piece, TP back",
       "required": true,
       "boss": true,
@@ -308,6 +318,7 @@
      },
      {
       "id": "act1-cemetery-kill-asinia",
+      "log": [{ "who": "Lachlann the Lost", "say": "At last! It's open!" }],
       "text": "{loc:Tomb of the Consort} → {boss:Asinia} → Key Piece, TP back",
       "required": true,
       "boss": true,
@@ -325,6 +336,8 @@
      },
      {
       "id": "act1-cemetery-kill-lachlann",
+      "needs": ["act1-cemetery-kill-draven", "act1-cemetery-kill-asinia", "z:cemetery-of-the-eternals"],
+      "log": [{ "who": "Lachlann of Endless Lament", "say": "Together... at last..." }],
       "text": "Open {item:Memorial Gate} → kill {boss:Lachlann}, loot Ring",
       "required": true,
       "boss": true,
@@ -363,6 +376,7 @@
    },
    {
     "id": "hunting-grounds",
+    "needs": ["act1-cemetery-kill-lachlann"],
     "name": "Hunting Grounds",
     "level": "10",
     "tags": [
@@ -381,6 +395,7 @@
      },
      {
       "id": "act1-hunting-grounds-kill-crowbell",
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Hunting Grounds" }],
       "text": "Kill {boss:The Crowbell}",
       "required": true,
       "boss": true,
@@ -446,6 +461,7 @@
    },
    {
     "id": "freythorn",
+    "needs": ["z:hunting-grounds"],
     "name": "Freythorn",
     "level": "11-12",
     "tags": [
@@ -465,6 +481,7 @@
      },
      {
       "id": "act1-freythorn-kill-king-in-mists",
+      "needs": ["act1-freythorn-activate-altars", "z:freythorn"],
       "text": "Big Ritual Altar → kill {boss:The King in the Mists}",
       "required": true,
       "boss": true,
@@ -489,6 +506,7 @@
    },
    {
     "id": "ogham-farmlands",
+    "needs": ["z:hunting-grounds"],
     "name": "Ogham Farmlands",
     "level": "12",
     "tags": [
@@ -497,7 +515,7 @@
     "tasks": [
      {
       "id": "act1-ogham-farmlands-unas-lute",
-      "log": [{ "who": "Una", "say": "It's beautiful. I accept." }],
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Clearfell Encampment" }],
       "text": "{item:Una's Lute Box} in house near checkpoint → {item:Una's Lute}",
       "required": true,
       "rewards": [
@@ -533,6 +551,7 @@
    },
    {
     "id": "ogham-village",
+    "needs": ["z:ogham-farmlands"],
     "name": "Ogham Village",
     "level": "12-13",
     "tasks": [
@@ -592,6 +611,7 @@
    },
    {
     "id": "manor-ramparts",
+    "needs": ["act1-ogham-village-kill-executioner", "z:ogham-village"],
     "name": "Manor Ramparts",
     "level": "13",
     "tasks": [
@@ -621,6 +641,7 @@
    },
    {
     "id": "ogham-manor",
+    "needs": ["z:manor-ramparts"],
     "name": "Ogham Manor",
     "level": "13-14",
     "tags": [
@@ -652,6 +673,7 @@
      },
      {
       "id": "act1-ogham-manor-kill-geonor",
+      "needs": ["z:ogham-manor"],
       "log": [{ "who": "Geonor, the Putrid Wolf", "say": "The madness... It consumed my being." }],
       "text": "Downstairs → kill {boss:Geonor} (Act Boss)",
       "required": true,
@@ -669,6 +691,7 @@
      },
      {
       "id": "act1-ogham-manor-follow-beast",
+      "needs": ["act1-ogham-manor-kill-geonor"],
       "text": "Talk to {npc:The Hooded One} → \"Follow the Beast's Trail\"",
       "required": true,
       "notesAfter": [
@@ -690,6 +713,7 @@
   "zones": [
    {
     "id": "vastiri-outskirts",
+    "needs": ["act1-ogham-manor-kill-geonor"],
     "name": "Vastiri Outskirts",
     "level": "14-15",
     "tasks": [
@@ -979,6 +1003,7 @@
      },
      {
       "id": "act2-keth-kill-kabala",
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Keth" }],
       "text": "Kill {boss:Kabala, Constrictor Queen}",
       "required": true,
       "boss": true,
@@ -1120,6 +1145,7 @@
      },
      {
       "id": "act2-valley-place-relics",
+      "needs": ["act2-bone-pits-sun-clan-relic", "act2-keth-kabala-relic"],
       "text": "Find {item:Medallion} near WP, place both relics",
       "required": true,
       "rewards": [
@@ -1147,6 +1173,7 @@
    },
    {
     "id": "the-titan-grotto",
+    "needs": ["act2-valley-place-relics"],
     "name": "The Titan Grotto",
     "level": "25-26",
     "tasks": [
@@ -1267,6 +1294,7 @@
     "tasks": [
      {
       "id": "act2-spires-sisters-shrine",
+      "log": [{ "recv": "+10% Lightning Resistance" }],
       "text": "Interact with {item:Sisters of Garukhan} shrine",
       "required": true,
       "rewards": [
@@ -1359,6 +1387,7 @@
     "tasks": [
      {
       "id": "act2-dreadnought-kill-jamanra",
+      "needs": ["z:the-dreadnought"],
       "text": "Kill {boss:Jamanra, the Risen King} (Act Boss)",
       "required": true,
       "boss": true
@@ -1393,6 +1422,7 @@
   "zones": [
    {
     "id": "sandswept-marsh",
+    "needs": ["act2-dreadnought-kill-jamanra"],
     "name": "Sandswept Marsh",
     "level": "30",
     "notes": [],
@@ -1499,6 +1529,7 @@
     "tasks": [
      {
       "id": "act3-jungle-ruins-kill-silverfist",
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Jungle Ruins" }],
       "text": "Kill {boss:Mighty Silverfist}",
       "required": true,
       "boss": true,
@@ -1739,6 +1770,7 @@
     "tasks": [
      {
       "id": "act3-trial-chaos-use-ultimatum",
+      "needs": ["act3-chimeral-kill-xyclucian"],
       "text": "Use {item:Inscribed Ultimatum} at trial entrance",
       "required": true
      },
@@ -1748,6 +1780,7 @@
      },
      {
       "id": "act3-trial-chaos-complete",
+      "needs": ["act3-trial-chaos-use-ultimatum"],
       "text": "Complete trial → 2nd Ascendancy",
       "required": true,
       "rewards": [
@@ -1767,6 +1800,7 @@
    },
    {
     "id": "jiquanis-machinarium",
+    "needs": ["act3-chimeral-kill-xyclucian"],
     "name": "Jiquani's Machinarium",
     "level": "33",
     "notes": [
@@ -1790,6 +1824,7 @@
      },
      {
       "id": "act3-machinarium-kill-blackjaw",
+      "log": [{ "recv": "+10% Fire Resistance" }],
       "text": "Open door → kill {boss:Blackjaw} → use {item:Flame Core}",
       "required": true,
       "boss": true,
@@ -1853,6 +1888,7 @@
     "tasks": [
      {
       "id": "act3-infested-barrens-2-use-core",
+      "needs": ["act3-sanctum-kill-zicoatly"],
       "text": "Use core on {item:Stone Altar} next to WP",
       "required": true
      },
@@ -1864,6 +1900,7 @@
    },
    {
     "id": "matlan-waterways",
+    "needs": ["act3-infested-barrens-2-use-core"],
     "name": "The Matlan Waterways",
     "level": "35",
     "notes": [],
@@ -2064,6 +2101,7 @@
    },
    {
     "id": "temple-of-kopec",
+    "needs": ["act3-apex-kill-queen-of-filth"],
     "name": "Temple of Kopec",
     "level": "37",
     "notes": [
@@ -2171,6 +2209,7 @@
      },
      {
       "id": "act3-aggorat-place-heart",
+      "needs": ["act3-aggorat-sacrificial-altar"],
       "text": "Place {item:Sacrificial Heart} → stab with Dagger",
       "required": true,
       "rewards": [
@@ -2193,6 +2232,7 @@
    },
    {
     "id": "black-chambers",
+    "needs": ["act3-aggorat-place-heart"],
     "name": "The Black Chambers",
     "level": "40-42",
     "tags": [
@@ -2201,6 +2241,7 @@
     "tasks": [
      {
       "id": "act3-black-chambers-kill-doryani",
+      "needs": ["z:black-chambers"],
       "text": "Kill {boss:Doryani, the Blood Alchemist} (Act Boss)",
       "required": true,
       "boss": true,
@@ -2245,6 +2286,7 @@
   "zones": [
    {
     "id": "kingsmarch",
+    "needs": ["act3-black-chambers-kill-doryani"],
     "name": "Kingsmarch",
     "level": "42",
     "tags": [
@@ -2484,6 +2526,7 @@
      },
      {
       "id": "act4-prison-kill-forael",
+      "needs": ["act4-prison-kill-mobs-key"],
       "text": "Open Chapel, kill {boss:Forael}, use {item:Goddess of Justice}",
       "required": true,
       "boss": true,
@@ -2640,6 +2683,7 @@
      },
      {
       "id": "act4-volcanic-warrens-free-matiki",
+      "needs": ["act4-volcanic-warrens-kill-krutog"],
       "text": "Click cage, free {npc:Matiki}"
      },
      {
@@ -2835,6 +2879,7 @@
      },
      {
       "id": "act4-journeys-end-dannig-spikes",
+      "needs": ["act4-journeys-end-kill-harlin"],
       "text": "Town → {npc:Dannig} → {item:Verisium Spikes}"
      },
      {
@@ -2843,6 +2888,8 @@
      },
      {
       "id": "act4-journeys-end-kill-omniphobia",
+      "needs": ["act4-journeys-end-dannig-spikes"],
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Journey's End" }],
       "text": "Totem → kill {boss:Omniphobia}",
       "required": true,
       "boss": true,
@@ -2985,6 +3032,7 @@
    },
    {
     "id": "act4-finale",
+    "needs": ["act4-ngakanu-kill-tavaki"],
     "name": "Act IV Finale",
     "level": "52",
     "tags": [
@@ -2993,12 +3041,14 @@
     "tasks": [
      {
       "id": "act4-finale-kill-zarokh",
+      "needs": ["z:act4-finale"],
       "text": "Kill {boss:Zarokh} (Final Act 4 Boss)",
       "required": true,
       "boss": true
      },
      {
       "id": "act4-finale-talk-hooded-one",
+      "needs": ["act4-finale-kill-zarokh"],
       "text": "Return, talk to {npc:Hooded One} → Interludes unlock",
       "notesAfter": [
        {
@@ -3020,6 +3070,7 @@
   "zones": [
    {
     "id": "holten",
+    "needs": ["act4-finale-talk-hooded-one"],
     "name": "Holten",
     "level": "52-53",
     "tags": [
@@ -3063,6 +3114,7 @@
      },
      {
       "id": "interludes-wolvenhold-kill-oswin",
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Wolvenhold" }],
       "text": "Defeat {boss:Oswin, the Dread Warden}",
       "required": true,
       "boss": true,
@@ -3083,6 +3135,7 @@
    },
    {
     "id": "khari-crossing",
+    "needs": ["interludes-wolvenhold-kill-oswin"],
     "name": "Khari Crossing",
     "level": "54-55",
     "tags": [
@@ -3103,6 +3156,7 @@
     "tasks": [
      {
       "id": "interludes-khari-kill-akthi-anundr",
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Khari Bazaar" }],
       "text": "Slay {boss:Akthi & Anundr} (Worm + Scorpion)",
       "required": true,
       "boss": true,
@@ -3265,6 +3319,7 @@
      },
      {
       "id": "interludes-howling-caves-kill-yeti",
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Howling Caves" }],
       "text": "Defeat {boss:The Abominable Yeti}",
       "required": true,
       "boss": true,
@@ -3335,6 +3390,7 @@
     "tasks": [
      {
       "id": "interludes-completion-talk-hooded-one",
+      "needs": ["interludes-wolvenhold-kill-oswin", "interludes-khari-kill-akthi-anundr", "interludes-kriar-village-kill-lythara", "interludes-howling-caves-kill-yeti"],
       "text": "Talk to {npc:The Hooded One}",
       "required": true,
       "rewards": [
