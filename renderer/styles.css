@@ -60,7 +60,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #mapLegend b { flex: 0 0 22px; text-align: center; font-weight: 700; }
 #mapLegend .ltip { margin: 4px 2px 0; font-size: 10.5px; }
 #mapLegend .lstar, #mapLegend .lrec, #mapLegend .lbang { color: var(--gold2); } #mapLegend .lopt, #mapLegend .lloot { color: var(--item); }
-#mapLegend .lwp { color: var(--blue); } #mapLegend .lok { color: var(--green); } #mapLegend .lgrey { color: #5b5242; }
+#mapLegend .lwp { color: var(--blue); } #mapLegend .lok { color: var(--green); }
 #map .edge { stroke: #6b5530; stroke-width: 2.2; fill: none; stroke-dasharray: 5 4; }
 #map .edge.passed { stroke: #8a7447; stroke-dasharray: none; }
 #map .node { cursor: pointer; }
@@ -69,9 +69,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #map .star { fill: var(--gold2); font: 700 13px sans-serif; text-anchor: middle; pointer-events: none; filter: drop-shadow(0 0 3px rgba(243,207,122,.7)); }
 #map .loot { fill: var(--item); font: 700 10px sans-serif; text-anchor: middle; pointer-events: none; }
 #map .node.done circle.body, #map .node.done path.body { fill: #1d261b; stroke: #4e7a4c; }
-/* passed = moved on, nothing confirmed (dim, dashed); missed = passed with a permanent buff not ticked (amber "!") */
-#map .node.passed circle.body, #map .node.passed path.body { fill: #1f1c17; stroke: #5b5242; stroke-width: 2; }
-#map .node.passed .num, #map .node.passed .label { opacity: .55; }
+/* zones you passed look like any other; one with a permanent buff not ticked gets an amber "!" */
 /* everything recommended is ticked (optional ones may remain): green circle and green count, like a finished zone */
 #map .node.recdone circle.body, #map .node.recdone path.body { fill: #1d261b; stroke: #4e7a4c; stroke-width: 2; }
 #map .node.recdone .cnt.rec { fill: var(--green); opacity: 1; }
@@ -81,7 +79,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #map .node.sel .ring { stroke: var(--text); }
 #map .ring { fill: none; stroke: transparent; stroke-width: 1.5; stroke-dasharray: 3 3; }
 #map .num { fill: var(--text); font: 700 11px "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-#map .label { fill: var(--muted); font: 10px "Segoe UI", sans-serif; text-anchor: middle; pointer-events: none; }
+#map .label { fill: var(--text); font: 10px "Segoe UI", sans-serif; text-anchor: middle; pointer-events: none; }
 #map .node.cur .label { fill: var(--gold2); font-weight: 600; }
 #map .wp { fill: var(--blue); font: 700 8px sans-serif; text-anchor: middle; pointer-events: none; }
 #map .pulse { fill: none; stroke: var(--gold2); stroke-width: 2; opacity: .8; animation: pulse 1.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -104,7 +102,6 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 /* passed, but a permanent buff there is not ticked: a small amber badge, not a different outline */
 #map .miss { pointer-events: none; } #map .miss circle { fill: var(--gold2); }
 #map .miss text { fill: #1a1208; font: 700 10px "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; }
-#map .node.passed .cnt { opacity: .6; }
 #map .node.done .num { fill: var(--green); font-size: 16px; }
 /* ticked automatically from the game log */
 #tasks li.auto .t::before, .blist li.auto .t::before { content: "from log · "; color: var(--green); font-size: 11px; }

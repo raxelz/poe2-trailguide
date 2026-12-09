@@ -446,15 +446,24 @@ const Campaign = {
     this.mapKey = key;
     box.scrollTop = i < 0 ? 0 : pos[i].y * (svg.clientWidth / W) - box.clientHeight / 2;
   },
+  // a zone name under its circle, broken between words into lines that fit the space between two zones
+  wrapName(name, max = 16) {
+    const lines = [];
+    for (const w of String(name).split(/\s+/)) {
+      if (lines.length && `${lines[lines.length - 1]} ${w}`.length <= max) lines[lines.length - 1] += ' ' + w;
+      else lines.push(w);
+    }
+    return lines;
+  },
   drawMap() {
     const svg = $('#map');
     const zones = this.flat.map((z, gi) => ({ ...z, gi })).filter((z) => z.act === this.view);
     // The map is never shrunk until it is unreadable: a narrow window gets fewer columns instead, which makes it taller,
     // and the map box then scrolls up and down.
-    const cols = this.mapColsFor(), padX = 62, padY = 34, rowH = 74, colW = 112;
+    const cols = this.mapColsFor(), padX = 62, padY = 34, rowH = 82, colW = 112;
     const W = padX * 2 + (cols - 1) * colW;
     const rows = Math.ceil(zones.length / cols);
-    const H = padY * 2 + (rows - 1) * rowH + 8;
+    const H = padY * 2 + (rows - 1) * rowH + 18;
     this.mapCols = cols;
     svg.parentElement.classList.toggle('narrow', cols < 4);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -480,7 +489,7 @@ const Campaign = {
       // towns are drawn as a little house: walls with a pointed roof
       const shape = town ? `<path class="body" d="M${x - 14},${y + 14} V${y - 3} L${x},${y - 17} L${x + 14},${y - 3} V${y + 14} Z"/>` : `<circle class="body" cx="${x}" cy="${y}" r="15"/>`;
       const label = z.name.replace(/\s*\((.*?)\)/, ' ·$1').replace(/\s*—.*$/, '').replace(/^The /, '');
-      const short = label.length > 17 ? label.slice(0, 16) + '…' : label;
+      const lines = this.wrapName(label).map((l, n) => `<tspan x="${x}" dy="${n ? 11 : 0}">${esc(l)}</tspan>`).join('');
       out += `<g class="${cls}" data-gi="${z.gi}">
         ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
@@ -490,7 +499,7 @@ const Campaign = {
         ${tags.includes('waypoint') ? `<text class="wp" x="${x + 15}" y="${y - 13}">WP</text>` : ''}
         ${Guide.get(z.name)?.great ? `<text class="bolt" x="${x + 16}" y="${y + 9}">⚡</text>` : ''}
         ${pw === 'perm' ? `<text class="star" x="${x - 16}" y="${y - 12}">★</text>` : pw === 'loot' ? `<text class="loot" x="${x - 15}" y="${y - 12}">◆</text>` : ''}
-        <text class="label" x="${x}" y="${y + 27}">${esc(short)}</text>
+        <text class="label" x="${x}" y="${y + 29}">${lines}</text>
         <title>${esc(z.name)}${z.level ? ' — lvl ' + esc(z.level) : ''}</title>
       </g>`;
     });

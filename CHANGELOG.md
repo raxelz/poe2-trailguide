@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Map: zone names are shown in full** (on two lines when needed) and in bright text, and zones you have passed are no longer greyed out. The solid trail still shows how far you got, and ! still marks a missed permanent buff.
 - **The act map stays readable in a narrow window.** Instead of shrinking, it switches to 3 or 2 columns and scrolls up and down (starting at your current zone). The legend under it is now normal text that wraps, folded away under "Map legend" until you open it.
 - **Campaign: the current zone follows you into The Heart of Keth**, which the game never logs as a zone. Azarian's or the Water Goddess's lines put you there, also after a restart.
 - **Campaign: igniting the Water Goddess is ticked** from her last words, "At last... death... Thank you...".
