@@ -40,7 +40,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     this.flat = [];
@@ -209,18 +209,56 @@ const Campaign = {
   go(i, auto, quiet) {
     const from = this.cur;
     this.cur = Math.max(0, Math.min(this.flat.length - 1, i));
+    if (auto && !quiet && this.cur > from) this.openLeave(from, this.cur);
     this.view = this.flat[this.cur].act;
     this.sel = null;
     this.save(); this.render();
     if (!auto) return;
     // moved on automatically: warn about permanent buffs in the zones we just left that aren't ticked off
-    const missed = quiet || !store.get('warnPerm', true) ? [] : this.permList().filter((p) => p.gi >= from && p.gi < this.cur && !this.done[p.t.id]);
+    const missed = quiet || !store.get('warnPerm', true) || store.get('leaveList', false) ? [] : this.permList().filter((p) => p.gi >= from && p.gi < this.cur && !this.done[p.t.id]);
     if (missed.length) {
       const names = missed.slice(0, 2).map((p) => `${p.main[0].text} (${p.z.name})`).join(', ') + (missed.length > 2 ? ` +${missed.length - 2} more` : '');
       toast(`▶ ${this.flat[this.cur].name}  ·  ⚠ not ticked off: ${names}`, 7000);
     } else toast('▶ ' + this.flat[this.cur].name);
   },
   step(d) { this.go(this.cur + d); },
+  // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
+  // zone(s) you just left (pickups and bosses that aren't ticked) so you can tick what you did do, or go back for the rest.
+  leaveItems(gi) { return this.flat[gi].tasks.filter((t) => this.isPower(t) || t.boss); },
+  openLeave(from, to) {
+    if (!store.get('leaveList', false)) return;
+    let added = false;
+    for (let g = from; g < to; g++) {
+      if (this.leaveShown.has(g)) continue; // each zone is only offered once (portals back and forth don't repeat it)
+      this.leaveShown.add(g);
+      if (this.leaveItems(g).some((t) => !this.done[t.id]) && !this.leaveGis.includes(g)) { this.leaveGis.push(g); added = true; }
+    }
+    if (added) this.drawLeave();
+  },
+  drawLeave() {
+    const box = $('#leaveBox'), gis = this.leaveGis;
+    if (!gis.length) { box.classList.add('hidden'); return; }
+    const best = (t) => Math.min(9, ...(t.rewards || []).map((r) => this.KIND_ORDER[r.kind] ?? 9));
+    const row = (t) => `<li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''}">
+        <span class="rw">${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>
+        <span class="t">${this.markup(t.text)}</span>
+        ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen" style="grid-column:2">✔ Detected as potentially done: tick it to confirm</span>' : ''}
+      </li>`;
+    const sorted = (gi) => this.leaveItems(gi).slice().sort((a, b) => (a.optional ? 1 : 0) - (b.optional ? 1 : 0) || best(a) - best(b));
+    const left = gis.reduce((n, g) => n + this.leaveItems(g).filter((t) => !this.done[t.id]).length, 0);
+    const hinted = gis.flatMap((g) => this.leaveItems(g)).filter((t) => this.hint[t.id] && !this.done[t.id]);
+    box.innerHTML = `<div class="between row" style="margin:0"><h4>Before you move on: anything missed?</h4><button id="lvX" title="Close" style="background:transparent;border:none;color:var(--muted)">✕</button></div>
+      <div class="muted small">Tick what you did get. Whatever stays unticked can still be picked up: the previous area is a waypoint away.</div>
+      ${gis.map((g) => `<div class="lz">${esc(this.flat[g].name)}</div><ul class="blist">${sorted(g).map(row).join('')}</ul>`).join('')}
+      <div class="lbtns">${hinted.length ? `<button id="lvHints">Tick the ${hinted.length} detected</button>` : ''}<button id="lvDone">${left ? 'Close' : '✓ All done, close'}</button></div>`;
+    box.classList.remove('hidden');
+    const close = () => { this.leaveGis = []; box.classList.add('hidden'); };
+    $('#lvX').onclick = close; $('#lvDone').onclick = close;
+    const lh = $('#lvHints'); if (lh) lh.onclick = () => { hinted.forEach((t) => this.toggleDone(t.id)); this.refreshAfterLeave(); };
+    $$('#leaveBox li[data-id]').forEach((el) => (el.onclick = () => { this.toggleDone(el.dataset.id); this.refreshAfterLeave(); }));
+    $$('#leaveBox li.hint').forEach((el) => (el.oncontextmenu = (e) => { e.preventDefault(); this.dismissHint(el.dataset.id); this.drawLeave(); }));
+  },
+  refreshAfterLeave() { this.render(); this.drawLeave(); },
   // What we actually know about a zone. Only YOUR ticks (or a suggestion you confirm) count as picked up:
   //   done   = every pickup here (steps that give a gem, buff, item…) is ticked
   //   missed = you have moved past it, but a permanent buff here is not ticked
@@ -439,7 +477,7 @@ const Campaign = {
     $('#upNext').innerHTML = nx ? `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}${!isCur ? ' · <a href="#" id="setCur">set this as current</a>' : ''}` : 'Campaign complete — off to the Atlas! 🗺';
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
   },
-  reset() { this.cur = 0; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  reset() { this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
 
 // lightbox for reward pictures
@@ -1049,6 +1087,8 @@ async function initSettings() {
   $('#opacity').oninput = (e) => window.api.setSettings({ opacity: +e.target.value });
   $('#warnPerm').checked = store.get('warnPerm', true);
   $('#warnPerm').onchange = () => store.set('warnPerm', $('#warnPerm').checked);
+  $('#leaveList').checked = store.get('leaveList', false);
+  $('#leaveList').onchange = () => { store.set('leaveList', $('#leaveList').checked); if (!$('#leaveList').checked) { Campaign.leaveGis = []; Campaign.drawLeave(); } };
   $('#resetProgress').onclick =() => { Campaign.reset(); toast('Campaign progress reset'); };
   $('#openData').onclick = () => window.api.openDataFolder();
   $('#saveSettings').onclick = async () => {

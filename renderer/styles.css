@@ -135,6 +135,14 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 .blist li.done { opacity: 1; } .blist li.done .t { color: var(--muted); text-decoration: line-through var(--green) 2px; } .blist li.done .rw { opacity: .4; }
 .blist li.done::before { content: "✓"; background: #29402a; border-color: #4e7a4c; color: var(--green); display: grid; place-items: center; font-size: 12px; }
 .blist .rw { grid-column: 2; display: flex; gap: 4px; flex-wrap: wrap; } .blist .t { grid-column: 2; font-size: 12.5px; }
+/* "before you leave" checklist */
+.leavebox { max-height: 70%; overflow: auto; z-index: 55; }
+.leavebox h4 { margin: 0; font-size: 13px; color: var(--gold2); } .leavebox .lz { margin: 6px 0 0; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.leavebox .blist { margin: 2px 0 4px; } .leavebox .blist .perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; font-size: 10.5px; }
+.leavebox .blist .gem { background: #1f3326; color: #9fe29c; padding: 0 6px; border-radius: 3px; font-size: 10.5px; } .leavebox .blist .item, .leavebox .blist .currency, .leavebox .blist .unlock { background: #2f2a3d; color: var(--item); padding: 0 6px; border-radius: 3px; font-size: 10.5px; }
+.leavebox .blist li.opt .t::after { content: " (optional)"; color: var(--muted); font-size: 11px; }
+.leavebox .blist li.hint:not(.done) { animation: hintRow 1.3s ease-in-out infinite; box-shadow: inset 3px 0 0 var(--green); border-radius: 4px; } .leavebox .blist li.hint::before { border-color: var(--green); }
+.leavebox .lbtns { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
 .blist .zl { color: var(--muted); font-size: 11px; margin-left: 4px; text-decoration: none; }
 
 /* regex */

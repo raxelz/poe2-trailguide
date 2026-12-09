@@ -157,6 +157,7 @@
       <h3>Campaign</h3>
       <div class="row"><button id="updCheck">Check for updates</button><span id="verInfo" class="muted small"></span></div>
       <label class="row"><input type="checkbox" id="warnPerm" style="width:auto;margin:0 6px 0 0">Warn me when I move on with a permanent buff not ticked off</label>
+      <label class="row"><input type="checkbox" id="leaveList" style="width:auto;margin:0 6px 0 0">Show a checklist of what I might have missed when I leave an area</label>
       <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button></div>
       <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
       <h3>Links</h3>
@@ -177,6 +178,7 @@
     <a href="#" id="fYoutube">▶ YouTube</a>
     <a href="#" id="fSupport" class="hidden">♥ Support</a>
   </footer>
+  <div id="leaveBox" class="updbox leavebox hidden"></div>
   <div id="updBox" class="updbox hidden">
     <div class="row between"><b id="updTitle">Update available</b><button id="updX" title="Close">✕</button></div>
     <div id="updSub" class="muted small"></div>

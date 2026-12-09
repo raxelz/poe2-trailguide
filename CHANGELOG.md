@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Campaign: "before you leave" checklist** (setting, off by default). When the log moves you on to the next area, a panel lists the pickups and bosses you have not ticked in the area you just left: tick what you did get, tick all the detected ones at once, or leave the rest for later. Each area is offered once.
 - **Campaign: earlier steps are inferred.** Steps and zones in route.json can list what must have happened before them ("needs"). Reaching or ticking a later point (the Memorial Gate opening, entering Act 2, using the Inscribed Ultimatum, …) now suggests the earlier steps too, with the same pulsing "potentially done" look. Nothing is ticked automatically for these.
 - **Walking steps from the log**: "Enter X" steps (41 in the route) are ticked when the log shows you entering that zone, and "Talk to X" steps (30) are suggested when that NPC speaks in that zone. Bloated Miller is suggested from Mortimer's "Well done!" after the kill.
 - **Map circles show progress**: each zone circle shows pickups done out of recommended (gold) and out of optional (purple), and turns into a green ✓ when everything in the zone is done. The zone header says the same in words.
