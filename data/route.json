@@ -654,6 +654,7 @@
     "tasks": [
      {
       "id": "act1-ogham-manor-kill-candlemass",
+      "log": [{ "recv": "+20 maximum Life", "zone": "Ogham Manor" }],
       "text": "Kill {boss:Candlemass} (1st floor)",
       "required": true,
       "boss": true,
@@ -2745,6 +2746,7 @@
      },
      {
       "id": "act4-eye-of-hinekora-altar-navali",
+      "log": [{ "recv": "+5% maximum Mana", "zone": "Eye of Hinekora" }],
       "text": "{loc:Silent Hall} altar (Pay Respects), talk to {npc:Navali}",
       "rewards": [
        {
@@ -3206,6 +3208,7 @@
      },
      {
       "id": "interludes-khari-molten-gift",
+      "log": [{ "recv": "+5% maximum Life", "zone": "Khari Bazaar" }],
       "text": "Activate {item:Molten One's Gift} — find seals, reset instance if bugged",
       "required": true,
       "rewards": [
