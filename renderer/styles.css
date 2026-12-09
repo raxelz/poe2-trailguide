@@ -63,7 +63,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #map .node.recdone .cnt.rec { fill: var(--green); opacity: 1; }
 #map .node.cur circle.body, #map .node.cur path.body { fill: #4a3412; stroke: var(--gold2); stroke-width: 3; }
 /* you are here AND it is finished: fully green like any finished zone; the expanding ring (.pulse) still shows where you are */
-#map .node.cur.complete circle.body, #map .node.cur.complete path.body, #map .node.cur.recdone circle.body, #map .node.cur.recdone path.body { fill: #1d261b; stroke: #4e7a4c; stroke-width: 3; }
+#map .node.cur.complete circle.body, #map .node.cur.complete path.body, #map .node.cur.recdone circle.body, #map .node.cur.recdone path.body { fill: #1d261b; stroke: var(--green); stroke-width: 3.5; }
 #map .node.sel .ring { stroke: var(--text); }
 #map .ring { fill: none; stroke: transparent; stroke-width: 1.5; stroke-dasharray: 3 3; }
 #map .num { fill: var(--text); font: 700 11px "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
