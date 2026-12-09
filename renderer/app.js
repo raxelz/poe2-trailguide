@@ -56,7 +56,7 @@ const Campaign = {
     const logs = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, zone: this.norm(z.name), name: this.plain(t.text), l }))));
     // { who, inc: true }: every time that character speaks in this zone counts one towards a counted step (11 s apart at least)
     this.incIdx = logs.filter((e) => e.l.inc).map((e) => ({ id: e.id, act: e.act, zone: e.zone, name: e.name, who: this.sayNorm(e.l.who) })); this.incTimes = {};
-    this.sayIdx = logs.filter((e) => e.l.say).map((e) => ({ id: e.id, act: e.act, name: e.name, who: this.sayNorm(e.l.who), say: this.sayNorm(e.l.say) }));
+    this.sayIdx = logs.filter((e) => e.l.say).map((e) => ({ id: e.id, act: e.act, name: e.name, who: this.sayNorm(e.l.who), say: this.sayNorm(e.l.say), sure: true }));
     this.recvIdx = logs.filter((e) => e.l.recv).map((e) => ({ id: e.id, act: e.act, name: e.name, key: this.recvKey(e.l.recv), zone: e.l.zone ? this.norm(e.l.zone) : '' }));
     // steps that are plainly something the log records, found from their wording:
     //   "Enter {loc:X}"   = entering zone X (ticked when the log shows it; only suggested if more steps follow after a "→")
@@ -182,7 +182,7 @@ const Campaign = {
   matchSay(who, text, zoneName) {
     const w = this.sayNorm(who), t = this.sayNorm(text), c = this.logCtx(zoneName);
     // one line can belong to several steps (Lachlann's "It's open!" means both Key Pieces were handed in)
-    const hits = this.sayIdx.filter((h) => c.acts.has(h.act) && h.who === w && t.startsWith(h.say) && this.open(h.id));
+    const hits = this.sayIdx.filter((h) => c.acts.has(h.act) && h.who === w && t.startsWith(h.say) && !this.done[h.id] && !this.dismissed[h.id]);
     return hits.length ? hits : this.talkIdx.filter((h) => c.acts.has(h.act) && h.who === w && h.zone === c.zone && this.open(h.id));
   },
   // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
@@ -232,9 +232,12 @@ const Campaign = {
     if (this.incSay(who, time, null)) { this.save(); this.render(); toast('✔ Counted from the log: ' + this.incIdx.filter((h) => h.who === this.sayNorm(who)).map((h) => `${h.name} ${this.counts[h.id] || 0}/${this.stepMap[h.id]?.count || '?'}`).join(', '), 5000); }
     const hits = this.sayIdx.length ? this.matchSay(who, text) : [];
     if (!hits.length) return;
-    hits.forEach((h) => (this.hint[h.id] = true)); this.infer();
+    const sure = hits.filter((h) => h.sure), maybe = hits.filter((h) => !h.sure && this.open(h.id));
+    if (!sure.length && !maybe.length) return;
+    sure.forEach((h) => this.autoTick(h.id)); maybe.forEach((h) => (this.hint[h.id] = true)); this.infer();
     this.save(); this.render();
-    toast(`✔ Detected as potentially done: ${hits.map((h) => h.name).join(', ')}. Tick to confirm`, 5000);
+    if (sure.length) toast(`✔ Ticked from the log: ${sure.map((h) => h.name).join(', ')}`, 5000);
+    if (maybe.length) toast(`✔ Detected as potentially done: ${maybe.map((h) => h.name).join(', ')}. Tick to confirm`, 5000);
   },
   // Background scan at startup: the log lines since the campaign was last started (read by main.js, each with its zone).
   // Steps you have already ticked or dismissed are left alone; everything else only gets the pulsing suggestion.
@@ -265,7 +268,7 @@ const Campaign = {
       else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || '', e.d.time); if (hit) { this.autoTick(hit.id); ticked++; } }
       else {
         hinted += this.incSay(e.d.who, e.d.time, e.zone || '');
-        for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { this.hint[hit.id] = true; hinted++; }
+        for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { if (hit.sure) { this.autoTick(hit.id); ticked++; } else if (this.open(hit.id)) { this.hint[hit.id] = true; hinted++; } }
       }
     }
     hinted += this.infer();
