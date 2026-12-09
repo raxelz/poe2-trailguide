@@ -65,6 +65,16 @@ const Campaign = {
       if (last) this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→') });
       const tk = t.text.match(/^talk to \{npc:([^}]+)\}/i);
       if (tk) this.talkIdx.push({ id: t.id, act: z.act, zone: this.norm(z.name), who: this.sayNorm(tk[1]), name: this.plain(t.text) });
+      // "Exit to X", "TP to X", "Travel to X", "Sail to X", "Return to X", "TP back to town": done once the log shows you in X
+      // (after you were in this step's zone). Ticked for a named zone; only suggested for "town", which you can reach from anywhere.
+      if (!en.length) {
+        const mv = this.plain(t.text).match(/\b(?:exit to|tp(?: back)? to|teleport to|travel to|sail to|return to)\s+([^—→,;]+)/i);
+        if (mv) {
+          const dest = this.norm(mv[1].split(/ via |\(| or /i)[0].trim());
+          if (dest === 'town') this.flat.filter((x) => x.act === z.act && (x.tags || []).includes('town')).forEach((tz) => this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(tz.name), name: this.plain(t.text), exact: false, from: z.id }));
+          else if (this.flat.some((x) => this.norm(x.name) === dest)) this.enterIdx.push({ id: t.id, act: z.act, zone: dest, name: this.plain(t.text), exact: true, from: z.id });
+        }
+      }
     }));
     // "needs" in route.json: what must have happened before a step or zone ("z:id" = having been in that zone).
     // Seeing a later point proves the earlier ones, so those get suggested too (see infer()).
@@ -139,7 +149,7 @@ const Campaign = {
   // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
   matchEnter(zoneName) {
     const c = this.logCtx(zoneName);
-    return this.enterIdx.filter((h) => h.zone === c.zone && c.acts.has(h.act) && !this.done[h.id] && !this.dismissed[h.id]);
+    return this.enterIdx.filter((h) => h.zone === c.zone && c.acts.has(h.act) && !this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.visited['z:' + h.from]));
   },
   onEnter(zoneName) {
     const hits = this.matchEnter(zoneName);
