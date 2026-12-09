@@ -186,9 +186,17 @@ const Campaign = {
     return hits.length ? hits : this.talkIdx.filter((h) => c.acts.has(h.act) && h.who === w && h.zone === c.zone && this.open(h.id));
   },
   // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
+  // Have you been in the zone this step belongs to? A zone the route uses twice (Ziggurat Encampment, Infested Barrens,
+  // Kingsmarch) shares one name in the log, so its later stop only counts once your progress has reached that stop.
+  ownZoneReached(id) {
+    const gi = this.flat.findIndex((z) => z.id === id);
+    if (gi < 0) return true;
+    const twice = (this.zoneIds[this.norm(this.flat[gi].name)] || []).length > 1;
+    return (this.visited['z:' + id] || this.cur === gi) && (!twice || this.maxReach() >= gi);
+  },
   matchEnter(zoneName) {
     const c = this.logCtx(zoneName);
-    return this.enterIdx.filter((h) => h.zone === c.zone && c.acts.has(h.act) && !this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.visited['z:' + h.from] || this.flat[this.cur]?.id === h.from)); // only after you were in the step's own zone
+    return this.enterIdx.filter((h) => h.zone === c.zone && c.acts.has(h.act) && !this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.ownZoneReached(h.from))); // only after you were in the step's own zone
   },
   onEnter(zoneName) {
     const hits = this.matchEnter(zoneName);
