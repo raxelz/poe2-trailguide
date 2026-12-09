@@ -500,7 +500,8 @@ const Chars = {
   init() {
     this.list = store.get('chars', {}); this.active = store.get('activeChar', null);
     this.ignored = store.get('charIgnored', []); this.progress = store.get('charProgress', {});
-    document.addEventListener('click', (e) => { if (this.open && !e.target.closest('#charBar')) { this.open = false; this.draw(); } });
+    // click outside closes the list (composedPath, because the clicked element may already have been redrawn away)
+    document.addEventListener('click', (e) => { if (this.open && !e.composedPath().some((el) => el.id === 'charBar')) { this.open = false; this.draw(); } });
     this.draw();
   },
   persist() { store.set('chars', this.list); store.set('activeChar', this.active); store.set('charIgnored', this.ignored); store.set('charProgress', this.progress); },
