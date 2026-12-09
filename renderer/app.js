@@ -228,7 +228,21 @@ const Campaign = {
     }
     return n;
   },
+  // Some areas never show up as a zone in the log (route.json: "unlogged", e.g. The Heart of Keth). An outcome line that
+  // belongs to one of their steps, or to the "Enter" step leading there, proves you are in it. Returns that route stop, or -1.
+  cueZone(who, text, zoneName) {
+    const w = this.sayNorm(who), t = this.sayNorm(text), c = this.logCtx(zoneName);
+    for (const h of this.sayIdx) {
+      if (!h.sure || !c.acts.has(h.act) || h.who !== w || !t.startsWith(h.say)) continue;
+      const into = this.enterIdx.find((e) => e.id === h.id && e.exact);
+      const gi = this.flat.findIndex((z) => z.unlogged && (into ? this.norm(z.name) === into.zone : z.tasks.some((x) => x.id === h.id)));
+      if (gi >= 0) return gi;
+    }
+    return -1;
+  },
   onSay(who, text, time) {
+    const spot = this.cueZone(who, text);
+    if (spot >= 0 && spot !== this.cur) { this.visit(this.flat[spot].name); this.go(spot, true); }
     if (this.incSay(who, time, null)) { this.save(); this.render(); toast('✔ Counted from the log: ' + this.incIdx.filter((h) => h.who === this.sayNorm(who)).map((h) => `${h.name} ${this.counts[h.id] || 0}/${this.stepMap[h.id]?.count || '?'}`).join(', '), 5000); }
     const hits = this.sayIdx.length ? this.matchSay(who, text) : [];
     if (!hits.length) return;
@@ -236,10 +250,7 @@ const Campaign = {
     if (!sure.length && !maybe.length) return;
     sure.forEach((h) => this.autoTick(h.id)); maybe.forEach((h) => (this.hint[h.id] = true)); this.infer();
     this.save(); this.render();
-    if (sure.length) toast(`✔ Ticked from the log: ${sure.map((h) => h.name).join(', ')}`, 5000);
-    // some areas never show up as a zone in the log (The Heart of Keth): a line that proves you walked in moves you there too
-    for (const h of sure) { const into = this.enterIdx.find((e) => e.id === h.id && e.exact); if (into) { this.visit(into.zone); this.onZone(into.zone); } }
-    if (maybe.length) toast(`✔ Detected as potentially done: ${maybe.map((h) => h.name).join(', ')}. Tick to confirm`, 5000);
+    if (sure.length) toast(`✔ Ticked from the log: ${sure.map((h) => h.name).join(', ')}`, 5000);    if (maybe.length) toast(`✔ Detected as potentially done: ${maybe.map((h) => h.name).join(', ')}. Tick to confirm`, 5000);
   },
   // Background scan at startup: the log lines since the campaign was last started (read by main.js, each with its zone).
   // Steps you have already ticked or dismissed are left alone; everything else only gets the pulsing suggestion.
@@ -265,7 +276,10 @@ const Campaign = {
     // anything that really belongs to this character is ticked again by the replay below
     const reachAct = this.flat[this.maxReach()]?.act ?? 0;
     for (const id of Object.keys(this.auto)) if ((this.stepAct[id] ?? 0) > reachAct) { delete this.auto[id]; delete this.done[id]; }
+    let spot = -1; // the unlogged area you were last seen in, unless the log shows a zone change after that
     for (const e of (events || []).slice(from)) {
+      if (e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))) spot = -1;
+      if (e.t === 'say') { const gi = this.cueZone(e.d.who, e.d.text, e.zone || ''); if (gi >= 0) spot = gi; }
       if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } }
       else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || '', e.d.time); if (hit) { this.autoTick(hit.id); ticked++; } }
       else {
@@ -273,6 +287,7 @@ const Campaign = {
         for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { if (hit.sure) { this.autoTick(hit.id); ticked++; } else if (this.open(hit.id)) { this.hint[hit.id] = true; hinted++; } }
       }
     }
+    if (spot >= 0) { this.visit(this.flat[spot].name); this.go(spot, true, true); }
     hinted += this.infer();
     this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
     if (!ticked && !hinted) return;

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Campaign: the current zone follows you into The Heart of Keth**, which the game never logs as a zone. Azarian's or the Water Goddess's lines put you there, also after a restart.
 - **Campaign: igniting the Water Goddess is ticked** from her last words, "At last... death... Thank you...".
 - **Campaign: the Azarian kill is ticked** from his last words, "She didn't... want me...".
 - **Campaign: The Heart of Keth is detected from Azarian's first line.** The game writes no zone change for it, so the "Enter The Heart of Keth" step ticks and the map moves there when he speaks.

@@ -1121,6 +1121,7 @@
    },
    {
     "id": "heart-of-keth",
+    "unlogged": true,
     "name": "The Heart of Keth",
     "level": "24",
     "tags": [
