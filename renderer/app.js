@@ -88,6 +88,11 @@ const Campaign = {
     });
     if (this.infer()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
+    // redraw when the window gets narrow or wide enough for a different number of columns (or the tab becomes visible)
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => requestAnimationFrame(() => {
+      if (!$('#map').parentElement.offsetWidth) return;
+      if (this.mapColsFor() !== this.mapCols || this.mapKey !== `${this.view}:${this.cur}:${this.mapCols}`) this.drawMap();
+    })).observe($('#map').parentElement);
     $('#prevZone').onclick = () => this.step(-1);
     $('#nextZone').onclick = () => this.step(+1);
     this.render();
@@ -425,13 +430,29 @@ const Campaign = {
     const showIdx = this.sel ?? (this.flat[this.cur].act === this.view ? this.cur : this.flat.findIndex((z) => z.act === this.view));
     this.showZone(showIdx);
   },
+  // how many zones fit side by side at a readable size (0 width = the tab is hidden: assume the normal layout)
+  mapColsFor() {
+    const w = $('#map').parentElement?.offsetWidth || 0;
+    return !w || w >= 405 ? 4 : w >= 310 ? 3 : 2;
+  },
+  // in a scrolling map, bring the current zone into view when you move (not on every redraw, so your own scrolling stays)
+  centerMap(i, pos, W) {
+    const svg = $('#map'), box = svg.parentElement, key = `${this.view}:${this.cur}:${this.mapCols}`;
+    if (!box || !svg.clientWidth || key === this.mapKey) return;
+    this.mapKey = key;
+    box.scrollTop = i < 0 ? 0 : pos[i].y * (svg.clientWidth / W) - box.clientHeight / 2;
+  },
   drawMap() {
     const svg = $('#map');
     const zones = this.flat.map((z, gi) => ({ ...z, gi })).filter((z) => z.act === this.view);
-    const W = 460, cols = 4, padX = 62, padY = 34, rowH = 74;
-    const colW = (W - padX * 2) / (cols - 1);
+    // The map is never shrunk until it is unreadable: a narrow window gets fewer columns instead, which makes it taller,
+    // and the map box then scrolls up and down.
+    const cols = this.mapColsFor(), padX = 62, padY = 34, rowH = 74, colW = 112;
+    const W = padX * 2 + (cols - 1) * colW;
     const rows = Math.ceil(zones.length / cols);
-    const H = padY * 2 + (rows - 1) * rowH + 46;
+    const H = padY * 2 + (rows - 1) * rowH + 8;
+    this.mapCols = cols;
+    svg.parentElement.classList.toggle('narrow', cols < 4);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     // serpentine layout: row 0 left→right, row 1 right→left, …
     const pos = zones.map((_, i) => {
@@ -469,10 +490,8 @@ const Campaign = {
         <title>${esc(z.name)}${z.level ? ' — lvl ' + esc(z.level) : ''}</title>
       </g>`;
     });
-    out += `<text class="legend" x="8" y="${H - 30}"><tspan class="lstar">★</tspan> permanent buff   <tspan class="lloot">◆</tspan> free gem/item   ⚡ great EXP   <tspan class="lwp">WP</tspan> waypoint   <tspan class="ltown">⌂</tspan> town   · click to preview</text>`
-      + `<text class="legend" x="8" y="${H - 18}">In a circle: <tspan class="lrec">picked up / recommended</tspan> · <tspan class="lopt">picked up / optional</tspan> · <tspan class="lok">green</tspan> recommended done · <tspan class="lok">✓</tspan> all done</text>`
-      + `<text class="legend" x="8" y="${H - 6}"><tspan class="lbang">!</tspan> passed, permanent buff not ticked  ·  grey = passed  ·  <tspan class="lok">green ring</tspan> = potentially done</text>`;
     svg.innerHTML = out;
+    this.centerMap(zones.findIndex((z) => z.gi === this.cur), pos, W);
     $$('#map .node').forEach((g) => (g.onclick = (e) => {
       const gi = +g.dataset.gi;
       if (e.detail === 2) { this.go(gi); return; } // double-click = set as current

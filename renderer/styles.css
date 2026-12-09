@@ -47,6 +47,14 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 .acts button { padding: 2px 9px; font-size: 12px; } .acts button.on { background: #5a4120; border-color: var(--gold); color: var(--gold2); }
 .mapwrap { background: radial-gradient(ellipse at center, #2a2216 0%, #15120d 80%); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
 #map { width: 100%; display: block; }
+/* narrow window: the map keeps a readable size and scrolls inside its box */
+.mapwrap.narrow { max-height: max(220px, 42vh); overflow-y: auto; }
+.mapwrap::-webkit-scrollbar { width: 6px; } .mapwrap::-webkit-scrollbar-thumb { background: #4a3d28; border-radius: 3px; }
+/* legend under the map, with the same colours as on the map */
+#mapLegend { color: var(--muted); font-size: 10.5px; line-height: 1.45; margin: 4px 2px 0; }
+#mapLegend span { display: inline-block; margin-right: 9px; } #mapLegend b { font-weight: 700; }
+#mapLegend .lstar, #mapLegend .lrec, #mapLegend .lbang { color: var(--gold2); } #mapLegend .lopt, #mapLegend .lloot { color: var(--item); }
+#mapLegend .lwp { color: var(--blue); } #mapLegend .lok { color: var(--green); }
 #map .edge { stroke: #6b5530; stroke-width: 2.2; fill: none; stroke-dasharray: 5 4; }
 #map .edge.passed { stroke: #8a7447; stroke-dasharray: none; }
 #map .node { cursor: pointer; }
@@ -84,11 +92,6 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #route li.hint:not(.done)::before { background: #29402a; color: var(--green); animation: hintPulse 1.3s ease-in-out infinite; }
 .seen { grid-column: 2; font-size: 11px; color: var(--green); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { #tasks li.hint::before, .blist li.hint::before, #route li.hint::before, #map .node.hint .ring, #tasks li.hint, #route li.hint, .blist li.hint { animation: none; } }
-#map .legend { fill: var(--muted); font: 9.5px sans-serif; }
-#map .legend .lrec { fill: var(--gold2); } #map .legend .lopt { fill: var(--item); }
-/* legend markers in the same colours as on the map */
-#map .legend .lstar { fill: var(--gold2); font-weight: 700; } #map .legend .lloot { fill: var(--item); font-weight: 700; }
-#map .legend .lwp { fill: var(--blue); font-weight: 700; } #map .legend .ltown { fill: var(--muted); font-weight: 700; } #map .legend .lok { fill: var(--green); font-weight: 700; } #map .legend .lbang { fill: var(--gold2); font-weight: 700; }
 /* progress inside a circle: recommended (gold) over optional (purple) */
 #map .cnt { font: 700 9.5px "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 #map .cnt.rec { fill: var(--gold2); } #map .cnt.opt { fill: var(--item); font-size: 8.5px; }
@@ -125,7 +128,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 /* campaign: ★ Buffs view */
 #buffs { display: none; }
 #tab-campaign.buffs-on > #buffs { display: block; }
-#tab-campaign.buffs-on > :is(#actSum, .mapwrap, .nowbar, #zoneGuide, .phead, #tasks, #routeBox, #upNext) { display: none; }
+#tab-campaign.buffs-on > :is(#actSum, .mapwrap, #mapLegend, .nowbar, #zoneGuide, .phead, #tasks, #routeBox, #upNext) { display: none; }
 #buffs .bsum { font-size: 13px; margin: 2px 0 6px; } #buffs .bsum b { color: var(--gold2); font-size: 15px; }
 #buffs .bchips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 5px; font-size: 11px; } #buffs .bchips .lbl { color: var(--muted); margin-right: 2px; }
 #buffs .perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; font-size: 10.5px; }
