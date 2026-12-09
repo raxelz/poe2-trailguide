@@ -194,6 +194,7 @@
     "tasks": [
      {
       "id": "act1-the-red-vale-find-obelisks",
+      "count": 3,
       "text": "Find 3 {item:Obelisks of Rust}, loot {item:Runed Girdle} from each",
       "required": true
      },
@@ -476,6 +477,7 @@
     "tasks": [
      {
       "id": "act1-freythorn-activate-altars",
+      "count": 3,
       "text": "Activate 3 small {item:Ritual Altars}",
       "required": true
      },
@@ -1140,6 +1142,7 @@
     "tasks": [
      {
       "id": "act2-valley-ancient-seals",
+      "count": 3,
       "text": "Find 3 {item:Ancient Seals} (perimeter)",
       "required": true
      },
@@ -1220,6 +1223,7 @@
      },
      {
       "id": "act2-deshar-kill-vultures",
+      "count": 2,
       "text": "Kill 2 Vultures",
       "optional": true,
       "note": "Preferred speedrun alternative to Balbala fight",
@@ -1820,6 +1824,7 @@
      },
      {
       "id": "act3-machinarium-three-cores",
+      "count": 3,
       "text": "Loot 3 {item:Small Soul Cores} to open doors"
      },
      {
@@ -1857,6 +1862,7 @@
      },
      {
       "id": "act3-sanctum-medium-cores",
+      "count": 2,
       "text": "Loot 2 {item:Medium Soul Cores}, place in Generators"
      },
      {
@@ -2061,6 +2067,7 @@
     "tasks": [
      {
       "id": "act3-apex-mushrooms",
+      "count": 3,
       "text": "Find 3 Mushrooms → use Cauldron",
       "optional": true,
       "rewards": [
@@ -2166,6 +2173,7 @@
      },
      {
       "id": "act3-utzaal-ancient-beacons",
+      "count": 6,
       "text": "Find & energise 6 {item:Ancient Beacons} across {loc:Utzaal} & {loc:Aggorat} → loot {item:Energised Crystals}",
       "required": true
      },
@@ -2728,6 +2736,7 @@
      },
      {
       "id": "act4-eye-of-hinekora-three-tests",
+      "count": 3,
       "text": "Complete 3 Tests: {item:Fire}, {item:Nature}, {item:Cold}",
       "required": true
      },
@@ -2759,6 +2768,7 @@
     "tasks": [
      {
       "id": "act4-halls-trial-ngakanu",
+      "count": 3,
       "text": "Trial of Ngakanu (3 tests in clover-leaf), loot {item:Blank Tattoos}",
       "required": true,
       "rewards": [
@@ -3273,6 +3283,7 @@
      },
      {
       "id": "interludes-mount-kriar-beacons",
+      "count": 6,
       "text": "Find & energise the second set of 6 {item:Ancient Beacons} (Fate of the Vaal)",
       "required": true
      }

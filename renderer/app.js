@@ -40,14 +40,14 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     this.flat = [];
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
-    this.reach = p.reach || 0;
+    this.reach = p.reach || 0; this.counts = p.counts || {};
     this.done = p.done || {};
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
@@ -78,11 +78,11 @@ const Campaign = {
     }));
     // "needs" in route.json: what must have happened before a step or zone ("z:id" = having been in that zone).
     // Seeing a later point proves the earlier ones, so those get suggested too (see infer()).
-    this.needs = {}; this.zoneIds = {}; this.visited = {}; this.stepAct = {};
+    this.needs = {}; this.zoneIds = {}; this.visited = {}; this.stepAct = {}; this.stepMap = {};
     this.flat.forEach((z) => {
       (this.zoneIds[this.norm(z.name)] ||= []).push(z.id);
       if (z.needs) this.needs['z:' + z.id] = z.needs;
-      z.tasks.forEach((t) => { this.stepAct[t.id] = z.act; if (t.needs) this.needs[t.id] = t.needs; });
+      z.tasks.forEach((t) => { this.stepAct[t.id] = z.act; this.stepMap[t.id] = t; if (t.needs) this.needs[t.id] = t.needs; });
     });
     if (this.infer()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
@@ -90,7 +90,7 @@ const Campaign = {
     $('#nextZone').onclick = () => this.step(+1);
     this.render();
   },
-  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }); },
+  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }); },
   // tick / untick a step; ticking it also ends the "potentially done" pulse
   // Unticking is a decision too: a step you untick is never ticked or suggested by the log again.
   toggleDone(id) {
@@ -117,6 +117,26 @@ const Campaign = {
       }
     }
     return n;
+  },
+  // Steps that are "N of something" (route.json: "count"): a click adds one, the step is ticked at N/N, and a click on a finished one
+  // unticks it. Right-click takes one away. Everything else is a plain tick.
+  tap(id) {
+    const n = this.stepMap[id]?.count;
+    if (!n) { this.toggleDone(id); return; }
+    if (this.done[id]) { this.counts[id] = 0; this.toggleDone(id); return; }
+    const c = (this.counts[id] || 0) + 1;
+    if (c >= n) { this.counts[id] = n; this.toggleDone(id); } else { this.counts[id] = c; this.lastInferred = 0; this.save(); }
+  },
+  untap(id) { if (this.stepMap[id]?.count && !this.done[id] && this.counts[id] > 0) { this.counts[id]--; this.save(); } },
+  pillHtml(t) {
+    if (!t.count) return '';
+    const done = !!this.done[t.id], c = done ? t.count : (this.counts[t.id] || 0);
+    return `<span class="cntp ${done ? 'full' : c ? 'part' : ''}">${c}/${t.count}</span>`;
+  },
+  refreshPill(el, id) {
+    const t = this.stepMap[id], pill = el.querySelector('.cntp'); if (!t || !pill) return;
+    const done = !!this.done[id], c = done ? t.count : (this.counts[id] || 0);
+    pill.textContent = c + '/' + t.count; pill.classList.toggle('full', done); pill.classList.toggle('part', !done && c > 0);
   },
   // a step the game log clearly says was received ("You have received …"): ticked for you, marked "from log"
   autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; },
@@ -263,7 +283,7 @@ const Campaign = {
     const best = (t) => Math.min(9, ...(t.rewards || []).map((r) => this.KIND_ORDER[r.kind] ?? 9));
     const row = (t) => `<li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''}">
         <span class="rw">${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>
-        <span class="t">${this.markup(t.text)}</span>
+        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}</span>
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen" style="grid-column:2">✔ Detected as potentially done: tick it to confirm</span>' : ''}
       </li>`;
     const sorted = (gi) => this.leaveItems(gi).slice().sort((a, b) => (a.optional ? 1 : 0) - (b.optional ? 1 : 0) || best(a) - best(b));
@@ -277,7 +297,7 @@ const Campaign = {
     const close = () => { this.leaveGis = []; box.classList.add('hidden'); };
     $('#lvX').onclick = close; $('#lvDone').onclick = close;
     const lh = $('#lvHints'); if (lh) lh.onclick = () => { hinted.forEach((t) => this.toggleDone(t.id)); this.refreshAfterLeave(); };
-    $$('#leaveBox li[data-id]').forEach((el) => (el.onclick = () => { this.toggleDone(el.dataset.id); this.refreshAfterLeave(); }));
+    $$('#leaveBox li[data-id]').forEach((el) => (el.onclick = () => { this.tap(el.dataset.id); this.refreshAfterLeave(); }));
     $$('#leaveBox li.hint').forEach((el) => (el.oncontextmenu = (e) => { e.preventDefault(); this.dismissHint(el.dataset.id); this.drawLeave(); }));
   },
   refreshAfterLeave() { this.render(); this.drawLeave(); },
@@ -475,7 +495,7 @@ const Campaign = {
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
-        <span class="t">${this.markup(t.text)}</span>
+        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}</span>
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${t.img ? this.picHtml(t.img) : ''}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
@@ -492,27 +512,31 @@ const Campaign = {
     $$('#zonePic .pic, #tasks .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
     $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.onclick = (e) => {
       if (e.target.closest('a, .pic')) return;
-      const id = el.dataset.id; this.toggleDone(id);
+      const id = el.dataset.id; this.tap(id); this.refreshPill(el, id);
       el.classList.toggle('done', !!this.done[id]); el.classList.remove('hint'); el.querySelector('.seen')?.remove(); this.drawMap(); $('#actSum').innerHTML = this.actSummary(z.act);
       if (this.lastInferred) this.render(); // other steps now look done too
       const zs = $('#nowTitle .zst'); if (zs) zs.outerHTML = this.statusHtml(gi);
     }));
-    $$('#tasks li.hint, #route li.hint').forEach((el) => (el.oncontextmenu = (e) => { e.preventDefault(); this.dismissHint(el.dataset.id); }));
+    $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.oncontextmenu = (e) => {
+      const id = el.dataset.id;
+      if (el.classList.contains('hint')) { e.preventDefault(); this.dismissHint(id); } // a suggestion: dismiss it
+      else if (this.stepMap[id]?.count) { e.preventDefault(); this.untap(id); this.refreshPill(el, id); } // a counted step: one less
+    }));
     const nx = this.flat[gi + 1];
     $('#upNext').innerHTML = nx ? `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}${!isCur ? ' · <a href="#" id="setCur">set this as current</a>' : ''}` : 'Campaign complete — off to the Atlas! 🗺';
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
   },
   // one character's progress, as stored (see Chars)
-  snapshot() { return { cur: this.cur, reach: this.maxReach(), done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }; },
+  snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }; },
   load(p) {
     p = p || {};
-    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = p.reach || 0;
+    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = p.reach || 0; this.counts = p.counts || {};
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.auto = p.auto || {};
     this.visited = {}; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
     this.infer(); this.save(); this.render();
   },
-  reset() { this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  reset() { this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
 
 // ═════════════════════════════════════════════════════════════════════════
