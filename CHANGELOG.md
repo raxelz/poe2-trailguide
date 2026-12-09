@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Campaign: reaching the Ardura Caravan suggests the Vastiri Outskirts steps before it** (Rathbreaker, TP back, Talk to Zarka). Rathbreaker and Zarka say nothing the game writes to Client.txt, so this is the only way to catch them.
+- **Campaign: reaching the Ardura Caravan suggests the Vastiri Outskirts steps before it** (Rathbreaker, TP back, Talk to Zarka). Rathbreaker and Zarka say nothing the game writes to Client.txt, so this is the only way to catch them. The same goes for the Caravan chat with the Hooded One / Sekhema Asala: travelling on to Halani Gates or Mawdun Quarry suggests it.
 - **Campaign: "passed" is measured from the furthest zone you have reached**, not the current one. Going back to town no longer clears the ! badges (missed permanent buffs) or the passed look of the zones in between. The startup scan also raises it from the zones in your log, and removes log-ticks of acts you have not reached (left over from another character's log lines).
 - **The "—" button now minimizes** to the taskbar instead of hiding the window completely (Ctrl+Shift+Space and the tray icon still show / hide it).
 - **Campaign: character switching.** A badge at the top of the Campaign tab shows which character is tracked (name, class, level). Each character keeps its own progress; click the badge to switch, start a new character, or forget one. A new name in the log (or entering The Riverbank mid-campaign) asks whether to switch; while the log shows another character, its events are not applied to the tracked one.

@@ -763,10 +763,12 @@
      },
      {
       "id": "act2-ardura-caravan-desert-map",
+      "needs": ["act2-ardura-caravan-talk-hooded-one"],
       "text": "Use {item:Desert Map} → travel to {loc:Halani Gates}"
      },
      {
       "id": "act2-ardura-caravan-halani-gates",
+      "needs": ["act2-ardura-caravan-talk-hooded-one", "act2-ardura-caravan-desert-map"],
       "text": "Enter {loc:Halani Gates} → talk to {npc:Sekhema Asala}"
      },
      {
@@ -778,6 +780,7 @@
    },
    {
     "id": "mawdun-quarry",
+    "needs": ["act2-ardura-caravan-talk-hooded-one", "act2-ardura-caravan-desert-map", "act2-ardura-caravan-halani-gates"],
     "name": "Mawdun Quarry",
     "level": "15",
     "tasks": [
