@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Campaign: moving on ticks the plain steps behind you.** When the log (or a tick of yours) proves you got further, the walking and talking steps before it ("Talk to X", "Enter X → talk to Y", "Use X", "Travel to X") are now ticked automatically instead of only suggested, since you cannot go on without them. Kills, pickups and anything inferred from a mere suggestion are still only suggested.
 - **Campaign: reaching the Ardura Caravan suggests the Vastiri Outskirts steps before it** (Rathbreaker, TP back, Talk to Zarka). Rathbreaker and Zarka say nothing the game writes to Client.txt, so this is the only way to catch them. The same goes for the Caravan chat with the Hooded One / Sekhema Asala: travelling on to Halani Gates or Mawdun Quarry suggests it.
 - **Campaign: "passed" is measured from the furthest zone you have reached**, not the current one. Going back to town no longer clears the ! badges (missed permanent buffs) or the passed look of the zones in between. The startup scan also raises it from the zones in your log, and removes log-ticks of acts you have not reached (left over from another character's log lines).
 - **The "—" button now minimizes** to the taskbar instead of hiding the window completely (Ctrl+Shift+Space and the tray icon still show / hide it).

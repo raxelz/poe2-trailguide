@@ -104,20 +104,33 @@ const Campaign = {
   // The log showed you in this zone (a zone that was only passed through still counts as visited).
   visit(zoneName) { for (const id of this.zoneIds[this.norm(zoneName)] || []) this.visited['z:' + id] = true; },
   // Logical derivation: if a step is done or suggested, or a zone was visited, everything it "needs" must have happened
-  // before, and so on back along the chain. Those earlier steps get the pulsing suggestion (never an automatic tick);
-  // steps you ticked, unticked or dismissed are left alone. Returns how many new suggestions it made.
+  // before, and so on back along the chain. When the evidence is solid (a zone you were in, a step that is ticked) the plain
+  // walking / talking steps before it are ticked automatically ("Talk to X", "Enter X", "Travel to X" ...: you cannot get on
+  // without them); kills, pickups and the rest get the pulsing suggestion, and anything derived from a mere suggestion is
+  // only suggested. Steps you ticked, unticked or dismissed are left alone. Returns how many steps it changed.
+  plainStep(id) {
+    const t = this.stepMap[id];
+    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|use|travel to|tp(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
+  },
   infer() {
-    const seen = new Set(), stack = []; let n = 0;
-    const push = (k) => { if (!seen.has(k)) { seen.add(k); stack.push(k); } };
-    for (const id of Object.keys(this.needs)) {
-      if (id.startsWith('z:') ? this.visited[id] : (this.done[id] || this.hint[id]) && !this.dismissed[id]) push(id);
-    }
-    while (stack.length) {
-      for (const k of this.needs[stack.pop()] || []) {
-        if (!k.startsWith('z:') && !this.done[k] && !this.hint[k] && !this.dismissed[k]) { this.hint[k] = true; n++; }
-        push(k);
+    const seen = new Set(); let n = 0;
+    const run = (origins, strong) => {
+      const stack = [];
+      const push = (k) => { if (!seen.has(k)) { seen.add(k); stack.push(k); } };
+      origins.forEach(push);
+      while (stack.length) {
+        for (const k of this.needs[stack.pop()] || []) {
+          if (!k.startsWith('z:') && !this.done[k] && !this.dismissed[k]) {
+            if (strong && this.plainStep(k)) { this.autoTick(k); n++; }
+            else if (!this.hint[k]) { this.hint[k] = true; n++; }
+          }
+          push(k);
+        }
       }
-    }
+    };
+    const ids = Object.keys(this.needs);
+    run(ids.filter((id) => (id.startsWith('z:') ? this.visited[id] : this.done[id] && !this.dismissed[id])), true);
+    run(ids.filter((id) => !id.startsWith('z:') && this.hint[id] && !this.done[id] && !this.dismissed[id]), false);
     return n;
   },
   // Steps that are "N of something" (route.json: "count"): a click adds one, the step is ticked at N/N, and a click on a finished one
