@@ -978,6 +978,7 @@
      },
      {
       "id": "act2-bone-pits-kill-iktab-ekbab",
+      "log": [{ "who": "Iktab, the Deathlord", "say": "<i>{Hak-grum}", "maybe": true }],
       "text": "Kill {boss:Iktab & Ekbab}",
       "required": true,
       "boss": true,
