@@ -40,13 +40,14 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     this.flat = [];
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
+    this.reach = p.reach || 0;
     this.done = p.done || {};
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
@@ -67,11 +68,11 @@ const Campaign = {
     }));
     // "needs" in route.json: what must have happened before a step or zone ("z:id" = having been in that zone).
     // Seeing a later point proves the earlier ones, so those get suggested too (see infer()).
-    this.needs = {}; this.zoneIds = {}; this.visited = {};
+    this.needs = {}; this.zoneIds = {}; this.visited = {}; this.stepAct = {};
     this.flat.forEach((z) => {
       (this.zoneIds[this.norm(z.name)] ||= []).push(z.id);
       if (z.needs) this.needs['z:' + z.id] = z.needs;
-      z.tasks.forEach((t) => { if (t.needs) this.needs[t.id] = t.needs; });
+      z.tasks.forEach((t) => { this.stepAct[t.id] = z.act; if (t.needs) this.needs[t.id] = t.needs; });
     });
     if (this.infer()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
@@ -79,7 +80,7 @@ const Campaign = {
     $('#nextZone').onclick = () => this.step(+1);
     this.render();
   },
-  save() { store.set('progress', { cur: this.cur, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }); },
+  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }); },
   // tick / untick a step; ticking it also ends the "potentially done" pulse
   // Unticking is a decision too: a step you untick is never ticked or suggested by the log again.
   toggleDone(id) {
@@ -175,14 +176,24 @@ const Campaign = {
       if (z.id === 'riverbank' && maxAct > 0) { from = i; maxAct = 0; }
       maxAct = Math.max(maxAct, z.act);
     });
+    // zones this character really visited raise the furthest-reached mark (the earliest route stop of that name, to stay on the safe side)
+    for (const e of (events || []).slice(from)) {
+      if (e.t !== 'zone') continue;
+      const gi = this.flat.findIndex((z) => this.norm(z.name) === this.norm(e.d.zone));
+      if (gi > this.reach) this.reach = gi;
+    }
+    // ticks made from the log by an older version, in acts beyond where you have been (another character's log lines), are removed;
+    // anything that really belongs to this character is ticked again by the replay below
+    const reachAct = this.flat[this.maxReach()]?.act ?? 0;
+    for (const id of Object.keys(this.auto)) if ((this.stepAct[id] ?? 0) > reachAct) { delete this.auto[id]; delete this.done[id]; }
     for (const e of (events || []).slice(from)) {
       if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } }
       else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || ''); if (hit) { this.autoTick(hit.id); ticked++; } }
       else { for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { this.hint[hit.id] = true; hinted++; } }
     }
     hinted += this.infer();
+    this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
     if (!ticked && !hinted) return;
-    this.save(); this.render();
     const parts = [];
     if (ticked) parts.push(`${ticked} step${ticked > 1 ? 's' : ''} ticked from the log`);
     if (hinted) parts.push(`${hinted} detected as potentially done (pulsing)`);
@@ -209,6 +220,7 @@ const Campaign = {
   go(i, auto, quiet) {
     const from = this.cur;
     this.cur = Math.max(0, Math.min(this.flat.length - 1, i));
+    this.reach = Math.max(this.reach, this.cur);
     if (auto && !quiet && this.cur > from) this.openLeave(from, this.cur);
     this.view = this.flat[this.cur].act;
     this.sel = null;
@@ -264,6 +276,9 @@ const Campaign = {
   //   missed = you have moved past it, but a permanent buff here is not ticked
   //   passed = you have moved past it; nothing is confirmed (the game log only tells us where you went)
   //   cur / ahead = you are here / not visited yet
+  // The furthest zone you have been in: going back to town does not undo having passed the zones in between.
+  // "Passed" and "missed" are measured from here, not from the current zone. Raised by moving on and by the log scan.
+  maxReach() { return Math.max(this.reach || 0, this.cur); },
   zoneStatus(gi) {
     const z = this.flat[gi], power = z.tasks.filter((t) => this.isPower(t)), ticked = power.filter((t) => this.done[t.id]).length;
     const permLeft = power.filter((t) => !this.done[t.id] && this.mainPerms(t).length);
@@ -272,7 +287,7 @@ const Campaign = {
     const rec = count(power.filter((t) => !t.optional)), opt = count(power.filter((t) => t.optional));
     // a zone with pickups is complete when they are all ticked; one without any is complete when all its steps are ticked
     const complete = power.length ? ticked === power.length : z.tasks.length > 0 && z.tasks.every((t) => this.done[t.id]);
-    const state = gi === this.cur ? 'cur' : complete ? 'done' : gi < this.cur ? (permLeft.length ? 'missed' : 'passed') : 'ahead';
+    const state = gi === this.cur ? 'cur' : complete ? 'done' : gi <= this.maxReach() ? (permLeft.length ? 'missed' : 'passed') : 'ahead';
     return { state, complete, n: power.length, ticked, permLeft, rec, opt };
   },
   // text inside a map circle: ✓ when everything is done, otherwise recommended done/total (and optional below it);
@@ -330,7 +345,7 @@ const Campaign = {
     for (let i = 0; i < zones.length - 1; i++) {
       const a = pos[i], b = pos[i + 1];
       const d = a.y === b.y ? `M${a.x},${a.y} L${b.x},${b.y}` : `M${a.x},${a.y} C${a.x + (a.x > W / 2 ? 46 : -46)},${a.y} ${b.x + (b.x > W / 2 ? 46 : -46)},${b.y} ${b.x},${b.y}`;
-      out += `<path class="edge ${zones[i + 1].gi <= this.cur ? 'passed' : ''}" d="${d}"/>`;
+      out += `<path class="edge ${zones[i + 1].gi <= this.maxReach() ? 'passed' : ''}" d="${d}"/>`;
     }
     zones.forEach((z, i) => {
       const { x, y } = pos[i], tags = z.tags || [];
@@ -412,7 +427,7 @@ const Campaign = {
     const list = this.permList(), got = list.filter((p) => this.done[p.t.id]), left = list.filter((p) => !this.done[p.t.id]);
     const chips = (items) => (items.length ? this.sumPerms(items.flatMap((p) => p.main)).map((c) => `<span class="perm">${esc(c)}</span>`).join('') : '<span class="muted">—</span>');
     const row = (p) => {
-      const missed = !this.done[p.t.id] && p.gi < this.cur;
+      const missed = !this.done[p.t.id] && p.gi !== this.cur && p.gi <= this.maxReach();
       return `<li data-id="${esc(p.t.id)}" class="${this.done[p.t.id] ? 'done' : ''} ${missed ? 'missed' : ''} ${this.hint[p.t.id] && !this.done[p.t.id] ? 'hint' : ''} ${this.auto[p.t.id] && this.done[p.t.id] ? 'auto' : ''}" title="${missed ? 'You have passed this zone: tick it if you got it' : ''}">
         <span class="rw">${p.main.map((r) => `<span class="perm">${this.markup(r.text)}</span>`).join('')}${p.alt.map((r) => `<span class="alt">or ${this.markup(r.text.replace(/\s*\(alt\)/, ''))}</span>`).join('')}</span>
         <span class="t">${this.markup(p.t.text)} <a href="#" class="zl" data-gi="${p.gi}">${esc(p.z.name)} ↗</a></span>
@@ -478,16 +493,16 @@ const Campaign = {
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
   },
   // one character's progress, as stored (see Chars)
-  snapshot() { return { cur: this.cur, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }; },
+  snapshot() { return { cur: this.cur, reach: this.maxReach(), done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }; },
   load(p) {
     p = p || {};
-    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
+    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = p.reach || 0;
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.auto = p.auto || {};
     this.visited = {}; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
     this.infer(); this.save(); this.render();
   },
-  reset() { this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  reset() { this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
 
 // ═════════════════════════════════════════════════════════════════════════
