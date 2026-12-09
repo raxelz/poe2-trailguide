@@ -595,7 +595,7 @@ const Campaign = {
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
-        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}</span>
+        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? '<span class="hand" title="The game does not log this: tick it yourself">✋ manual</span>' : ''}</span>
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${t.img ? this.picHtml(t.img) : ''}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
@@ -608,6 +608,7 @@ const Campaign = {
     $('#zoneNotes').innerHTML = (z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
     $('#routeN').textContent = `(${route.length})`;
     $('#zoneGuide').innerHTML = Guide.html(z.name, Xp.manual.char || Xp.char?.level);
+    this.drawNext(gi);
     const box = $('#routeBox');
     box.classList.toggle('hidden', !route.length && !(z.notes || []).length);
     box.open = store.get('routeOpen', false) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
@@ -619,15 +620,53 @@ const Campaign = {
       el.classList.toggle('done', !!this.done[id]); el.classList.remove('hint'); el.querySelector('.seen')?.remove(); this.drawMap(); $('#actSum').innerHTML = this.actSummary(z.act);
       if (this.lastInferred) this.render(); // other steps now look done too
       const zs = $('#nowTitle .zst'); if (zs) zs.outerHTML = this.statusHtml(gi);
+      this.drawNext(gi);
     }));
     $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.oncontextmenu = (e) => {
       const id = el.dataset.id;
       if (el.classList.contains('hint')) { e.preventDefault(); this.dismissHint(id); } // a suggestion: dismiss it
-      else if (this.stepMap[id]?.count) { e.preventDefault(); this.untap(id); this.refreshPill(el, id); } // a counted step: one less
+      else if (this.stepMap[id]?.count) { e.preventDefault(); this.untap(id); this.refreshPill(el, id); this.drawNext(gi); } // a counted step: one less
     }));
     const nx = this.flat[gi + 1];
     $('#upNext').innerHTML = nx ? `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}${!isCur ? ' · <a href="#" id="setCur">set this as current</a>' : ''}` : 'Campaign complete — off to the Atlas! 🗺';
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
+  },
+  // How the game log can tell that a step happened: 'tick' (it ticks itself), 'suggest' (it pulses, you confirm) or
+  // 'manual' (the log has nothing for it, so only you can tick it).
+  detection(id) {
+    const is = (list, ok = () => true) => (list || []).some((x) => x.id === id && ok(x));
+    if (is(this.recvIdx) || is(this.sayIdx, (x) => x.sure) || is(this.enterIdx, (x) => x.exact)) return 'tick';
+    if (is(this.sayIdx) || is(this.enterIdx) || is(this.talkIdx) || is(this.incIdx)) return 'suggest';
+    return 'manual';
+  },
+  // the first step of this zone you have not ticked, optional ones last
+  nextTask(gi) {
+    const open = (this.flat[gi]?.tasks || []).filter((t) => !this.done[t.id]);
+    return open.find((t) => !t.optional) || open[0] || null;
+  },
+  // "what do I do now", in large type right under the zone name; a click ticks it, like in the lists below
+  drawNext(gi) {
+    const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
+    const t = this.nextTask(gi), nx = this.flat[gi + 1];
+    if (!t) {
+      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}</div>` : '';
+      return;
+    }
+    const hinted = !!this.hint[t.id];
+    const how = hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
+      : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log will suggest it; click to confirm', manual: '✋ Tick this yourself: the game does not log it' }[this.detection(t.id)];
+    el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}" title="Click to tick">
+      <span class="nxl">${gi === this.cur ? 'Next step' : 'Still to do here'}${t.optional ? ' · optional' : ''}</span>
+      <span class="nxt">${this.pillHtml(t)}${this.markup(t.text)}</span>
+      ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
+      <span class="nxh">${how}</span>
+    </div>`;
+    const card = el.querySelector?.('.nx'); if (!card) return;
+    card.onclick = () => { this.tap(t.id); this.drawBuffs(); this.render(); };
+    card.oncontextmenu = (e) => {
+      if (this.hint[t.id]) { e.preventDefault(); this.dismissHint(t.id); }
+      else if (t.count) { e.preventDefault(); this.untap(t.id); this.render(); }
+    };
   },
   // one character's progress, as stored (see Chars)
   snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }; },

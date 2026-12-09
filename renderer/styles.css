@@ -107,6 +107,20 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #tasks li.auto .t::before, .blist li.auto .t::before { content: "from log · "; color: var(--green); font-size: 11px; }
 
 .nowbar { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
+/* the next step, large, under the zone name */
+#nextStep .nx { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin: 4px 0 8px; padding: 8px 10px; background: #2a2012; border: 1px solid var(--gold2); border-radius: 8px; cursor: pointer; user-select: none; }
+#nextStep .nx:hover { background: #352815; }
+#nextStep .nxl { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); }
+#nextStep .nxt { font-size: 15px; font-weight: 600; line-height: 1.35; }
+#nextStep .nxh { font-size: 11px; color: var(--muted); }
+#nextStep .rw { display: flex; gap: 4px; flex-wrap: wrap; } #nextStep .rw span { font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 3px; background: #2f2a3d; color: var(--item); }
+#nextStep .rw span.gem { background: #1f3326; color: #9fe29c; } #nextStep .rw span.perm { background: #3d2a1f; color: #ffc08a; }
+#nextStep .rw span.currency { background: #3a3116; color: var(--gold2); } #nextStep .rw span.unlock { background: #1c2a38; color: var(--npc); }
+#nextStep .nx.hint { border-color: var(--green); box-shadow: inset 3px 0 0 var(--green); } #nextStep .nx.hint .nxh { color: var(--green); font-weight: 600; }
+#nextStep .nx.alldone { display: block; background: #1d261b; border-color: #4e7a4c; color: var(--green); cursor: default; }
+/* a step the game log cannot see */
+.hand { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--line); border-radius: 99px; font-size: 10px; color: var(--muted); white-space: nowrap; vertical-align: 1px; }
+li.done .hand { display: none; }
 .nowbar button { padding: 2px 10px; font-size: 16px; line-height: 1; }
 #nowTitle { flex: 1; font-weight: 600; font-size: 14px; color: var(--gold2); }
 #nowTitle .zst { font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 1px; }
@@ -131,7 +145,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 /* campaign: ★ Buffs view */
 #buffs { display: none; }
 #tab-campaign.buffs-on > #buffs { display: block; }
-#tab-campaign.buffs-on > :is(#actSum, .mapwrap, #mapLegend, .nowbar, #zoneGuide, .phead, #tasks, #routeBox, #upNext) { display: none; }
+#tab-campaign.buffs-on > :is(#actSum, .mapwrap, #mapLegend, .nowbar, #nextStep, #zoneGuide, .phead, #tasks, #routeBox, #upNext) { display: none; }
 #buffs .bsum { font-size: 13px; margin: 2px 0 6px; } #buffs .bsum b { color: var(--gold2); font-size: 15px; }
 #buffs .bchips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 5px; font-size: 11px; } #buffs .bchips .lbl { color: var(--muted); margin-right: 2px; }
 #buffs .perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; font-size: 10.5px; }
