@@ -88,6 +88,10 @@ const Campaign = {
     });
     if (this.infer()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
+    // the map legend starts closed; if you open it, it stays that way
+    const legend = $('#mapLegend');
+    legend.open = store.get('legendOpen', false);
+    legend.ontoggle = () => store.set('legendOpen', legend.open);
     // redraw when the window gets narrow or wide enough for a different number of columns (or the tab becomes visible)
     if (typeof ResizeObserver === 'function') new ResizeObserver(() => requestAnimationFrame(() => {
       if (!$('#map').parentElement.offsetWidth) return;

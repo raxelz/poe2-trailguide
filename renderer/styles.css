@@ -52,6 +52,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 .mapwrap::-webkit-scrollbar { width: 6px; } .mapwrap::-webkit-scrollbar-thumb { background: #4a3d28; border-radius: 3px; }
 /* legend under the map, with the same colours as on the map */
 #mapLegend { color: var(--muted); font-size: 10.5px; line-height: 1.45; margin: 4px 2px 0; }
+#mapLegend summary { cursor: pointer; user-select: none; } #mapLegend summary:hover { color: var(--gold2); }
 #mapLegend span { display: inline-block; margin-right: 9px; } #mapLegend b { font-weight: 700; }
 #mapLegend .lstar, #mapLegend .lrec, #mapLegend .lbang { color: var(--gold2); } #mapLegend .lopt, #mapLegend .lloot { color: var(--item); }
 #mapLegend .lwp { color: var(--blue); } #mapLegend .lok { color: var(--green); }
