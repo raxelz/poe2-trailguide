@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- A picture of the way into the Apex of Filth.
+- Pictures of the way into the Apex of Filth and its Waypoint.
 - Summoning Oswald in The Drowned City ticks itself, and the Molten Vault Waypoint step has a picture of what to click.
 - The Drowned City: a step to summon Oswald outside the Molten Vault, with a picture of the entrance.
 - The Drowned City: tips on where to find the Apex of Filth and Molten Vault entrances.
