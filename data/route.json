@@ -2113,7 +2113,11 @@
      {
       "id": "act3-sanctum-talk-alva",
       "log": [{"who":"Alva","say":"Oh dear. Now we just have to remove it from the giant construct","maybe":true},{"who":"Alva","say":"This is the largest Soul Core"}],
-      "text": "Summon/talk {npc:Alva}"
+      "text": "Summon {npc:Alva} (click the golden beam), then talk to Alva",
+      "img": [
+       { "file": "local-sanctum-summon-alva.png", "cap": "Click the golden beam: Summon Alva", "credit": "in-game screenshot", "crop": 40 },
+       { "file": "local-sanctum-alva.png", "cap": "Alva appears: talk to Alva", "credit": "in-game screenshot", "crop": 60 }
+      ]
      },
      {
       "id": "act3-sanctum-medium-cores",
