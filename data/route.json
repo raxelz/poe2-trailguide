@@ -2356,11 +2356,14 @@
         "kind": "perm"
        }
       ],
-      "img": {
-       "file": "Ignagduk,_the_Bog_Witch.jpg",
-       "cap": "Ignagduk, the Bog Witch",
-       "page": "Ignagduk, the Bog Witch"
-      }
+      "img": [
+       {
+        "file": "Ignagduk,_the_Bog_Witch.jpg",
+        "cap": "Ignagduk, the Bog Witch",
+        "page": "Ignagduk, the Bog Witch"
+       },
+       { "file": "local-azak-ignagduk.png", "cap": "How the witch looks in the fight", "credit": "in-game screenshot", "crop": 45 }
+      ]
      },
      {
       "id": "act3-azak-bog-frozen-charm",
