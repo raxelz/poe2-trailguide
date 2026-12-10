@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Trial of Chaos: the step about picking modifiers now has a picture and says where to click.
 - Going into the Trial of Chaos now ticks using the Inscribed Ultimatum.
 - Going into the Temple of Chaos now moves you to its stop on the route (it was called Trial of Chaos, which the game never says).
 - Running from source (npm start), the app now picks up edits by itself: pages and data reload, changes to the main process restart it.

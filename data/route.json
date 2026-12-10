@@ -2010,7 +2010,9 @@
      },
      {
       "id": "act3-trial-chaos-pick-mods",
-      "text": "Pick favorable mods (avoid lightning runes if low Lightning Res)"
+      "text": "Pick favorable mods (avoid lightning runes if low Lightning Res)",
+      "near": "Before each round, click one of the three round icons, then Begin",
+      "img": { "file": "local-trial-chaos-mods.png", "cap": "Pick one of the three modifiers, then Begin", "credit": "in-game screenshot", "crop": 70 }
      },
      {
       "id": "act3-trial-chaos-complete",
