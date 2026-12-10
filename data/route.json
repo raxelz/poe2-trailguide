@@ -1268,14 +1268,13 @@
     "level": "26-27",
     "tasks": [
      {
+      "id": "act2-deshar-abandoned-rhoa",
+      "text": "Click the {item:Abandoned Rhoa} (starts the quest for 2 skill points)"
+     },
+     {
       "id": "act2-deshar-fallen-dekhara",
-      "text": "Find {item:Fallen Dekhara} near tower",
-      "notesAfter": [
-       {
-        "type": "tip",
-        "text": "The abandoned rhoa you can click is part of this: its rider's body is at the base of one of the towers"
-       }
-      ],
+      "needs": ["act2-deshar-abandoned-rhoa"],
+      "text": "Find {item:Fallen Dekhara} at the base of a tower → take the letter",
       "required": true,
       "rewards": [
        {
@@ -1286,6 +1285,7 @@
      },
      {
       "id": "act2-deshar-letter-delivery",
+      "at": "ardura-caravan",
       "text": "Deliver {npc:Lihl Lima}'s letter to {npc:Shambrin} in town",
       "needs": ["act2-deshar-fallen-dekhara"],
       "log": [

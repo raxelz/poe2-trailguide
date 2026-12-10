@@ -362,12 +362,11 @@ const Campaign = {
     return unfinished ? far : far + 1;
   },
   // Errands: steps that follow from a zone but are done back in town (route.json "at": the town's id), like giving Zarka
-  // the Flame Ruby after the Titan Grotto. The town lists them once the rest of that zone is done.
+  // the Flame Ruby after the Titan Grotto. The town lists one once the steps before it in its own zone are done.
   errands(gi) {
     const town = this.flat[gi]?.id;
     return this.flat.slice(gi + 1, this.maxReach() + 1)
-      .filter((z) => z.tasks.every((t) => t.at || t.optional || this.done[t.id]))
-      .flatMap((z) => z.tasks.filter((t) => t.at === town));
+      .flatMap((z) => z.tasks.filter((t, i) => t.at === town && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id])));
   },
   // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
   // zone(s) you just left (pickups and bosses that aren't ticked) so you can tick what you did do, or go back for the rest.

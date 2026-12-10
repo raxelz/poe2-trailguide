@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Act II: the Abandoned Rhoa in Deshar is now a step**, and handing in the letter shows up while you are in town.
 - **Act II: added the steps after Zalmarath** (give Zarka the tusks, water essence and Flame Ruby for the horn, sound it from the caravan, travel to Deshar). They show up while you are in town, and reaching Deshar ticks them, along with the boss.
 - **Fixed: back in town, "head to …" pointed to an old zone.** It now points to where you had got to.
 - **Compact mode.** The new ⊟ button (or Ctrl+Shift+↓) shrinks the window to the zone, its level and your next step. Click the step to tick it; ⊞ brings the full window back. It remembers its own spot on screen.
