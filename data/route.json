@@ -1429,6 +1429,7 @@
     "tasks": [
      {
       "id": "act2-trial-sekhemas-barya",
+      "log": [{ "area": "Sanctum_" }],
       "text": "Enter trial with a {item:Djinn Barya} (place it at the entrance)",
       "required": true,
       "notesAfter": [

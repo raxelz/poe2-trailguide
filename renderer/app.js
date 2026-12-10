@@ -40,7 +40,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], areaIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     this.flat = [];
@@ -52,12 +52,14 @@ const Campaign = {
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
     this.auto = p.auto || {};
-    // "log" entries in route.json: { who, say } = a spoken line, { recv, zone? } = a "You have received …" line (in that zone)
+    // "log" entries in route.json: { who, say } = a spoken line, { recv, zone? } = a "You have received …" line (in that zone),
+    // { area } = the game creating an area whose internal name starts like that (the inside of a trial)
     const logs = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, zone: this.norm(z.name), name: this.plain(t.text), l }))));
     // { who, inc: true }: every time that character speaks in this zone counts one towards a counted step (11 s apart at least)
     this.incIdx = logs.filter((e) => e.l.inc).map((e) => ({ id: e.id, act: e.act, zone: e.zone, name: e.name, who: this.sayNorm(e.l.who) })); this.incTimes = {};
     this.sayIdx = logs.filter((e) => e.l.say).map((e) => ({ id: e.id, act: e.act, name: e.name, who: this.sayNorm(e.l.who), say: this.sayNorm(e.l.say), sure: !e.l.maybe })); // "maybe": a line that is not proof, only suggest the step
     this.recvIdx = logs.filter((e) => e.l.recv).map((e) => ({ id: e.id, act: e.act, name: e.name, key: this.recvKey(e.l.recv), zone: e.l.zone ? this.norm(e.l.zone) : '' }));
+    this.areaIdx = logs.filter((e) => e.l.area).map((e) => ({ id: e.id, name: e.name, area: e.l.area }));
     // steps that are plainly something the log records, found from their wording:
     //   "Enter {loc:X}"   = entering zone X (ticked when the log shows it; only suggested if more steps follow after a "→")
     //   "Talk to {npc:X}" = X speaking in this zone (suggested only: an NPC can also speak as you walk past)
@@ -227,6 +229,14 @@ const Campaign = {
     if (!this.infer() && !hits.length) return;
     this.save(); this.render();
   },
+  matchArea(areaId) { return this.areaIdx.filter((h) => String(areaId).startsWith(h.area) && !this.done[h.id] && !this.dismissed[h.id]); },
+  onArea(areaId) {
+    const hits = this.matchArea(areaId);
+    if (!hits.length) return;
+    hits.forEach((h) => this.autoTick(h.id)); this.infer();
+    this.save(); this.render();
+    toast(`✔ Ticked from the log: ${hits.map((h) => h.name).join(', ')}`, 5000);
+  },
   onReward(text, time) {
     const hit = this.recvIdx.length && this.matchReward(text, undefined, time);
     if (!hit) return;
@@ -300,6 +310,8 @@ const Campaign = {
     for (const id of Object.keys(this.auto)) if ((this.stepAct[id] ?? 0) > reachAct) { delete this.auto[id]; delete this.done[id]; }
     let spot = -1; // the unlogged area you were last seen in, unless the log shows a zone change after that
     for (const e of (events || []).slice(from)) {
+      if (e.t === 'area') { for (const h of this.matchArea(e.d.id)) { this.autoTick(h.id); ticked++; } continue; }
+      if (e.t === 'key') continue;
       if (e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))) spot = -1;
       if (e.t === 'say') { const gi = this.cueZone(e.d.who, e.d.text, e.zone || ''); if (gi >= 0) spot = gi; }
       if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } }
@@ -312,6 +324,7 @@ const Campaign = {
     if (spot >= 0) { this.visit(this.flat[spot].name); this.go(spot, true, true); }
     hinted += this.infer();
     this.trimReach((events || []).slice(from));
+    Trial.fromLog((events || []).slice(from));
     this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
     if (!ticked && !hinted) return;
     const parts = [];
@@ -721,7 +734,7 @@ const Campaign = {
   // 'manual' (the log has nothing for it, so only you can tick it).
   detection(id) {
     const is = (list, ok = () => true) => (list || []).some((x) => x.id === id && ok(x));
-    if (is(this.recvIdx) || is(this.sayIdx, (x) => x.sure) || is(this.enterIdx, (x) => x.exact)) return 'tick';
+    if (is(this.areaIdx) || is(this.recvIdx) || is(this.sayIdx, (x) => x.sure) || is(this.enterIdx, (x) => x.exact)) return 'tick';
     if (is(this.sayIdx) || is(this.enterIdx) || is(this.talkIdx) || is(this.incIdx)) return 'suggest';
     return 'manual';
   },
@@ -1632,6 +1645,39 @@ for (const el of $$('.mini')) {
 window.addEventListener('blur', () => orbRelease(false));
 $('#btnQuit').onclick = () => window.api.quit();
 
+// ── inside the Trial of the Sekhemas ──────────────────────────────────────
+// The log names the inside of the trial as its own area ("Sanctum_1_Foyer_1") and reports each key you collect. While you
+// are in there a card explains the basics to someone doing it for the first time.
+const Trial = {
+  on: false, keys: {},
+  area(id) {
+    this.on = /^Sanctum_/.test(id);
+    if (/^Sanctum_1_Foyer/.test(id)) this.keys = {}; // the first floor: a new run
+  },
+  zone(name) { if (!/^act \d|trial of the sekhemas/i.test(name)) this.on = false; }, // "Act 2" is just the map being open
+  key(kind) { this.keys[kind] = (this.keys[kind] || 0) + 1; },
+  onArea(d) { this.area(d.id); this.draw(); },
+  onZone(name) { this.zone(name); this.draw(); },
+  onKey(d) { this.key(d.kind); this.draw(); },
+  // after a restart: work out from the log whether you are in a run, and with how many keys
+  fromLog(events) {
+    this.on = false; this.keys = {};
+    for (const e of events) { if (e.t === 'area') this.area(e.d.id); else if (e.t === 'zone') this.zone(e.d.zone); else if (e.t === 'key') this.key(e.d.kind); }
+    this.draw();
+  },
+  draw() {
+    const el = $('#trialCard'); if (!el) return;
+    const show = this.on && Chars.live();
+    el.classList.toggle('hidden', !show);
+    if (!show) return;
+    const keys = Object.entries(this.keys).map(([k, n]) => `${n} ${esc(k)}`).join(' · ');
+    el.innerHTML = `<div class="th"><b>In the trial</b><span>🗝 ${keys || 'No keys yet'}</span></div>
+      <ul><li><b>Watch your Honour.</b> If it runs out, the trial ends, even if you still have health.</li>
+      <li><b>Go slowly around traps.</b> Getting hit costs Honour.</li>
+      <li><b>Pick up keys.</b> They open reward chests.</li></ul>`;
+  }
+};
+
 // compact mode: only the zone, its level and the next step, in a window just tall enough for them
 const Compact = {
   on: false,
@@ -1688,16 +1734,18 @@ const Compact = {
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onEnter(d.zone); });
+  window.api.onZone((d) => Trial.onZone(d.zone));
+  window.api.onKey((d) => Trial.onKey(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
-  window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); });
+  window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); Trial.onArea(d); if (Chars.live()) Campaign.onArea(d.id); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
   if (cu?.status) showLog(cu.status);
   if (cu) {
     if (cu.level) { Xp.onLevel(cu.level); Chars.onLevel(cu.level); }
-    if (cu.area) Xp.onArea(cu.area);
-    if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); }
+    if (cu.area) { Xp.onArea(cu.area); Trial.onArea(cu.area); }
+    if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); Trial.onZone(cu.zone.zone); }
   }
   // in the background: look through the log of the current campaign run for steps that look done
   window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});

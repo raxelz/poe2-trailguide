@@ -128,6 +128,11 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 /* a finished step, seen while scrolling through them in compact mode */
 #nextStep .nx.ticked { background: #1d261b; border-color: #4e7a4c; } #nextStep .nx.ticked .nxt { color: var(--muted); text-decoration: line-through; } #nextStep .nx.ticked .nxh { color: var(--green); }
 #nextStep .nxback { color: var(--npc); }
+/* shown while you are inside the Trial of the Sekhemas */
+#trialCard { margin: 6px 0 0; padding: 7px 10px; background: #1c2230; border: 1px solid #4a6288; border-radius: 8px; font-size: 12px; line-height: 1.35; }
+#trialCard .th { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--npc); }
+#trialCard .th span { color: var(--gold2); font-weight: 700; }
+#trialCard ul { margin: 4px 0 0; padding-left: 16px; } #trialCard li { margin-top: 2px; }
 /* compact mode: hovering the step opens its picture and tips underneath (the window grows to fit) */
 #nextStep .more, #nextStep .nxi { display: none; }
 body.compact #nextStep .nxi { display: inline; }

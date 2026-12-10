@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Trial of the Sekhemas help.** Starting a run ticks "Enter trial" by itself, and while you are inside, a card explains Honour, traps and keys, and counts the keys you collect.
 - **Act II: Balbala is no longer marked as skippable.** Beating Balbala unlocks the Trial of the Sekhemas; the Deshar vultures are now described as an extra, harder Barya.
 - **Fixed: arriving at the Trial of the Sekhemas was not noticed**, because the route spelled its name without "the".
 - **Act II: how to get to the Trial of Sekhemas**, shown when you hover the step (or "head to …") in compact mode, and in its route notes. It now suggests Balbala's Djinn Barya for a first try instead of the level 28 one.
