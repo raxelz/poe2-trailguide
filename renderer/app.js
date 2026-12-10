@@ -1649,9 +1649,11 @@ $('#btnQuit').onclick = () => window.api.quit();
 // The log names the inside of the trial as its own area ("Sanctum_1_Foyer_1") and reports each key you collect. While you
 // are in there a card explains the basics to someone doing it for the first time.
 const Trial = {
-  on: false, keys: {},
+  on: false, keys: {}, floor: 0,
+  KEY_ICON: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.5 5.5a6.5 6.5 0 1 0 6.2 8.5H15v4h3v-4h1.500v4h3.500V10h-9.300a6.500 6.500 0 0 0-6.200-4.500ZM6.5 9.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/></svg>',
   area(id) {
     this.on = /^Sanctum_/.test(id);
+    this.floor = +(String(id).match(/^Sanctum_(\d+)/)?.[1] || 0); // rooms don't show up in the log, floors do
     if (/^Sanctum_1_Foyer/.test(id)) this.keys = {}; // the first floor: a new run
   },
   zone(name) { if (!/^act \d|trial of the sekhemas/i.test(name)) this.on = false; }, // "Act 2" is just the map being open
@@ -1670,10 +1672,13 @@ const Trial = {
     const show = this.on && Chars.live();
     el.classList.toggle('hidden', !show);
     if (!show) return;
-    const keys = Object.entries(this.keys).map(([k, n]) => `${n} ${esc(k)}`).join(' · ');
-    el.innerHTML = `<div class="th"><b>In the trial</b><span>🗝 ${keys || 'No keys yet'}</span></div>
+    const rank = (k) => ['gold', 'silver', 'bronze'].indexOf(k.toLowerCase()) >>> 0; // best first, unknown kinds last
+    const keys = Object.entries(this.keys).sort(([a], [b]) => rank(a) - rank(b))
+      .map(([k, n]) => `<span class="key ${esc(k.toLowerCase())}" title="${n} ${esc(k)} key${n > 1 ? 's' : ''}">${this.KEY_ICON}${n}</span>`).join('');
+    el.innerHTML = `<div class="th"><b>Trial ongoing${this.floor ? ` · Floor ${this.floor}` : ''}</b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>
       <ul><li><b>Watch your Honour.</b> If it runs out, the trial ends, even if you still have health.</li>
-      <li><b>Go slowly around traps.</b> Getting hit costs Honour.</li>
+      <li><b>Dodge roll through traps.</b> Timed well, the roll takes you through most of them unharmed. Getting hit costs Honour.</li>
+      <li><b>Pick easy rooms:</b> Escape, Ritual or Chalice. Avoid Gauntlet, it is full of traps.</li>
       <li><b>Pick up keys.</b> They open reward chests.</li></ul>`;
   }
 };

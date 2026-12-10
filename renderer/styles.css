@@ -131,7 +131,11 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 /* shown while you are inside the Trial of the Sekhemas */
 #trialCard { margin: 6px 0 0; padding: 7px 10px; background: #1c2230; border: 1px solid #4a6288; border-radius: 8px; font-size: 12px; line-height: 1.35; }
 #trialCard .th { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--npc); }
-#trialCard .th span { color: var(--gold2); font-weight: 700; }
+#trialCard .th { align-items: center; }
+#trialCard .keys { display: flex; gap: 10px; } #trialCard .keys i { font-style: normal; color: var(--muted); }
+#trialCard .key { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 700; color: var(--gold2); }
+#trialCard .key svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 1px #000); }
+#trialCard .key.gold { color: #ffcc33; } #trialCard .key.silver { color: #dfe8f5; } #trialCard .key.bronze { color: #d9854a; }
 #trialCard ul { margin: 4px 0 0; padding-left: 16px; } #trialCard li { margin-top: 2px; }
 /* compact mode: hovering the step opens its picture and tips underneath (the window grows to fit) */
 #nextStep .more, #nextStep .nxi { display: none; }

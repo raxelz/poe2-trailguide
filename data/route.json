@@ -1441,7 +1441,8 @@
      },
      {
       "id": "act2-trial-sekhemas-room-order",
-      "text": "Prefer Ritual > Chalice > Hourglass > Gauntlet rooms",
+      "text": "Pick Escape, Ritual or Chalice rooms; avoid Gauntlet",
+      "notesAfter": [{ "type": "tip", "text": "Escape: click every crystal before the timer runs out\nRitual: kill the casters to close the portals\nChalice: kill all the rare monsters\nHourglass: survive the timer (needs good damage)\nGauntlet: a long trap course, the riskiest" }],
       "optional": true
      },
      {
