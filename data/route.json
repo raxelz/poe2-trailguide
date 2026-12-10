@@ -1741,7 +1741,7 @@
      },
      {
       "id": "act3-jungle-ruins-kill-silverfist",
-      "log": [{ "recv": "2 Passive Skill Points", "zone": "Jungle Ruins" }],
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Jungle Ruins" }, { "recv": "2 Weapon Set Passive Skill Points", "zone": "Jungle Ruins" }, { "recv": "2 Weapon Set Passive Skill Points", "zone": "Ziggurat Encampment" }],
       "text": "Kill {boss:Mighty Silverfist}",
       "required": true,
       "boss": true,

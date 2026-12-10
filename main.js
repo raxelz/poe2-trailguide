@@ -417,7 +417,7 @@ function parseLines(text, send) {
     m = line.match(LEVEL_RE);
     if (m) { send('level', { name: m[1], cls: m[2], level: +m[3] }); continue; }
     m = line.match(REWARD_RE);
-    if (m) { if (!/^\d+ Weapon Set /.test(m[2])) send('reward', { who: m[1] || null, text: m[2], time: line.slice(0, 19) }); continue; }
+    if (m) { send('reward', { who: m[1] || null, text: m[2], time: line.slice(0, 19) }); continue; }
     m = line.match(SAY_RE);
     if (m && !SAY_NOISE_RE.test(m[1])) send('say', { who: m[1], text: m[2], time: line.slice(0, 19) });
   }
