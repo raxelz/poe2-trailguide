@@ -137,7 +137,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #trialCard .key svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px #000); }
 #trialCard .key.gold { color: #ffcc33; } #trialCard .key.silver { color: #dfe8f5; } #trialCard .key.bronze { color: #d9854a; }
 #trialCard ul { margin: 4px 0 0; padding-left: 16px; } #trialCard li { margin-top: 2px; }
-/* compact mode: just the floor and the keys; hovering opens the tips */
+/* compact mode: just the title and the keys; hovering opens the tips */
 #trialCard .more-i { display: none; }
 body.compact #trialCard .more-i { display: inline; margin-left: 5px; opacity: .7; }
 body.compact #trialCard { padding-top: 4px; padding-bottom: 4px; }
