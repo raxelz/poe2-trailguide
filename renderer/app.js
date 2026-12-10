@@ -606,7 +606,7 @@ const Campaign = {
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
-        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? '<span class="hand" title="The game does not log this: tick it yourself">✋ manual</span>' : ''}</span>
+        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? '<span class="hand" title="The companion can\'t detect this step. Click it once you have done it.">✋ tick it yourself</span>' : ''}</span>
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
@@ -681,7 +681,7 @@ const Campaign = {
     }
     const hinted = !!this.hint[t.id];
     const how = hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
-      : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log will suggest it; click to confirm', manual: '✋ Tick this yourself: the game does not log it' }[this.detection(t.id)];
+      : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log will suggest it; click to confirm', manual: '✋ Can\'t be detected automatically: click here once you have done it' }[this.detection(t.id)];
     el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}" title="Click to tick">
       <span class="nxl">${gi === this.cur ? 'Next step' : 'Still to do here'}${t.optional ? ' · optional' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(t.text)}</span>

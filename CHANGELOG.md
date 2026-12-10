@@ -9,7 +9,7 @@
 - **Fix: entering The Titan Grotto suggests the Ancient Seals, not the relic medallion.** The seals open the door; you can go in without placing the relics. A suggestion saved under the old rule disappears at the next start.
 - **Valley of the Titans: the relic step says where the statue is** (up the stairs next to the waypoint) and shows a picture of it next to the medallion one (a step can now have several pictures).
 - **Campaign: your next step is shown in large type** under the zone name; click it to tick it.
-- **Campaign: steps the game never logs are marked "✋ manual"**, so you know to tick those yourself.
+- **Campaign: steps the companion can't detect are marked "✋ tick it yourself"**.
 - **Zones with nothing to pick up no longer say so**: the "Power-ups here" section is simply left out.
 - **Map: zone names are shown in full** (on two lines when needed) and in bright text, and zones you have passed are no longer greyed out. The solid trail still shows how far you got, and ! still marks a missed permanent buff.
 - **The act map stays readable in a narrow window.** Instead of shrinking, it switches to 3 or 2 columns and scrolls up and down (starting at your current zone). The legend under it is now normal text that wraps, folded away under "Map legend" until you open it.
