@@ -2362,12 +2362,13 @@
         "cap": "Ignagduk, the Bog Witch",
         "page": "Ignagduk, the Bog Witch"
        },
-       { "file": "local-azak-ignagduk.png", "cap": "How the witch looks in the fight", "credit": "in-game screenshot", "crop": 45 }
-      ]
+       { "file": "local-azak-drops.png", "cap": "After the fight: pick up the Gemrot Skull and the spear (green names)", "credit": "in-game screenshot", "crop": 55 }
+      ],
+      "notesAfter": [{ "type": "tip", "text": "Pick up both green drops. Use the {item:Gemrot Skull}, and take {item:Ignagduk's Ghastly Spear} to {npc:Servi}" }]
      },
      {
       "id": "act3-azak-bog-frozen-charm",
-      "text": "Talk {npc:Servi} in town for {item:Frozen Charm}",
+      "text": "Talk to {npc:Servi} in town with {item:Ignagduk's Ghastly Spear} to get a charm",
       "required": true
      },
      {
