@@ -1447,7 +1447,7 @@
      },
      {
       "id": "act2-trial-sekhemas-boss",
-      "needs": ["act2-trial-sekhemas-barya"],
+      "needs": ["act2-trial-sekhemas-barya", "act2-trial-sekhemas-room-order"],
       "log": [{ "who": "Balbala, the Advisor", "say": "I knew you would succeed!" }],
       "text": "Defeat the final boss of the trial",
       "required": true,

@@ -1650,12 +1650,21 @@ $('#btnQuit').onclick = () => window.api.quit();
 // The log names the inside of the trial as its own area ("Sanctum_1_Foyer_1") and reports each key you collect. While you
 // are in there a card explains the basics to someone doing it for the first time.
 const Trial = {
-  on: false, keys: {}, spent: {}, run: '', crystals: 0, crystalTimer: null, // keys picked up, and those you clicked off
+  on: false, keys: {}, spent: {}, run: '', bossDown: false, crystals: 0, crystalTimer: null, // keys picked up, and those you clicked off
   KEY_ICON: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.5 5.5a6.5 6.5 0 1 0 6.2 8.5H15v4h3v-4h1.500v4h3.500V10h-9.300a6.500 6.500 0 0 0-6.200-4.500ZM6.5 9.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/></svg>',
   area(id, time) {
     this.on = /^Sanctum_/.test(id); // logged once on the way in; moving between rooms or floors logs nothing
-    if (/^Sanctum_1_Foyer/.test(id)) { this.keys = {}; this.spent = {}; this.run = time || ''; } // the entrance: a new run
+    if (/^Sanctum_1_Foyer/.test(id)) { this.keys = {}; this.spent = {}; this.bossDown = false; this.run = time || ''; } // the entrance: a new run
   },
+  // The advisor's line after the boss. The chests are still to be opened, so the card stays; it closes when you spend an
+  // Ascendancy point (nothing else marks the end of a run while you are still standing in there)
+  say(who, text) {
+    if (!this.on || !/the advisor$/i.test(who) || !/^i knew you would succeed/i.test(text)) return false;
+    this.bossDown = true; return true;
+  },
+  ascended() { this.on = false; },
+  onSay(d) { if (this.say(d.who, d.text)) this.draw(); },
+  onPassive() { this.ascended(); this.draw(); },
   held(kind) { return Math.max(0, (this.keys[kind] || 0) - (this.spent[kind] || 0)); },
   // using a key logs nothing, so you click it off the card (right-click puts it back)
   spend(kind, n) {
@@ -1675,15 +1684,17 @@ const Trial = {
   onCrystals(d) {
     clearTimeout(this.crystalTimer);
     this.crystals = d.left;
+    if (d.left) this.bossDown = false; // another room after a boss: a longer trial, on its next floor
     if (d.left) this.crystalTimer = setTimeout(() => { this.crystals = 0; this.draw(); }, 60000);
     this.draw();
   },
   // after a restart: work out from the log whether you are in a run, and with how many keys
   fromLog(events) {
-    this.on = false; this.keys = {}; this.spent = {};
+    this.on = false; this.keys = {}; this.spent = {}; this.bossDown = false;
     for (const e of events) {
       if (e.t === 'area') this.area(e.d.id, e.d.time); else if (e.t === 'zone') this.zone(e.d.zone);
       else if (e.t === 'key') this.key(e.d.kind); else if (e.t === 'nokey') this.noKey(e.d.kind);
+      else if (e.t === 'say') this.say(e.d.who, e.d.text); else if (e.t === 'passive') this.ascended();
     }
     const saved = store.get('trialSpent', null);
     if (saved && saved.run === this.run) this.spent = saved.spent || {};
@@ -1700,11 +1711,15 @@ const Trial = {
       const n = this.held(k);
       return `<span class="key ${esc(k.toLowerCase())}${n ? '' : ' none'}" data-k="${esc(k)}" title="${n} ${esc(k)} key${n === 1 ? '' : 's'}. Click when you use one (right-click to put it back)">${this.KEY_ICON}${n}</span>`;
     }).join('');
-    el.innerHTML = `<div class="th"><b>Trial ongoing<span class="more-i" title="Hover for tips">ⓘ</span></b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>${left}
-      <ul><li><b>Watch your Honour.</b> If it runs out, the trial ends, even if you still have health.</li>
+    const tips = this.bossDown
+      ? `<li><b>Open the chests</b> with your keys. Click a key above when you use it.</li>
+      <li><b>Claim your Ascendancy</b> before you leave.</li>`
+      : `<li><b>Watch your Honour.</b> If it runs out, the trial ends, even if you still have health.</li>
       <li><b>Dodge roll through traps.</b> Timed well, the roll takes you through most of them unharmed. Getting hit costs Honour.</li>
       <li><b>Prefer rooms in this order:</b> Ritual &gt; Chalice &gt; Escape &gt; Hourglass &gt; Gauntlet.</li>
-      <li><b>Pick up keys.</b> They open reward chests. Click a key above when you use it.</li></ul>`;
+      <li><b>Pick up keys.</b> They open reward chests. Click a key above when you use it.</li>`;
+    el.innerHTML = `<div class="th"><b>${this.bossDown ? 'Boss defeated' : 'Trial ongoing'}<span class="more-i" title="Hover for tips">ⓘ</span></b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>${left}
+      <ul>${tips}</ul>`;
     $$('.key', el).forEach((k) => {
       k.onclick = () => this.spend(k.dataset.k, 1);
       k.oncontextmenu = (e) => { e.preventDefault(); this.spend(k.dataset.k, -1); };
@@ -1771,7 +1786,8 @@ const Compact = {
   window.api.onZone((d) => Trial.onZone(d.zone));
   window.api.onKey((d) => Trial.onKey(d));
   window.api.onNoKey((d) => Trial.onNoKey(d));
-  window.api.onPassive((d) => { if (Chars.live()) Campaign.onArea(d.id); });
+  window.api.onPassive((d) => { Trial.onPassive(); if (Chars.live()) Campaign.onArea(d.id); });
+  window.api.onSay((d) => Trial.onSay(d));
   window.api.onCrystals((d) => Trial.onCrystals(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
