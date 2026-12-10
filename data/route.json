@@ -2016,7 +2016,8 @@
      },
      {
       "id": "act3-trial-chaos-complete",
-      "needs": ["act3-trial-chaos-use-ultimatum"],
+      "needs": ["act3-trial-chaos-use-ultimatum", "act3-trial-chaos-pick-mods"],
+      "log": [{ "points": 3 }],
       "text": "Complete trial → 2nd Ascendancy",
       "required": true,
       "rewards": [

@@ -366,7 +366,8 @@ const KEY_RE = /\[INFO Client \d+\] : Collected an? (\w+) Key\b/;
 // ": Requires a Silver Key to open": using a key logs nothing, but trying a chest without one does
 const NO_KEY_RE = /\[INFO Client \d+\] : Requires an? (\w+) Key to open/;
 // "Successfully allocated passive skill id: AscendancyHuntress2Small1, …": you have ascended and are spending the points
-const ASCEND_RE = /\[INFO Client \d+\] Successfully allocated passive skill id: (Ascendancy\w+)/;
+// ("unallocated": a respec takes one back)
+const ASCEND_RE = /\[INFO Client \d+\] Successfully (allocated|unallocated) passive skill id: (Ascendancy\w+)/;
 // ": 3 Death Crystals remaining" (the trial's Escape rooms)
 const CRYSTAL_RE = /\[INFO Client \d+\] : (\d+) Death Crystals? remaining/;
 // ": The entrance to the Temple of Chaos has been revealed." (a logbook or a character marked it on your map). Passed on
@@ -414,7 +415,7 @@ function parseLines(text, send) {
     m = line.match(NO_KEY_RE);
     if (m) { send('nokey', { kind: m[1], time: line.slice(0, 19) }); continue; }
     m = line.match(ASCEND_RE);
-    if (m) { send('passive', { id: m[1], time: line.slice(0, 19) }); continue; }
+    if (m) { send('passive', { id: m[2], off: m[1] === 'unallocated', time: line.slice(0, 19) }); continue; }
     m = line.match(CRYSTAL_RE);
     if (m) { send('crystals', { left: +m[1] }); continue; }
     m = line.match(LEVEL_RE);

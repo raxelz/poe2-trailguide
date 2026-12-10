@@ -44,7 +44,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 const TICK_ICON = '<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
 
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], areaIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     for (const f of store.get('foundZones', [])) this.acts.find((a) => a.id === f.act)?.zones.push(this.foundZone(f));
@@ -66,6 +66,8 @@ const Campaign = {
     this.recvIdx = logs.filter((e) => e.l.recv).map((e) => ({ id: e.id, act: e.act, name: e.name, key: this.recvKey(e.l.recv), zone: e.l.zone ? this.norm(e.l.zone) : '' }));
     // { passive } = you allocating a passive skill whose internal name starts like that ("Ascendancy…")
     this.areaIdx = logs.filter((e) => e.l.area || e.l.passive).map((e) => ({ id: e.id, name: e.name, area: e.l.area || e.l.passive, whole: !!e.l.whole }));
+    // { points: 3 } = you holding that many Ascendancy points
+    this.pointIdx = logs.filter((e) => e.l.points).map((e) => ({ id: e.id, name: e.name, points: e.l.points }));
     // steps that are plainly something the log records, found from their wording:
     //   "Enter {loc:X}"   = entering zone X (ticked when the log shows it; only suggested if more steps follow after a "→")
     //   "Talk to {npc:X}" = X speaking in this zone (suggested only: an NPC can also speak as you walk past)
@@ -265,8 +267,17 @@ const Campaign = {
     this.save(); this.render();
   },
   matchArea(areaId) { return this.areaIdx.filter((h) => (h.whole ? String(areaId) === h.area : String(areaId).startsWith(h.area)) && !this.done[h.id] && !this.dismissed[h.id]); },
-  onArea(areaId) {
-    const hits = this.matchArea(areaId);
+  onArea(areaId) { this.tickSeen(this.matchArea(areaId)); },
+  // Ascendancy points come two per trial, so holding a third proves the second trial. The log names each point as it is
+  // spent, and again when a respec takes it back.
+  matchPassive(d) {
+    if (d.off) { delete this.points[d.id]; return []; }
+    this.points[d.id] = true;
+    const held = Object.keys(this.points).length;
+    return this.matchArea(d.id).concat(this.pointIdx.filter((h) => held >= h.points && !this.done[h.id] && !this.dismissed[h.id]));
+  },
+  onPassive(d) { this.tickSeen(this.matchPassive(d)); },
+  tickSeen(hits) {
     if (!hits.length) return;
     hits.forEach((h) => this.autoTick(h.id)); this.infer();
     this.save(); this.render();
@@ -347,8 +358,9 @@ const Campaign = {
     for (const id of Object.keys(this.auto)) if ((this.stepAct[id] ?? 0) > reachAct) { delete this.auto[id]; delete this.done[id]; }
     let spot = -1; // the unlogged area you were last seen in, unless the log shows a zone change after that
     this.replaying = true;
+    this.points = {}; // counted again from the log
     for (const e of (events || []).slice(from)) {
-      if (e.t === 'area' || e.t === 'passive') { for (const h of this.matchArea(e.d.id)) { this.autoTick(h.id); ticked++; } continue; }
+      if (e.t === 'area' || e.t === 'passive') { for (const h of e.t === 'area' ? this.matchArea(e.d.id) : this.matchPassive(e.d)) { this.autoTick(h.id); ticked++; } continue; }
       if (e.t === 'key' || e.t === 'nokey') continue; // the trial card's business (Trial.fromLog)
       if (e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))) spot = -1;
       if (e.t === 'say') { const gi = this.cueZone(e.d.who, e.d.text, e.zone || ''); if (gi >= 0) spot = gi; }
@@ -861,7 +873,7 @@ const Campaign = {
   // 'manual' (the log has nothing for it, so only you can tick it).
   detection(id) {
     const is = (list, ok = () => true) => (list || []).some((x) => x.id === id && ok(x));
-    if (is(this.areaIdx) || is(this.recvIdx) || is(this.sayIdx, (x) => x.sure) || is(this.enterIdx, (x) => x.exact)) return 'tick';
+    if (is(this.areaIdx) || is(this.pointIdx) || is(this.recvIdx) || is(this.sayIdx, (x) => x.sure) || is(this.enterIdx, (x) => x.exact)) return 'tick';
     if (is(this.sayIdx) || is(this.enterIdx) || is(this.talkIdx) || is(this.incIdx)) return 'suggest';
     return 'manual';
   },
@@ -942,7 +954,7 @@ const Campaign = {
     p = p || {};
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = p.reach || 0; this.counts = p.counts || {};
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.auto = p.auto || {};
-    this.visited = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
+    this.visited = {}; this.points = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
     this.dropDerivedHints(); this.infer(); this.save(); this.render();
   },
@@ -1832,7 +1844,7 @@ const Trial = {
     for (const e of events) {
       if (e.t === 'area') this.area(e.d.id, e.d.time); else if (e.t === 'zone') this.zone(e.d.zone);
       else if (e.t === 'key') this.key(e.d.kind); else if (e.t === 'nokey') this.noKey(e.d.kind);
-      else if (e.t === 'say') this.say(e.d.who, e.d.text); else if (e.t === 'passive') this.ascended();
+      else if (e.t === 'say') this.say(e.d.who, e.d.text); else if (e.t === 'passive' && !e.d.off) this.ascended();
     }
     const saved = store.get('trialSpent', null);
     if (saved && saved.run === this.run) this.spent = saved.spent || {};
@@ -1959,7 +1971,7 @@ const Compact = {
   window.api.onZone((d) => Trial.onZone(d.zone));
   window.api.onKey((d) => Trial.onKey(d));
   window.api.onNoKey((d) => Trial.onNoKey(d));
-  window.api.onPassive((d) => { Trial.onPassive(); if (Chars.live()) Campaign.onArea(d.id); });
+  window.api.onPassive((d) => { if (!d.off) Trial.onPassive(); if (Chars.live()) Campaign.onPassive(d); });
   window.api.onSay((d) => Trial.onSay(d));
   window.api.onSay((d) => Fight.onSay(d));
   window.api.onZone((d) => Fight.onZone(d.zone));

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Finishing your second trial now ticks itself, once you spend one of its Ascendancy points.
 - Trial of Chaos: the step about picking modifiers now has a picture and says where to click.
 - Going into the Trial of Chaos now ticks using the Inscribed Ultimatum.
 - Going into the Temple of Chaos now moves you to its stop on the route (it was called Trial of Chaos, which the game never says).
