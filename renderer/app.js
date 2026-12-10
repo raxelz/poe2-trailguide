@@ -687,7 +687,7 @@ const Campaign = {
       : route.length && (to === gi + 1 || route[route.length - 1].at) && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
         : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
     $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
-    $('#zoneNotes').innerHTML = (z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
+    $('#zoneNotes').innerHTML = (z.travel ? [{ type: 'tip', text: '🧭 ' + z.travel }] : []).concat(z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
     $('#routeN').textContent = route.length ? `(${route.length})` : '';
     const tip = Guide.get(z.name)?.note; // the guide's level is under the zone name; its advice goes here
     $('#zoneGuide').innerHTML = tip ? `<div class="guide"><div class="gn">${esc(tip)}</div></div>` : '';
@@ -748,6 +748,7 @@ const Campaign = {
   moreHtml(t, z) {
     const pics = [].concat(t.img || []).map((i) => this.picHtml(i)).join('');
     const tips = [
+      ...(z.travel && z.tasks[0]?.id === t.id ? [`🧭 ${this.markup(z.travel)}`] : []),
       ...(t.near ? [`👀 ${this.markup(t.near)}`] : []),
       ...(t.notesAfter || []).map((n) => `💡 ${this.markup(n.text)}`),
       ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text)}`) : []),
@@ -761,7 +762,8 @@ const Campaign = {
     const peek = Compact.on && this.peek?.gi === gi ? this.peek : null;
     const t = peek ? this.stepMap[peek.id] : this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
     if (!t) {
-      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}</div>` : '';
+      const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
+      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}</div>` : '';
       return;
     }
     const done = !!this.done[t.id], hinted = !done && !!this.hint[t.id];

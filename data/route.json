@@ -1415,26 +1415,22 @@
    },
    {
     "id": "trial-of-sekhemas",
+    "travel": "Open the map at any waypoint and click the gold spike. It unlocks once you beat {boss:Balbala}, take the {item:Djinn Barya} and return to town",
     "name": "Trial of Sekhemas",
     "level": "28",
     "tags": [
      "waypoint"
     ],
-    "notes": [
-     {
-      "type": "tip",
-      "text": "Select Lvl 28 {item:Djinn Barya} — do NOT use the default Lv22 {item:Balbala Barya}"
-     }
-    ],
+    "notes": [],
     "tasks": [
      {
       "id": "act2-trial-sekhemas-barya",
-      "text": "Enter trial with Lvl 28 {item:Djinn Barya}",
+      "text": "Enter trial with a {item:Djinn Barya} (place it at the entrance)",
       "required": true,
       "notesAfter": [
        {
         "type": "warning",
-        "text": "Use the Lvl 28 {item:Djinn Barya} (from vulture kill), NOT the Lv22 default — the higher Barya gives substantially better Ascendancy rewards."
+        "text": "First try? Use the {item:Djinn Barya} from Balbala: you can reuse it until you beat the trial. The level 28 one from the vultures in {loc:Deshar} makes it harder."
        }
       ]
      },
