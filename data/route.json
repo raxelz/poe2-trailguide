@@ -1536,6 +1536,14 @@
       ]
      },
      {
+      "id": "act2-dreadnought-asala-finish",
+      "needs": ["act2-dreadnought-kill-jamanra"],
+      "log": [{ "who": "Sekhema Asala", "say": "Jamanra! I return you to the embrace of death" }],
+      "text": "Before you leave, talk to {npc:Sekhema Asala} to finish {boss:Jamanra} off",
+      "near": "She is still on the Dreadnought, where you fought him",
+      "required": true
+     },
+     {
       "id": "act2-dreadnought-return-caravan",
       "text": "Return to {loc:Ardura Caravan}"
      },
