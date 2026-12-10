@@ -353,7 +353,13 @@ const Campaign = {
       toast(`▶ ${this.flat[this.cur].name}  ·  ⚠ not ticked off: ${names}`, 7000);
     } else toast('▶ ' + this.flat[this.cur].name);
   },
-  step(d) { this.go(this.cur + d); },
+  // ‹ › and their hotkeys look at the zone before or after. Where you are only changes with the game log, or when you
+  // say so ("set as current", double-click on the map). Without a game log they are how you move along.
+  step(d) {
+    if (!Xp.logOk) { this.go(this.cur + d); return; }
+    this.look(Math.max(0, Math.min(this.flat.length - 1, (this.sel ?? this.cur) + d)));
+  },
+  look(gi) { this.sel = gi === this.cur ? null : gi; this.view = this.flat[gi].act; this.showBuffs = false; this.render(); },
   // Where to go once a zone is done: the next stop on the route. But in a zone you have already been beyond (a trip back to
   // town), it is where you had got to: the furthest stop if something is still to do there, otherwise the one after it.
   onwardFrom(gi) {
@@ -625,7 +631,7 @@ const Campaign = {
     $('#actSum').innerHTML = this.actSummary(z.act);
     // moved by hand (hotkey, arrows) away from where the game last saw you: offer the way back instead of "you are here"
     const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
-    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? '<span class="here">YOU ARE HERE</span>' : '<a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>'}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
+    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? '<span class="here">YOU ARE HERE</span>' : `<a href="#" id="backCur" class="setcur" title="Back to the zone you are in">↩ back to ${esc(this.flat[this.cur].name)}</a><a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>`}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     const best = (t) => Math.min(...t.rewards.map((r) => this.KIND_ORDER[r.kind] ?? 9));
     const power = z.tasks.filter((t) => this.isPower(t)).sort((a, b) => best(a) - best(b));
     const route = z.tasks.filter((t) => !this.isPower(t)).concat(this.errands(gi));
@@ -675,6 +681,7 @@ const Campaign = {
     if (on && nx) on.onclick = () => { this.sel = to === this.cur ? null : to; this.view = nx.act; this.render(); };
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
     const back = $('#backHere'); if (back) back.onclick = (e) => { e.preventDefault(); this.go(this.real, true, true); };
+    const home = $('#backCur'); if (home) home.onclick = (e) => { e.preventDefault(); this.look(this.cur); };
   },
   // How the game log can tell that a step happened: 'tick' (it ticks itself), 'suggest' (it pulses, you confirm) or
   // 'manual' (the log has nothing for it, so only you can tick it).
