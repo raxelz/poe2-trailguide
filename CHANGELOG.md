@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Matlan Waterways: the last step now says to click the Canal Mechanism, with a picture, instead of "proceed to end of zone".
 - Stepping into a zone just to take its waypoint no longer jumps you ahead: the next step says to take the waypoint and go back. For Azak Bog these are two steps, with pictures.
 - Azak Bog now says what to do on the first, waypoint-only visit.
 - Things that are easy to miss but must be clicked are now highlighted in a step, starting with the Ravaged Corpse.
