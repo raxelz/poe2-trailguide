@@ -2285,7 +2285,8 @@
      {
       "id": "act3-drowned-city-apex-wp",
       "text": "Enter {loc:Apex of Filth} → take the Waypoint → go back to {loc:The Drowned City}",
-      "near": "The map is random. Follow the middle path to the second large area, then try toward a corner: look for a tall flight of stairs with a checkpoint nearby"
+      "near": "The map is random. Follow the middle path to the second large area, then try toward a corner: look for a very wide flight of stairs with a Checkpoint on it",
+      "img": { "file": "local-drowned-city-apex-entrance.png", "cap": "The way into the Apex of Filth", "credit": "in-game screenshot", "crop": 20 }
      },
      {
       "id": "act3-drowned-city-summon-oswald",
