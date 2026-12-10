@@ -347,8 +347,7 @@ const Campaign = {
       maxAct = Math.max(maxAct, z.act);
     });
     // zones this character really visited raise the furthest-reached mark (the earliest route stop of that name, to stay on the safe side)
-    for (const e of (events || []).slice(from)) {
-      if (e.t !== 'zone') continue;
+    for (const e of this.movedOn((events || []).slice(from))) {
       const gi = this.flat.findIndex((z) => this.norm(z.name) === this.norm(e.d.zone));
       if (gi > this.reach) this.reach = gi;
     }
@@ -413,8 +412,7 @@ const Campaign = {
   trimReach(events) {
     let seen = -1;
     const been = new Set();
-    for (const e of events) {
-      if (e.t !== 'zone') continue;
+    for (const e of this.movedOn(events)) {
       const n = this.norm(e.d.zone), all = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
       const stops = all.filter((i, k) => !k || been.has(this.norm(this.flat[i - 1].name))); // a later visit needs the stop before it
       been.add(n);
@@ -458,7 +456,7 @@ const Campaign = {
   onZone(name, catchup) {
     this.arrive(name);
     const n = this.norm(name), was = this.inZone;
-    if (!/^act d/.test(n)) this.inZone = n; // "Act 3" is only the map being open
+    if (!/^act \d/.test(n)) this.inZone = n; // "Act 3" is only the map being open
     const idx = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
     if (!idx.length) return; // hideout, maps, unknown zone → keep position
     // back where you were, or gone on a side trip from here: the position stays, the next step may change
@@ -481,14 +479,26 @@ const Campaign = {
   // A side trip is stepping into another zone only for its waypoint and coming straight back (route.json "trip": that
   // zone, or a step worded "Enter X → take WP → return"). It is not moving on to that zone's own stop, which the route
   // reaches later with other things to do there: you stay, and the side trip's step is the one to do now.
-  tripTo(t) { return t.trip || (t.text.match(/^enter {loc:([^}]+)} → take wp → return$/i) || [])[1] || ''; },
+  tripTo(t) { return t.trip || (t.text.match(/^enter \{loc:([^}]+)\} → take wp → return$/i) || [])[1] || ''; },
   sideTrip(gi) {
     return (this.inZone && this.flat[gi]?.tasks.find((t) => !this.done[t.id] && this.norm(this.tripTo(t)) === this.inZone)) || null;
+  },
+  // the zone changes in the log that mean you moved on: stepping out for a waypoint and straight back does not
+  movedOn(events) {
+    let from = '';
+    return events.filter((e) => {
+      if (e.t !== 'zone') return false;
+      const n = this.norm(e.d.zone);
+      if (/^act \d/.test(n)) return false; // the map being open
+      const trip = this.flat.some((z) => this.norm(z.name) === from && z.tasks.some((t) => this.norm(this.tripTo(t)) === n));
+      if (!trip) from = n;
+      return !trip;
+    });
   },
   // At start-up the saved position can be the far end of a side trip: if you walked in from the stop that sends you
   // there and back, that stop is where you are.
   backFromSideTrip(events) {
-    const zones = events.filter((e) => e.t === 'zone').map((e) => this.norm(e.d.zone)).filter((n) => !/^act d/.test(n));
+    const zones = events.filter((e) => e.t === 'zone').map((e) => this.norm(e.d.zone)).filter((n) => !/^act \d/.test(n));
     const here = zones[zones.length - 1];
     if (!here) return;
     this.inZone = here;
@@ -528,15 +538,19 @@ const Campaign = {
     const shown = this.sel ?? this.cur, id = this.peek?.gi === shown ? this.peek.id : this.nextTask(shown)?.id;
     let i = list.findIndex((s) => s.gi === shown && s.id === id);
     if (i < 0) { // a zone with nothing left to do: go to the step just after it, or just before
-      const after = list.findIndex((s) => s.gi > shown), edge = after < 0 ? list.length : after;
-      i = d > 0 ? edge - 1 : edge;
+      const first = list.findIndex((s) => s.gi === shown);
+      if (first >= 0) i = d > 0 ? first + list.filter((s) => s.gi === shown).length - 1 : first;
+      else { const after = list.findIndex((s) => s.gi > shown), edge = after < 0 ? list.length : after; i = d > 0 ? edge - 1 : edge; }
     }
     this.showStep(list, list[Math.max(0, Math.min(list.length - 1, i + d))]);
   },
-  // every step in route order; a town's errands are listed with the town you are in
+  // Every step in the order you meet them: what is behind you, where you are, then what is ahead. Back in a town, the
+  // stops that follow it in the route may be long done; those are behind you. A town's errands are listed with the town.
   stepList() {
     const here = this.errands(this.cur), moved = new Set(here.map((t) => t.id));
-    return this.flat.flatMap((z, gi) => (gi === this.cur ? z.tasks.concat(here) : z.tasks.filter((t) => !moved.has(t.id))).map((t) => ({ gi, id: t.id })));
+    const next = Math.max(this.cur + 1, this.onwardFrom(this.cur)), all = this.flat.map((_z, i) => i);
+    const order = [...all.filter((i) => i < next && i !== this.cur), this.cur, ...all.filter((i) => i >= next)];
+    return order.flatMap((gi) => (gi === this.cur ? this.flat[gi].tasks.concat(here) : this.flat[gi].tasks.filter((t) => !moved.has(t.id))).map((t) => ({ gi, id: t.id })));
   },
   showStep(list, s) {
     const zone = list.filter((x) => x.gi === s.gi);
@@ -650,7 +664,13 @@ const Campaign = {
     if (t.worth === undefined) return '';
     return `<span class="worth ${t.worth ? 'yes' : 'skip'}"><b>${t.worth ? 'Worth it' : 'Safe to skip'}</b>${esc(t.why || '')}</span>`;
   },
-  markup(s) {
+  // "town" in a step is shown by its name: the town of that act
+  named(s, act) {
+    const town = this.flat.find((z) => z.act === act && (z.tags || []).includes('town'))?.name;
+    return town ? String(s).replace(/\b(in|to|or) town\b/gi, `$1 {loc:${town}}`).replace(/\bTP town\b/g, `TP to {loc:${town}}`).replace(/^Town(?= →)/, `{loc:${town}}`) : String(s);
+  },
+  markup(s, act = this.view) {
+    s = this.named(s, act);
     return esc(s).replace(/\{(npc|boss|loc|item|click|b):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`); // b: a term being explained; click: easy to miss, must be clicked
   },
   render() {
@@ -808,7 +828,7 @@ const Campaign = {
       const missed = !this.done[p.t.id] && p.gi !== this.cur && p.gi <= this.maxReach();
       return `<li data-id="${esc(p.t.id)}" class="${this.done[p.t.id] ? 'done' : ''} ${missed ? 'missed' : ''} ${this.hint[p.t.id] && !this.done[p.t.id] ? 'hint' : ''} ${this.auto[p.t.id] && this.done[p.t.id] ? 'auto' : ''}" title="${missed ? 'You have passed this zone: tick it if you got it' : ''}">
         <span class="rw">${p.main.map((r) => `<span class="perm">${this.markup(r.text)}</span>`).join('')}${p.alt.map((r) => `<span class="alt">or ${this.markup(r.text.replace(/\s*\(alt\)/, ''))}</span>`).join('')}</span>
-        <span class="t">${this.markup(p.t.text)} <a href="#" class="zl" data-gi="${p.gi}">${esc(p.z.name)} ↗</a></span>
+        <span class="t">${this.markup(p.t.text, p.z.act)} <a href="#" class="zl" data-gi="${p.gi}">${esc(p.z.name)} ↗</a></span>
         ${this.hint[p.t.id] && !this.done[p.t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
       </li>`;
     };
@@ -1923,7 +1943,7 @@ const Fight = {
       return;
     }
   },
-  onZone(name) { if (this.now && !/^act d/i.test(name) && Campaign.norm(name) !== this.now.zone) { this.now = null; this.draw(); } },
+  onZone(name) { if (this.now && !/^act \d/i.test(name) && Campaign.norm(name) !== this.now.zone) { this.now = null; this.draw(); } },
   draw() {
     const el = $('#fightCard'); if (!el) return;
     const f = this.now, show = !!f && Chars.live(), won = show && !!Campaign.done[f.id];

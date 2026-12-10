@@ -2266,10 +2266,11 @@
       "at": "ziggurat-encampment-2",
       "needs": ["act3-matlan-tp-town"],
       "text": "Talk to {npc:Alva} at the bottom of the long stairs in town",
-      "near": "The stairs start by the well, next to The Hooded One",
+      "near": "The stairs start by the well, next to The Hooded One. Talking to Alva opens the way into The Drowned City, right there",
       "required": true,
       "img": [
        { "file": "local-town-alva-stairs.png", "cap": "Alva, at the bottom of the long stairs", "credit": "in-game screenshot", "crop": 40 },
+       { "file": "local-town-drowned-city.png", "cap": "Then the way into The Drowned City opens", "credit": "in-game screenshot", "crop": 45 },
        { "file": "local-act3-map-talk-alva.png", "cap": "The world map also says: Talk to Alva", "credit": "in-game screenshot", "crop": 35 }
       ]
      }

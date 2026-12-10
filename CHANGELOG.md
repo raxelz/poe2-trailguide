@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Steps now call the town by its name.
+- Compact view: scrolling forward from town goes to where you're headed next, not back through zones you've already done.
 - Matlan Waterways: added talking to Alva at the bottom of the long stairs in town, with pictures. Reaching The Drowned City ticks it.
 - Matlan Waterways: the last step now says to click the Canal Mechanism, with a picture, instead of "proceed to end of zone".
 - Stepping into a zone just to take its waypoint no longer jumps you ahead: the next step says to take the waypoint and go back. For Azak Bog these are two steps, with pictures.
