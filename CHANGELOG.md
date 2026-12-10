@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Jiquani's Machinarium: summoning Alva ticks itself, with pictures of the spot.
 - The Ravaged Camp step says its logbook marks the Temple of Chaos on your map.
 - Chimeral Wetlands: the Toxic Bloom step says what to do there, with a second picture.
 - Fix: entering the Temple of Chaos is now noticed.

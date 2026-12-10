@@ -2045,7 +2045,12 @@
     "tasks": [
      {
       "id": "act3-machinarium-summon-alva",
-      "text": "Summon/talk {npc:Alva}"
+      "text": "Summon {npc:Alva}: click the golden beam next to the {item:Stone Altar}",
+      "log": [{ "who": "Alva", "say": "Now this is a find! A Vaal ruin" }],
+      "img": [
+       { "file": "local-machinarium-summon-alva.png", "cap": "Click Summon Alva", "credit": "in-game screenshot" },
+       { "file": "local-machinarium-alva-altar.png", "cap": "Alva at the Stone Altar", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act3-machinarium-small-soul-core",
