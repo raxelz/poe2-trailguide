@@ -136,6 +136,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #trialCard .key { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 700; color: var(--gold2); }
 #trialCard .key svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px #000); }
 #trialCard .key.gold { color: #ffcc33; } #trialCard .key.silver { color: #dfe8f5; } #trialCard .key.bronze { color: #d9854a; }
+#trialCard .cry { margin-top: 4px; font-size: 13px; color: #ff9d9d; } #trialCard .cry b { font-size: 16px; color: #fff; }
 #trialCard ul { margin: 4px 0 0; padding-left: 16px; } #trialCard li { margin-top: 2px; }
 /* compact mode: just the title and the keys; hovering opens the tips */
 #trialCard .more-i { display: none; }

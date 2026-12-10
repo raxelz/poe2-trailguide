@@ -1442,11 +1442,13 @@
      {
       "id": "act2-trial-sekhemas-room-order",
       "text": "Prefer Ritual > Chalice > Escape > Hourglass > Gauntlet rooms",
-      "notesAfter": [{ "type": "tip", "text": "{b:Ritual} – kill the casters to close the portals\n{b:Chalice} – kill all the rare monsters\n{b:Escape} – click every crystal before the timer runs out\n{b:Hourglass} – survive the timer (needs good damage)\n{b:Gauntlet} – a long trap course, the riskiest" }],
+      "notesAfter": [{ "type": "tip", "text": "{b:Ritual} – kill the casters to close the portals\n{b:Chalice} – kill all the rare monsters\n{b:Escape} – click every Death Crystal before the timer runs out\n{b:Hourglass} – survive the timer (needs good damage)\n{b:Gauntlet} – a long trap course, the riskiest" }],
       "optional": true
      },
      {
       "id": "act2-trial-sekhemas-ascend",
+      "log": [{ "who": "Balbala, the Advisor", "say": "I knew you would succeed!", "maybe": true }],
+      "near": "After the boss, claim your Ascendancy before you leave",
       "text": "Complete trial → 1st Ascendancy",
       "required": true,
       "rewards": [

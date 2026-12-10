@@ -363,6 +363,8 @@ const REWARD_RE = /\[INFO Client \d+\] : (?:(.+?) has|You have) received (.+?)\.
 const NAME_RE = /\[INFO Client \d+\] : (.+?) (?:\([^)\r\n]+\) is now level \d+|has been slain|has received )[^\r\n]*/;
 // ": Collected a Gold Key" (Trial of the Sekhemas)
 const KEY_RE = /\[INFO Client \d+\] : Collected an? (\w+) Key\b/;
+// ": 3 Death Crystals remaining" (the trial's Escape rooms)
+const CRYSTAL_RE = /\[INFO Client \d+\] : (\d+) Death Crystals? remaining/;
 // engine / system lines that look the same ("Enumerated adapter: …", "Tile hash: …")
 const SAY_NOISE_RE = /^(Enumerated|Tile hash|Doodad hash|Successfully|Connecting|Tried|Unable|Got|Wiping|Found|Attempting|Online)\b/;
 let tail = null, catchup = null, logStatus = null;
@@ -402,6 +404,8 @@ function parseLines(text, send) {
     if (m && m[1].trim() !== '(null)') { send('zone', { zone: m[1].trim(), time: line.slice(0, 19) }); continue; }
     m = line.match(KEY_RE);
     if (m) { send('key', { kind: m[1], time: line.slice(0, 19) }); continue; }
+    m = line.match(CRYSTAL_RE);
+    if (m) { send('crystals', { left: +m[1] }); continue; }
     m = line.match(LEVEL_RE);
     if (m) { send('level', { name: m[1], cls: m[2], level: +m[3] }); continue; }
     m = line.match(REWARD_RE);

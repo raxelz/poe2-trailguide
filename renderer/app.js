@@ -1649,7 +1649,7 @@ $('#btnQuit').onclick = () => window.api.quit();
 // The log names the inside of the trial as its own area ("Sanctum_1_Foyer_1") and reports each key you collect. While you
 // are in there a card explains the basics to someone doing it for the first time.
 const Trial = {
-  on: false, keys: {},
+  on: false, keys: {}, crystals: 0, crystalTimer: null,
   KEY_ICON: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.5 5.5a6.5 6.5 0 1 0 6.2 8.5H15v4h3v-4h1.500v4h3.500V10h-9.300a6.500 6.500 0 0 0-6.200-4.500ZM6.5 9.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/></svg>',
   area(id) {
     this.on = /^Sanctum_/.test(id); // logged once on the way in; moving between rooms or floors logs nothing
@@ -1660,6 +1660,14 @@ const Trial = {
   onArea(d) { this.area(d.id); this.draw(); },
   onZone(name) { this.zone(name); this.draw(); },
   onKey(d) { this.key(d.kind); this.draw(); },
+  // an Escape room reports how many crystals are left. A failed room reports nothing, so the count also goes after a
+  // minute without news
+  onCrystals(d) {
+    clearTimeout(this.crystalTimer);
+    this.crystals = d.left;
+    if (d.left) this.crystalTimer = setTimeout(() => { this.crystals = 0; this.draw(); }, 60000);
+    this.draw();
+  },
   // after a restart: work out from the log whether you are in a run, and with how many keys
   fromLog(events) {
     this.on = false; this.keys = {};
@@ -1670,11 +1678,12 @@ const Trial = {
     const el = $('#trialCard'); if (!el) return;
     const show = this.on && Chars.live();
     el.classList.toggle('hidden', !show);
-    if (!show) return;
-    const rank = (k) => ['gold', 'silver', 'bronze'].indexOf(k.toLowerCase()) >>> 0; // best first, unknown kinds last
+    if (!show) { this.crystals = 0; return; }
+    const n = this.crystals, left = n ? `<div class="cry">💎 <b>${n}</b> Death Crystal${n > 1 ? 's' : ''} left. Click ${n > 1 ? 'them all' : 'it'} before time runs out</div>` : '';
+    const rank =(k) => ['gold', 'silver', 'bronze'].indexOf(k.toLowerCase()) >>> 0; // best first, unknown kinds last
     const keys = Object.entries(this.keys).sort(([a], [b]) => rank(a) - rank(b))
       .map(([k, n]) => `<span class="key ${esc(k.toLowerCase())}" title="${n} ${esc(k)} key${n > 1 ? 's' : ''}">${this.KEY_ICON}${n}</span>`).join('');
-    el.innerHTML = `<div class="th"><b>Trial ongoing<span class="more-i" title="Hover for tips">ⓘ</span></b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>
+    el.innerHTML = `<div class="th"><b>Trial ongoing<span class="more-i" title="Hover for tips">ⓘ</span></b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>${left}
       <ul><li><b>Watch your Honour.</b> If it runs out, the trial ends, even if you still have health.</li>
       <li><b>Dodge roll through traps.</b> Timed well, the roll takes you through most of them unharmed. Getting hit costs Honour.</li>
       <li><b>Prefer rooms in this order:</b> Ritual &gt; Chalice &gt; Escape &gt; Hourglass &gt; Gauntlet.</li>
@@ -1740,6 +1749,7 @@ const Compact = {
   window.api.onZone((d) => { if (Chars.live()) Campaign.onEnter(d.zone); });
   window.api.onZone((d) => Trial.onZone(d.zone));
   window.api.onKey((d) => Trial.onKey(d));
+  window.api.onCrystals((d) => Trial.onCrystals(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
   window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); Trial.onArea(d); if (Chars.live()) Campaign.onArea(d.id); });
