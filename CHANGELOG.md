@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Ready for 1.0:** the Interludes are gone, and there are tabs for **Act V** and **Act VI**. Nobody knows their route yet, so they fill themselves in from your game log as you enter each area.
 - **Optional steps now say "Worth it" or "Safe to skip"**, with a few words on why.
 - **More of Act III ticks or suggests itself**: the Aggorat sacrifice and Servi's buff from their rewards, Viper Napuatzi and Doryani from their last words, and two waypoint detours from entering the area.
 - **Steps like "Talk to ..." now say the log *may* suggest them**: the game does not always write anything when you talk to someone.

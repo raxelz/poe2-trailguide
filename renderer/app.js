@@ -46,6 +46,7 @@ const Campaign = {
   acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], areaIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
+    for (const f of store.get('foundZones', [])) this.acts.find((a) => a.id === f.act)?.zones.push(this.foundZone(f));
     this.flat = [];
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
@@ -302,6 +303,8 @@ const Campaign = {
   // Background scan at startup: the log lines since the campaign was last started (read by main.js, each with its zone).
   // Steps you have already ticked or dismissed are left alone; everything else only gets the pulsing suggestion.
   replay(events) {
+    for (const e of events || []) { if (e.t === 'area') this.arriving = e.d; else if (e.t === 'zone') this.arrive(e.d.zone); }
+    this.arriving = null;
     let ticked = 0, hinted = 0;
     // Nobody can arrive at The Riverbank (the very first zone) from a later act: if the log shows later-act zones and then the
     // Riverbank, those earlier zones belonged to another character that never got a name line, so they are ignored.
@@ -367,8 +370,34 @@ const Campaign = {
   // "no, that wasn't it": remove the suggestion for good (the scan won't suggest it again)
   dismissHint(id) { delete this.hint[id]; this.dismissed[id] = Date.now(); this.save(); this.render(); },
   norm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); },
+  // Acts the route has no steps for yet (route.json "learn": how their areas' internal names start) fill themselves in
+  // from the game log. The log creates an area, then names it: that first name belongs to it.
+  foundZone(f) {
+    return { id: f.id, name: f.name, level: f.level, found: true, tags: f.town ? ['town'] : [], tasks: [], notes: [{ type: 'tip', text: 'New area, added from your game log. Steps and tips are not written yet.' }] };
+  },
+  arrive(name) {
+    const area = this.arriving;
+    if (!area || /^act \d+$|^\(/i.test(name)) return; // the map screen, a loading screen
+    this.arriving = null;
+    const ai = this.acts.findIndex((a) => a.learn && String(area.id).startsWith(a.learn));
+    if (ai < 0 || this.acts[ai].zones.some((z) => this.norm(z.name) === this.norm(name))) return;
+    const f = { act: this.acts[ai].id, id: 'found-' + area.id, name, level: String(area.level), town: /_town$/i.test(area.id) };
+    store.set('foundZones', store.get('foundZones', []).concat(f));
+    const z = this.foundZone(f), at = this.flat.filter((x) => x.act <= ai).length;
+    this.acts[ai].zones.push(z);
+    // positions after the new zone move up by one
+    if (at < this.flat.length) {
+      if (this.cur >= at) this.cur++;
+      if (this.reach >= at) this.reach++;
+      if (this.real >= at) this.real++;
+      this.sel = null; this.peek = null;
+    }
+    this.flat.splice(at, 0, { ...z, act: ai, zi: this.acts[ai].zones.length - 1 });
+    (this.zoneIds[this.norm(name)] ||= []).push(z.id);
+  },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
+    this.arrive(name);
     const n = this.norm(name);
     const idx = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
     if (!idx.length) return; // hideout, maps, unknown zone → keep position
@@ -529,7 +558,10 @@ const Campaign = {
     $('#tab-campaign').classList.toggle('buffs-on', this.showBuffs);
     if (this.showBuffs) this.drawBuffs();
     this.drawMap();
-    const showIdx = this.sel ?? (this.flat[this.cur].act === this.view ? this.cur : this.flat.findIndex((z) => z.act === this.view));
+    const act = this.acts[this.view], empty = !this.showBuffs && !!act && !act.zones.length;
+    $('#tab-campaign').classList.toggle('noact', empty);
+    $('#actEmpty').innerHTML = empty ? `<h4>${esc(act.label)} · ${esc(act.title || '')}</h4>${(act.about || []).map((p) => `<p>${this.markup(p)}</p>`).join('')}` : '';
+    const showIdx = empty ? this.cur : this.sel ?? (this.flat[this.cur].act === this.view ? this.cur : this.flat.findIndex((z) => z.act === this.view));
     this.showZone(showIdx);
   },
   // how many zones fit side by side at a readable size (0 width = the tab is hidden: assume the normal layout)
@@ -721,7 +753,9 @@ const Campaign = {
     $('#tasks').innerHTML = power.map(li).join('');
     // the route always ends with where to go next: its own last step if that names the next zone, otherwise an extra row
     const to = this.onwardFrom(gi), nx = this.flat[to], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
-    const onward = !nx ? 'Campaign complete — off to the Atlas! 🗺'
+    const later = this.acts[z.act + 1];
+    const onward = z.found ? '' // nobody knows the way through these yet
+      : !nx ? (later ? `Next: <b>${esc(later.label)}</b>` : 'Campaign complete — off to the Atlas! 🗺')
       : route.length && (to === gi + 1 || route[route.length - 1].at) && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
         : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
     $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
@@ -1857,7 +1891,7 @@ const Compact = {
   window.api.onCrystals((d) => Trial.onCrystals(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
-  window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); Trial.onArea(d); if (Chars.live()) Campaign.onArea(d.id); });
+  window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
   if (cu?.status) showLog(cu.status);

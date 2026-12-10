@@ -47,6 +47,13 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 .acts button { padding: 2px 9px; font-size: 12px; } .acts button.on { background: #5a4120; border-color: var(--gold); color: var(--gold2); }
 /* same beat as the ring around your zone on the map (#map .pulse); app.js keeps the two in step */
 .acts button.here { border-color: var(--gold2); color: var(--gold2); animation: herePulse 1.6s ease-out infinite; }
+/* an act with no areas yet */
+#actEmpty:empty { display: none; }
+#actEmpty { padding: 4px 12px 10px; background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; line-height: 1.45; }
+#actEmpty h4 { margin: 8px 0 4px; color: var(--gold2); font-size: 14px; }
+#actEmpty p { margin: 6px 0; } #actEmpty .b { font-weight: 700; color: var(--gold2); }
+body:not(.compact) #tab-campaign.noact .split { display: none; }
+body.compact #actEmpty { display: none; }
 @keyframes herePulse { from { box-shadow: 0 0 0 0 rgba(232,194,122,.9); } to { box-shadow: 0 0 0 7px rgba(232,194,122,0); } }
 .mapwrap { background: radial-gradient(ellipse at center, #2a2216 0%, #15120d 80%); border: 1px solid var(--line); border-radius: 8px; padding: 4px; max-height: 50vh; overflow-y: auto; }
 #map { width: 100%; display: block; }
