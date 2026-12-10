@@ -45,8 +45,9 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 /* campaign */
 .acts { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
 .acts button { padding: 2px 9px; font-size: 12px; } .acts button.on { background: #5a4120; border-color: var(--gold); color: var(--gold2); }
-.acts button.here { border-color: var(--gold2); color: var(--gold2); animation: herePulse 1.6s ease-in-out infinite; }
-@keyframes herePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(232,194,122,0); } 50% { box-shadow: 0 0 0 3px rgba(232,194,122,.6); } }
+/* same beat as the ring around your zone on the map (#map .pulse); app.js keeps the two in step */
+.acts button.here { border-color: var(--gold2); color: var(--gold2); animation: herePulse 1.6s ease-out infinite; }
+@keyframes herePulse { from { box-shadow: 0 0 0 0 rgba(232,194,122,.9); } to { box-shadow: 0 0 0 7px rgba(232,194,122,0); } }
 .mapwrap { background: radial-gradient(ellipse at center, #2a2216 0%, #15120d 80%); border: 1px solid var(--line); border-radius: 8px; padding: 4px; max-height: 50vh; overflow-y: auto; }
 #map { width: 100%; display: block; }
 /* The map never takes more than half the window's height: past that it scrolls inside its box.
