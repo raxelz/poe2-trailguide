@@ -2178,7 +2178,8 @@
       "id": "act3-infested-barrens-2-use-core",
       "needs": ["act3-sanctum-loot-core"],
       "text": "Use the {item:Large Soul Core} on the {item:Stone Altar}",
-      "near": "This opens the way into the Matlan Waterways",
+      "near": "It's where you summoned Alva on your first visit. This opens the way into the Matlan Waterways",
+      "img": { "file": "local-ruins-stone-altar.png", "cap": "The Stone Altar in the Jungle Ruins, by a checkpoint", "credit": "in-game screenshot", "crop": 42 },
       "required": true
      },
      {
