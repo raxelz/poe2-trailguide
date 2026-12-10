@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Act III: the teleport to the Chimeral Wetlands says where it is on the world map.
 - Venom Crypts: the venom step names the Den of the Serpent Priestess.
 - Fix: running ahead for a waypoint no longer skips the zone in between: it stays your next zone, and town stays on its first visit.
 - Infested Barrens: the Venom Crypts step now spells out the way: teleport to the Jungle Ruins, then enter the crypts.

@@ -156,7 +156,7 @@ const Campaign = {
   // only suggested. Steps you ticked, unticked or dismissed are left alone. Returns how many steps it changed.
   plainStep(id) {
     const t = this.stepMap[id];
-    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|use|travel to|tp(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
+    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|use|travel to|teleport to|tp(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
   },
   infer() {
     const seen = new Set(); let n = 0;

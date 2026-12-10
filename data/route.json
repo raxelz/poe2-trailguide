@@ -1912,7 +1912,9 @@
      },
      {
       "id": "act3-ziggurat-2-enter-chimeral",
-      "text": "TP to {loc:Chimeral Wetlands}"
+      "text": "TP to {loc:Chimeral Wetlands}",
+      "near": "On the world map it's the waypoint at the top left",
+      "img": { "file": "local-act3-map-chimeral.png", "cap": "World map: Chimeral Wetlands, top left", "credit": "in-game screenshot", "crop": 12 }
      }
     ],
     "notes": []
