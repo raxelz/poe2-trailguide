@@ -2003,7 +2003,8 @@
     "tasks": [
      {
       "id": "act3-trial-chaos-use-ultimatum",
-      "needs": ["act3-chimeral-kill-xyclucian"],
+      "needs": ["act3-chimeral-enter-temple", "act3-chimeral-kill-xyclucian"],
+      "log": [{ "area": "G3_10", "whole": true }],
       "text": "Use {item:Inscribed Ultimatum} at trial entrance",
       "required": true
      },

@@ -58,14 +58,14 @@ const Campaign = {
     this.dismissed = p.dismissed || {};
     this.auto = p.auto || {};
     // "log" entries in route.json: { who, say } = a spoken line, { recv, zone? } = a "You have received …" line (in that zone),
-    // { area } = the game creating an area whose internal name starts like that (the inside of a trial)
+    // { area } = the game creating an area whose internal name starts like that (the inside of a trial); with `whole`, is exactly that
     const logs = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, zone: this.norm(z.name), name: this.plain(t.text), l }))));
     // { who, inc: true }: every time that character speaks in this zone counts one towards a counted step (11 s apart at least)
     this.incIdx = logs.filter((e) => e.l.inc).map((e) => ({ id: e.id, act: e.act, zone: e.zone, name: e.name, who: this.sayNorm(e.l.who) })); this.incTimes = {};
     this.sayIdx = logs.filter((e) => e.l.say).map((e) => ({ id: e.id, act: e.act, name: e.name, who: this.sayNorm(e.l.who), say: this.sayNorm(e.l.say), sure: !e.l.maybe })); // "maybe": a line that is not proof, only suggest the step
     this.recvIdx = logs.filter((e) => e.l.recv).map((e) => ({ id: e.id, act: e.act, name: e.name, key: this.recvKey(e.l.recv), zone: e.l.zone ? this.norm(e.l.zone) : '' }));
     // { passive } = you allocating a passive skill whose internal name starts like that ("Ascendancy…")
-    this.areaIdx = logs.filter((e) => e.l.area || e.l.passive).map((e) => ({ id: e.id, name: e.name, area: e.l.area || e.l.passive }));
+    this.areaIdx = logs.filter((e) => e.l.area || e.l.passive).map((e) => ({ id: e.id, name: e.name, area: e.l.area || e.l.passive, whole: !!e.l.whole }));
     // steps that are plainly something the log records, found from their wording:
     //   "Enter {loc:X}"   = entering zone X (ticked when the log shows it; only suggested if more steps follow after a "→")
     //   "Talk to {npc:X}" = X speaking in this zone (suggested only: an NPC can also speak as you walk past)
@@ -264,7 +264,7 @@ const Campaign = {
     if (!this.infer() && !hits.length) return;
     this.save(); this.render();
   },
-  matchArea(areaId) { return this.areaIdx.filter((h) => String(areaId).startsWith(h.area) && !this.done[h.id] && !this.dismissed[h.id]); },
+  matchArea(areaId) { return this.areaIdx.filter((h) => (h.whole ? String(areaId) === h.area : String(areaId).startsWith(h.area)) && !this.done[h.id] && !this.dismissed[h.id]); },
   onArea(areaId) {
     const hits = this.matchArea(areaId);
     if (!hits.length) return;
