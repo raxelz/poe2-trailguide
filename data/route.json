@@ -2290,6 +2290,7 @@
      {
       "id": "act3-drowned-city-summon-oswald",
       "text": "Talk to {npc:Oswald}: click {click:Summon Oswald} outside {loc:The Molten Vault}",
+      "log": [{ "who": "Oswald", "say": "What's all this then" }],
       "notesAfter": [{ "type": "tip", "text": "Part of the quest for the {item:Hammer of Kamasa}, which unlocks the Reforging Bench" }],
       "img": { "file": "local-drowned-city-summon-oswald.png", "cap": "Summon Oswald, next to the vault stairs", "credit": "in-game screenshot", "crop": 40 }
      },
@@ -2297,7 +2298,10 @@
       "id": "act3-drowned-city-molten-vault-wp",
       "text": "Enter {loc:The Molten Vault} → take the Waypoint → go back to {loc:The Drowned City}",
       "near": "Often on the opposite side from {loc:Apex of Filth}, near the edge of the map. Look for stairs going up, with a Checkpoint at the bottom",
-      "img": { "file": "local-drowned-city-summon-oswald.png", "cap": "The way into the Molten Vault", "credit": "in-game screenshot", "crop": 10 }
+      "img": [
+       { "file": "local-drowned-city-summon-oswald.png", "cap": "The way into the Molten Vault", "credit": "in-game screenshot", "crop": 10 },
+       { "file": "local-molten-vault-waypoint.png", "cap": "Inside: click the Waypoint, then take the way back to The Drowned City", "credit": "in-game screenshot", "crop": 35 }
+      ]
      },
      {
       "id": "act3-drowned-city-tp-azak-bog",
