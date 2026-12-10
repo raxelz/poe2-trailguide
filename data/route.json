@@ -1206,7 +1206,7 @@
    },
    {
     "id": "the-titan-grotto",
-    "needs": ["act2-valley-place-relics"],
+    "needs": ["act2-valley-ancient-seals"],
     "name": "The Titan Grotto",
     "level": "25-26",
     "tasks": [
