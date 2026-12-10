@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- **Jungle Ruins: added the step to summon Alva.**
+- **Fixed: going back to town could jump you ahead to your later visit there**, and mark the areas in between as passed.
+- **Jungle Ruins: added the steps to summon Alva and to ask her about the cores in town.**
 - **Fixed: steps for a later visit to a town were suggested on your first visit**, along with the steps they depend on.
 - **Compact mode: ticking a step you scrolled to moves on to the next one.**
 - **Sandswept Marsh:** pictures of the hanging corpse and the Orok basket, with how to find them. Removed a "Lvl 33 Ring" step that was the corpse's ring listed twice.

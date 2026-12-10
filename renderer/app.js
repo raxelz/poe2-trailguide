@@ -350,6 +350,7 @@ const Campaign = {
     if (spot >= 0) { this.visit(this.flat[spot].name); this.go(spot, true, true); }
     hinted += this.infer();
     this.trimReach((events || []).slice(from));
+    this.laterVisit((events || []).slice(from));
     Trial.fromLog((events || []).slice(from));
     this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
     if (!ticked && !hinted) return;
@@ -358,13 +359,25 @@ const Campaign = {
     if (hinted) parts.push(`${hinted} detected as potentially done (pulsing)`);
     toast(`✔ Log scan: ${parts.join(', ')}. Untick or right-click to undo.`, 8000);
   },
+  // At start-up only the zone's name is known, which picks a town's first visit. Once the log has been read, move on to
+  // the later visit if you have been to the stop before it.
+  laterVisit(events) {
+    const last = events.filter((e) => e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))).pop();
+    const name = this.norm(this.flat[this.cur].name);
+    if (!last || this.norm(last.d.zone) !== name) return;
+    const i = this.flat.findIndex((z, k) => k > this.cur && k <= this.cur + 8 && this.norm(z.name) === name && this.visited['z:' + this.flat[k - 1].id]);
+    if (i >= 0) this.go(i, true, true);
+  },
   // A furthest-reached mark that neither the log nor any ticked step backs up is pulled back (older versions raised it
   // when the previous / next hotkeys were only used to look ahead, which then sent you "back" to a zone you had never seen).
   trimReach(events) {
     let seen = -1;
+    const been = new Set();
     for (const e of events) {
       if (e.t !== 'zone') continue;
-      const n = this.norm(e.d.zone), stops = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
+      const n = this.norm(e.d.zone), all = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
+      const stops = all.filter((i, k) => !k || been.has(this.norm(this.flat[i - 1].name))); // a later visit needs the stop before it
+      been.add(n);
       // a name the route uses twice: the later stop counts when it is the one just ahead
       const gi = stops.find((i) => i > seen && i <= seen + 8) ?? (stops[0] > seen ? stops[0] : null);
       if (gi != null) seen = gi;
@@ -401,6 +414,12 @@ const Campaign = {
     this.flat.splice(at, 0, { ...z, act: ai, zi: this.acts[ai].zones.length - 1 });
     (this.zoneIds[this.norm(name)] ||= []).push(z.id);
   },
+  // The route stops twice in some places. The later stop only comes into play once you have been to the stop before it
+  // (or are already beyond it).
+  stopOpen(i) {
+    const name = this.norm(this.flat[i].name);
+    return !this.flat.slice(0, i).some((z) => this.norm(z.name) === name) || !!this.visited['z:' + this.flat[i - 1].id] || this.maxReach() > i;
+  },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
     this.arrive(name);
@@ -408,11 +427,12 @@ const Campaign = {
     const idx = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
     if (!idx.length) return; // hideout, maps, unknown zone → keep position
     if (idx.includes(this.cur)) { if (this.real !== this.cur) { this.real = this.cur; this.render(); } return; }
-    let pick = idx.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
-    if (pick == null && catchup) pick = idx.find((i) => i > this.cur) ?? idx[idx.length - 1];
+    const open = idx.filter((i) => this.stopOpen(i));
+    let pick = open.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
+    if (pick == null && catchup) pick = open.find((i) => i > this.cur) ?? open[open.length - 1];
     if (pick == null) { // backtracking (e.g. going back to town): nearest earlier stop
-      const back = idx.filter((i) => i < this.cur);
-      pick = back.length ? back[back.length - 1] : idx.find((i) => i > this.cur);
+      const back = open.filter((i) => i < this.cur);
+      pick = back.length ? back[back.length - 1] : open.find((i) => i > this.cur);
     }
     if (pick == null) return;
     this.go(pick, true, catchup); // no warnings while catching up from the log

@@ -1732,6 +1732,14 @@
       "required": true
      },
      {
+      "id": "act3-jungle-ruins-ask-alva-cores",
+      "at": "ziggurat-encampment",
+      "needs": ["act3-jungle-ruins-talk-alva"],
+      "text": "Go back to town and ask {npc:Alva} about the cores",
+      "near": "Take the waypoint to Ziggurat Encampment, then come back to the Jungle Ruins",
+      "required": true
+     },
+     {
       "id": "act3-jungle-ruins-kill-silverfist",
       "log": [{ "recv": "2 Passive Skill Points", "zone": "Jungle Ruins" }],
       "text": "Kill {boss:Mighty Silverfist}",
