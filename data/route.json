@@ -1241,10 +1241,16 @@
       ]
      },
      {
-      "id": "act2-titan-grotto-sound-horn",
+      "id": "act2-titan-grotto-caravan-passage",
       "at": "ardura-caravan",
       "needs": ["act2-titan-grotto-zarka-horn"],
-      "text": "Take the caravan to the {loc:Halani Gates} (or {loc:Traitor's Passage}), then sound the horn from the front of the caravan"
+      "text": "Use the {item:Desert Map} → {loc:Traitor's Passage}"
+     },
+     {
+      "id": "act2-titan-grotto-sound-horn",
+      "at": "ardura-caravan",
+      "needs": ["act2-titan-grotto-caravan-passage"],
+      "text": "Walk to the front of the caravan and sound the {item:Horn of the Vastiri}"
      },
      {
       "id": "act2-titan-grotto-asala-deshar",
