@@ -104,7 +104,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #map .miss text { fill: #1a1208; font: 700 10px "Segoe UI", sans-serif; text-anchor: middle; dominant-baseline: central; }
 #map .node.done .num { fill: var(--green); font-size: 16px; }
 /* ticked automatically from the game log */
-#tasks li.auto .t::before, .blist li.auto .t::before { content: "from log · "; color: var(--green); font-size: 11px; }
+#tasks li.auto .t::before, #route li.auto .t::before, .blist li.auto .t::before { content: "from log · "; color: var(--green); font-size: 11px; }
 
 .nowbar { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
 /* the next step, large, under the zone name */
@@ -277,12 +277,19 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #tasks li.none { display: block; color: var(--muted); font-style: italic; cursor: default; } #tasks li.none::before { display: none; }
 #tasks .rw span.gem { background: #1f3326; color: #9fe29c; } #tasks .rw span.item { background: #2f2a3d; color: var(--item); }
 #tasks .rw span.currency { background: #3a3116; color: var(--gold2); } #tasks .rw span.unlock { background: #1c2a38; color: var(--npc); }
-#routeBox { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 4px; }
-#routeBox summary { cursor: pointer; font-size: 11.5px; color: var(--muted); padding: 3px 0; user-select: none; } #routeBox summary:hover { color: var(--text); }
+/* route steps look like any other objective: same heading as "Power-ups here", same rows */
+#routeBox { margin-top: 8px; }
+#routeBox summary { cursor: pointer; margin: 6px 0 2px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); user-select: none; list-style: none; }
+#routeBox summary::-webkit-details-marker { display: none; }
+#routeBox summary::before { content: "▸ "; } #routeBox[open] summary::before { content: "▾ "; }
+#routeBox summary:hover { color: var(--gold2); }
 #route { list-style: none; padding: 0; margin: 4px 0; counter-reset: t; }
-#route li { counter-increment: t; display: grid; grid-template-columns: 22px 1fr; gap: 2px 6px; padding: 4px; font-size: 12px; cursor: pointer; opacity: .85; }
-#route li::before { content: counter(t); width: 18px; height: 18px; border-radius: 50%; background: #2a241b; color: var(--muted); font-size: 10px; display: grid; place-items: center; }
+#route li { counter-increment: t; display: grid; grid-template-columns: 22px 1fr; gap: 2px 6px; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.04); cursor: pointer; }
+#route li::before { content: counter(t); width: 20px; height: 20px; border-radius: 50%; background: #3a2c16; color: var(--gold2); font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+#route li .t { grid-column: 2; font-size: 13px; }
+#route li.opt { opacity: .78; } #route li.opt .t::after { content: " (optional)"; color: var(--muted); font-size: 11px; }
 #route li.done { opacity: 1; } #route li.done .t { color: var(--muted); text-decoration: line-through var(--green) 2px; } #route li.done .tn { opacity: .4; }
+#route li.done::before { content: "✓"; background: #29402a; color: var(--green); }
 #route .tn { grid-column: 2; font-size: 11px; color: var(--muted); }
 #tasks .tn, #route .tn { white-space: pre-line; }
 

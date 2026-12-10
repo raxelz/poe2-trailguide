@@ -611,9 +611,9 @@ const Campaign = {
     $('#zoneGuide').innerHTML = Guide.html(z.name, Xp.manual.char || Xp.char?.level);
     const box = $('#routeBox');
     box.classList.toggle('hidden', !route.length && !(z.notes || []).length);
-    box.open = store.get('routeOpen', false) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
+    box.open = store.get('routeSteps', true) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
     // opening or closing it in a finished zone is just a peek and does not change your usual setting
-    box.ontoggle = () => { if (this.nextTask(gi)) store.set('routeOpen', box.open); else this.peekRoute = box.open ? z.id : null; };
+    box.ontoggle = () => { if (this.nextTask(gi)) store.set('routeSteps', box.open); else this.peekRoute = box.open ? z.id : null; };
     this.drawNext(gi);
     $$('#zonePic .pic, #tasks .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
     $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.onclick = (e) => {
