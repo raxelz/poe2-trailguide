@@ -2284,11 +2284,13 @@
     "tasks": [
      {
       "id": "act3-drowned-city-apex-wp",
-      "text": "Enter {loc:Apex of Filth} → take the Waypoint → go back to {loc:The Drowned City}"
+      "text": "Enter {loc:Apex of Filth} → take the Waypoint → go back to {loc:The Drowned City}",
+      "near": "The map is random. Follow the middle path to the second large area, then try toward a corner: look for a tall flight of stairs with a checkpoint nearby"
      },
      {
       "id": "act3-drowned-city-molten-vault-wp",
-      "text": "Enter {loc:The Molten Vault} → take the Waypoint → go back to {loc:The Drowned City}"
+      "text": "Enter {loc:The Molten Vault} → take the Waypoint → go back to {loc:The Drowned City}",
+      "near": "Often on the opposite side from {loc:Apex of Filth}, at a dead end near the edge of the map. {npc:Oswald} stands outside the entrance"
      },
      {
       "id": "act3-drowned-city-tp-azak-bog",

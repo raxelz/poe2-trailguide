@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Drowned City: tips on where to find the Apex of Filth and Molten Vault entrances.
 - Waypoint steps are spelled out: "take the Waypoint → go back to The Drowned City" instead of "take WP → return".
 - Steps now call the town by its name.
 - Compact view: scrolling forward from town goes to where you're headed next, not back through zones you've already done.
