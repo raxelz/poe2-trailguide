@@ -88,6 +88,8 @@
      },
      {
       "id": "act1-clearfell-mud-burrow",
+      "worth": true,
+      "why": "A new skill gem, early on when you have few",
       "text": "{loc:Mud Burrow} → {boss:The Devourer}",
       "optional": true,
       "rewards": [
@@ -104,6 +106,8 @@
      },
      {
       "id": "act1-clearfell-abandoned-stash",
+      "worth": false,
+      "why": "Only a level 1 gem, you get better ones soon",
       "text": "{loc:Mysterious Campsite}: {item:Abandoned Stash} guarded by Rotting Guards",
       "optional": true,
       "rewards": [
@@ -143,6 +147,8 @@
      },
      {
       "id": "act1-the-grelwood-kill-gerung",
+      "worth": true,
+      "why": "A new skill gem",
       "text": "Kill {boss:Gerung, the Brambleghast}",
       "optional": true,
       "boss": true,
@@ -160,6 +166,8 @@
      },
      {
       "id": "act1-the-grelwood-hut-cauldron",
+      "worth": true,
+      "why": "A flask upgrade and a support gem",
       "text": "Hut with Cauldron (flask upgrade) → {boss:Areagne}",
       "optional": true,
       "rewards": [
@@ -229,6 +237,8 @@
     "tasks": [
      {
       "id": "act1-grim-tangle-kill-rotten-druid",
+      "worth": true,
+      "why": "A support gem makes one of your skills stronger",
       "text": "Kill {boss:The Rotten Druid}",
       "optional": true,
       "boss": true,
@@ -269,6 +279,8 @@
      },
      {
       "id": "act1-cemetery-sarcophagus",
+      "worth": false,
+      "why": "Just a ring, you will find better",
       "text": "Sarcophagus near checkpoint",
       "optional": true,
       "rewards": [
@@ -304,6 +316,8 @@
      },
      {
       "id": "act1-cemetery-forgotten-riches",
+      "worth": true,
+      "why": "A support gem and some gold",
       "text": "{item:Forgotten Riches} hidden cache in {loc:Mausoleum of the Praetor}",
       "optional": true,
       "rewards": [
@@ -428,6 +442,8 @@
      },
      {
       "id": "act1-hunting-grounds-ritual",
+      "worth": true,
+      "why": "A support gem",
       "text": "{loc:Dryadic Ritual}: three Skeleton Spriggans summon the rare {boss:Cultivated Grove}",
       "optional": true,
       "rewards": [
@@ -444,6 +460,8 @@
      },
      {
       "id": "act1-hunting-ritual-altar",
+      "worth": true,
+      "why": "A level 4 skill gem",
       "text": "{loc:Ritual Altar} near the centre of the zone",
       "rewards": [
        {
@@ -537,6 +555,8 @@
      },
      {
       "id": "act1-ogham-farmlands-rare-dogs",
+      "worth": true,
+      "why": "A level 4 skill gem",
       "text": "Rare dogs in crop circle",
       "optional": true,
       "rewards": [
@@ -572,6 +592,8 @@
      },
      {
       "id": "act1-ogham-village-blacksmiths-chest",
+      "worth": true,
+      "why": "Takes seconds, it is in the same house",
       "text": "{item:Blacksmith's Chest} same house",
       "optional": true,
       "rewards": [
@@ -621,6 +643,8 @@
     "tasks": [
      {
       "id": "act1-manor-ramparts-hanging-man",
+      "worth": true,
+      "why": "A free support gem right by the checkpoint",
       "text": "{item:Rope} on hanging man near checkpoint",
       "optional": true,
       "rewards": [
@@ -790,6 +814,8 @@
     "tasks": [
      {
       "id": "act2-mawdun-quarry-war-cache",
+      "worth": true,
+      "why": "Quick, it is right by the checkpoint",
       "text": "{item:Faridun War Cache} near checkpoint",
       "optional": true,
       "rewards": [
@@ -878,6 +904,8 @@
      },
      {
       "id": "act2-traitors-passage-bell-chest",
+      "worth": true,
+      "why": "A support gem",
       "text": "Bell Chest in dead end",
       "optional": true,
       "rewards": [
@@ -942,6 +970,8 @@
     "tasks": [
      {
       "id": "act2-mastodon-badlands-effigy",
+      "worth": true,
+      "why": "A support gem, right by the checkpoint",
       "text": "Effigy near checkpoint",
       "optional": true,
       "rewards": [
@@ -1062,12 +1092,16 @@
     "tasks": [
      {
       "id": "act2-lost-city-ninth-treasure",
+      "worth": false,
+      "why": "An extra fight with no set reward",
       "text": "Kill {boss:Ninth Treasure of Keth}",
       "optional": true,
       "boss": true
      },
      {
       "id": "act2-lost-city-golden-tomb",
+      "worth": true,
+      "why": "A spirit gem, for a buff or companion that is always on",
       "text": "{loc:Golden Tomb}",
       "optional": true,
       "rewards": [
@@ -1096,6 +1130,8 @@
     "tasks": [
      {
       "id": "act2-buried-shrines-sarcophagus",
+      "worth": true,
+      "why": "The Jeweller's Orb lets a skill take another support gem",
       "text": "Guarded sarcophagus",
       "optional": true,
       "rewards": [
@@ -1111,6 +1147,8 @@
      },
      {
       "id": "act2-buried-shrines-offering",
+      "worth": true,
+      "why": "A free ring with resistance",
       "text": "Choose Offering (fire / water / lightning)",
       "optional": true,
       "rewards": [
@@ -1311,6 +1349,8 @@
      },
      {
       "id": "act2-deshar-kill-vultures",
+      "worth": false,
+      "why": "Only for a harder trial run, which you do not need",
       "count": 2,
       "text": "Kill 2 Vultures",
       "optional": true,
@@ -1329,6 +1369,8 @@
      },
      {
       "id": "act2-deshar-dead-end",
+      "worth": false,
+      "why": "A detour for a single orb",
       "text": "Side dead-end",
       "optional": true,
       "rewards": [
@@ -1352,6 +1394,8 @@
     "tasks": [
      {
       "id": "act2-path-of-mourning-shifting-vases",
+      "worth": true,
+      "why": "Four rare items and a support gem",
       "text": "Shifting Vases encounter",
       "optional": true,
       "rewards": [
@@ -1587,6 +1631,8 @@
      },
      {
       "id": "act3-sandswept-marsh-kill-rootdredge",
+      "worth": true,
+      "why": "A level 9 skill gem",
       "text": "Kill {boss:Rootdredge}",
       "optional": true,
       "boss": true,
@@ -1604,6 +1650,8 @@
      },
      {
       "id": "act3-sandswept-marsh-basket",
+      "worth": true,
+      "why": "The Jeweller's Orb lets a skill take another support gem",
       "text": "{item:Basket} at Orok Campsite",
       "optional": true,
       "rewards": [
@@ -1615,6 +1663,8 @@
      },
      {
       "id": "act3-sandswept-marsh-hanging-corpse",
+      "worth": false,
+      "why": "Just a magic ring",
       "text": "Hanging tree corpse",
       "optional": true,
       "rewards": [
@@ -1626,6 +1676,8 @@
      },
      {
       "id": "act3-sandswept-marsh-ring-poi",
+      "worth": true,
+      "why": "A ring with a big damage bonus",
       "text": "Lvl 33 Ring point of interest",
       "optional": true,
       "rewards": [
@@ -1655,6 +1707,8 @@
      },
      {
       "id": "act3-ziggurat-flask-upgrade",
+      "worth": true,
+      "why": "Your flasks heal more and last longer",
       "text": "Lvl 30 flask upgrade at {npc:Rog} (increased recovery + charges)",
       "optional": true
      },
@@ -1722,6 +1776,8 @@
      },
      {
       "id": "act3-jungle-ruins-field-vendor",
+      "worth": false,
+      "why": "Only if your gloves are weak",
       "text": "Field vendor",
       "optional": true,
       "rewards": [
@@ -1756,6 +1812,8 @@
      },
      {
       "id": "act3-infested-barrens-field-vendor",
+      "worth": false,
+      "why": "Only if your boots are weak or have no movement speed",
       "text": "Field vendor",
       "optional": true,
       "rewards": [
@@ -1787,6 +1845,8 @@
     "tasks": [
      {
       "id": "act3-venom-crypts-sarcophagus",
+      "worth": true,
+      "why": "A support gem",
       "text": "Sarcophagus event",
       "optional": true,
       "rewards": [
@@ -1817,6 +1877,8 @@
     "tasks": [
      {
       "id": "act3-ziggurat-2-talk-servi",
+      "needs": ["act3-venom-crypts-loot-venom"],
+      "log": [{"recv":"25% increased Stun Threshold","zone":"Ziggurat Encampment"},{"recv":"30% increased Elemental Ailment Threshold","zone":"Ziggurat Encampment"},{"recv":"25% increased Mana Regeneration Rate","zone":"Ziggurat Encampment"}],
       "text": "Talk to {npc:Servi} — choose permanent buff",
       "required": true,
       "rewards": [
@@ -1854,6 +1916,8 @@
     "tasks": [
      {
       "id": "act3-chimeral-field-vendor",
+      "worth": false,
+      "why": "Only if your helmet is weak",
       "text": "Field vendor",
       "optional": true,
       "rewards": [
@@ -1865,6 +1929,8 @@
      },
      {
       "id": "act3-chimeral-toxic-bloom",
+      "worth": false,
+      "why": "Just an amulet",
       "text": "Toxic Bloom point of interest",
       "optional": true,
       "rewards": [
@@ -1978,6 +2044,7 @@
      },
      {
       "id": "act3-machinarium-kill-blackjaw",
+      "needs": ["act3-machinarium-three-cores"],
       "log": [{ "recv": "+10% Fire Resistance" }],
       "text": "Open door → kill {boss:Blackjaw} → use {item:Flame Core}",
       "required": true,
@@ -2002,11 +2069,13 @@
    },
    {
     "id": "jiquanis-sanctum",
+    "needs": ["act3-machinarium-three-cores"],
     "name": "Jiquani's Sanctum",
     "level": "33-34",
     "tasks": [
      {
       "id": "act3-sanctum-talk-alva",
+      "log": [{"who":"Alva","say":"Oh dear. Now we just have to remove it from the giant construct","maybe":true}],
       "text": "Summon/talk {npc:Alva}"
      },
      {
@@ -2020,6 +2089,7 @@
      },
      {
       "id": "act3-sanctum-kill-zicoatly",
+      "needs": ["act3-sanctum-medium-cores"],
       "text": "Kill {boss:Zicoatly}",
       "required": true,
       "boss": true
@@ -2062,6 +2132,8 @@
     "tasks": [
      {
       "id": "act3-matlan-hut",
+      "worth": true,
+      "why": "A much bigger life flask",
       "text": "Shaman's Hut: kill {boss:Narg of the Vile Word}",
       "optional": true,
       "rewards": [
@@ -2094,11 +2166,11 @@
     "tasks": [
      {
       "id": "act3-drowned-city-apex-wp",
-      "text": "Find {loc:Apex of Filth} → take WP → return"
+      "text": "Enter {loc:Apex of Filth} → take WP → return"
      },
      {
       "id": "act3-drowned-city-molten-vault-wp",
-      "text": "Find {loc:The Molten Vault} → take WP → return"
+      "text": "Enter {loc:The Molten Vault} → take WP → return"
      },
      {
       "id": "act3-drowned-city-tp-azak-bog",
@@ -2127,6 +2199,8 @@
      },
      {
       "id": "act3-azak-bog-flameskin-rituals",
+      "worth": false,
+      "why": "No set reward",
       "text": "Flameskin rituals",
       "optional": true
      },
@@ -2217,6 +2291,8 @@
     "tasks": [
      {
       "id": "act3-apex-mushrooms",
+      "worth": false,
+      "why": "Only if your flasks are old",
       "count": 3,
       "text": "Find 3 Mushrooms → use Cauldron",
       "optional": true,
@@ -2297,6 +2373,7 @@
    },
    {
     "id": "utzaal",
+    "needs": ["act3-temple-kopec-kill-ketzuli"],
     "name": "Utzaal",
     "level": "38-39",
     "notes": [
@@ -2312,6 +2389,8 @@
      },
      {
       "id": "act3-utzaal-farm-heart",
+      "worth": true,
+      "why": "You need it later, in Aggorat, for 2 skill points",
       "text": "Farm {item:Sacrificial Heart} from {boss:Vaal Goliaths} (canister on shoulder)",
       "optional": true,
       "notesAfter": [
@@ -2333,6 +2412,7 @@
      },
      {
       "id": "act3-utzaal-kill-viper-napuatzi",
+      "log": [{"who":"Viper Napuatzi","say":"A voice... calls to me","maybe":true},{"who":"Viper Napuatzi","say":"A vast hand... reaches out","maybe":true},{"who":"Viper Napuatzi","say":"My war... is not over","maybe":true},{"who":"Viper Napuatzi","say":"No... I'm not ready","maybe":true},{"who":"Viper Napuatzi","say":"Do not let them... leave alive","maybe":true}],
       "text": "Kill {boss:Viper Napuatzi}",
       "required": true,
       "boss": true,
@@ -2367,7 +2447,8 @@
      },
      {
       "id": "act3-aggorat-place-heart",
-      "needs": ["act3-aggorat-sacrificial-altar"],
+      "log": [{"recv":"2 Passive Skill Points","zone":"Aggorat"}],
+      "needs": ["act3-aggorat-sacrificial-altar", "act3-utzaal-farm-heart"],
       "text": "Place {item:Sacrificial Heart} → stab with Dagger",
       "required": true,
       "rewards": [
@@ -2399,6 +2480,7 @@
     "tasks": [
      {
       "id": "act3-black-chambers-kill-doryani",
+      "log": [{"who":"Doryani","say":"Gah! No! Do not fail me","maybe":true},{"who":"Doryani","say":"Ugh... how could this happen","maybe":true},{"who":"Doryani, the Blood Alchemist","say":"Gah! No! Do not fail me","maybe":true},{"who":"Doryani, the Blood Alchemist","say":"Ugh... how could this happen","maybe":true}],
       "needs": ["z:black-chambers"],
       "text": "Kill {boss:Doryani, the Blood Alchemist} (Act Boss)",
       "required": true,
@@ -2490,6 +2572,8 @@
     "tasks": [
      {
       "id": "act4-whakapanu-petrified-pirate",
+      "worth": false,
+      "why": "Only matters if you collect all 4 torn maps",
       "text": "{item:Petrified Pirate} on coast",
       "optional": true,
       "rewards": [
@@ -2506,6 +2590,8 @@
      },
      {
       "id": "act4-whakapanu-shark-pit",
+      "worth": false,
+      "why": "An extra boss, not needed to progress",
       "text": "Shark Pit: {boss:Great White One}",
       "optional": true,
       "boss": true,
@@ -2518,6 +2604,8 @@
      },
      {
       "id": "act4-whakapanu-clawcrunch",
+      "worth": true,
+      "why": "A support gem",
       "text": "Crabshell Cavern: {boss:Clawcrunch}",
       "optional": true,
       "boss": true,
@@ -2549,6 +2637,8 @@
     "tasks": [
      {
       "id": "act4-singing-caverns-humming-pearl",
+      "worth": false,
+      "why": "A side errand, not needed to progress",
       "text": "{item:Beckoning Clam} → {item:Humming Pearl} (give to {npc:Rog})",
       "optional": true,
       "rewards": [
@@ -2586,6 +2676,8 @@
      },
      {
       "id": "act4-singing-egg-cave",
+      "worth": true,
+      "why": "A support gem, by a checkpoint",
       "text": "{loc:Egg Cave} at a checkpoint (guarded by a rare Brine Maiden)",
       "rewards": [
        {
@@ -2635,6 +2727,8 @@
     "tasks": [
      {
       "id": "act4-shrike-impaled-karui",
+      "worth": false,
+      "why": "Only matters if you collect all 4 torn maps",
       "text": "{item:Corpse Nest} (Impaled Karui)",
       "optional": true,
       "rewards": [
@@ -2745,6 +2839,8 @@
     "tasks": [
      {
       "id": "act4-isle-of-kin-flayed-sailor",
+      "worth": false,
+      "why": "Only matters if you collect all 4 torn maps",
       "text": "{item:Flayed Sailor} near shore",
       "optional": true,
       "rewards": [
@@ -2756,6 +2852,8 @@
      },
      {
       "id": "act4-isle-of-kin-beast-pen",
+      "worth": true,
+      "why": "A skill gem and a support gem",
       "text": "Beast Pen",
       "optional": true,
       "rewards": [
@@ -2789,6 +2887,8 @@
      },
      {
       "id": "act4-isle-of-kin-blind-beast",
+      "worth": false,
+      "why": "A boss fight for a single rune",
       "text": "Primal Arena: {boss:Blind Beast}",
       "optional": true,
       "boss": true,
@@ -2821,6 +2921,8 @@
     "tasks": [
      {
       "id": "act4-volcanic-warrens-magma-twins",
+      "worth": true,
+      "why": "A free ring with resistance",
       "text": "Volcanic Nest: {boss:Magma Twins} — kill Lightning first",
       "optional": true,
       "boss": true,
@@ -2879,6 +2981,8 @@
      },
      {
       "id": "act4-eye-of-hinekora-waterfall-chest",
+      "worth": true,
+      "why": "A skill gem and a spirit gem",
       "text": "Chest behind waterfall",
       "optional": true,
       "rewards": [
@@ -3003,6 +3107,8 @@
     "tasks": [
      {
       "id": "act4-kedge-bay-dead-mans-chest",
+      "worth": false,
+      "why": "Only matters if you collect all 4 torn maps",
       "text": "{item:Dead Man's Chest} / {item:Smuggler's Stash}",
       "optional": true,
       "rewards": [
@@ -3091,6 +3197,8 @@
     "tasks": [
      {
       "id": "act4-plunderers-point-torn-maps",
+      "worth": false,
+      "why": "A bonus treasure hunt, if you have all 4 maps",
       "text": "Give 4 maps to {npc:Makoru} → sail → {npc:Dannig} → Expedition",
       "optional": true
      }
@@ -3111,6 +3219,8 @@
      },
      {
       "id": "act4-arastas-bells",
+      "worth": true,
+      "why": "Regal Orbs, a valuable currency",
       "text": "{item:Evening/Morning Bells}",
       "optional": true,
       "rewards": [
@@ -3187,6 +3297,8 @@
      },
      {
       "id": "act4-ngakanu-mad-butcher",
+      "worth": true,
+      "why": "A spirit gem, right at the start of the area",
       "text": "{boss:Harano, the Meat Carver} (Mad Butcher) at the start of the area",
       "rewards": [
        {
@@ -3252,6 +3364,8 @@
      },
      {
       "id": "interludes-holten-soul-ferryman",
+      "worth": false,
+      "why": "A shop, only if you have gold to spare",
       "text": "Visit {npc:Soul of the Ferryman} (docks)",
       "optional": true,
       "rewards": [
@@ -3347,6 +3461,8 @@
      },
      {
       "id": "interludes-khari-torbek",
+      "worth": false,
+      "why": "A shop, only useful for spell casters",
       "text": "Visit {npc:Torbek} in {loc:Khari Crossing}",
       "optional": true,
       "rewards": [
@@ -3399,6 +3515,8 @@
      },
      {
       "id": "interludes-qimah-reservoir",
+      "worth": false,
+      "why": "Just some extra currency",
       "text": "{loc:Qimah Reservoir} Sacred Wells",
       "optional": true,
       "rewards": [
@@ -3432,6 +3550,8 @@
      },
      {
       "id": "interludes-mount-kriar-ancient-monument",
+      "worth": true,
+      "why": "A level 14 skill gem",
       "text": "Find {item:Ancient Monument} in {loc:Ashen Forest}",
       "optional": true,
       "rewards": [
@@ -3539,6 +3659,8 @@
      },
      {
       "id": "interludes-kriar-peaks-doryani-contingency",
+      "worth": true,
+      "why": "A free unique item",
       "text": "{loc:Doryani's Contingency} (far right)",
       "optional": true,
       "rewards": [

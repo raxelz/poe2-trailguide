@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Optional steps now say "Worth it" or "Safe to skip"**, with a few words on why.
+- **More of Act III ticks or suggests itself**: the Aggorat sacrifice and Servi's buff from their rewards, Viper Napuatzi and Doryani from their last words, and two waypoint detours from entering the area.
 - **Steps like "Talk to ..." now say the log *may* suggest them**: the game does not always write anything when you talk to someone.
 - **The act your character is in pulses**, in step with your zone on the map, so you can find it while looking at another act.
 - **Fixed: travelling to the next act did not tick the step that sent you there.**

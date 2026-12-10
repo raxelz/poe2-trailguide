@@ -458,6 +458,7 @@ const Campaign = {
     const row = (t) => `<li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''}">
         <span class="rw">${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>
         <span class="t">${this.pillHtml(t)}${this.markup(t.text)}</span>
+        ${this.worthHtml(t)}
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen" style="grid-column:2">✔ Detected as potentially done: tick it to confirm</span>' : ''}
       </li>`;
     const sorted = (gi) => this.leaveItems(gi).slice().sort((a, b) => (a.optional ? 1 : 0) - (b.optional ? 1 : 0) || best(a) - best(b));
@@ -509,6 +510,11 @@ const Campaign = {
     const st = this.zoneStatus(gi);
     const txt = st.state === 'missed' ? `⚠ Passed, not ticked: ${st.permLeft.map((t) => this.mainPerms(t)[0].text).join(', ')}` : '';
     return `<div class="zst ${st.state}" title="Passed = the game log shows you moved on. Only steps you tick count as picked up.">${esc(txt)}</div>`;
+  },
+  // optional steps say whether the detour pays off (route.json: "worth" and "why")
+  worthHtml(t) {
+    if (t.worth === undefined) return '';
+    return `<span class="worth ${t.worth ? 'yes' : 'skip'}"><b>${t.worth ? 'Worth it' : 'Safe to skip'}</b>${esc(t.why || '')}</span>`;
   },
   markup(s) {
     return esc(s).replace(/\{(npc|boss|loc|item|b):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`); // b: a term being explained
@@ -703,6 +709,7 @@ const Campaign = {
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
         <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? `<span class="hand" title="The companion can't detect this step. Click it once you have done it.">${TICK_ICON}tick it yourself</span>` : ''}</span>
+        ${this.worthHtml(t)}
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
         ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
@@ -762,10 +769,10 @@ const Campaign = {
     for (const id of Object.keys(this.hint)) if (this.detection(id) === 'manual') delete this.hint[id];
     for (const h of this.talkIdx) if (this.hint[h.id] && !h.after.every((id) => this.done[id])) delete this.hint[h.id]; // too early to be it
   },
-  // the first step of this zone you have not ticked, optional ones last
+  // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first
   nextTask(gi) {
     const open = (this.flat[gi]?.tasks || []).concat(this.errands(gi)).filter((t) => !this.done[t.id]);
-    return open.find((t) => !t.optional) || open[0] || null;
+    return open.find((t) => !t.optional) || open.find((t) => t.worth) || open[0] || null;
   },
   // Once everything in a zone is ticked its step lists fold away; "Power-ups here" and "Route steps" open them again.
   foldDone(gi) {
@@ -810,6 +817,7 @@ const Campaign = {
       <span class="nxl">${label}${t.optional ? ' · optional' : ''}${peek && gi === this.cur ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(t.text)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
+      ${done ? '' : this.worthHtml(t)}
       <span class="nxh">${how}${more ? `<span class="nxi"> · ${more.hint}</span>` : ''}</span>
       ${more ? more.html : ''}
     </div>`;

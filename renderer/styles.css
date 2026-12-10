@@ -170,6 +170,11 @@ body.compact #nextStep .nx:hover .more { display: block; align-self: stretch; cu
 /* a step the game log cannot see */
 .hand { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--line); border-radius: 99px; font-size: 10px; color: var(--muted); white-space: nowrap; vertical-align: 1px; }
 li.done .hand { display: none; }
+/* is an optional step worth the detour? */
+.worth { display: block; grid-column: 2; margin-top: 3px; font-size: 11px; line-height: 1.35; color: var(--muted); }
+.worth b { display: inline-block; margin-right: 6px; padding: 0 6px; border: 1px solid var(--line); border-radius: 99px; font-size: 10px; white-space: nowrap; }
+.worth.yes b { color: var(--green); border-color: var(--green); background: rgba(108,191,106,.12); }
+li.done .worth { display: none; }
 .tickme { width: 11px; height: 11px; margin-right: 4px; vertical-align: -1.5px; fill: none; stroke: var(--gold2); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .nowbar button { padding: 2px 10px; font-size: 16px; line-height: 1; }
 #nowTitle { flex: 1; font-weight: 600; font-size: 14px; color: var(--gold2); }
