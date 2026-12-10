@@ -39,6 +39,9 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // ═════════════════════════════════════════════════════════════════════════
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
+// "you tick this one": a box with a check mark going into it
+const TICK_ICON = '<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
+
 const Campaign = {
   acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], areaIdx: [], visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
   async init() {
@@ -699,7 +702,7 @@ const Campaign = {
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
-        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? '<span class="hand" title="The companion can\'t detect this step. Click it once you have done it.">✋ tick it yourself</span>' : ''}</span>
+        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? `<span class="hand" title="The companion can't detect this step. Click it once you have done it.">${TICK_ICON}tick it yourself</span>` : ''}</span>
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
         ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
@@ -800,7 +803,7 @@ const Campaign = {
     }
     const done = !!this.done[t.id], hinted = !done && !!this.hint[t.id];
     const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
-      : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log will suggest it; click to confirm', manual: '✋ Can\'t be detected automatically: click here once you have done it' }[this.detection(t.id)];
+      : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log will suggest it; click to confirm', manual: `${TICK_ICON}Can't be detected automatically: click here once you have done it` }[this.detection(t.id)];
     const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
     const more = this.moreHtml(t, z);
     el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" title="${done ? 'Click to untick' : 'Click to tick'}">
