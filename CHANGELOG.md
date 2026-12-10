@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Jiquani's Sanctum: a picture of the Large Soul Core that Zicoatl drops.
 - Jiquani's Sanctum: clicking the Large Soul Core, killing Zicoatl and looting the core are now separate steps, and the click ticks itself.
 - Jiquani's Sanctum: a picture of the Large Soul Core to click.
 - Jiquani's Sanctum: pictures of a Medium Soul Core, the Generators and where they are on the map. Powering both now ticks itself.

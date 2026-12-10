@@ -2151,6 +2151,8 @@
       "id": "act3-sanctum-loot-core",
       "needs": ["act3-sanctum-kill-zicoatly"],
       "text": "Loot the {item:Large Soul Core}",
+      "near": "Zicoatl drops it, with a green beam of light",
+      "img": { "file": "local-sanctum-core-drop.png", "cap": "The Large Soul Core after the fight", "credit": "in-game screenshot", "crop": 65 },
       "required": true
      },
      {
