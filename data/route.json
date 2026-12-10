@@ -856,14 +856,19 @@
      },
      {
       "id": "act2-traitors-passage-kill-balbala",
-      "text": "Kill {boss:Balbala, the Traitor} ({item:Djinn Barya})",
-      "optional": true,
+      "text": "Kill {boss:Balbala, the Traitor} → take the {item:Djinn Barya}",
+      "required": true,
       "boss": true,
-      "note": "Most builds skip; obtain alternate Barya at Lvl 28",
+      "rewards": [
+       {
+        "text": "Unlocks the Trial of the Sekhemas",
+        "kind": "unlock"
+       }
+      ],
       "notesAfter": [
        {
         "type": "tip",
-        "text": "Skip Balbala here — kill the vultures in {loc:Deshar} later for a Lvl 28 {item:Djinn Barya} instead."
+        "text": "Don't skip this: it leads to your first Ascendancy. Return to town afterwards to unlock the {loc:Trial of the Sekhemas}."
        }
       ]
      },
@@ -1305,7 +1310,6 @@
       "count": 2,
       "text": "Kill 2 Vultures",
       "optional": true,
-      "note": "Preferred speedrun alternative to Balbala fight",
       "rewards": [
        {
         "text": "Djinn Barya Lv28",
@@ -1314,8 +1318,8 @@
       ],
       "notesAfter": [
        {
-        "type": "success",
-        "text": "Easy kills → straight path to {loc:Trial of the Sekhemas} with the Lvl 28 {item:Djinn Barya}."
+        "type": "tip",
+        "text": "Not needed for your first Ascendancy, the {item:Djinn Barya} from Balbala does that. This one is for a harder run."
        }
       ]
      },
