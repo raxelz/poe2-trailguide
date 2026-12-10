@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **A bigger window shows more, not a bigger map.** The act map stops growing so your steps stay on screen, and in a wide window the map and the steps sit side by side.
 - **Campaign: ticking a step also ticks what it cannot be done without.** Killing the Rust King ticks the three Obelisks, Lachlann ticks Draven and Asinia, the King in the Mists ticks the altars, and so on. (Being seen further along still only suggests kills and pickups.)
 - **Route steps are as prominent as power-ups**: same heading and row style, and open unless you close them.
 - **Campaign: a finished zone folds its steps away**, leaving "Everything here is done". Click "Power-ups here" or "Route steps" to see them again.

@@ -37,6 +37,9 @@
       <div id="charBar"></div>
       <div class="acts" id="actPills"></div>
       <div id="buffs"></div>
+      <!-- map and zone details: one above the other, side by side in a wide window -->
+      <div class="split">
+      <div class="split-map">
       <div id="actSum"></div>
       <div class="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
       <details id="mapLegend"><summary>ⓘ Map legend</summary>
@@ -55,6 +58,8 @@
         </div>
         <div class="ltip">Click a zone to preview it.</div>
       </details>
+      </div>
+      <div class="split-zone">
       <div class="nowbar">
         <button id="prevZone" title="Previous (Ctrl+Shift+←)">‹</button>
         <div id="nowTitle"></div>
@@ -69,6 +74,8 @@
         <ol id="route"></ol>
       </details>
       <div id="upNext"></div>
+      </div>
+      </div>
       <div id="featLine" class="small hidden" style="margin-top:8px"></div>
       <div id="logState" class="muted small"></div>
     </section>

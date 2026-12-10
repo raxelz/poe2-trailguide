@@ -47,6 +47,16 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 .acts button { padding: 2px 9px; font-size: 12px; } .acts button.on { background: #5a4120; border-color: var(--gold); color: var(--gold2); }
 .mapwrap { background: radial-gradient(ellipse at center, #2a2216 0%, #15120d 80%); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
 #map { width: 100%; display: block; }
+/* a bigger window must not just blow the map up: it stops growing so the zone's steps stay on screen */
+.mapwrap:not(.narrow) #map { max-height: max(370px, 52vh); }
+/* wide window: map on the left (it stays put), steps on the right */
+@media (min-width: 860px) {
+  .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .split-map { position: sticky; top: 0; }
+  .split-zone > .nowbar { margin-top: 0; }
+  .mapwrap:not(.narrow) #map { max-height: max(370px, calc(100vh - 230px)); }
+  .split-map .mapwrap.narrow { max-height: max(220px, calc(100vh - 230px)); }
+}
 /* narrow window: the map keeps a readable size and scrolls inside its box */
 .mapwrap.narrow { max-height: max(220px, 42vh); overflow-y: auto; }
 .mapwrap::-webkit-scrollbar { width: 6px; } .mapwrap::-webkit-scrollbar-thumb { background: #4a3d28; border-radius: 3px; }
@@ -146,7 +156,7 @@ li.done .hand { display: none; }
 /* campaign: ★ Buffs view */
 #buffs { display: none; }
 #tab-campaign.buffs-on > #buffs { display: block; }
-#tab-campaign.buffs-on > :is(#actSum, .mapwrap, #mapLegend, .nowbar, #nextStep, #zoneGuide, .phead, #tasks, #routeBox, #upNext) { display: none; }
+#tab-campaign.buffs-on .split { display: none; }
 #buffs .bsum { font-size: 13px; margin: 2px 0 6px; } #buffs .bsum b { color: var(--gold2); font-size: 15px; }
 #buffs .bchips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 5px; font-size: 11px; } #buffs .bchips .lbl { color: var(--muted); margin-right: 2px; }
 #buffs .perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; font-size: 10.5px; }
