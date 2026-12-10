@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Valley of the Titans: the relic step says where the statue is** (up the stairs next to the waypoint).
+- **Valley of the Titans: the relic step says where the statue is** (up the stairs next to the waypoint) and shows a picture of it.
 - **Campaign: your next step is shown in large type** under the zone name; click it to tick it.
 - **Campaign: steps the game never logs are marked "✋ manual"**, so you know to tick those yourself.
 - **Zones with nothing to pick up no longer say so**: the "Power-ups here" section is simply left out.
