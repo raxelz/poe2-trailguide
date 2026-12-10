@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Act II: added the steps after Zalmarath** (give Zarka the Flame Ruby, sound the horn at the Halani Gates, travel to Deshar). They show up while you are in town, and reaching Deshar ticks them, along with the boss.
+- **Fixed: back in town, "head to …" pointed to an old zone.** It now points to where you had got to.
 - **Compact mode.** The new ⊟ button (or Ctrl+Shift+↓) shrinks the window to the zone, its level and your next step. Click the step to tick it; ⊞ brings the full window back. It remembers its own spot on screen.
 - **"Next zone" is now the last of the route steps** instead of a separate line under them. Click it to look at that zone. "Set as current" moved next to the zone name.
 - **The act map takes at most half the window's height.** When it needs more, it scrolls, keeping your current zone in view.

@@ -1227,12 +1227,31 @@
        "cap": "Zalmarath, the Colossus",
        "page": "Zalmarath, the Colossus"
       }
+     },
+     {
+      "id": "act2-titan-grotto-zarka-horn",
+      "at": "ardura-caravan",
+      "needs": ["act2-titan-grotto-kill-zalmarath", "act2-bone-pits-kill-iktab-ekbab"],
+      "text": "Give {npc:Zarka} the {item:Flame Ruby} → get the {item:Horn of the Vastiri}"
+     },
+     {
+      "id": "act2-titan-grotto-sound-horn",
+      "at": "ardura-caravan",
+      "needs": ["act2-titan-grotto-zarka-horn"],
+      "text": "Use the {item:Desert Map} → {loc:Halani Gates}, then sound the horn on the caravan"
+     },
+     {
+      "id": "act2-titan-grotto-asala-deshar",
+      "at": "ardura-caravan",
+      "needs": ["act2-titan-grotto-sound-horn"],
+      "text": "Talk with {npc:Sekhema Asala} → {item:Desert Map} → travel to {loc:Deshar}"
      }
     ],
     "notes": []
    },
    {
     "id": "deshar",
+    "needs": ["act2-titan-grotto-asala-deshar"],
     "name": "Deshar",
     "level": "26-27",
     "tasks": [

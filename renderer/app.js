@@ -353,6 +353,22 @@ const Campaign = {
     } else toast('▶ ' + this.flat[this.cur].name);
   },
   step(d) { this.go(this.cur + d); },
+  // Where to go once a zone is done: the next stop on the route. But in a zone you have already been beyond (a trip back to
+  // town), it is where you had got to: the furthest stop if something is still to do there, otherwise the one after it.
+  onwardFrom(gi) {
+    const far = this.maxReach();
+    if (gi >= far) return gi + 1;
+    const unfinished = !this.zoneStatus(far).complete && this.flat[far].tasks.some((t) => !t.optional && !t.at && !this.done[t.id]);
+    return unfinished ? far : far + 1;
+  },
+  // Errands: steps that follow from a zone but are done back in town (route.json "at": the town's id), like giving Zarka
+  // the Flame Ruby after the Titan Grotto. The town lists them once the rest of that zone is done.
+  errands(gi) {
+    const town = this.flat[gi]?.id;
+    return this.flat.slice(gi + 1, this.maxReach() + 1)
+      .filter((z) => z.tasks.every((t) => t.at || t.optional || this.done[t.id]))
+      .flatMap((z) => z.tasks.filter((t) => t.at === town));
+  },
   // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
   // zone(s) you just left (pickups and bosses that aren't ticked) so you can tick what you did do, or go back for the rest.
   leaveItems(gi) { return this.flat[gi].tasks.filter((t) => this.isPower(t) || t.boss); },
@@ -610,7 +626,7 @@ const Campaign = {
     $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${isCur ? '<span class="here">YOU ARE HERE</span>' : '<a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>'}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     const best = (t) => Math.min(...t.rewards.map((r) => this.KIND_ORDER[r.kind] ?? 9));
     const power = z.tasks.filter((t) => this.isPower(t)).sort((a, b) => best(a) - best(b));
-    const route = z.tasks.filter((t) => !this.isPower(t));
+    const route = z.tasks.filter((t) => !this.isPower(t)).concat(this.errands(gi));
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
@@ -624,9 +640,9 @@ const Campaign = {
     $('#tasks').classList.toggle('hidden', !power.length);
     $('#tasks').innerHTML = power.map(li).join('');
     // the route always ends with where to go next: its own last step if that names the next zone, otherwise an extra row
-    const nx = this.flat[gi + 1], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
+    const to = this.onwardFrom(gi), nx = this.flat[to], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
     const onward = !nx ? 'Campaign complete — off to the Atlas! 🗺'
-      : route.length && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
+      : route.length && (to === gi + 1 || route[route.length - 1].at) && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
         : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
     $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
     $('#zoneNotes').innerHTML = (z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
@@ -654,7 +670,7 @@ const Campaign = {
       else if (this.stepMap[id]?.count) { e.preventDefault(); this.untap(id); this.refreshPill(el, id); this.drawNext(gi); } // a counted step: one less
     }));
     const on = $('#route li.onward');
-    if (on && nx) on.onclick = () => { this.sel = gi + 1 === this.cur ? null : gi + 1; this.view = nx.act; this.render(); };
+    if (on && nx) on.onclick = () => { this.sel = to === this.cur ? null : to; this.view = nx.act; this.render(); };
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
   },
   // How the game log can tell that a step happened: 'tick' (it ticks itself), 'suggest' (it pulses, you confirm) or
@@ -670,7 +686,7 @@ const Campaign = {
   dropDerivedHints() { for (const id of Object.keys(this.hint)) if (this.detection(id) === 'manual') delete this.hint[id]; },
   // the first step of this zone you have not ticked, optional ones last
   nextTask(gi) {
-    const open = (this.flat[gi]?.tasks || []).filter((t) => !this.done[t.id]);
+    const open = (this.flat[gi]?.tasks || []).concat(this.errands(gi)).filter((t) => !this.done[t.id]);
     return open.find((t) => !t.optional) || open[0] || null;
   },
   // Once everything in a zone is ticked its step lists fold away; "Power-ups here" and "Route steps" open them again.
@@ -688,7 +704,7 @@ const Campaign = {
   drawNext(gi) {
     const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
     this.foldDone(gi);
-    const t = this.nextTask(gi), nx = this.flat[gi + 1];
+    const t = this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
     if (!t) {
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}</div>` : '';
       return;
