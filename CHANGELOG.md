@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The act map takes at most half the window's height.** When it needs more, it scrolls, keeping your current zone in view.
 - **The tracked character moved into the title bar**, next to the XP percentage, so it is visible on every tab. Click it to switch characters.
 - **The recommended level sits under the zone name**, in place of the "All done: 1/1 recommended" count (the map and the steps already show that). A warning still appears there if you left a permanent buff behind.
 - **Obtained permanent buffs shrink to a green ✓** in "Permanent in this act" (after being crossed off); hover one to see which it is. The Map legend button is smaller.

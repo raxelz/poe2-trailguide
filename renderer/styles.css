@@ -45,20 +45,17 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 /* campaign */
 .acts { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
 .acts button { padding: 2px 9px; font-size: 12px; } .acts button.on { background: #5a4120; border-color: var(--gold); color: var(--gold2); }
-.mapwrap { background: radial-gradient(ellipse at center, #2a2216 0%, #15120d 80%); border: 1px solid var(--line); border-radius: 8px; padding: 4px; }
+.mapwrap { background: radial-gradient(ellipse at center, #2a2216 0%, #15120d 80%); border: 1px solid var(--line); border-radius: 8px; padding: 4px; max-height: 50vh; overflow-y: auto; }
 #map { width: 100%; display: block; }
-/* a bigger window must not just blow the map up: it stops growing so the zone's steps stay on screen */
-.mapwrap:not(.narrow) #map { max-height: max(370px, 52vh); }
+/* The map never takes more than half the window's height: past that it scrolls inside its box.
+   A big window does not just blow it up either: it stops growing once it has enough room. */
+.mapwrap:not(.narrow) #map { max-height: max(370px, calc(50vh - 10px)); }
 /* wide window: map on the left (it stays put), steps on the right */
 @media (min-width: 860px) {
   .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
   .split-map { position: sticky; top: 0; }
   .split-zone > .nowbar { margin-top: 0; }
-  .mapwrap:not(.narrow) #map { max-height: max(370px, calc(100vh - 230px)); }
-  .split-map .mapwrap.narrow { max-height: max(220px, calc(100vh - 230px)); }
 }
-/* narrow window: the map keeps a readable size and scrolls inside its box */
-.mapwrap.narrow { max-height: max(220px, 42vh); overflow-y: auto; }
 .mapwrap::-webkit-scrollbar { width: 6px; } .mapwrap::-webkit-scrollbar-thumb { background: #4a3d28; border-radius: 3px; }
 /* legend under the map, with the same colours as on the map: a button that opens a two-column list */
 #mapLegend { color: var(--muted); font-size: 11.5px; margin: 4px 0 0; }

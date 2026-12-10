@@ -98,7 +98,7 @@ const Campaign = {
     // redraw when the window gets narrow or wide enough for a different number of columns (or the tab becomes visible)
     if (typeof ResizeObserver === 'function') new ResizeObserver(() => requestAnimationFrame(() => {
       if (!$('#map').parentElement.offsetWidth) return;
-      if (this.mapColsFor() !== this.mapCols || this.mapKey !== `${this.view}:${this.cur}:${this.mapCols}`) this.drawMap();
+      if (this.mapColsFor() !== this.mapCols || this.mapKey !== this.mapKeyNow()) this.drawMap();
     })).observe($('#map').parentElement);
     $('#prevZone').onclick = () => this.step(-1);
     $('#nextZone').onclick = () => this.step(+1);
@@ -445,12 +445,14 @@ const Campaign = {
     const w = $('#map').parentElement?.offsetWidth || 0;
     return !w || w >= 405 ? 4 : w >= 310 ? 3 : 2;
   },
-  // in a scrolling map, bring the current zone into view when you move (not on every redraw, so your own scrolling stays)
-  centerMap(i, pos, W) {
-    const svg = $('#map'), box = svg.parentElement, key = `${this.view}:${this.cur}:${this.mapCols}`;
+  // in a scrolling map, bring the current zone into view when you move or resize the window
+  // (not on every redraw, so your own scrolling stays)
+  mapKeyNow() { return `${this.view}:${this.cur}:${this.mapCols}:${$('#map').parentElement?.clientHeight}`; },
+  centerMap(i, pos, W, H) {
+    const svg = $('#map'), box = svg.parentElement, key = this.mapKeyNow();
     if (!box || !svg.clientWidth || key === this.mapKey) return;
     this.mapKey = key;
-    box.scrollTop = i < 0 ? 0 : pos[i].y * (svg.clientWidth / W) - box.clientHeight / 2;
+    box.scrollTop = i < 0 ? 0 : pos[i].y * Math.min(svg.clientWidth / W, svg.clientHeight / H) - box.clientHeight / 2;
   },
   // a zone name under its circle, broken between words into lines that fit the space between two zones
   wrapName(name, max = 16) {
@@ -510,7 +512,7 @@ const Campaign = {
       </g>`;
     });
     svg.innerHTML = out;
-    this.centerMap(zones.findIndex((z) => z.gi === this.cur), pos, W);
+    this.centerMap(zones.findIndex((z) => z.gi === this.cur), pos, W, H);
     $$('#map .node').forEach((g) => (g.onclick = (e) => {
       const gi = +g.dataset.gi;
       if (e.detail === 2) { this.go(gi); return; } // double-click = set as current
