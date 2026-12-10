@@ -279,20 +279,23 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #actSum .lbl { color: var(--muted); margin-right: 2px; }
 #actSum .perm, #tasks .rw span.perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; }
 /* obtained: struck through in green and faded; partly obtained ("+10/20% Cold Res") stays as it is */
-/* obtained: a green square with a check mark; hovering opens it into the crossed-off name */
-#actSum .perm.done { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0; background: #29402a; border: 1px solid #4e7a4c; cursor: default; }
-#actSum .perm.done i { font-style: normal; font-weight: 700; color: var(--green); }
-#actSum .perm.done .full { position: absolute; left: -1px; top: -1px; height: 17px; box-sizing: border-box; display: flex; align-items: center; padding: 0 6px; background: #2a2119; border: 1px solid #4e7a4c; border-radius: 3px; color: #cbb39c; white-space: nowrap; overflow: hidden; max-width: 17px; opacity: 0; visibility: hidden; z-index: 20; transition: max-width .25s ease, opacity .15s, visibility .25s; }
-#actSum .perm.done:hover .full { max-width: 260px; opacity: 1; visibility: visible; }
-#actSum .perm.done.flip .full { left: auto; right: -1px; }
-#actSum .strike { background: linear-gradient(var(--green), var(--green)) no-repeat left 55% / 100% 2px; }
+/* obtained: a green square with a check mark; hovering widens it to the crossed-off name, pushing the next squares along */
+#actSum .got { display: flex; flex-basis: 100%; min-width: 0; gap: 4px; align-items: center; }
+#actSum .got .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#actSum .perm.done { flex: none; display: inline-flex; align-items: center; height: 17px; padding: 0; background: #29402a; border: 1px solid #4e7a4c; cursor: default; }
+#actSum .perm.done:hover, #actSum .perm.done.just { background: #2a2119; }
+#actSum .perm.done i { width: 17px; text-align: center; font-style: normal; font-weight: 700; color: var(--green); }
+#actSum .perm.done .full { max-width: 0; overflow: hidden; white-space: nowrap; color: #cbb39c; transition: max-width .25s ease; }
+#actSum .perm.done:hover .full { max-width: 220px; }
+#actSum .strike { margin-right: 6px; background: linear-gradient(var(--green), var(--green)) no-repeat left 55% / 100% 2px; }
 /* just obtained: the line crosses the name off, then it folds into the square */
-#actSum .perm.done.just i { display: none; }
-#actSum .perm.done.just .full { position: static; margin: -1px; max-width: 260px; opacity: 1; visibility: visible; transition: none; animation: permFold 1.5s ease var(--t, 0s) both; }
-#actSum .perm.done.just .strike { animation: permStrike .5s ease calc(.2s + var(--t, 0s)) both; }
+#actSum .perm.done.just i { overflow: hidden; animation: permCheck 1.5s ease var(--t, 0s) both; }
+#actSum .perm.done.just .full { transition: none; animation: permFold 1.5s ease var(--t, 0s) both; }
+#actSum .perm.done.just .strike { margin-left: 6px; animation: permStrike .5s ease calc(.2s + var(--t, 0s)) both; }
 @keyframes permStrike { from { background-size: 0% 2px; } to { background-size: 100% 2px; } }
-@keyframes permFold { 0%, 65% { max-width: 260px; opacity: 1; padding: 0 6px; } 100% { max-width: 17px; opacity: .2; padding: 0 2px; } }
-@media (prefers-reduced-motion: reduce) { #actSum .perm.done.just .full, #actSum .perm.done.just .strike { animation-duration: .01s; animation-delay: 0s; } }
+@keyframes permFold { 0%, 65% { max-width: 220px; } 100% { max-width: 0; } }
+@keyframes permCheck { 0%, 65% { width: 0; opacity: 0; } 100% { width: 17px; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #actSum .perm.done.just * { animation-duration: .01s !important; animation-delay: 0s !important; } }
 .phead { margin: 6px 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); }
 #tasks li { grid-template-columns: 22px 1fr; }
 #tasks li .rw { grid-column: 2; order: -1; } #tasks li .t { grid-column: 2; font-size: 12px; color: var(--muted); }

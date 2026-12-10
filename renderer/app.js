@@ -89,13 +89,8 @@ const Campaign = {
     this.dropDerivedHints();
     if (this.infer()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
-    // an obtained buff is a small ✓ that opens on hover (to the left if there is no room on the right)
-    const sum = $('#actSum');
-    sum.onanimationend = (e) => { if (e.animationName === 'permFold') e.target.closest('.perm').classList.remove('just'); };
-    sum.onmouseover = (e) => {
-      const c = e.target.closest?.('.perm.done'); if (!c) return;
-      c.classList.toggle('flip', c.getBoundingClientRect().left + c.querySelector('.full').scrollWidth + 4 > sum.getBoundingClientRect().right);
-    };
+    // once the cross-off animation of an obtained buff has played, it is just the ✓ square
+    $('#actSum').onanimationend = (e) => { if (e.animationName === 'permFold') e.target.closest('.perm').classList.remove('just'); };
     // the map legend starts closed; if you open it, it stays that way
     const legend = $('#mapLegend');
     legend.open = store.get('legendOpen', false);
@@ -567,7 +562,11 @@ const Campaign = {
       const age = Date.now() - got[c.text], just = age < 1500; // a redraw half-way carries on where the animation was
       return `<span class="perm done${just ? ' just' : ''}"${just ? ` style="--t:${-age / 1000}s"` : ''} aria-label="Obtained: ${esc(c.text)}"><i>✓</i><span class="full"><span class="strike">${esc(c.text)}</span></span></span>`;
     };
-    return chips.length ? `<span class="lbl">Permanent in this act:</span>` + chips.map(chip).join('') : '';
+    if (!chips.length) return '';
+    // obtained ones get the first line to themselves: one can widen on hover without covering or re-wrapping the others
+    const lbl = `<span class="lbl">Permanent in this act:</span>`;
+    const done = chips.filter((c) => c.state === 'done').map(chip).join(''), todo = chips.filter((c) => c.state !== 'done').map(chip).join('');
+    return done ? `<span class="got">${lbl}${done}</span>${todo}` : lbl + todo;
   },
   // every step that gives a permanent buff, in route order
   permList() {
