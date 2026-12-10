@@ -2389,7 +2389,7 @@
     "tasks": [
      {
       "id": "act3-molten-vault-kill-mektul",
-      "text": "(1st char) Kill {boss:Mektul, the Forgemaster}",
+      "text": "Kill {boss:Mektul, the Forgemaster} (skip if you already have the Reforging Bench)",
       "required": true,
       "boss": true,
       "rewards": [
@@ -2401,7 +2401,7 @@
       "notesAfter": [
        {
         "type": "tip",
-        "text": "Return {item:Hammer of Kamasa} to {npc:Oswald} in town to unlock the bench. Skip on alt characters."
+        "text": "Return {item:Hammer of Kamasa} to {npc:Oswald} in town to unlock the bench. All your characters in a league share it, so you only need to do this once."
        }
       ],
       "img": {

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Molten Vault: "(1st char)" is spelled out as "skip if you already have the Reforging Bench".
 - Steps say "Teleport" instead of "TP".
 - If the overlay's page crashes, it reloads itself instead of leaving an invisible window.
 - Compact mode scrolling follows the order you play: old town errands no longer show up again. The Drowned City lists Oswald and the Molten Vault before the Apex of Filth.
