@@ -2112,7 +2112,7 @@
     "tasks": [
      {
       "id": "act3-sanctum-talk-alva",
-      "log": [{"who":"Alva","say":"Oh dear. Now we just have to remove it from the giant construct","maybe":true}],
+      "log": [{"who":"Alva","say":"Oh dear. Now we just have to remove it from the giant construct","maybe":true},{"who":"Alva","say":"This is the largest Soul Core"}],
       "text": "Summon/talk {npc:Alva}"
      },
      {
