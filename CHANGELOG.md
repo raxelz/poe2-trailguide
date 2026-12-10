@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: entering the Temple of Chaos is now noticed.
+- The Ravaged Camp is suggested once its logbook has marked the Temple of Chaos on your map.
 - **Chimeral Wetlands:** the field vendor is really the Ravaged Camp: its logbook shows you the Trial of Chaos, and its chests hold a rare item.
 - Act III: the teleport to the Chimeral Wetlands says where it is on the world map.
 - Venom Crypts: the venom step names the Den of the Serpent Priestess.

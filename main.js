@@ -369,6 +369,9 @@ const NO_KEY_RE = /\[INFO Client \d+\] : Requires an? (\w+) Key to open/;
 const ASCEND_RE = /\[INFO Client \d+\] Successfully allocated passive skill id: (Ascendancy\w+)/;
 // ": 3 Death Crystals remaining" (the trial's Escape rooms)
 const CRYSTAL_RE = /\[INFO Client \d+\] : (\d+) Death Crystals? remaining/;
+// ": The entrance to the Temple of Chaos has been revealed." (a logbook or a character marked it on your map). Passed on
+// as a line spoken by "Map", so route.json can listen for it like any other.
+const REVEAL_RE = /\[INFO Client \d+\] : (The entrance to .+ has been revealed)\./;
 // engine / system lines that look the same ("Enumerated adapter: …", "Tile hash: …")
 const SAY_NOISE_RE = /^(Enumerated|Tile hash|Doodad hash|Successfully|Connecting|Tried|Unable|Got|Wiping|Found|Attempting|Online)\b/;
 let tail = null, catchup = null, logStatus = null;
@@ -418,6 +421,8 @@ function parseLines(text, send) {
     if (m) { send('level', { name: m[1], cls: m[2], level: +m[3] }); continue; }
     m = line.match(REWARD_RE);
     if (m) { send('reward', { who: m[1] || null, text: m[2], time: line.slice(0, 19) }); continue; }
+    m = line.match(REVEAL_RE);
+    if (m) { send('say', { who: 'Map', text: m[1], time: line.slice(0, 19) }); continue; }
     m = line.match(SAY_RE);
     if (m && !SAY_NOISE_RE.test(m[1])) send('say', { who: m[1], text: m[2], time: line.slice(0, 19) });
   }

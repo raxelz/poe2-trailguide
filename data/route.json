@@ -1932,6 +1932,7 @@
       "worth": true,
       "why": "The logbook shows you where the Trial of Chaos is, and the chests hold a free rare item",
       "text": "{b:Ravaged Camp}: click the {item:Lost Temple Logbook} and open the chests",
+      "log": [{ "who": "Map", "say": "The entrance to the Temple of Chaos has been revealed", "maybe": true }],
       "img": { "file": "local-chimeral-ravaged-camp.png", "cap": "Ravaged Camp: logbook and chests", "credit": "in-game screenshot" },
       "optional": true,
       "rewards": [

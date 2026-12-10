@@ -254,7 +254,8 @@ const Campaign = {
   },
   matchEnter(zoneName) {
     const c = this.logCtx(zoneName);
-    return this.enterIdx.filter((h) => h.zone === c.zone && c.acts.has(h.act) && !this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.ownZoneReached(h.from))); // only after you were in the step's own zone
+    // a place the route has no stop of its own for (The Temple of Chaos) is in no act: its name is enough
+    return this.enterIdx.filter((h) => h.zone === c.zone && (!c.acts.size || c.acts.has(h.act)) &&!this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.ownZoneReached(h.from))); // only after you were in the step's own zone
   },
   onEnter(zoneName) {
     const hits = this.matchEnter(zoneName);
