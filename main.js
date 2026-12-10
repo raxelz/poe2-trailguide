@@ -678,6 +678,43 @@ function startHotZone() {
 }
 function stopHotZone() { if (hotTimer) clearInterval(hotTimer); hotTimer = null; hotOn = false; }
 
+// ── run from source: pick up edits while running ──────────────────────────
+// Only for `npm start`, never the packaged app. A changed page or data file reloads the windows; a changed main-process
+// file restarts the app. A file that doesn't parse (saved half-way) is left alone until its next save.
+function watchSource() {
+  if (app.isPackaged) return;
+  const seen = new Map(); // file -> last change. Windows also reports files that were merely read.
+  const mtime = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
+  const parses = (f) => {
+    try {
+      const text = fs.readFileSync(f, 'utf8');
+      if (f.endsWith('.json')) JSON.parse(text); else if (f.endsWith('.js')) new (require('vm').Script)(text);
+      return true;
+    } catch (e) { console.error(`Not reloading, ${path.basename(f)}: ${e.message}`); return false; }
+  };
+  let timer = null, restart = false;
+  const apply = () => {
+    if (restart) { app.relaunch(); app.quit(); return; }
+    if (clickThrough) setClickThrough(false); // the new page would not know it is on
+    if (tail) logStatus = startTail(tail.path); // so the new page is told the zone you are in now, not the one at startup
+    win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.send('toast', 'Reloaded with the latest changes'), 1500));
+    for (const w of BrowserWindow.getAllWindows()) if (w.webContents.getURL().startsWith('file:')) w.webContents.reloadIgnoringCache();
+  };
+  const watch = (dir, wanted, needsRestart) => {
+    for (const name of fs.readdirSync(dir)) if (wanted.test(name)) seen.set(path.join(dir, name), mtime(path.join(dir, name)));
+    fs.watch(dir, (_e, name) => {
+      if (!name || !wanted.test(name)) return;
+      const f = path.join(dir, name), t = mtime(f);
+      if (!t || t === seen.get(f) || !parses(f)) return;
+      seen.set(f, t); restart = restart || needsRestart;
+      clearTimeout(timer); timer = setTimeout(apply, 500); // several files saved together = one reload
+    });
+  };
+  watch(__dirname, /^(main|preload|pricecheck)\.js$/, true);
+  watch(path.join(__dirname, 'renderer'), /\.(js|css|html)$/, false);
+  watch(path.join(__dirname, 'data'), /\.json$/, false);
+}
+
 // ── lifecycle ─────────────────────────────────────────────────────────────
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -692,6 +729,7 @@ else {
     createWindow();
     buildTray();
     const fails = registerHotkeys();
+    watchSource();
     win.webContents.once('did-finish-load', () => {
       if (fails.length) win.webContents.send('toast', 'Hotkey taken by another app: ' + fails.join(', '));
       const logs = findLogs(), saved = logs.find((l) => l.p.toLowerCase() === (settings.logPath || '').replace(/\\/g, '/').toLowerCase());
