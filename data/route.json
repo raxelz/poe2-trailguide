@@ -1785,7 +1785,11 @@
       "why": "Free rare gloves, and a shop that sells good armour",
       "text": "{npc:Gwendolyn Albright}'s camp: free {item:Rare Gloves} and a field vendor",
       "img": {"file":"maxroll-jungle-camp.webp","cap":"Gwendolyn's camp: the arrow marks the gloves chest","credit":"maxroll.gg","url":"https://assets-ng.maxroll.gg/wordpress/gwendolynandraregloves-7-1024x576.webp"},
-      "near": "A camp of tents with several chests. Gwendolyn gets new armour to sell each time you level up",
+      "near": "A camp of tents with several chests. Help fight off the attackers first. Gwendolyn gets new armour to sell each time you level up",
+      "log": [
+       { "who": "Gwendolyn Albright", "say": "We live to see another day", "maybe": true },
+       { "who": "Gwendolyn Albright", "say": "The Infested Barrens are to the", "maybe": true }
+      ],
       "optional": true,
       "rewards": [
        {

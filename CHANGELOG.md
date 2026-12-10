@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Gwendolyn's camp is suggested once you have saved it**, from what Gwendolyn says.
 - **Jungle Ruins:** the field vendor is now Gwendolyn's camp, with a picture, and marked worth it for its free rare gloves.
 - **Mighty Silverfist also ticks if the book gives Weapon Set points**, or if you read it back in town.
 - **Fixed: going back to town could jump you ahead to your later visit there**, and mark the areas in between as passed.
