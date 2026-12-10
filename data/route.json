@@ -1502,11 +1502,13 @@
      },
      {
       "id": "act2-dreadnought-exit-caravan",
+      "at": "ardura-caravan",
       "text": "Exit caravan (top left) → talk to {npc:Hooded One}",
       "note": "Wait for animation"
      },
      {
       "id": "act2-dreadnought-talk-asala",
+      "at": "ardura-caravan",
       "text": "Talk to {npc:Sekhema Asala} → Travel to {loc:Sandswept Marsh}",
       "notesAfter": [
        {
