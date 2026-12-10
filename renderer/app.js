@@ -89,6 +89,13 @@ const Campaign = {
     this.dropDerivedHints();
     if (this.infer()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
+    // an obtained buff is a small ✓ that opens on hover (to the left if there is no room on the right)
+    const sum = $('#actSum');
+    sum.onanimationend = (e) => { if (e.animationName === 'permFold') e.target.closest('.perm').classList.remove('just'); };
+    sum.onmouseover = (e) => {
+      const c = e.target.closest?.('.perm.done'); if (!c) return;
+      c.classList.toggle('flip', c.getBoundingClientRect().left + c.querySelector('.full').scrollWidth + 4 > sum.getBoundingClientRect().right);
+    };
     // the map legend starts closed; if you open it, it stays that way
     const legend = $('#mapLegend');
     legend.open = store.get('legendOpen', false);
@@ -552,7 +559,15 @@ const Campaign = {
   // act header: total of all permanent buffs in the act
   actSummary(ai) {
     const chips = this.permChips(this.acts[ai].zones.flatMap((z) => z.tasks.flatMap((t) => this.mainPerms(t).map((r) => ({ ...r, done: !!this.done[t.id] })))));
-    return chips.length ? `<span class="lbl">Permanent in this act:</span>` + chips.map((c) => `<span class="perm ${c.state}"${c.state ? ` title="${c.state === 'done' ? 'Obtained (ticked)' : 'Partly obtained'}"` : ''}>${esc(c.text)}</span>`).join('') : '';
+    // when each buff was crossed off, to play that once (what was already obtained when first shown does not animate)
+    const seen = (this.permGot ||= {}), first = !seen[ai], got = (seen[ai] ||= {});
+    const chip = (c) => {
+      if (c.state !== 'done') { delete got[c.text]; return `<span class="perm ${c.state}"${c.state ? ' title="Partly obtained"' : ''}>${esc(c.text)}</span>`; }
+      got[c.text] ??= first ? 0 : Date.now();
+      const age = Date.now() - got[c.text], just = age < 1500; // a redraw half-way carries on where the animation was
+      return `<span class="perm done${just ? ' just' : ''}"${just ? ` style="--t:${-age / 1000}s"` : ''} aria-label="Obtained: ${esc(c.text)}"><i>✓</i><span class="full"><span class="strike">${esc(c.text)}</span></span></span>`;
+    };
+    return chips.length ? `<span class="lbl">Permanent in this act:</span>` + chips.map(chip).join('') : '';
   },
   // every step that gives a permanent buff, in route order
   permList() {

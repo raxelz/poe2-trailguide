@@ -61,8 +61,8 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 .mapwrap.narrow { max-height: max(220px, 42vh); overflow-y: auto; }
 .mapwrap::-webkit-scrollbar { width: 6px; } .mapwrap::-webkit-scrollbar-thumb { background: #4a3d28; border-radius: 3px; }
 /* legend under the map, with the same colours as on the map: a button that opens a two-column list */
-#mapLegend { color: var(--muted); font-size: 11.5px; margin: 6px 0 0; }
-#mapLegend summary { display: inline-flex; gap: 8px; align-items: center; padding: 4px 12px; background: #2a2012; border: 1px solid var(--gold); border-radius: 6px; color: var(--gold2); font-weight: 600; font-size: 12px; cursor: pointer; user-select: none; list-style: none; }
+#mapLegend { color: var(--muted); font-size: 11.5px; margin: 4px 0 0; }
+#mapLegend summary { display: inline-flex; gap: 5px; align-items: center; padding: 1px 8px; background: #2a2012; border: 1px solid var(--gold); border-radius: 5px; color: var(--gold2); font-weight: 600; font-size: 10.5px; cursor: pointer; user-select: none; list-style: none; }
 #mapLegend summary::-webkit-details-marker { display: none; } #mapLegend summary::after { content: '▾'; } #mapLegend[open] summary::after { content: '▴'; }
 #mapLegend summary:hover { background: #5a4120; }
 #mapLegend .lgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 6px 0 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: rgba(0,0,0,.2); }
@@ -279,7 +279,20 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #actSum .lbl { color: var(--muted); margin-right: 2px; }
 #actSum .perm, #tasks .rw span.perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; }
 /* obtained: struck through in green and faded; partly obtained ("+10/20% Cold Res") stays as it is */
-#actSum .perm.done { text-decoration: line-through var(--green) 2px; color: #a58a72; background: #2a2119; }
+/* obtained: a green square with a check mark; hovering opens it into the crossed-off name */
+#actSum .perm.done { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 17px; padding: 0; background: #29402a; border: 1px solid #4e7a4c; cursor: default; }
+#actSum .perm.done i { font-style: normal; font-weight: 700; color: var(--green); }
+#actSum .perm.done .full { position: absolute; left: -1px; top: -1px; height: 17px; box-sizing: border-box; display: flex; align-items: center; padding: 0 6px; background: #2a2119; border: 1px solid #4e7a4c; border-radius: 3px; color: #cbb39c; white-space: nowrap; overflow: hidden; max-width: 17px; opacity: 0; visibility: hidden; z-index: 20; transition: max-width .25s ease, opacity .15s, visibility .25s; }
+#actSum .perm.done:hover .full { max-width: 260px; opacity: 1; visibility: visible; }
+#actSum .perm.done.flip .full { left: auto; right: -1px; }
+#actSum .strike { background: linear-gradient(var(--green), var(--green)) no-repeat left 55% / 100% 2px; }
+/* just obtained: the line crosses the name off, then it folds into the square */
+#actSum .perm.done.just i { display: none; }
+#actSum .perm.done.just .full { position: static; margin: -1px; max-width: 260px; opacity: 1; visibility: visible; transition: none; animation: permFold 1.5s ease var(--t, 0s) both; }
+#actSum .perm.done.just .strike { animation: permStrike .5s ease calc(.2s + var(--t, 0s)) both; }
+@keyframes permStrike { from { background-size: 0% 2px; } to { background-size: 100% 2px; } }
+@keyframes permFold { 0%, 65% { max-width: 260px; opacity: 1; padding: 0 6px; } 100% { max-width: 17px; opacity: .2; padding: 0 2px; } }
+@media (prefers-reduced-motion: reduce) { #actSum .perm.done.just .full, #actSum .perm.done.just .strike { animation-duration: .01s; animation-delay: 0s; } }
 .phead { margin: 6px 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); }
 #tasks li { grid-template-columns: 22px 1fr; }
 #tasks li .rw { grid-column: 2; order: -1; } #tasks li .t { grid-column: 2; font-size: 12px; color: var(--muted); }
