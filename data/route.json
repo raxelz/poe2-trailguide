@@ -2255,8 +2255,20 @@
      {
       "id": "act3-matlan-tp-town",
       "text": "At the far end, click the {click:Canal Mechanism} → TP back to town",
-      "near": "This drains the water. In town, look for Alva down the steps behind the well",
-      "img": { "file": "local-matlan-canal-mechanism.png", "cap": "The Canal Mechanism", "credit": "in-game screenshot", "crop": 15 }
+      "near": "This drains the water. The game then tells you to talk to Alva",
+      "img": [
+       { "file": "local-matlan-canal-mechanism.png", "cap": "The Canal Mechanism", "credit": "in-game screenshot", "crop": 15 },
+       { "file": "local-matlan-canal-used.png", "cap": "Using it: \"Talk to Alva\"", "credit": "in-game screenshot", "crop": 40 }
+      ]
+     },
+     {
+      "id": "act3-matlan-talk-alva",
+      "at": "ziggurat-encampment-2",
+      "needs": ["act3-matlan-tp-town"],
+      "text": "Talk to {npc:Alva} in town",
+      "near": "Look down the steps behind the well",
+      "required": true,
+      "img": { "file": "local-act3-map-talk-alva.png", "cap": "The world map also says: Talk to Alva", "credit": "in-game screenshot", "crop": 35 }
      }
     ]
    },

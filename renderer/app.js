@@ -570,7 +570,7 @@ const Campaign = {
   errands(gi) {
     const town = this.flat[gi]?.id;
     return this.flat.slice(gi + 1, this.maxReach() + 1)
-      .flatMap((z) => z.tasks.filter((t, i) => t.at === town && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id])));
+      .flatMap((z) => z.tasks.filter((t, i) => t.at === town && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id] || this.hint[x.id]))); // a suggested one is as good as done here
   },
   // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
   // zone(s) you just left (pickups and bosses that aren't ticked) so you can tick what you did do, or go back for the rest.
