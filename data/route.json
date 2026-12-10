@@ -2184,7 +2184,12 @@
      },
      {
       "id": "act3-infested-barrens-2-enter-waterways",
-      "text": "Enter {loc:The Matlan Waterways}"
+      "text": "Enter {loc:The Matlan Waterways}",
+      "near": "Look for the entrance close to the Stone Altar",
+      "img": [
+       { "file": "local-ruins-waterways-entrance.png", "cap": "The way into the Matlan Waterways", "credit": "in-game screenshot", "crop": 49 },
+       { "file": "local-ruins-waterways-map.png", "cap": "On the map: the orange marker", "credit": "in-game screenshot", "crop": 65 }
+      ]
      }
     ]
    },
