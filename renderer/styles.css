@@ -280,7 +280,7 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #actSum .perm, #tasks .rw span.perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; }
 /* obtained: struck through in green and faded; partly obtained ("+10/20% Cold Res") stays as it is */
 /* obtained: a green square with a check mark; hovering widens it to the crossed-off name, pushing the next squares along */
-#actSum .got { display: flex; flex-basis: 100%; min-width: 0; gap: 4px; align-items: center; }
+#actSum .got { display: flex; min-width: 0; gap: 4px; align-items: center; }
 #actSum .got .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #actSum .perm.done { flex: none; display: inline-flex; align-items: center; height: 17px; padding: 0; background: #29402a; border: 1px solid #4e7a4c; cursor: default; }
 #actSum .perm.done:hover, #actSum .perm.done.just { background: #2a2119; }

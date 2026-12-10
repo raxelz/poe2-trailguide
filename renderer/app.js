@@ -563,7 +563,7 @@ const Campaign = {
       return `<span class="perm done${just ? ' just' : ''}"${just ? ` style="--t:${-age / 1000}s"` : ''} aria-label="Obtained: ${esc(c.text)}"><i>✓</i><span class="full"><span class="strike">${esc(c.text)}</span></span></span>`;
     };
     if (!chips.length) return '';
-    // obtained ones get the first line to themselves: one can widen on hover without covering or re-wrapping the others
+    // obtained ones come first, kept together after the label: one can widen on hover without moving out from under the mouse
     const lbl = `<span class="lbl">Permanent in this act:</span>`;
     const done = chips.filter((c) => c.state === 'done').map(chip).join(''), todo = chips.filter((c) => c.state !== 'done').map(chip).join('');
     return done ? `<span class="got">${lbl}${done}</span>${todo}` : lbl + todo;
