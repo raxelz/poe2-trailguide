@@ -30,7 +30,7 @@ h3 { margin: 14px 0 4px; font-size: 12px; text-transform: uppercase; letter-spac
 section input { margin: 4px 0; }
 
 #bar { -webkit-app-region: drag; display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,.25); }
-#bar .brand { font-weight: 600; letter-spacing: .02em; } .gem { color: var(--gold); }
+#bar .brand { flex: none; white-space: nowrap; font-weight: 600; letter-spacing: .02em; } .gem { color: var(--gold); }
 #bar .ctrl { -webkit-app-region: no-drag; display: flex; gap: 4px; } #bar .ctrl button { padding: 1px 8px; }
 #btnCT.on { background: #5a4120; border-color: var(--gold); }
 .pill { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #3a2c16; color: var(--gold2); margin-left: 6px; font-weight: 500; }
@@ -175,11 +175,18 @@ li.done .hand { display: none; }
 .cntp { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 0 6px; margin-right: 6px; border-radius: 99px; background: #3a2c16; color: var(--muted); border: 1px solid transparent; }
 .cntp.part { color: var(--gold2); border-color: var(--gold2); } .cntp.full { color: var(--green); background: #29402a; }
 /* character tracking */
-#charBar { position: relative; margin: 0 0 6px; font-size: 12px; }
-#charBar .charbtn { display: inline-flex; gap: 6px; align-items: center; padding: 3px 10px; background: #2a2012; border: 1px solid var(--gold2); border-radius: 99px; color: var(--txt); cursor: pointer; }
+/* which character is tracked: in the title bar, taking the room between the XP pill and the window buttons */
+#charBar { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; margin: 0 6px; font-size: 12px; }
+#charBar .charbtn { -webkit-app-region: no-drag; display: inline-flex; gap: 5px; align-items: center; min-width: 0; padding: 0 9px; background: #2a2012; border: 1px solid var(--gold2); border-radius: 99px; color: var(--txt); cursor: pointer; }
+#charBar .charbtn .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #charBar .charbtn .lbl { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; } #charBar .charbtn b { color: var(--gold2); }
-#charBar .charnew { margin-top: 5px; padding: 6px 8px; background: #1e2a1c; border: 1px solid #4e7a4c; border-radius: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } #charBar .charnew span { flex: 1 1 200px; }
-#charBar .charlist { position: absolute; z-index: 40; left: 0; top: 28px; min-width: 260px; background: #1e1912; border: 1px solid var(--gold2); border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+#charBar .nochar { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* less room: drop the word "Tracking", then the app's name, then the class */
+@media (max-width: 639px) { #charBar .charbtn .lbl { display: none; } }
+@media (max-width: 559px) { #bar .brand .name { display: none; } }
+@media (max-width: 399px) { #charBar .charbtn .ccls { display: none; } }
+#charAsk .charnew { margin: 0 0 6px; padding: 6px 8px; font-size: 12px; background: #1e2a1c; border: 1px solid #4e7a4c; border-radius: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } #charAsk .charnew span:first-child { flex: 1 1 200px; }
+#charBar .charlist { -webkit-app-region: no-drag; position: absolute; z-index: 40; left: 0; top: calc(100% + 6px); width: max-content; min-width: 200px; max-width: calc(100vw - 110px); background: #1e1912; border: 1px solid var(--gold2); border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
 #charBar .crow { display: flex; gap: 6px; align-items: center; padding: 5px 8px; border-radius: 5px; cursor: pointer; } #charBar .crow:hover { background: #2a2012; } #charBar .crow.on { color: var(--gold2); }
 #charBar .crow .cm { flex: 1; } #charBar .crow .cx { background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 0 4px; } #charBar .crow .cx:hover { color: var(--red); }
 /* "before you leave" checklist */

@@ -769,18 +769,19 @@ const Chars = {
   newCharacter() { const n = this.newName(); this.list[n] = { temp: true, seen: Date.now() }; this.switchTo(n, true); },
   stay() { const p = this.pending; this.pending = null; if (p && p.type === 'name') { this.ignored.push(p.name); delete this.list[p.name]; this.latest = this.active; } this.persist(); this.draw(); },
   forget(name) { if (name === this.active) return; delete this.list[name]; delete this.progress[name]; if (!this.ignored.includes(name)) this.ignored.push(name); this.persist(); this.draw(); },
-  label(n) { const c = this.list[n] || {}; return `<b>${esc(n)}</b>${c.cls ? ' · ' + esc(c.cls) : ''}${c.level ? ' · Lv ' + c.level : ''}`; },
+  label(n) { const c = this.list[n] || {}; return `<b>${esc(n)}</b>${c.cls ? `<span class="ccls"> · ${esc(c.cls)}</span>` : ''}${c.level ? ' · Lv ' + c.level : ''}`; },
+  // the character and the list to switch are in the title bar; the "is this a new one?" question is on the Campaign tab
   draw() {
-    const bar = $('#charBar'); if (!bar) return;
+    const bar = $('#charBar'), ask = $('#charAsk'); if (!bar || !ask) return;
     const names = Object.keys(this.list).sort((a, b) => (this.list[b].seen || 0) - (this.list[a].seen || 0));
     let h = this.active
-      ? `<button class="charbtn" id="charBtn" title="Which character the campaign progress belongs to. Click to switch."><span class="lbl">Tracking</span>${this.label(this.active)} ▾</button>`
-      : '<span class="muted small">Tracking: no character seen yet (the name shows up at your first level-up)</span>';
+      ? `<button class="charbtn" id="charBtn" title="Which character the campaign progress belongs to. Click to switch."><span class="lbl">Tracking</span><span class="who">${this.label(this.active)}</span><span>▾</span></button>`
+      : '<span class="nochar" title="No character seen yet: the game log names it at your first level-up.">No character yet</span>';
     if (this.open) h += `<div class="charlist">${names.map((n) => `<div class="crow ${n === this.active ? 'on' : ''}" data-n="${esc(n)}"><span class="cm">${n === this.active ? '✓ ' : ''}${this.label(n)}</span>${n === this.active ? '' : '<button class="cx" title="Forget this character (deletes its saved progress)">✕</button>'}</div>`).join('')}<div class="crow" id="charNew"><span class="cm">＋ Start a new character</span></div></div>`;
-    const p = this.pending;
-    if (p && p.type === 'name') h += `<div class="charnew"><span>New character in the log: ${this.label(p.name)}. Track it instead of ${esc(this.active)}?</span><button id="charYes">Switch</button><button id="charNo">Stay</button></div>`;
-    if (p && p.type === 'new') h += `<div class="charnew"><span>You just entered The Riverbank, the start of the campaign. Is this a new character?</span><button id="charYes">New character</button><button id="charNo">Same one</button></div>`;
     bar.innerHTML = h;
+    const p = this.pending;
+    ask.innerHTML = p?.type === 'name' ? `<div class="charnew"><span>New character in the log: ${this.label(p.name)}. Track it instead of ${esc(this.active)}?</span><button id="charYes">Switch</button><button id="charNo">Stay</button></div>`
+      : p?.type === 'new' ? `<div class="charnew"><span>You just entered The Riverbank, the start of the campaign. Is this a new character?</span><button id="charYes">New character</button><button id="charNo">Same one</button></div>` : '';
     const btn = $('#charBtn'); if (btn) btn.onclick = () => { this.open = !this.open; this.draw(); };
     $$('#charBar .crow[data-n]').forEach((r) => (r.onclick = (e) => { if (e.target.closest('.cx')) { if (confirm('Forget ' + r.dataset.n + ' and its saved progress?')) this.forget(r.dataset.n); } else this.switchTo(r.dataset.n); }));
     const nw = $('#charNew'); if (nw) nw.onclick = () => this.newCharacter();

@@ -11,7 +11,8 @@
 <div id="miniTimer" class="mini" title="Click to open · drag to move · right-click to pin"><div class="mt-act" id="mtAct">ACT 1</div><div class="mt-time" id="mtTime">0:00.00</div><div class="mt-delta" id="mtDelta"></div><div class="mt-btns"><button id="mtPlay" title="Start / pause / resume">▶</button><button id="mtStop" title="Stop (finish run)">⏹</button></div><b class="pin">📌</b></div>
 <div id="shell">
   <header id="bar">
-    <div class="brand"><span class="gem">◆</span> PoE2 Companion <span id="xpPill" class="pill hidden"></span></div>
+    <div class="brand"><span class="gem">◆</span> <span class="name">PoE2 Companion</span> <span id="xpPill" class="pill hidden"></span></div>
+    <div id="charBar"></div>
     <div class="ctrl">
       <button id="btnUpd" class="upd hidden" title="A new version is available">⬆ Update</button>
       <button id="btnCT" title="Click-through (Ctrl+Shift+X)">⇱</button>
@@ -34,7 +35,7 @@
   <main>
     <!-- CAMPAIGN -->
     <section id="tab-campaign" class="tab on">
-      <div id="charBar"></div>
+      <div id="charAsk"></div>
       <div class="acts" id="actPills"></div>
       <div id="buffs"></div>
       <!-- map and zone details: one above the other, side by side in a wide window -->
