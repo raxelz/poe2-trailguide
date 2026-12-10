@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Jamanra ticks itself when he dies**, and the fight card turns green. The card counts the stages as 1/2 and 2/2.
 - **Resistance targets on the act bosses**, and for Act IV.
 - **Fixed: restarting the app could tick a "Return to town" step you had not done yet.**
 - **Jamanra fight: the app shows which stage you are in**, with tips for it (hover in compact mode). The step now names Jamanra, the Abomination, which is who you fight on the Dreadnought.

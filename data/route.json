@@ -1496,6 +1496,7 @@
      {
       "id": "act2-dreadnought-kill-jamanra",
       "needs": ["z:the-dreadnought"],
+      "log": [{ "who": "Jamanra, the Abomination", "say": "You have accomplished... nothing" }],
       "text": "Kill {boss:Jamanra, the Abomination} (Act Boss)",
       "fight": {
        "name": "Jamanra",

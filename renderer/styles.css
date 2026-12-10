@@ -133,6 +133,7 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 #fightCard .th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #ffab9c; }
 #fightCard ul { margin: 4px 0 0; padding-left: 16px; } #fightCard li { margin-top: 2px; } #fightCard .b { font-weight: 700; color: var(--gold2); }
 #fightCard .more-i { display: none; }
+#fightCard.won { background: #16291a; border-color: #4f9a5a; } #fightCard.won .th { color: #8fe39a; }
 body.compact #fightCard .more-i { display: inline; margin-left: 5px; opacity: .7; }
 body.compact #fightCard { padding-top: 4px; padding-bottom: 4px; }
 body.compact #fightCard ul { display: none; }
