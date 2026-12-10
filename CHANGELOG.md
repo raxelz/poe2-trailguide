@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Chimeral Wetlands:** the field vendor is really the Ravaged Camp: its logbook shows you the Trial of Chaos, and its chests hold a rare item.
 - Act III: the teleport to the Chimeral Wetlands says where it is on the world map.
 - Venom Crypts: the venom step names the Den of the Serpent Priestess.
 - Fix: running ahead for a waypoint no longer skips the zone in between: it stays your next zone, and town stays on its first visit.

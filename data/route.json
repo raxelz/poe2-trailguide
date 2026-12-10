@@ -1929,13 +1929,14 @@
     "tasks": [
      {
       "id": "act3-chimeral-field-vendor",
-      "worth": false,
-      "why": "Only if your helmet is weak",
-      "text": "Field vendor",
+      "worth": true,
+      "why": "The logbook shows you where the Trial of Chaos is, and the chests hold a free rare item",
+      "text": "{b:Ravaged Camp}: click the {item:Lost Temple Logbook} and open the chests",
+      "img": { "file": "local-chimeral-ravaged-camp.png", "cap": "Ravaged Camp: logbook and chests", "credit": "in-game screenshot" },
       "optional": true,
       "rewards": [
        {
-        "text": "Guaranteed Rare Helm",
+        "text": "Guaranteed Rare Armour",
         "kind": "item"
        }
       ]
