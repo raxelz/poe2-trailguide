@@ -2230,10 +2230,13 @@
      },
      {
       "id": "act3-matlan-servi-corpse",
-      "text": "{b:Ravaged Corpse}: click Summon {npc:Servi}, then talk to Servi",
+      "text": "Click Summon {npc:Servi}, then click the {b:Ravaged Corpse} and pick a reward",
       "near": "Just before the way into Azak Bog",
-      "rewards": [{ "text": "Rare Belt", "kind": "item" }],
-      "img": { "file": "local-matlan-summon-servi.png", "cap": "Summon Servi, next to the Ravaged Corpse", "credit": "in-game screenshot", "crop": 25 }
+      "rewards": [{ "text": "Belt with 2 charm slots (pick 1 of 2)", "kind": "item" }],
+      "img": [
+       { "file": "local-matlan-summon-servi.png", "cap": "First: Summon Servi", "credit": "in-game screenshot", "crop": 25 },
+       { "file": "local-matlan-corpse-reward.png", "cap": "Then click the Ravaged Corpse and pick a reward", "credit": "in-game screenshot", "crop": 45 }
+      ]
      },
      {
       "id": "act3-matlan-azak-wp",

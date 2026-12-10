@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Matlan Waterways: the Servi step now says to click the Ravaged Corpse after summoning, with a picture of the reward choice.
 - Matlan Waterways: summoning Servi (at the Ravaged Corpse, for a rare belt) now comes before going into Azak Bog, where the game has it. Added a picture of the way into the Bog.
 - Matlan Waterways: pictures of a pressure pad and how it looks on the map.
 - Jungle Ruins: pictures of the entrance to the Matlan Waterways.
