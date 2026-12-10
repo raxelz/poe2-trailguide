@@ -1270,6 +1270,12 @@
      {
       "id": "act2-deshar-fallen-dekhara",
       "text": "Find {item:Fallen Dekhara} near tower",
+      "notesAfter": [
+       {
+        "type": "tip",
+        "text": "The abandoned rhoa you can click is part of this: its rider's body is at the base of one of the towers"
+       }
+      ],
       "required": true,
       "rewards": [
        {
@@ -1281,6 +1287,17 @@
      {
       "id": "act2-deshar-letter-delivery",
       "text": "Deliver {npc:Lihl Lima}'s letter to {npc:Shambrin} in town",
+      "needs": ["act2-deshar-fallen-dekhara"],
+      "log": [
+       {
+        "recv": "2 Passive Skill Points",
+        "zone": "The Ardura Caravan"
+       },
+       {
+        "recv": "2 Weapon Set Passive Skill Points",
+        "zone": "The Ardura Caravan"
+       }
+      ],
       "required": true
      },
      {
