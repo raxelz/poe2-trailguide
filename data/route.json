@@ -1492,7 +1492,35 @@
      {
       "id": "act2-dreadnought-kill-jamanra",
       "needs": ["z:the-dreadnought"],
-      "text": "Kill {boss:Jamanra, the Risen King} (Act Boss)",
+      "text": "Kill {boss:Jamanra, the Abomination} (Act Boss)",
+      "fight": {
+       "name": "Jamanra",
+       "who": "Jamanra, the Abomination",
+       "stages": [
+        {
+         "on": [
+          "Ahh... the"
+         ],
+         "tips": [
+          "{b:Beacons thrown out:} run past him, to get behind",
+          "{b:Sandstorm:} hide behind Asala's shield, and kill the zombies that rush you",
+          "{b:Spinning lightning wall:} stay in the middle or at the very edge"
+         ]
+        },
+        {
+         "on": [
+          "I don't have time for this",
+          "My Queen, take the Beast"
+         ],
+         "tips": [
+          "{b:Ground slam:} wait until he starts it, then dodge roll",
+          "{b:Axe sweep:} roll behind him, or away",
+          "{b:Tornadoes:} keep clear, he keeps making more",
+          "{b:Near the end:} the attacks pile up, so save your flasks"
+         ]
+        }
+       ]
+      },
       "required": true,
       "boss": true
      },

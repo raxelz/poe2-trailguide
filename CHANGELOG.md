@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fixed: restarting the app could tick a "Return to town" step you had not done yet.**
+- **Jamanra fight: the app shows which stage you are in**, with tips for it (hover in compact mode). The step now names Jamanra, the Abomination, which is who you fight on the Dreadnought.
 - **Fixed: Asala's battle shout on the Dreadnought marked "Talk to Sekhema Asala" as potentially done.** The last two Act II talks now show up in town after the fight, and are only listened for there.
 - **Act II: added "Use the Desert Map to travel to the Dreadnought"** as a step after the trial. It ticks when you arrive.
 - **Fixed: the trial card stayed up after the trial.** After the boss it now says "Boss defeated" and reminds you about the chests, and it closes once you spend an Ascendancy point. Beating the boss also ticks off the optional room-order tip.

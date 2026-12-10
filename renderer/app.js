@@ -222,7 +222,8 @@ const Campaign = {
     const gi = this.flat.findIndex((z) => z.id === id);
     if (gi < 0) return true;
     const twice = (this.zoneIds[this.norm(this.flat[gi].name)] || []).length > 1;
-    return (this.visited['z:' + id] || this.cur === gi) && (!twice || this.maxReach() >= gi);
+    // while replaying the log, where you are NOW says nothing about the older line being looked at
+    return (this.visited['z:' + id] || (!this.replaying && this.cur === gi)) && (!twice || this.maxReach() >= gi);
   },
   matchEnter(zoneName) {
     const c = this.logCtx(zoneName);
@@ -315,6 +316,7 @@ const Campaign = {
     const reachAct = this.flat[this.maxReach()]?.act ?? 0;
     for (const id of Object.keys(this.auto)) if ((this.stepAct[id] ?? 0) > reachAct) { delete this.auto[id]; delete this.done[id]; }
     let spot = -1; // the unlogged area you were last seen in, unless the log shows a zone change after that
+    this.replaying = true;
     for (const e of (events || []).slice(from)) {
       if (e.t === 'area' || e.t === 'passive') { for (const h of this.matchArea(e.d.id)) { this.autoTick(h.id); ticked++; } continue; }
       if (e.t === 'key' || e.t === 'nokey') continue; // the trial card's business (Trial.fromLog)
@@ -327,6 +329,7 @@ const Campaign = {
         for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { if (hit.sure) { this.autoTick(hit.id); ticked++; } else if (this.open(hit.id)) { this.hint[hit.id] = true; hinted++; } }
       }
     }
+    this.replaying = false;
     if (spot >= 0) { this.visit(this.flat[spot].name); this.go(spot, true, true); }
     hinted += this.infer();
     this.trimReach((events || []).slice(from));
@@ -780,6 +783,7 @@ const Campaign = {
   // "what do I do now", in large type right under the zone name; a click ticks it, like in the lists below
   drawNext(gi) {
     const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
+    Fight.draw(); // ticking the boss closes its card
     this.foldDone(gi);
     const peek = Compact.on && this.peek?.gi === gi ? this.peek : null;
     const t = peek ? this.stepMap[peek.id] : this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
@@ -1735,6 +1739,33 @@ const Trial = {
   }
 };
 
+// ── boss fights with stages (route.json "fight") ──────────────────────────
+// A boss's own lines show which stage the fight is in: each stage lists the openings of the lines that start it. The card
+// names the stage and has the tips for it, until the boss step is ticked or you leave the zone.
+const Fight = {
+  now: null, // { id, zone, name, stage, tips }
+  onSay(d) {
+    const who = Campaign.sayNorm(d.who), text = Campaign.sayNorm(d.text);
+    for (const z of Campaign.flat) for (const t of z.tasks) {
+      const f = t.fight; if (!f || Campaign.sayNorm(f.who) !== who) continue;
+      const i = f.stages.findIndex((s) => s.on.some((o) => text.startsWith(Campaign.sayNorm(o))));
+      if (i < 0) continue;
+      this.now = { id: t.id, zone: Campaign.norm(z.name), name: f.name, stage: i + 1, tips: f.stages[i].tips };
+      this.draw();
+      return;
+    }
+  },
+  onZone(name) { if (this.now && !/^act d/i.test(name) && Campaign.norm(name) !== this.now.zone) { this.now = null; this.draw(); } },
+  draw() {
+    const el = $('#fightCard'); if (!el) return;
+    const f = this.now, show = !!f && !Campaign.done[f.id] && Chars.live();
+    el.classList.toggle('hidden', !show);
+    if (!show) return;
+    el.innerHTML = `<div class="th"><b>${esc(f.name)} · Stage ${f.stage}<span class="more-i" title="Hover for tips">ⓘ</span></b></div>
+      <ul>${f.tips.map((x) => `<li>${Campaign.markup(x)}</li>`).join('')}</ul>`;
+  }
+};
+
 // compact mode: only the zone, its level and the next step, in a window just tall enough for them
 const Compact = {
   on: false,
@@ -1772,7 +1803,7 @@ const Compact = {
     const needed = Math.ceil($('#bar').offsetHeight + section.offsetHeight + around) + 2; // 2 = the window border
     // while scrolling through steps it does not shrink, so the window stays under the mouse. The hover details don't
     // count towards that: it goes back to its size when the mouse leaves
-    const details = $$('#nextStep .more, #trialCard ul').reduce((n, e) => n + e.offsetHeight, 0);
+    const details = $$('#nextStep .more, #trialCard ul, #fightCard ul').reduce((n, e) => n + e.offsetHeight, 0);
     this.floor = Campaign.peek ? Math.max(this.floor || 0, needed - details) : 0;
     window.api.fitCompact(Math.max(needed, this.floor));
   }
@@ -1796,6 +1827,8 @@ const Compact = {
   window.api.onNoKey((d) => Trial.onNoKey(d));
   window.api.onPassive((d) => { Trial.onPassive(); if (Chars.live()) Campaign.onArea(d.id); });
   window.api.onSay((d) => Trial.onSay(d));
+  window.api.onSay((d) => Fight.onSay(d));
+  window.api.onZone((d) => Fight.onZone(d.zone));
   window.api.onCrystals((d) => Trial.onCrystals(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });

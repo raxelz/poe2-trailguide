@@ -128,6 +128,15 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 /* a finished step, seen while scrolling through them in compact mode */
 #nextStep .nx.ticked { background: #1d261b; border-color: #4e7a4c; } #nextStep .nx.ticked .nxt { color: var(--muted); text-decoration: line-through; } #nextStep .nx.ticked .nxh { color: var(--green); }
 #nextStep .nxback { color: var(--npc); }
+/* a boss fight in stages */
+#fightCard { margin: 6px 0 0; padding: 7px 10px; background: #2b1a1a; border: 1px solid #8a4a4a; border-radius: 8px; font-size: 12px; line-height: 1.35; }
+#fightCard .th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #ffab9c; }
+#fightCard ul { margin: 4px 0 0; padding-left: 16px; } #fightCard li { margin-top: 2px; } #fightCard .b { font-weight: 700; color: var(--gold2); }
+#fightCard .more-i { display: none; }
+body.compact #fightCard .more-i { display: inline; margin-left: 5px; opacity: .7; }
+body.compact #fightCard { padding-top: 4px; padding-bottom: 4px; }
+body.compact #fightCard ul { display: none; }
+body.compact #fightCard:hover ul { display: block; }
 /* shown while you are inside the Trial of the Sekhemas */
 #trialCard { margin: 6px 0 0; padding: 7px 10px; background: #1c2230; border: 1px solid #4a6288; border-radius: 8px; font-size: 12px; line-height: 1.35; }
 #trialCard .th { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--npc); }
