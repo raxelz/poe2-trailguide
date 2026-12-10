@@ -1184,11 +1184,18 @@
         "kind": "perm"
        }
       ],
-      "img": {
-       "file": "Titan_statue_-_ancient_vows.jpg",
-       "cap": "The statue with the medallion, up the stairs by the waypoint",
-       "page": "Valley of the Titans"
-      }
+      "img": [
+       {
+        "file": "The_Third_Pact_Medallion.jpg",
+        "cap": "The Third Pact Medallion",
+        "page": "Valley of the Titans"
+       },
+       {
+        "file": "Titan_statue_-_ancient_vows.jpg",
+        "cap": "The statue with the medallion, up the stairs by the waypoint",
+        "page": "Valley of the Titans"
+       }
+      ]
      },
      {
       "id": "act2-valley-enter-grotto",

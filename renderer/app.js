@@ -597,7 +597,7 @@ const Campaign = {
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
         <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? '<span class="hand" title="The game does not log this: tick it yourself">✋ manual</span>' : ''}</span>
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
-        ${t.img ? this.picHtml(t.img) : ''}
+        ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
       </li>`;
     // a zone with no power-ups shows no section for them at all
