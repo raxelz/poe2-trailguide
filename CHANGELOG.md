@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Matlan Waterways: added the Ravaged Corpse, where you can summon Servi for a free rare belt.
+- Matlan Waterways: summoning Servi (at the Ravaged Corpse, for a rare belt) now comes before going into Azak Bog, where the game has it. Added a picture of the way into the Bog.
 - Matlan Waterways: pictures of a pressure pad and how it looks on the map.
 - Jungle Ruins: pictures of the entrance to the Matlan Waterways.
 - Jungle Ruins: a picture of the Stone Altar for the Large Soul Core, and where to find it.

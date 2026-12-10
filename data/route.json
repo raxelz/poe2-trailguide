@@ -2230,18 +2230,16 @@
      },
      {
       "id": "act3-matlan-servi-corpse",
-      "optional": true,
-      "worth": true,
-      "why": "A free rare belt",
       "text": "{b:Ravaged Corpse}: click Summon {npc:Servi}, then talk to Servi",
-      "near": "Should be close to the way into Azak Bog",
+      "near": "Just before the way into Azak Bog",
       "rewards": [{ "text": "Rare Belt", "kind": "item" }],
       "img": { "file": "local-matlan-summon-servi.png", "cap": "Summon Servi, next to the Ravaged Corpse", "credit": "in-game screenshot", "crop": 25 }
      },
      {
       "id": "act3-matlan-azak-wp",
       "text": "Enter {loc:Azak Bog} → take WP → return",
-      "near": "A side exit off the Waterways. Take its waypoint now, you come back to it later"
+      "near": "A side exit off the Waterways. Take its waypoint now, you come back to it later",
+      "img": { "file": "local-matlan-azak-entrance.png", "cap": "The way into Azak Bog", "credit": "in-game screenshot", "crop": 20 }
      },
      {
       "id": "act3-matlan-tp-town",
@@ -2283,10 +2281,6 @@
      }
     ],
     "tasks": [
-     {
-      "id": "act3-azak-bog-talk-servi",
-      "text": "Summon/talk {npc:Servi}"
-     },
      {
       "id": "act3-azak-bog-flameskin-rituals",
       "worth": false,
