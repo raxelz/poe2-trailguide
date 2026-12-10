@@ -1945,8 +1945,8 @@
      {
       "id": "act3-chimeral-toxic-bloom",
       "worth": false,
-      "why": "Just an amulet",
-      "text": "Toxic Bloom point of interest",
+      "why": "Only if your amulet slot is empty or weak",
+      "text": "{b:Toxic Bloom}: kill the rare monster there, {boss:The Noxious Behemoth}, and it drops an {item:Amulet}",
       "optional": true,
       "rewards": [
        {
@@ -1954,11 +1954,10 @@
         "kind": "item"
        }
       ],
-      "img": {
-       "file": "NoxiousBehemoth.jpg",
-       "cap": "The Noxious Behemoth",
-       "page": "The Noxious Behemoth"
-      }
+      "img": [
+       { "file": "NoxiousBehemoth.jpg", "cap": "The Noxious Behemoth", "page": "The Noxious Behemoth" },
+       { "file": "local-chimeral-bloom-drop.png", "cap": "Its drops after the kill", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act3-chimeral-enter-temple",

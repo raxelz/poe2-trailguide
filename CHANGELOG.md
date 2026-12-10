@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Chimeral Wetlands: the Toxic Bloom step says what to do there, with a second picture.
 - Fix: entering the Temple of Chaos is now noticed.
 - The Ravaged Camp is suggested once its logbook has marked the Temple of Chaos on your map.
 - **Chimeral Wetlands:** the field vendor is really the Ravaged Camp: its logbook shows you the Trial of Chaos, and its chests hold a rare item.
