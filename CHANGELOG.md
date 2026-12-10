@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fixed: no way back after changing zone by hand** (for example Ctrl+Shift+←), especially in compact mode. The zone name now shows "↩ back to …" with the zone the game says you are in.
 - **Act II: the Abandoned Rhoa in Deshar is now a step**, and handing in the letter shows up while you are in town.
 - **Act II: added the steps after Zalmarath** (give Zarka the tusks, water essence and Flame Ruby for the horn, sound it from the caravan, travel to Deshar). They show up while you are in town, and reaching Deshar ticks them, along with the boss.
 - **Fixed: back in town, "head to …" pointed to an old zone.** It now points to where you had got to.

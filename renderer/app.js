@@ -326,7 +326,7 @@ const Campaign = {
     const n = this.norm(name);
     const idx = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
     if (!idx.length) return; // hideout, maps, unknown zone → keep position
-    if (idx.includes(this.cur)) return;
+    if (idx.includes(this.cur)) { if (this.real !== this.cur) { this.real = this.cur; this.render(); } return; }
     let pick = idx.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
     if (pick == null && catchup) pick = idx.find((i) => i > this.cur) ?? idx[idx.length - 1];
     if (pick == null) { // backtracking (e.g. going back to town): nearest earlier stop
@@ -343,6 +343,7 @@ const Campaign = {
     if (auto && !quiet && this.cur > from) this.openLeave(from, this.cur);
     this.view = this.flat[this.cur].act;
     this.sel = null;
+    if (auto) this.real = this.cur; // where the game log says you are; you can move away from it by hand
     this.save(); this.render();
     if (!auto) return;
     // moved on automatically: warn about permanent buffs in the zones we just left that aren't ticked off
@@ -622,7 +623,9 @@ const Campaign = {
     const z = this.flat[gi]; if (!z) return;
     const isCur = gi === this.cur;
     $('#actSum').innerHTML = this.actSummary(z.act);
-    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${isCur ? '<span class="here">YOU ARE HERE</span>' : '<a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>'}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
+    // moved by hand (hotkey, arrows) away from where the game last saw you: offer the way back instead of "you are here"
+    const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
+    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? '<span class="here">YOU ARE HERE</span>' : '<a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>'}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     const best = (t) => Math.min(...t.rewards.map((r) => this.KIND_ORDER[r.kind] ?? 9));
     const power = z.tasks.filter((t) => this.isPower(t)).sort((a, b) => best(a) - best(b));
     const route = z.tasks.filter((t) => !this.isPower(t)).concat(this.errands(gi));
@@ -671,6 +674,7 @@ const Campaign = {
     const on = $('#route li.onward');
     if (on && nx) on.onclick = () => { this.sel = to === this.cur ? null : to; this.view = nx.act; this.render(); };
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
+    const back = $('#backHere'); if (back) back.onclick = (e) => { e.preventDefault(); this.go(this.real, true, true); };
   },
   // How the game log can tell that a step happened: 'tick' (it ticks itself), 'suggest' (it pulses, you confirm) or
   // 'manual' (the log has nothing for it, so only you can tick it).
@@ -730,11 +734,11 @@ const Campaign = {
     p = p || {};
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = p.reach || 0; this.counts = p.counts || {};
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.auto = p.auto || {};
-    this.visited = {}; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
+    this.visited = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
     this.dropDerivedHints(); this.infer(); this.save(); this.render();
   },
-  reset() { this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
 
 // ═════════════════════════════════════════════════════════════════════════
