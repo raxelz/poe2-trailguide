@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Back in town, the next step follows how far you have got: what you came back for goes first. Added a picture of Servi in the encampment.
 - Rewards you collect in town, like Servi's charm after the Bog Witch, now show up when you get to town.
 - Compact mode: a step you scrolled to now moves on to the next one when the game log ticks it.
 - Azak Bog: a picture of the Bog Witch's drops, and a reminder to take the spear to Servi.

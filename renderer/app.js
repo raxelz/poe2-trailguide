@@ -935,10 +935,16 @@ const Campaign = {
   // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first.
   // An optional step with "before" (it helps with that step, like a buff for a boss) keeps its place in the order, and
   // is no longer offered once that step is done.
+  // Back in a town you have been beyond, how far you have got decides what to show: what you came back for (its errands)
+  // goes first, and the town's old "go to X" steps no longer apply.
   nextTask(gi) {
     const trip = gi === this.cur && this.sideTrip(gi);
     if (trip) return trip;
-    const open = (this.flat[gi]?.tasks || []).concat(this.errands(gi)).filter((t) => !this.done[t.id] && !this.done[t.before]);
+    const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
+    const back = (z?.tags || []).includes('town') && this.maxReach() > gi;
+    const leaving = /^(enter|exit to|tp to|teleport to|travel to|sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
+    const steps = back ? errands.concat(own.filter((t) => !leaving.test(t.text))) : own.concat(errands);
+    const open = steps.filter((t) => !this.done[t.id] && !this.done[t.before]);
     return open.find((t) => !t.optional || t.before) || open.find((t) => t.worth) || open[0] || null;
   },
   // Once everything in a zone is ticked its step lists fold away; "Power-ups here" and "Route steps" open them again.

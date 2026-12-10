@@ -2368,6 +2368,7 @@
      },
      {
       "id": "act3-azak-bog-frozen-charm",
+      "img": { "file": "local-town-servi.png", "cap": "Servi in the encampment, with a gold marker", "credit": "in-game screenshot", "crop": 15 },
       "at": "ziggurat-encampment-2",
       "text": "Talk to {npc:Servi} in town with {item:Ignagduk's Ghastly Spear} to get a charm",
       "required": true
@@ -2652,6 +2653,7 @@
      },
      {
       "id": "act3-black-chambers-talk-doryani",
+      "at": "ziggurat-encampment-2",
       "text": "Talk to {npc:Doryani} in Ziggurat Encampment"
      },
      {
