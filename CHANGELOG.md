@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Act II: added "Use the Desert Map to travel to the Dreadnought"** as a step after the trial. It ticks when you arrive.
 - **Fixed: the trial card stayed up after the trial.** After the boss it now says "Boss defeated" and reminds you about the chests, and it closes once you spend an Ascendancy point. Beating the boss also ticks off the optional room-order tip.
 - **Trial: Escape rooms show how many Death Crystals are left.** Beating the final boss is now its own step and ticks itself, followed by claiming your Ascendancy, which ticks when you spend your first Ascendancy point.
 - **Trial keys can be counted down:** click a key when you use it (right-click puts it back). Trying a chest without the right key sets that colour to 0.

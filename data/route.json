@@ -1466,6 +1466,12 @@
         "kind": "perm"
        }
       ]
+     },
+     {
+      "id": "act2-trial-sekhemas-to-dreadnought",
+      "at": "ardura-caravan",
+      "text": "Use the {item:Desert Map} to travel to the {loc:Dreadnought}",
+      "near": "The Desert Map is at the front of the caravan, next to {npc:Sekhema Asala}"
      }
     ]
    },
