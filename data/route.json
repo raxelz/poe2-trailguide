@@ -1781,9 +1781,11 @@
      },
      {
       "id": "act3-jungle-ruins-field-vendor",
-      "worth": false,
-      "why": "Only if your gloves are weak",
-      "text": "Field vendor",
+      "worth": true,
+      "why": "Free rare gloves, and a shop that sells good armour",
+      "text": "{npc:Gwendolyn Albright}'s camp: free {item:Rare Gloves} and a field vendor",
+      "img": {"file":"maxroll-jungle-camp.webp","cap":"Gwendolyn's camp: the arrow marks the gloves chest","credit":"maxroll.gg","url":"https://assets-ng.maxroll.gg/wordpress/gwendolynandraregloves-7-1024x576.webp"},
+      "near": "A camp of tents with several chests. Gwendolyn gets new armour to sell each time you level up",
       "optional": true,
       "rewards": [
        {
@@ -1794,7 +1796,8 @@
      },
      {
       "id": "act3-jungle-ruins-find-wp",
-      "text": "Find Waypoint near {loc:Venom Crypts}"
+      "text": "Find Waypoint near {loc:Venom Crypts}",
+      "near": "The entrance to the Venom Crypts is right beside this waypoint"
      },
      {
       "id": "act3-jungle-ruins-enter-barrens",
