@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Act II: added the steps after Zalmarath** (give Zarka the Flame Ruby, take the caravan to Traitor's Passage and sound the horn, travel to Deshar). They show up while you are in town, and reaching Deshar ticks them, along with the boss.
+- **Act II: added the steps after Zalmarath** (give Zarka the tusks, water essence and Flame Ruby for the horn, sound it from the caravan, travel to Deshar). They show up while you are in town, and reaching Deshar ticks them, along with the boss.
 - **Fixed: back in town, "head to …" pointed to an old zone.** It now points to where you had got to.
 - **Compact mode.** The new ⊟ button (or Ctrl+Shift+↓) shrinks the window to the zone, its level and your next step. Click the step to tick it; ⊞ brings the full window back. It remembers its own spot on screen.
 - **"Next zone" is now the last of the route steps** instead of a separate line under them. Click it to look at that zone. "Set as current" moved next to the zone name.
