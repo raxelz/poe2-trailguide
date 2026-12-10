@@ -2059,6 +2059,7 @@
      {
       "id": "act3-machinarium-small-soul-core",
       "text": "Loot {item:Small Soul Core} → use on Stone Altar next to {npc:Alva}",
+      "log": [{ "who": "Alva", "say": "Oh goodness! Leave no stone unturned" }],
       "near": "The core drops with a green beam of light",
       "img": [
        { "file": "local-machinarium-soul-core.png", "cap": "The Small Soul Core on the ground", "credit": "in-game screenshot", "crop": 60 },
