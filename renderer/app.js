@@ -439,8 +439,7 @@ const Campaign = {
   // Compact mode: the mouse wheel goes through the route one step at a time, across zones. `peek` is the step being
   // looked at; it is empty while the card shows your real next step.
   scrollStep(d) {
-    const here = this.errands(this.cur), moved = new Set(here.map((t) => t.id));
-    const list = this.flat.flatMap((z, gi) => (gi === this.cur ? z.tasks.concat(here) : z.tasks.filter((t) => !moved.has(t.id))).map((t) => ({ gi, id: t.id })));
+    const list = this.stepList();
     if (!list.length) return;
     const shown = this.sel ?? this.cur, id = this.peek?.gi === shown ? this.peek.id : this.nextTask(shown)?.id;
     let i = list.findIndex((s) => s.gi === shown && s.id === id);
@@ -448,10 +447,26 @@ const Campaign = {
       const after = list.findIndex((s) => s.gi > shown), edge = after < 0 ? list.length : after;
       i = d > 0 ? edge - 1 : edge;
     }
-    const s = list[Math.max(0, Math.min(list.length - 1, i + d))], zone = list.filter((x) => x.gi === s.gi);
+    this.showStep(list, list[Math.max(0, Math.min(list.length - 1, i + d))]);
+  },
+  // every step in route order; a town's errands are listed with the town you are in
+  stepList() {
+    const here = this.errands(this.cur), moved = new Set(here.map((t) => t.id));
+    return this.flat.flatMap((z, gi) => (gi === this.cur ? z.tasks.concat(here) : z.tasks.filter((t) => !moved.has(t.id))).map((t) => ({ gi, id: t.id })));
+  },
+  showStep(list, s) {
+    const zone = list.filter((x) => x.gi === s.gi);
     this.sel = s.gi === this.cur ? null : s.gi; this.view = this.flat[s.gi].act; this.showBuffs = false;
     this.peek = s.gi === this.cur && s.id === this.nextTask(this.cur)?.id ? null : { ...s, n: zone.findIndex((x) => x.id === s.id) + 1, of: zone.length };
     this.render();
+  },
+  // You ticked a step you had scrolled to: on to the next one in that zone that is still open, or back to your own next
+  // step when there is none after it. (The next-step card moves on by itself.)
+  moveOn({ gi, id }) {
+    const list = this.stepList(), i = list.findIndex((s) => s.gi === gi && s.id === id);
+    const next = i >= 0 && list.slice(i + 1).find((s) => s.gi === gi && !this.done[s.id]);
+    if (next) this.showStep(list, next);
+    else this.look(this.cur);
   },
   // Where to go once a zone is done: the next stop on the route. But in a zone you have already been beyond (a trip back to
   // town), it is where you had got to: the furthest stop if something is still to do there, otherwise the one after it.
@@ -858,7 +873,12 @@ const Campaign = {
       ${more ? more.html : ''}
     </div>`;
     const card = el.querySelector?.('.nx'); if (!card) return;
-    card.onclick = (e) => { if (e.target.closest('.more')) return; this.tap(t.id); this.drawBuffs(); this.render(); };
+    card.onclick = (e) => {
+      if (e.target.closest('.more')) return;
+      const scrolled = Compact.on && this.peek, was = !!this.done[t.id];
+      this.tap(t.id); this.drawBuffs(); this.render();
+      if (scrolled && !was && this.done[t.id]) this.moveOn(scrolled);
+    };
     const back = el.querySelector('.nxback'); if (back) back.onclick = (e) => { e.preventDefault(); e.stopPropagation(); this.look(this.cur); };
     card.oncontextmenu = (e) => {
       if (this.hint[t.id]) { e.preventDefault(); this.dismissHint(t.id); }

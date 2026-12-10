@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Compact mode: ticking a step you scrolled to moves on to the next one.**
 - **Sandswept Marsh:** pictures of the hanging corpse and the Orok basket, with how to find them. Removed a "Lvl 33 Ring" step that was the corpse's ring listed twice.
 - **Ready for 1.0:** the Interludes are gone, and there are tabs for **Act V** and **Act VI**. Nobody knows their route yet, so they fill themselves in from your game log as you enter each area.
 - **Optional steps now say "Worth it" or "Safe to skip"**, with a few words on why.
