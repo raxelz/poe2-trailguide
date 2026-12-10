@@ -291,6 +291,16 @@ function createWindow() {
   win.on('restore', () => win.setAlwaysOnTop(true, 'screen-saver')); // back on top of the game after a minimise
   win.on('resize', () => { if (collapsed && !win.isMinimized()) { const b = win.getBounds(); if (b.width !== mini().w || b.height !== mini().h) win.setBounds(ORB_BOUNDS(b.x, b.y)); } });
   win.webContents.once('did-finish-load', () => { if (settings.compact) setCompact(true); if (settings.collapsed) setCollapsed(true, settings.collapseKind); sendOrbState(); });
+  // If the page's process crashes, the see-through window stays on screen but empty, so it looks gone: load it again.
+  let crashedAt = 0; // at most twice a minute, so a page that always crashes does not loop
+  win.webContents.on('render-process-gone', (_e, d) => {
+    if (d.reason === 'clean-exit' || Date.now() - crashedAt < 30000) return;
+    crashedAt = Date.now();
+    console.error(`The overlay page stopped (${d.reason}), loading it again`);
+    if (clickThrough) setClickThrough(false); // the new page would not know it is on
+    if (tail) logStatus = startTail(tail.path); // so it is told the zone you are in now
+    setTimeout(() => { if (!win.isDestroyed()) win.reload(); }, 500);
+  });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
