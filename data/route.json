@@ -1653,6 +1653,8 @@
       "worth": true,
       "why": "The Jeweller's Orb lets a skill take another support gem",
       "text": "{item:Basket} at Orok Campsite",
+      "near": "In the part with trees, where the zone exit is. A shaman and his bodyguard are watching it",
+      "img": {"file":"maxroll-sandswept-basket.webp","cap":"The basket at Orok Campsite","credit":"maxroll.gg","url":"https://assets-ng.maxroll.gg/wordpress/sandymarshjorb-2-1024x576.webp"},
       "optional": true,
       "rewards": [
        {
@@ -1666,23 +1668,12 @@
       "worth": false,
       "why": "Just a magic ring",
       "text": "Hanging tree corpse",
+      "near": "A dead tree in the sandy part of the marsh, the same part as Rootdredge. Zombies climb out of the water when you touch the corpse",
+      "img": {"file":"maxroll-sandswept-corpse.webp","cap":"The corpse by the dead tree","credit":"maxroll.gg","url":"https://assets-ng.maxroll.gg/wordpress/sandmarshencounters-1-647x1024.webp","crop":76},
       "optional": true,
       "rewards": [
        {
         "text": "Magic Ring",
-        "kind": "item"
-       }
-      ]
-     },
-     {
-      "id": "act3-sandswept-marsh-ring-poi",
-      "worth": true,
-      "why": "A ring with a big damage bonus",
-      "text": "Lvl 33 Ring point of interest",
-      "optional": true,
-      "rewards": [
-       {
-        "text": "High-tier flat damage roll",
         "kind": "item"
        }
       ]

@@ -24,6 +24,7 @@ function iconHtml(u, name, cls = '') {
 // one capturing listener for every image error (no per-image handlers → nothing to leak)
 document.addEventListener('error', (e) => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
+  const pic = img.closest('.pic'); if (pic) { pic.remove(); return; } // a step picture whose file is not there: no box at all
   if (img.closest('#bubble')) { setBubbleIcon(''); return; } // keep the stored URL: it may work next time we're online
   const ph = document.createElement('span'); ph.className = 'ph ' + (img.className || ''); ph.textContent = initials(img.dataset.name); img.replaceWith(ph);
 }, true);
@@ -724,9 +725,10 @@ const Campaign = {
     }));
     $$('#buffs li.hint').forEach((el) => (el.oncontextmenu = (e) => { e.preventDefault(); this.dismissHint(el.dataset.id); }));
   },
-  // reward / area pictures (from poe2wiki.net, CC BY-NC 3.0), bundled in data/wiki
+  // reward / area pictures, in data/wiki: from poe2wiki.net (CC BY-NC 3.0) unless "credit" and "url" say otherwise.
+  // "crop": for a tall picture, how far down (0-100 %) the part the small version shows is (the full one opens on click)
   picUrl(f) { return 'p4data://wiki/' + encodeURIComponent(f); },
-  picHtml(img) { return `<span class="pic" data-f="${esc(img.file)}" data-cap="${esc(img.cap || '')}" data-src="${esc(img.page || '')}"><img src="${this.picUrl(img.file)}" alt="" loading="lazy"><em>${esc(img.cap || '')}</em></span>`; },
+  picHtml(img) { return `<span class="pic" data-f="${esc(img.file)}" data-cap="${esc(img.cap || '')}" data-src="${esc(img.page || '')}" data-credit="${esc(img.credit || '')}" data-url="${esc(img.url || '')}"><img src="${this.picUrl(img.file)}" alt="" loading="lazy"${img.crop ? ` style="object-fit:cover;object-position:50% ${+img.crop}%"` : ''}><em>${esc(img.cap || '')}</em></span>`; },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
     const isCur = gi === this.cur;
@@ -954,7 +956,9 @@ const Chars = {
 // lightbox for reward pictures
 function openLightbox(p) {
   const lb = $('#lightbox'); $('img', lb).src = $('img', p).src;
-  $('.cap', lb).innerHTML = `${esc(p.dataset.cap)}<span>Image: <a href="#" data-u="https://www.poe2wiki.net/wiki/${esc(encodeURIComponent((p.dataset.src || '').replace(/ /g, '_')))}">poe2wiki.net</a> · CC BY-NC 3.0 · click to close</span>`;
+  const own = p.dataset.credit; // not from the wiki
+  const url = own ? p.dataset.url : 'https://www.poe2wiki.net/wiki/' + encodeURIComponent((p.dataset.src || '').replace(/ /g, '_'));
+  $('.cap', lb).innerHTML = `${esc(p.dataset.cap)}<span>Image: <a href="#" data-u="${esc(url)}">${esc(own || 'poe2wiki.net')}</a>${own ? '' : ' · CC BY-NC 3.0'} · click to close</span>`;
   $('.cap a', lb).onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.api.open(e.target.dataset.u); };
   lb.classList.remove('hidden');
 }
