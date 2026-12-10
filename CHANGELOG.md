@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Matlan Waterways: added the Ravaged Corpse, where you can summon Servi for a free rare belt.
 - Matlan Waterways: pictures of a pressure pad and how it looks on the map.
 - Jungle Ruins: pictures of the entrance to the Matlan Waterways.
 - Jungle Ruins: a picture of the Stone Altar for the Large Soul Core, and where to find it.
