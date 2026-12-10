@@ -2122,7 +2122,12 @@
      {
       "id": "act3-sanctum-medium-cores",
       "count": 2,
-      "text": "Loot 2 {item:Medium Soul Cores}, place in Generators"
+      "text": "Loot 2 {item:Medium Soul Cores}, place in Generators",
+      "near": "A Generator is the round platform at the end of a walkway over a pit",
+      "img": [
+       { "file": "local-sanctum-generator-1.png", "cap": "A Generator", "credit": "in-game screenshot", "crop": 45 },
+       { "file": "local-sanctum-generator-2.png", "cap": "A Generator near a checkpoint", "credit": "in-game screenshot", "crop": 15 }
+      ]
      },
      {
       "id": "act3-sanctum-large-core",

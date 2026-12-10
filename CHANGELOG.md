@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Jiquani's Sanctum: pictures of the Generators.
 - Jiquani's Sanctum: summoning Alva now ticks itself, and the step has pictures of where to do it.
 - Jiquani's Machinarium: pictures of the soul cores and the way into the Sanctum. Blackjaw's step pulses once you've met the boss, and says to use the Flame Core.
 - Jiquani's Machinarium: putting the first Small Soul Core into the Stone Altar now ticks itself.
