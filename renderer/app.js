@@ -83,7 +83,11 @@ const Campaign = {
         // a talk done back in town ("at") is listened for there, and only after the steps that lead up to it
         const town = t.at && this.flat.find((x) => x.id === t.at);
         const after = town ? z.tasks.slice(0, z.tasks.indexOf(t)).filter((x) => !x.at && !x.optional).map((x) => x.id) : [];
-        this.talkIdx.push({ id: t.id, act: z.act, zone: this.norm((town || z).name), who: this.sayNorm(tk[1]), name: this.plain(t.text), after });
+        // The route stops twice in some places. The later stop only counts once you have been to the stop before it: in the
+        // log both are the same zone, and the character greets you on your first visit too.
+        const where = town || z, stop = this.flat.findIndex((x) => x.id === where.id);
+        const again = this.flat.slice(0, stop).some((x) => this.norm(x.name) === this.norm(where.name));
+        this.talkIdx.push({ id: t.id, act: z.act, zone: this.norm(where.name), who: this.sayNorm(tk[1]), name: this.plain(t.text), after, stop, via: again ? this.flat[stop - 1].id : null });
       }
       // "Exit to X", "TP to X", "Travel to X", "Sail to X", "Return to X", "TP back to town": done once the log shows you in X
       // (after you were in this step's zone). Ticked for a named zone; only suggested for "town", which you can reach from anywhere.
@@ -223,7 +227,8 @@ const Campaign = {
     const w = this.sayNorm(who), t = this.sayNorm(text), c = this.logCtx(zoneName);
     // one line can belong to several steps (Lachlann's "It's open!" means both Key Pieces were handed in)
     const hits = this.sayIdx.filter((h) => c.acts.has(h.act) && h.who === w && t.startsWith(h.say) && !this.done[h.id] && !this.dismissed[h.id]);
-    return hits.length ? hits : this.talkIdx.filter((h) => c.acts.has(h.act) && h.who === w && h.zone === c.zone && this.open(h.id) && h.after.every((id) => this.done[id]));
+    return hits.length ? hits : this.talkIdx.filter((h) => c.acts.has(h.act) && h.who === w && h.zone === c.zone && this.open(h.id) && h.after.every((id) => this.done[id])
+      && (!h.via || this.visited['z:' + h.via] || (!this.replaying && this.cur === h.stop)));
   },
   // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
   // Have you been in the zone this step belongs to? A zone the route uses twice (Ziggurat Encampment, Infested Barrens,
@@ -818,7 +823,7 @@ const Campaign = {
   // again at every start (here and in the log scan), so a rule that has since been corrected leaves nothing behind.
   dropDerivedHints() {
     for (const id of Object.keys(this.hint)) if (this.detection(id) === 'manual') delete this.hint[id];
-    for (const h of this.talkIdx) if (this.hint[h.id] && !h.after.every((id) => this.done[id])) delete this.hint[h.id]; // too early to be it
+    for (const h of this.talkIdx) if (this.hint[h.id] && (!h.after.every((id) => this.done[id]) || (h.via && this.maxReach() < h.stop))) delete this.hint[h.id]; // too early to be it
   },
   // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first
   nextTask(gi) {
