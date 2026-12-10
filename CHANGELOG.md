@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Waypoint steps are spelled out: "take the Waypoint → go back to The Drowned City" instead of "take WP → return".
 - Steps now call the town by its name.
 - Compact view: scrolling forward from town goes to where you're headed next, not back through zones you've already done.
 - Matlan Waterways: added talking to Alva at the bottom of the long stairs in town, with pictures. Reaching The Drowned City ticks it.

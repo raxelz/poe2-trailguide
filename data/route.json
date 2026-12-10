@@ -139,11 +139,11 @@
      },
      {
       "id": "act1-the-grelwood-enter-grim-tangle",
-      "text": "Enter {loc:Grim Tangle} → take WP → return"
+      "text": "Enter {loc:Grim Tangle} → take the Waypoint → go back to {loc:The Grelwood}"
      },
      {
       "id": "act1-the-grelwood-enter-red-vale",
-      "text": "Enter {loc:The Red Vale} → take WP → return"
+      "text": "Enter {loc:The Red Vale} → take the Waypoint → go back to {loc:The Grelwood}"
      },
      {
       "id": "act1-the-grelwood-kill-gerung",
@@ -434,11 +434,11 @@
      },
      {
       "id": "act1-hunting-grounds-enter-freythorn",
-      "text": "Enter {loc:Freythorn} → take WP → return"
+      "text": "Enter {loc:Freythorn} → take the Waypoint → go back to {loc:Hunting Grounds}"
      },
      {
       "id": "act1-hunting-grounds-enter-farmlands",
-      "text": "Enter {loc:Ogham Farmlands} → take WP → return"
+      "text": "Enter {loc:Ogham Farmlands} → take the Waypoint → go back to {loc:Hunting Grounds}"
      },
      {
       "id": "act1-hunting-grounds-ritual",
@@ -1214,7 +1214,7 @@
       "id": "act2-valley-place-relics",
       "log": [{ "recv": "30% increased Charm Charges gained", "zone": "Valley of the Titans" }, { "recv": "30% increased Charm Effect Duration", "zone": "Valley of the Titans" }],
       "needs": ["act2-bone-pits-sun-clan-relic", "act2-keth-kabala-relic"],
-      "text": "Next to the waypoint, up the stairs to the temple: click the big statue's {item:Medallion} and place both relics",
+      "text": "Next to the Waypoint, up the stairs to the temple: click the big statue's {item:Medallion} and place both relics",
       "notesAfter": [
        {
         "type": "tip",
@@ -1820,7 +1820,7 @@
     "tasks": [
      {
       "id": "act3-infested-barrens-find-alva",
-      "text": "Take the waypoint"
+      "text": "Take the Waypoint"
      },
      {
       "id": "act3-infested-barrens-field-vendor",
@@ -1839,7 +1839,7 @@
      },
      {
       "id": "act3-infested-barrens-chimeral-wp",
-      "text": "Enter {loc:Chimeral Wetlands} → take WP → return"
+      "text": "Enter {loc:Chimeral Wetlands} → take the Waypoint → go back to {loc:Infested Barrens}"
      },
      {
       "id": "act3-infested-barrens-tp-venom-crypts",
@@ -1963,7 +1963,7 @@
      },
      {
       "id": "act3-chimeral-enter-temple",
-      "text": "Enter {loc:Temple of Chaos} → take WP → return"
+      "text": "Enter {loc:Temple of Chaos} → take the Waypoint → go back to {loc:Chimeral Wetlands}"
      },
      {
       "id": "act3-chimeral-kill-xyclucian",
@@ -2248,7 +2248,7 @@
       "id": "act3-matlan-azak-wp",
       "needs": ["act3-matlan-azak-enter"],
       "trip": "Azak Bog",
-      "text": "Take the waypoint, then go back to {loc:The Matlan Waterways}",
+      "text": "Take the Waypoint, then go back to {loc:The Matlan Waterways}",
       "near": "The waypoint is right by where you come in",
       "img": { "file": "local-azak-waypoint.png", "cap": "The Azak Bog waypoint", "credit": "in-game screenshot", "crop": 30 }
      },
@@ -2284,11 +2284,11 @@
     "tasks": [
      {
       "id": "act3-drowned-city-apex-wp",
-      "text": "Enter {loc:Apex of Filth} → take WP → return"
+      "text": "Enter {loc:Apex of Filth} → take the Waypoint → go back to {loc:The Drowned City}"
      },
      {
       "id": "act3-drowned-city-molten-vault-wp",
-      "text": "Enter {loc:The Molten Vault} → take WP → return"
+      "text": "Enter {loc:The Molten Vault} → take the Waypoint → go back to {loc:The Drowned City}"
      },
      {
       "id": "act3-drowned-city-tp-azak-bog",

@@ -477,9 +477,9 @@ const Campaign = {
     this.go(pick, true, catchup); // no warnings while catching up from the log
   },
   // A side trip is stepping into another zone only for its waypoint and coming straight back (route.json "trip": that
-  // zone, or a step worded "Enter X → take WP → return"). It is not moving on to that zone's own stop, which the route
+  // zone, or a step worded "Enter X → take the Waypoint → go back to Y"). It is not moving on to that zone's own stop, which the route
   // reaches later with other things to do there: you stay, and the side trip's step is the one to do now.
-  tripTo(t) { return t.trip || (t.text.match(/^enter \{loc:([^}]+)\} → take wp → return$/i) || [])[1] || ''; },
+  tripTo(t) { return t.trip || (t.text.match(/^enter \{loc:([^}]+)\} → take the waypoint → go back to /i) || [])[1] || ''; },
   sideTrip(gi) {
     return (this.inZone && this.flat[gi]?.tasks.find((t) => !this.done[t.id] && this.norm(this.tripTo(t)) === this.inZone)) || null;
   },
@@ -976,7 +976,7 @@ const Campaign = {
     const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
     const more = this.moreHtml(t, z);
     // already inside the side trip's zone: say what to do there, not how to get there
-    const text = !t.trip && gi === this.cur && t === this.sideTrip(gi) ? `Take the waypoint, then go back to {loc:${z.name}}` : t.text;
+    const text = !t.trip && gi === this.cur && t === this.sideTrip(gi) ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
     el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" title="${done ? 'Click to untick' : 'Click to tick'}">
       <span class="nxl">${label}${t.optional ? ' · optional' : ''}${peek && gi === this.cur ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(text)}</span>
