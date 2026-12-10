@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Fix: entering The Titan Grotto suggests the Ancient Seals, not the relic medallion.** The seals open the door; you can go in without placing the relics.
+- **Fix: entering The Titan Grotto suggests the Ancient Seals, not the relic medallion.** The seals open the door; you can go in without placing the relics. A suggestion saved under the old rule disappears at the next start.
 - **Valley of the Titans: the relic step says where the statue is** (up the stairs next to the waypoint) and shows a picture of it next to the medallion one (a step can now have several pictures).
 - **Campaign: your next step is shown in large type** under the zone name; click it to tick it.
 - **Campaign: steps the game never logs are marked "✋ manual"**, so you know to tick those yourself.

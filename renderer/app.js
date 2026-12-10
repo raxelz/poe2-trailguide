@@ -86,6 +86,7 @@ const Campaign = {
       if (z.needs) this.needs['z:' + z.id] = z.needs;
       z.tasks.forEach((t) => { this.stepAct[t.id] = z.act; this.stepMap[t.id] = t; if (t.needs) this.needs[t.id] = t.needs; });
     });
+    this.dropDerivedHints();
     if (this.infer()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
     // the map legend starts closed; if you open it, it stays that way
@@ -639,6 +640,9 @@ const Campaign = {
     if (is(this.sayIdx) || is(this.enterIdx) || is(this.talkIdx) || is(this.incIdx)) return 'suggest';
     return 'manual';
   },
+  // A suggestion on a step the log cannot see can only have been derived from the route's "needs". Those are worked out
+  // again at every start (here and in the log scan), so a rule that has since been corrected leaves nothing behind.
+  dropDerivedHints() { for (const id of Object.keys(this.hint)) if (this.detection(id) === 'manual') delete this.hint[id]; },
   // the first step of this zone you have not ticked, optional ones last
   nextTask(gi) {
     const open = (this.flat[gi]?.tasks || []).filter((t) => !this.done[t.id]);
@@ -676,7 +680,7 @@ const Campaign = {
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.auto = p.auto || {};
     this.visited = {}; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
-    this.infer(); this.save(); this.render();
+    this.dropDerivedHints(); this.infer(); this.save(); this.render();
   },
   reset() { this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
