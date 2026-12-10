@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fixed: arriving at the Trial of the Sekhemas was not noticed**, because the route spelled its name without "the".
 - **Act II: how to get to the Trial of Sekhemas**, shown when you hover the step (or "head to …") in compact mode, and in its route notes. It now suggests Balbala's Djinn Barya for a first try instead of the level 28 one.
 - **Compact mode: hover the step to see its picture and tips.** The Sisters of Garukhan shrine now also says how to spot it.
 - **Compact mode: scroll the mouse wheel to go through the steps**, forward and back, across zones. Click a step to tick or untick it; "↩" returns to your next step.

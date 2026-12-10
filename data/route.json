@@ -1315,7 +1315,7 @@
       "notesAfter": [
        {
         "type": "success",
-        "text": "Easy kills → straight path to {loc:Trial of Sekhemas} with the Lvl 28 {item:Djinn Barya}."
+        "text": "Easy kills → straight path to {loc:Trial of the Sekhemas} with the Lvl 28 {item:Djinn Barya}."
        }
       ]
      },
@@ -1416,7 +1416,7 @@
    {
     "id": "trial-of-sekhemas",
     "travel": "Open the map at any waypoint and click the gold spike. It unlocks once you beat {boss:Balbala}, take the {item:Djinn Barya} and return to town",
-    "name": "Trial of Sekhemas",
+    "name": "Trial of the Sekhemas",
     "level": "28",
     "tags": [
      "waypoint"
