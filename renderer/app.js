@@ -609,11 +609,12 @@ const Campaign = {
     $('#zoneNotes').innerHTML = (z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
     $('#routeN').textContent = `(${route.length})`;
     $('#zoneGuide').innerHTML = Guide.html(z.name, Xp.manual.char || Xp.char?.level);
-    this.drawNext(gi);
     const box = $('#routeBox');
     box.classList.toggle('hidden', !route.length && !(z.notes || []).length);
     box.open = store.get('routeOpen', false) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
-    box.ontoggle = () => store.set('routeOpen', box.open);
+    // opening or closing it in a finished zone is just a peek and does not change your usual setting
+    box.ontoggle = () => { if (this.nextTask(gi)) store.set('routeOpen', box.open); else this.peekRoute = box.open ? z.id : null; };
+    this.drawNext(gi);
     $$('#zonePic .pic, #tasks .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
     $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.onclick = (e) => {
       if (e.target.closest('a, .pic')) return;
@@ -648,9 +649,21 @@ const Campaign = {
     const open = (this.flat[gi]?.tasks || []).filter((t) => !this.done[t.id]);
     return open.find((t) => !t.optional) || open[0] || null;
   },
+  // Once everything in a zone is ticked its step lists fold away; "Power-ups here" and "Route steps" open them again.
+  foldDone(gi) {
+    const z = this.flat[gi], done = z.tasks.length > 0 && !this.nextTask(gi), open = !done || this.peekPower === z.id;
+    const power = z.tasks.some((t) => this.isPower(t)), head = $('#powerHead');
+    head.classList.toggle('hidden', !power);
+    head.classList.toggle('fold', done);
+    head.textContent = done ? `${open ? '▾' : '▸'} Power-ups here ✓` : 'Power-ups here';
+    head.onclick = done ? () => { this.peekPower = open ? null : z.id; this.foldDone(gi); } : null;
+    $('#tasks').classList.toggle('hidden', !power || !open);
+    if (done) $('#routeBox').open = this.peekRoute === z.id;
+  },
   // "what do I do now", in large type right under the zone name; a click ticks it, like in the lists below
   drawNext(gi) {
     const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
+    this.foldDone(gi);
     const t = this.nextTask(gi), nx = this.flat[gi + 1];
     if (!t) {
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}</div>` : '';

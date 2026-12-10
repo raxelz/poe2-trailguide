@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Campaign: a finished zone folds its steps away**, leaving "Everything here is done". Click "Power-ups here" or "Route steps" to see them again.
 - **Campaign: the relic medallion in Valley of the Titans ticks itself** when you take either buff. The second choice is +30% Charm Effect Duration (it was listed as Mana Recovery).
 - **Fix: entering The Titan Grotto suggests the Ancient Seals, not the relic medallion.** The seals open the door; you can go in without placing the relics. A suggestion saved under the old rule disappears at the next start.
 - **Valley of the Titans: the relic step says where the statue is** (up the stairs next to the waypoint) and shows a picture of it next to the medallion one (a step can now have several pictures).
