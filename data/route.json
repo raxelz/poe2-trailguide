@@ -2279,6 +2279,10 @@
     ],
     "notes": [
      {
+      "type": "info",
+      "text": "First time here, from the Waterways? Just take the waypoint and go back. The steps below are for after The Drowned City."
+     },
+     {
       "type": "tip",
       "text": "Boss arena always top-right; reset and farm magic packs around fire shrine for XP"
      }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Azak Bog now says what to do on the first, waypoint-only visit.
 - Things that are easy to miss but must be clicked are now highlighted in a step, starting with the Ravaged Corpse.
 - Matlan Waterways: the Servi step now says to click the Ravaged Corpse after summoning, with a picture of the reward choice.
 - Matlan Waterways: summoning Servi (at the Ravaged Corpse, for a rare belt) now comes before going into Azak Bog, where the game has it. Added a picture of the way into the Bog.
