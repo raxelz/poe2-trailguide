@@ -2339,7 +2339,10 @@
       "text": "Flameskin ritual: {click:Set Ablaze} the 5 small effigies, then walk up to the big one in the middle",
       "optional": true,
       "before": "act3-azak-bog-kill-ignagduk",
-      "img": { "file": "local-azak-set-ablaze.png", "cap": "One of the effigies: click Set Ablaze", "credit": "in-game screenshot", "crop": 15 }
+      "img": [
+       { "file": "local-azak-set-ablaze.png", "cap": "One of the effigies: click Set Ablaze", "credit": "in-game screenshot", "crop": 15 },
+       { "file": "local-azak-big-effigy.png", "cap": "The big one in the middle, burning", "credit": "in-game screenshot", "crop": 20 }
+      ]
      },
      {
       "id": "act3-azak-bog-kill-ignagduk",
