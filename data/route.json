@@ -1726,6 +1726,12 @@
     ],
     "tasks": [
      {
+      "id": "act3-jungle-ruins-talk-alva",
+      "text": "Talk to {npc:Alva}: click the golden beam that says {b:Summon Alva}",
+      "near": "A beam of golden light near the waypoint, by a stone altar",
+      "required": true
+     },
+     {
       "id": "act3-jungle-ruins-kill-silverfist",
       "log": [{ "recv": "2 Passive Skill Points", "zone": "Jungle Ruins" }],
       "text": "Kill {boss:Mighty Silverfist}",
