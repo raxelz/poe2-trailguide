@@ -2368,6 +2368,7 @@
      },
      {
       "id": "act3-azak-bog-frozen-charm",
+      "at": "ziggurat-encampment-2",
       "text": "Talk to {npc:Servi} in town with {item:Ignagduk's Ghastly Spear} to get a charm",
       "required": true
      },
@@ -2410,6 +2411,7 @@
      },
      {
       "id": "act3-molten-vault-return-hammer",
+      "at": "ziggurat-encampment-2",
       "text": "Return {item:Hammer of Kamasa} to {npc:Oswald} in town"
      },
      {
@@ -3121,6 +3123,7 @@
     "tasks": [
      {
       "id": "act4-eye-of-hinekora-talk-matiki",
+      "at": "kingsmarch",
       "text": "Talk to {npc:Matiki} in town, click well"
      },
      {
@@ -3298,6 +3301,7 @@
      },
      {
       "id": "act4-journeys-end-dannig-spikes",
+      "at": "kingsmarch",
       "needs": ["act4-journeys-end-kill-harlin"],
       "text": "Town → {npc:Dannig} → {item:Verisium Spikes}"
      },
@@ -3321,6 +3325,7 @@
      },
      {
       "id": "act4-journeys-end-tujen-reward",
+      "at": "kingsmarch",
       "text": "Talk to {npc:Tujen} in town for reward"
      }
     ],
