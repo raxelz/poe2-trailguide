@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fixed: "head to …" could name a zone you had never been to**, left over from looking ahead with the previous / next hotkeys. The app now checks this against your game log when it starts.
 - **Fixed: Ctrl+Shift+← / → (and ‹ ›) changed where the app thought you were.** With the game log connected they now only show other zones, and "↩ back to …" returns to yours.
 - **Act II: the Abandoned Rhoa in Deshar is now a step**, and handing in the letter shows up while you are in town.
 - **Act II: added the steps after Zalmarath** (give Zarka the tusks, water essence and Flame Ruby for the horn, sound it from the caravan, travel to Deshar). They show up while you are in town, and reaching Deshar ticks them, along with the boss.

@@ -311,12 +311,28 @@ const Campaign = {
     }
     if (spot >= 0) { this.visit(this.flat[spot].name); this.go(spot, true, true); }
     hinted += this.infer();
+    this.trimReach((events || []).slice(from));
     this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
     if (!ticked && !hinted) return;
     const parts = [];
     if (ticked) parts.push(`${ticked} step${ticked > 1 ? 's' : ''} ticked from the log`);
     if (hinted) parts.push(`${hinted} detected as potentially done (pulsing)`);
     toast(`✔ Log scan: ${parts.join(', ')}. Untick or right-click to undo.`, 8000);
+  },
+  // A furthest-reached mark that neither the log nor any ticked step backs up is pulled back (older versions raised it
+  // when the previous / next hotkeys were only used to look ahead, which then sent you "back" to a zone you had never seen).
+  trimReach(events) {
+    let seen = -1;
+    for (const e of events) {
+      if (e.t !== 'zone') continue;
+      const n = this.norm(e.d.zone), stops = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
+      // a name the route uses twice: the later stop counts when it is the one just ahead
+      const gi = stops.find((i) => i > seen && i <= seen + 8) ?? (stops[0] > seen ? stops[0] : null);
+      if (gi != null) seen = gi;
+    }
+    if (seen < 0) return; // the log shows no zones: nothing to compare with
+    this.flat.forEach((z, i) => { if (i > seen && z.tasks.some((t) => this.done[t.id])) seen = i; });
+    this.reach = Math.min(this.reach, seen);
   },
   // "no, that wasn't it": remove the suggestion for good (the scan won't suggest it again)
   dismissHint(id) { delete this.hint[id]; this.dismissed[id] = Date.now(); this.save(); this.render(); },
