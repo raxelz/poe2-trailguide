@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Jiquani's Machinarium: pictures of the soul cores and the way into the Sanctum. Blackjaw's step pulses once you've met the boss, and says to use the Flame Core.
 - Jiquani's Machinarium: putting the first Small Soul Core into the Stone Altar now ticks itself.
 - Jiquani's Machinarium: pictures of the Small Soul Core and the Stone Altar to use it on.
 - Finishing your second trial now ticks itself, once you spend one of its Ascendancy points.

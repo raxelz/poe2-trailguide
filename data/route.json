@@ -2069,13 +2069,20 @@
      {
       "id": "act3-machinarium-three-cores",
       "count": 3,
-      "text": "Loot 3 {item:Small Soul Cores} to open doors"
+      "text": "Loot 3 {item:Small Soul Cores} to open doors",
+      "near": "Look for green beams of light, often near a checkpoint",
+      "img": [
+       { "file": "local-machinarium-core-1.png", "cap": "A soul core near a checkpoint", "credit": "in-game screenshot", "crop": 60 },
+       { "file": "local-machinarium-core-2.png", "cap": "Another, behind a wall", "credit": "in-game screenshot", "crop": 55 },
+       { "file": "local-machinarium-core-3.png", "cap": "And another, by a checkpoint", "credit": "in-game screenshot", "crop": 55 }
+      ]
      },
      {
       "id": "act3-machinarium-kill-blackjaw",
       "needs": ["act3-machinarium-three-cores"],
-      "log": [{ "recv": "+10% Fire Resistance" }],
+      "log": [{ "recv": "+10% Fire Resistance" }, { "who": "BlackJaw", "say": "You dare disturb me", "maybe": true }],
       "text": "Open door → kill {boss:Blackjaw} → use {item:Flame Core}",
+      "near": "Blackjaw drops the Flame Core. Use it from your inventory to get the resistance",
       "required": true,
       "boss": true,
       "rewards": [
@@ -2092,7 +2099,8 @@
      },
      {
       "id": "act3-machinarium-enter-sanctum",
-      "text": "Open another door → enter {loc:Jiquani's Sanctum}"
+      "text": "Open another door → enter {loc:Jiquani's Sanctum}",
+      "img": { "file": "local-machinarium-sanctum-door.png", "cap": "The way into Jiquani's Sanctum", "credit": "in-game screenshot", "crop": 50 }
      }
     ]
    },
