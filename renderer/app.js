@@ -1678,7 +1678,7 @@ const Trial = {
     el.innerHTML = `<div class="th"><b>Trial ongoing${this.floor ? ` · Floor ${this.floor}` : ''}</b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>
       <ul><li><b>Watch your Honour.</b> If it runs out, the trial ends, even if you still have health.</li>
       <li><b>Dodge roll through traps.</b> Timed well, the roll takes you through most of them unharmed. Getting hit costs Honour.</li>
-      <li><b>Pick easy rooms:</b> Escape, Ritual or Chalice. Avoid Gauntlet, it is full of traps.</li>
+      <li><b>Prefer rooms in this order:</b> Ritual &gt; Chalice &gt; Escape &gt; Hourglass &gt; Gauntlet.</li>
       <li><b>Pick up keys.</b> They open reward chests.</li></ul>`;
   }
 };

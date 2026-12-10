@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Trial rooms: added Escape**, which was missing from the preferred order, with a line on what each room type asks of you.
+- **Trial rooms: added Escape** to the preferred order (Ritual > Chalice > Escape > Hourglass > Gauntlet), with a line on what each room type asks of you.
 - **Trial of the Sekhemas help.** Starting a run ticks "Enter trial" by itself, and while you are inside, a card shows the floor you are on, explains Honour, traps and keys, and counts your keys by colour.
 - **Act II: Balbala is no longer marked as skippable.** Beating Balbala unlocks the Trial of the Sekhemas; the Deshar vultures are now described as an extra, harder Barya.
 - **Fixed: arriving at the Trial of the Sekhemas was not noticed**, because the route spelled its name without "the".
