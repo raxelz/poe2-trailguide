@@ -1166,7 +1166,13 @@
      {
       "id": "act2-valley-place-relics",
       "needs": ["act2-bone-pits-sun-clan-relic", "act2-keth-kabala-relic"],
-      "text": "Find {item:Medallion} near WP, place both relics",
+      "text": "Next to the waypoint, up the stairs to the temple: click the big statue's {item:Medallion} and place both relics",
+      "notesAfter": [
+       {
+        "type": "tip",
+        "text": "It is a huge statue with a medallion you can click. Other statues line the valley; the one you want is by the {loc:Valley of the Titans} waypoint, not through the {loc:Titan Grotto} door."
+       }
+      ],
       "required": true,
       "rewards": [
        {
