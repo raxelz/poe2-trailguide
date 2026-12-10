@@ -1232,7 +1232,14 @@
       "id": "act2-titan-grotto-zarka-horn",
       "at": "ardura-caravan",
       "needs": ["act2-titan-grotto-kill-zalmarath", "act2-bone-pits-kill-iktab-ekbab"],
-      "text": "Give {npc:Zarka} the {item:Flame Ruby} → get the {item:Horn of the Vastiri}"
+      "text": "Give {npc:Zarka} the {item:Flame Ruby} → get the {item:Horn of the Vastiri}",
+      "log": [
+       {
+        "who": "Zarka",
+        "say": "Oh, right. Of course!",
+        "maybe": true
+       }
+      ]
      },
      {
       "id": "act2-titan-grotto-sound-horn",
