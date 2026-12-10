@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The recommended level sits under the zone name**, in place of the "All done: 1/1 recommended" count (the map and the steps already show that). A warning still appears there if you left a permanent buff behind.
 - **Obtained permanent buffs shrink to a green ✓** in "Permanent in this act" (after being crossed off); hover one to see which it is. The Map legend button is smaller.
 - **A bigger window shows more, not a bigger map.** The act map stops growing so your steps stay on screen, and in a wide window the map and the steps sit side by side.
 - **Campaign: ticking a step also ticks what it cannot be done without.** Killing the Rust King ticks the three Obelisks, Lachlann ticks Draven and Asinia, the King in the Mists ticks the altars, and so on. (Being seen further along still only suggests kills and pickups.)

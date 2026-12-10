@@ -419,18 +419,10 @@ const Campaign = {
     if (r && o) return `<text class="cnt rec" x="${x}" y="${y - 4}">${r}</text><text class="cnt opt" x="${x}" y="${y + 7}">${o}</text>`;
     return `<text class="cnt ${r ? 'rec' : 'opt'}" x="${x}" y="${y}">${r || o}</text>`;
   },
-  // "2/3 recommended · 1/2 optional"
-  countsText(st) { return [st.rec.n ? `${st.rec.d}/${st.rec.n} recommended` : '', st.opt.n ? `${st.opt.d}/${st.opt.n} optional` : ''].filter(Boolean).join(' · '); },
+  // a line under the zone name, only when a permanent buff was left behind (the map and the step list show the rest)
   statusHtml(gi) {
-    const st = this.zoneStatus(gi), cs = this.countsText(st);
-    const txt = {
-      done: st.n ? `✓ All done: ${cs}` : '✓ All steps done',
-      cur: st.complete ? (st.n ? `✓ All done: ${cs}` : '✓ All steps done') : st.n ? cs : '',
-      missed: `⚠ Passed, not ticked: ${st.permLeft.map((t) => this.mainPerms(t)[0].text).join(', ')} (${cs})`,
-      passed: st.n ? `Passed: ${cs}` : 'Passed',
-      ahead: st.n ? `Not visited yet: ${st.rec.n ? st.rec.n + ' recommended' : ''}${st.rec.n && st.opt.n ? ' · ' : ''}${st.opt.n ? st.opt.n + ' optional' : ''}` : 'Not visited yet'
-    }[st.state];
-    if (!txt) return '';
+    const st = this.zoneStatus(gi);
+    const txt = st.state === 'missed' ? `⚠ Passed, not ticked: ${st.permLeft.map((t) => this.mainPerms(t)[0].text).join(', ')}` : '';
     return `<div class="zst ${st.state}" title="Passed = the game log shows you moved on. Only steps you tick count as picked up.">${esc(txt)}</div>`;
   },
   markup(s) {
@@ -613,7 +605,7 @@ const Campaign = {
     const z = this.flat[gi]; if (!z) return;
     const isCur = gi === this.cur;
     $('#actSum').innerHTML = this.actSummary(z.act);
-    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${isCur ? '<span class="here">YOU ARE HERE</span>' : ''}${this.statusHtml(gi)}`;
+    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${isCur ? '<span class="here">YOU ARE HERE</span>' : ''}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     const best = (t) => Math.min(...t.rewards.map((r) => this.KIND_ORDER[r.kind] ?? 9));
     const power = z.tasks.filter((t) => this.isPower(t)).sort((a, b) => best(a) - best(b));
     const route = z.tasks.filter((t) => !this.isPower(t));
@@ -632,7 +624,8 @@ const Campaign = {
     $('#route').innerHTML = route.map(li).join('');
     $('#zoneNotes').innerHTML = (z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
     $('#routeN').textContent = `(${route.length})`;
-    $('#zoneGuide').innerHTML = Guide.html(z.name, Xp.manual.char || Xp.char?.level);
+    const tip = Guide.get(z.name)?.note; // the guide's level is under the zone name; its advice goes here
+    $('#zoneGuide').innerHTML = tip ? `<div class="guide"><div class="gn">${esc(tip)}</div></div>` : '';
     const box = $('#routeBox');
     box.classList.toggle('hidden', !route.length && !(z.notes || []).length);
     box.open = store.get('routeSteps', true) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
@@ -958,11 +951,15 @@ const Guide = {
   get(name) { const n = this.norm(name); for (const k in this.z) if (this.norm(k) === n) return this.z[k]; return null; },
   // compare the character level with the guide's entry level
   status(g, L) { if (!g?.lvl || !L) return ''; const diff = L - g.lvl; return diff >= 0 ? 'good' : diff >= -1 ? 'warn' : 'bad'; },
-  html(name, L) {
+  line(name, L) {
     const g = this.get(name); if (!g) return '';
     const st = this.status(g, L);
     const lvl = g.lvl ? `<b>Guide: be Lv ${g.lvl}</b>${L ? ` <span class="gs ${st}">${st === 'good' ? '✓ you are ' + L : st === 'warn' ? 'you are ' + L + ' — close' : 'you are ' + L + ' — level a bit first'}</span>` : ''}` : '';
-    return `<div class="guide">${g.great ? '<span class="great">⚡ great EXP zone</span>' : ''}${lvl}${g.note ? `<div class="gn">${esc(g.note)}</div>` : ''}</div>`;
+    return (g.great ? '<span class="great">⚡ great EXP zone</span>' : '') + lvl;
+  },
+  html(name, L) {
+    const g = this.get(name); if (!g) return '';
+    return `<div class="guide">${this.line(name, L)}${g.note ? `<div class="gn">${esc(g.note)}</div>` : ''}</div>`;
   }
 };
 

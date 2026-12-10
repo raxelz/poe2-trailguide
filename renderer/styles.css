@@ -134,6 +134,9 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 li.done .hand { display: none; }
 .nowbar button { padding: 2px 10px; font-size: 16px; line-height: 1; }
 #nowTitle { flex: 1; font-weight: 600; font-size: 14px; color: var(--gold2); }
+#nowTitle .zlv { font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+#nowTitle .zlv b { color: var(--text); }
+#nowTitle .zlv:empty, #nowTitle .zst:empty { display: none; }
 #nowTitle .zst { font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 1px; }
 #nowTitle .zst.done { color: var(--green); } #nowTitle .zst.missed { color: var(--gold2); }
 #nowTitle .lv { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
@@ -352,7 +355,7 @@ span.bad { color: var(--red); }
 /* guide levels */
 .guide { margin: 4px 0 2px; padding: 5px 8px; border-left: 3px solid var(--gold); background: rgba(0,0,0,.22); border-radius: 0 5px 5px 0; font-size: 12px; }
 .guide b { color: var(--text); } .guide .gn { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
-.guide .great { display: inline-block; margin-right: 8px; color: #ffd86b; font-weight: 700; font-size: 11px; }
+.guide .great, #nowTitle .great { display: inline-block; margin-right: 8px; color: #ffd86b; font-weight: 700; font-size: 11px; }
 .gs { font-size: 11px; font-weight: 600; margin-left: 4px; } .gs.good { color: var(--green); } .gs.warn { color: var(--gold2); } .gs.bad { color: var(--red); }
 #map .bolt { font: 11px sans-serif; text-anchor: middle; pointer-events: none; }
 
