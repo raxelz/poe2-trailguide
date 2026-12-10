@@ -674,6 +674,7 @@ const Campaign = {
         <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? '<span class="hand" title="The companion can\'t detect this step. Click it once you have done it.">✋ tick it yourself</span>' : ''}</span>
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
+        ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
       </li>`;
     // a zone with no power-ups shows no section for them at all
@@ -743,6 +744,16 @@ const Campaign = {
     $('#tasks').classList.toggle('hidden', !power || !open);
     if (done) $('#routeBox').open = this.peekRoute === z.id;
   },
+  // Compact mode, on hovering the step: its picture, how to spot it, and tips (a boss also gets the zone's warnings)
+  moreHtml(t, z) {
+    const pics = [].concat(t.img || []).map((i) => this.picHtml(i)).join('');
+    const tips = [
+      ...(t.near ? [`👀 ${this.markup(t.near)}`] : []),
+      ...(t.notesAfter || []).map((n) => `💡 ${this.markup(n.text)}`),
+      ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text)}`) : []),
+    ].map((x) => `<span class="tn">${x}</span>`).join('');
+    return pics || tips ? { hint: pics ? '📷 hover to see it' : '💡 hover for tips', html: `<span class="more">${tips}${pics}</span>` } : null;
+  },
   // "what do I do now", in large type right under the zone name; a click ticks it, like in the lists below
   drawNext(gi) {
     const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
@@ -757,14 +768,16 @@ const Campaign = {
     const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
       : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log will suggest it; click to confirm', manual: '✋ Can\'t be detected automatically: click here once you have done it' }[this.detection(t.id)];
     const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
+    const more = this.moreHtml(t, z);
     el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" title="${done ? 'Click to untick' : 'Click to tick'}">
       <span class="nxl">${label}${t.optional ? ' · optional' : ''}${peek && gi === this.cur ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(t.text)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
-      <span class="nxh">${how}</span>
+      <span class="nxh">${how}${more ? `<span class="nxi"> · ${more.hint}</span>` : ''}</span>
+      ${more ? more.html : ''}
     </div>`;
     const card = el.querySelector?.('.nx'); if (!card) return;
-    card.onclick = () => { this.tap(t.id); this.drawBuffs(); this.render(); };
+    card.onclick = (e) => { if (e.target.closest('.more')) return; this.tap(t.id); this.drawBuffs(); this.render(); };
     const back = el.querySelector('.nxback'); if (back) back.onclick = (e) => { e.preventDefault(); e.stopPropagation(); this.look(this.cur); };
     card.oncontextmenu = (e) => {
       if (this.hint[t.id]) { e.preventDefault(); this.dismissHint(t.id); }
@@ -1640,7 +1653,7 @@ const Compact = {
     b.textContent = on ? '⊞' : '⊟';
     b.title = (on ? 'Show the full window' : 'Compact mode: just the zone and your next step') + (key ? ` (${key})` : '');
     // it always shows the zone you are in, not one you were looking at
-    Campaign.peek = null; this.height = 0;
+    Campaign.peek = null; this.floor = 0;
     if (on) { Campaign.sel = null; Campaign.showBuffs = false; Campaign.view = Campaign.flat[Campaign.cur]?.act || 0; $('main').scrollTop = 0; }
     Campaign.render();
     this.fit(); sendHotRect();
@@ -1652,9 +1665,11 @@ const Compact = {
     const main = $('main'), c = getComputedStyle(main);
     const around = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);
     const needed = Math.ceil($('#bar').offsetHeight + section.offsetHeight + around) + 2; // 2 = the window border
-    // while scrolling through steps it only grows, so the window does not shrink away from under the mouse
-    this.height = Campaign.peek ? Math.max(this.height || 0, needed) : needed;
-    window.api.fitCompact(this.height);
+    // while scrolling through steps it does not shrink, so the window stays under the mouse. The hover details don't
+    // count towards that: it goes back to its size when the mouse leaves
+    const details = $('#nextStep .more')?.offsetHeight || 0;
+    this.floor = Campaign.peek ? Math.max(this.floor || 0, needed - details) : 0;
+    window.api.fitCompact(Math.max(needed, this.floor));
   }
 };
 

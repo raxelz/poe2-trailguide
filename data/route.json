@@ -1379,6 +1379,8 @@
       "id": "act2-spires-sisters-shrine",
       "log": [{ "recv": "+10% Lightning Resistance" }],
       "text": "Interact with {item:Sisters of Garukhan} shrine",
+     "near": "Look for a stone altar with steps, fire bowls and a tall carved statue. Its name shows above it",
+     "notesAfter": [{ "type": "tip", "text": "Taking the buff wakes the statues around the zone, and they attack you" }],
       "required": true,
       "rewards": [
        {
