@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Matlan Waterways: a picture of a pressure pad.
+- Matlan Waterways: pictures of a pressure pad and how it looks on the map.
 - Jungle Ruins: pictures of the entrance to the Matlan Waterways.
 - Jungle Ruins: a picture of the Stone Altar for the Large Soul Core, and where to find it.
 - Act III: the Large Soul Core goes on the Stone Altar in the Jungle Ruins (since patch 0.5), not the Infested Barrens.
