@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The Drowned City: a step to summon Oswald outside the Molten Vault, with a picture of the entrance.
 - The Drowned City: tips on where to find the Apex of Filth and Molten Vault entrances.
 - Waypoint steps are spelled out: "take the Waypoint → go back to The Drowned City" instead of "take WP → return".
 - Steps now call the town by its name.
