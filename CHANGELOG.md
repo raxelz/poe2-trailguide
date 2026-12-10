@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- "Teleport back to town" no longer pulses just because you visited town after stepping into that zone for its Waypoint.
 - Molten Vault: "(1st char)" is spelled out as "skip if you already have the Reforging Bench".
 - Steps say "Teleport" instead of "TP".
 - If the overlay's page crashes, it reloads itself instead of leaving an invisible window.

@@ -97,7 +97,10 @@ const Campaign = {
         const mv = this.plain(t.text).match(/\b(?:exit to|teleport(?: back)? to|travel to|sail to|return to)\s+([^—→,;]+)/i);
         if (mv) {
           const dest = this.norm(mv[1].split(/ via |\(| or /i)[0].trim());
-          if (dest === 'town') this.flat.filter((x) => x.act === z.act && (x.tags || []).includes('town')).forEach((tz) => this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(tz.name), name: this.plain(t.text), exact: false, from: z.id }));
+          // You go to town from all over, so being there only suggests this once the rest of the zone is done ("after"):
+          // stepping in for the waypoint and later visiting town is not it.
+          const after = z.tasks.slice(0, z.tasks.indexOf(t)).filter((x) => !x.optional && !x.at).map((x) => x.id);
+          if (dest === 'town') this.flat.filter((x) => x.act === z.act && (x.tags || []).includes('town')).forEach((tz) => this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(tz.name), name: this.plain(t.text), exact: false, from: z.id, after }));
           else if (this.flat.some((x) => this.norm(x.name) === dest)) this.enterIdx.push({ id: t.id, act: actOf(dest, z.act), zone: dest, name: this.plain(t.text), exact: true, from: z.id });
         }
       }
@@ -257,8 +260,10 @@ const Campaign = {
   matchEnter(zoneName) {
     const c = this.logCtx(zoneName);
     // a place the route has no stop of its own for (The Temple of Chaos) is in no act: its name is enough
-    return this.enterIdx.filter((h) => h.zone === c.zone && (!c.acts.size || c.acts.has(h.act)) &&!this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.ownZoneReached(h.from))); // only after you were in the step's own zone
+    return this.enterIdx.filter((h) => h.zone === c.zone && (!c.acts.size || c.acts.has(h.act)) &&!this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.ownZoneReached(h.from)) // only after you were in the step's own zone
+      && this.didFirst(h));
   },
+  didFirst(h) { return !h.after || h.after.every((id) => this.done[id] || this.hint[id]); },
   onEnter(zoneName) {
     const hits = this.matchEnter(zoneName);
     this.visit(zoneName);
@@ -930,6 +935,7 @@ const Campaign = {
   dropDerivedHints() {
     for (const id of Object.keys(this.hint)) if (this.detection(id) === 'manual') delete this.hint[id];
     for (const h of this.talkIdx) if (this.hint[h.id] && (!h.after.every((id) => this.done[id]) || (h.via && this.maxReach() < h.stop))) delete this.hint[h.id]; // too early to be it
+    for (const h of this.enterIdx) if (this.hint[h.id] && !this.didFirst(h)) delete this.hint[h.id]; // a trip to town before the zone was done
   },
   // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first.
   // An optional step with "before" (it helps with that step, like a buff for a boss) keeps its place in the order, and
