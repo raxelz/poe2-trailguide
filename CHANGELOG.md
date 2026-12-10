@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Compact mode.** The new ⊟ button (or Ctrl+Shift+↓) shrinks the window to the zone, its level and your next step. Click the step to tick it; ⊞ brings the full window back. It remembers its own spot on screen.
 - **"Next zone" is now the last of the route steps** instead of a separate line under them. Click it to look at that zone. "Set as current" moved next to the zone name.
 - **The act map takes at most half the window's height.** When it needs more, it scrolls, keeping your current zone in view.
 - **The tracked character moved into the title bar**, next to the XP percentage, so it is visible on every tab. Click it to switch characters.

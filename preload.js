@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld('api', {
   copy: (t) => ipcRenderer.invoke('clip:write', t),
   open: (u) => ipcRenderer.invoke('open', u),
   collapse: (on, kind) => ipcRenderer.invoke('win:collapse', on, kind),
+  compact: (on) => ipcRenderer.invoke('win:compact', on),
+  fitCompact: (height) => ipcRenderer.send('win:compact-height', height),
   logAreas: (since) => ipcRenderer.invoke('log:areas', since || null),
   dragStart: () => ipcRenderer.send('drag:start'),
   dragEnd: () => ipcRenderer.send('drag:end'),

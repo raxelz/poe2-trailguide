@@ -32,6 +32,7 @@ The trade site allows about 5 searches per 10 seconds; the popup shows a countdo
 | Ctrl+Shift+Space | Show / hide overlay |
 | Ctrl+Shift+X | Click-through on/off (mouse goes to the game). The ⇱ — ✕ buttons stay clickable while it is on. |
 | Ctrl+Shift+← / → | Previous / next campaign stop |
+| Ctrl+Shift+↓ | Compact mode on/off (also the ⊟ button): just the zone, its level and your next step |
 | Ctrl+Shift+P | Speedrun timer: pause / resume |
 
 All hotkeys can be changed under ⚙ → Hotkeys: click a box and press the key; it saves straight away and shows ✓ (active) or ✗ (taken by another program).

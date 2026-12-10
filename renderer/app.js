@@ -1423,7 +1423,7 @@ async function initSettings() {
 }
 // hotkey editor: click a box and press a combination; it's turned into an Electron accelerator
 const Hotkeys = {
-  LABELS: [['priceCheck', 'Price check (hover an item)'], ['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker']],
+  LABELS: [['priceCheck', 'Price check (hover an item)'], ['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['compact', 'Compact mode on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker']],
   KEYMAP: { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', '+': 'Plus', Escape: 'Esc' },
   init() {
     this.draw(S.hotkeys);
@@ -1555,6 +1555,35 @@ for (const el of $$('.mini')) {
 window.addEventListener('blur', () => orbRelease(false));
 $('#btnQuit').onclick = () => window.api.quit();
 
+// compact mode: only the zone, its level and the next step, in a window just tall enough for them
+const Compact = {
+  on: false,
+  init() {
+    $('#btnCompact').onclick = () => window.api.compact(!this.on);
+    new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
+  },
+  set(on) {
+    if (on === this.on) return;
+    this.on = on;
+    document.body.classList.toggle('compact', on);
+    const b = $('#btnCompact'), key = (S.hotkeys?.compact || '').replace(/Control/g, 'Ctrl').replace('Down', '↓');
+    b.textContent = on ? '⊞' : '⊟';
+    b.title = (on ? 'Show the full window' : 'Compact mode: just the zone and your next step') + (key ? ` (${key})` : '');
+    // it always shows the zone you are in, not one you were looking at
+    if (on) { Campaign.sel = null; Campaign.showBuffs = false; Campaign.view = Campaign.flat[Campaign.cur]?.act || 0; $('main').scrollTop = 0; }
+    Campaign.render();
+    this.fit(); sendHotRect();
+  },
+  // tell the window how tall it needs to be
+  fit() {
+    const section = $('#tab-campaign');
+    if (!this.on || !section.offsetHeight) return; // not compact, or hidden because collapsed to the orb
+    const main = $('main'), c = getComputedStyle(main);
+    const around = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);
+    window.api.fitCompact(Math.ceil($('#bar').offsetHeight + section.offsetHeight + around) + 2); // 2 = the window border
+  }
+};
+
 // ── boot ──────────────────────────────────────────────────────────────────
 (async function boot() {
   await initSettings();
@@ -1587,7 +1616,8 @@ $('#btnQuit').onclick = () => window.api.quit();
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });
   window.api.onToast((m) => toast(m, 4000));
   Update.init();
-  const applyCollapsed = (c) => { document.body.classList.toggle('collapsed', !!c?.on); document.body.classList.toggle('mini-timer', !!c?.on && c.kind === 'timer'); Timer.tick(); };
+  const applyCollapsed = (c) => { document.body.classList.toggle('collapsed', !!c?.on); document.body.classList.toggle('mini-timer', !!c?.on && c.kind === 'timer'); Timer.tick(); Compact.set(!!c?.compact); };
+  Compact.init();
   window.api.onCollapsed(applyCollapsed);
   window.api.onOrbPinned((on) => { orbPinned = on; $$('.mini').forEach((m) => m.classList.toggle('pinned', on)); bubble.title = on ? 'Click to open · right-click to unpin' : 'Click to open · drag to move · right-click to pin'; });
   setBubbleIcon(store.get('divineIcon', ''));

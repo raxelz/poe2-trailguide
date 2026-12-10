@@ -67,7 +67,7 @@ const DEFAULTS = {
   ninjaBase: 'https://poe.ninja/poe2/api/economy', // swap for your own proxy later
   opacity: 0.94,
   bounds: { width: 480, height: 760 },
-  hotkeys: { priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' },
+  hotkeys: { priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' },
   links: {
     twitch: 'https://twitch.tv/p4wnyhof',
     youtube: 'https://youtube.com/@P4wnyhof',
@@ -131,16 +131,52 @@ function clampToScreen(x, y, w, h) {
   const wa = screen.getDisplayNearestPoint({ x: Math.round(x), y: Math.round(y) }).workArea;
   return { x: Math.min(Math.max(wa.x, x), wa.x + wa.width - w), y: Math.min(Math.max(wa.y, y), wa.y + wa.height - h) };
 }
+// ── compact mode: a small window with just the zone and the next step ──────
+// It remembers its own position and width; its height follows what it shows (reported by the renderer).
+let compact = false, compactH = 180;
+function compactBounds() {
+  const c = settings.compactBounds || settings.bounds, width = settings.compactBounds?.width || 360;
+  return { ...clampToScreen(c.x, c.y, width, compactH), width, height: compactH };
+}
+function fullBounds() {
+  const n = settings.bounds || DEFAULTS.bounds;
+  return { ...clampToScreen(n.x, n.y, n.width, n.height), width: n.width, height: n.height };
+}
+// resize, then set the limits for the form the overlay is in (compact can be made wider, but not taller than its content)
+function setOverlayBounds(b) {
+  win.setMinimumSize(100, 50); win.setMaximumSize(10000, 10000);
+  win.setBounds(b);
+  win.setMinimumSize(compact ? 280 : 320, compact ? compactH : 220);
+  if (compact) win.setMaximumSize(10000, compactH);
+}
+function setCompact(on) {
+  if (!win || win.isDestroyed()) return;
+  if (collapsed) setCollapsed(false);
+  if (on === compact) return;
+  if (on) settings.bounds = win.getBounds(); else settings.compactBounds = win.getBounds();
+  compact = on;
+  setOverlayBounds(on ? compactBounds() : fullBounds());
+  settings.compact = compact; saveSettings();
+  sendOrbState();
+  if (tray) buildTray();
+}
+function fitCompact(h) {
+  if (!compact || collapsed || !win || win.isDestroyed() || win.isMinimized()) return;
+  compactH = Math.round(Math.min(Math.max(h, 80), 600));
+  const b = win.getBounds();
+  if (b.height !== compactH) setOverlayBounds({ x: b.x, y: b.y, width: b.width, height: compactH });
+}
 function setCollapsed(on, kind) {
   if (!win || win.isDestroyed() || on === collapsed) return;
   if (on) collapseKind = MINI[kind] ? kind : 'orb';
   dragEnd();
   if (on) {
     if (clickThrough) setClickThrough(false);
-    settings.bounds = win.getBounds();
+    const from = win.getBounds();
+    if (compact) settings.compactBounds = from; else settings.bounds = from;
     collapsed = true;
     // pinned orb → its fixed spot; otherwise → the overlay's top-left corner
-    const target = settings.orbPin || { x: settings.bounds.x, y: settings.bounds.y };
+    const target = settings.orbPin || { x: from.x, y: from.y };
     const p = clampToScreen(target.x, target.y, mini().w, mini().h);
     win.setResizable(false);
     win.setMinimumSize(mini().w, mini().h); win.setMaximumSize(mini().w, mini().h); // the collapsed form can never grow
@@ -148,18 +184,18 @@ function setCollapsed(on, kind) {
     win.setOpacity(1);
   } else {
     collapsed = false;
-    const n = settings.bounds || DEFAULTS.bounds;
+    const n = compact ? compactBounds() : settings.bounds || DEFAULTS.bounds;
     // the overlay opens with its top-left corner where the orb is
     const [bx, by] = win.getPosition(), p = clampToScreen(bx, by, n.width, n.height);
-    win.setMaximumSize(10000, 10000); win.setMinimumSize(320, 220); win.setResizable(true);
-    win.setBounds({ x: p.x, y: p.y, width: n.width, height: n.height });
+    win.setResizable(true);
+    setOverlayBounds({ x: p.x, y: p.y, width: n.width, height: n.height });
     win.setOpacity(settings.opacity || 0.94);
   }
   settings.collapsed = collapsed; settings.collapseKind = collapseKind; saveSettings();
   sendOrbState();
   if (tray) buildTray();
 }
-function sendOrbState() { if (win && !win.isDestroyed()) { win.webContents.send('collapsed', { on: collapsed, kind: collapseKind }); win.webContents.send('orb-pinned', !!settings.orbPin); } }
+function sendOrbState() { if (win && !win.isDestroyed()) { win.webContents.send('collapsed', { on: collapsed, kind: collapseKind, compact }); win.webContents.send('orb-pinned', !!settings.orbPin); } }
 function setOrbPinned(on) {
   if (on) { const [x, y] = win.getPosition(); settings.orbPin = { x, y }; } else delete settings.orbPin;
   saveSettings(); sendOrbState(); if (tray) buildTray();
@@ -247,14 +283,14 @@ function createWindow() {
     clearTimeout(saveT);
     saveT = setTimeout(() => {
       if (win.isDestroyed() || win.isMinimized()) return; // a minimised window reports a position off screen
-      if (collapsed) { const [x, y] = win.getPosition(); settings.bubble = { x, y }; } else settings.bounds = win.getBounds();
+      if (collapsed) { const [x, y] = win.getPosition(); settings.bubble = { x, y }; } else if (compact) settings.compactBounds = win.getBounds(); else settings.bounds = win.getBounds();
       saveSettings();
     }, 400);
   };
   win.on('moved', remember); win.on('resized', remember);
   win.on('restore', () => win.setAlwaysOnTop(true, 'screen-saver')); // back on top of the game after a minimise
   win.on('resize', () => { if (collapsed && !win.isMinimized()) { const b = win.getBounds(); if (b.width !== mini().w || b.height !== mini().h) win.setBounds(ORB_BOUNDS(b.x, b.y)); } });
-  win.webContents.once('did-finish-load', () => { if (settings.collapsed) setCollapsed(true, settings.collapseKind); sendOrbState(); });
+  win.webContents.once('did-finish-load', () => { if (settings.compact) setCompact(true); if (settings.collapsed) setCollapsed(true, settings.collapseKind); sendOrbState(); });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
@@ -285,6 +321,7 @@ function registerHotkeys() {
   reg(h.timerSplit, () => win.webContents.send('timer', 'split'));
   reg(h.timerReset, () => win.webContents.send('timer', 'reset'));
   reg(h.clickThrough, () => setClickThrough(!clickThrough));
+  reg(h.compact, () => setCompact(!compact));
   reg(h.next, () => win.webContents.send('route-step', +1));
   reg(h.prev, () => win.webContents.send('route-step', -1));
   return fails;
@@ -303,6 +340,7 @@ function buildTray() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Show / Hide  (' + settings.hotkeys.toggle + ')', click: toggleWindow },
     { label: collapsed ? 'Expand overlay' : 'Collapse to orb', click: () => setCollapsed(!collapsed) },
+    { label: 'Compact mode  (' + settings.hotkeys.compact + ')', type: 'checkbox', checked: compact, click: () => setCompact(!compact) },
     { label: 'Pin orb in place', type: 'checkbox', checked: !!settings.orbPin, enabled: collapsed || !!settings.orbPin, click: () => setOrbPinned(!settings.orbPin) },
     { label: 'Economy tracker  (' + settings.hotkeys.economy + ')', click: openEconomy },
     { label: 'Click-through', type: 'checkbox', checked: clickThrough, click: () => setClickThrough(!clickThrough) },
@@ -593,7 +631,9 @@ ipcMain.handle('win:economy', () => openEconomy());
 ipcMain.handle('hotkeys:status', () => Object.fromEntries(Object.entries(settings.hotkeys).filter(([, a]) => a).map(([k, a]) => { try { return [k, globalShortcut.isRegistered(a)]; } catch { return [k, false]; } })));
 ipcMain.handle('open:build', (_e, url) => openBuild(String(url)));
 ipcMain.handle('win:collapse', (_e, on, kind) => setCollapsed(!!on, kind));
-ipcMain.handle('win:collapsed', () => ({ on: collapsed, kind: collapseKind }));
+ipcMain.handle('win:collapsed', () => ({ on: collapsed, kind: collapseKind, compact }));
+ipcMain.handle('win:compact', (_e, on) => setCompact(!!on));
+ipcMain.on('win:compact-height', (_e, h) => fitCompact(+h || 0));
 ipcMain.on('drag:start', () => dragStart());
 ipcMain.on('drag:end', () => dragEnd());
 ipcMain.on('orb:menu', () => orbMenu());

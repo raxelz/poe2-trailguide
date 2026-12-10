@@ -255,6 +255,15 @@ body.ct main, body.ct #tabs, body.ct #foot { opacity: .92; }
 
 /* collapsed icon */
 #bubble { display: none; }
+/* compact mode: only the zone, its level and the next step */
+body.compact :is(#charBar, #tabs, #foot, #leaveBox, .brand .name, .tab:not(#tab-campaign), .acts, #buffs, .split-map, .nowbar button, #zoneGuide, #powerHead, #tasks, #routeBox, #featLine, #logState) { display: none !important; }
+body.compact #tab-campaign { display: flow-root; }
+body.compact .split { display: block; }
+body.compact main { flex: none; margin: 6px 8px 8px; padding: 6px 10px 8px; border-top: 1px solid var(--line); border-radius: 8px; }
+body.compact .nowbar { margin: 0; }
+body.compact #nextStep .nx { margin: 6px 0 0; }
+/* notices are one thin line at the bottom, so they do not hide the step */
+body.compact #toast { bottom: 3px; width: max-content; max-width: calc(100% - 24px); padding: 1px 8px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.collapsed { background: transparent; }
 body.collapsed #shell { display: none; }
 body.collapsed:not(.mini-timer) #bubble { display: grid; place-items: center; position: fixed; inset: 4px; border-radius: 50%; cursor: grab; touch-action: none;
