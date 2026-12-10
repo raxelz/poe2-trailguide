@@ -1824,9 +1824,11 @@
      },
      {
       "id": "act3-infested-barrens-field-vendor",
-      "worth": false,
-      "why": "Only if your boots are weak or have no movement speed",
-      "text": "Field vendor",
+      "worth": true,
+      "why": "Marks the Chimeral Wetlands on your map, and there are free rare boots",
+      "text": "{b:Troubled Camp}: help {npc:Sebastian Carroway} fight, then ask the way",
+      "log": [{ "who": "Sebastian Carroway", "say": "Phew. Well that was" }],
+      "img": { "file": "local-barrens-sebastian.png", "cap": "Sebastian Carroway at the Troubled Camp", "credit": "in-game screenshot", "crop": 25 },
       "optional": true,
       "rewards": [
        {
