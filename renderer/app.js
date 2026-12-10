@@ -803,7 +803,7 @@ const Campaign = {
     }
     const done = !!this.done[t.id], hinted = !done && !!this.hint[t.id];
     const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
-      : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log will suggest it; click to confirm', manual: `${TICK_ICON}Can't be detected automatically: click here once you have done it` }[this.detection(t.id)];
+      : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log may suggest it. If not, click once you have done it', manual: `${TICK_ICON}Can't be detected automatically: click here once you have done it` }[this.detection(t.id)];
     const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
     const more = this.moreHtml(t, z);
     el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" title="${done ? 'Click to untick' : 'Click to tick'}">
