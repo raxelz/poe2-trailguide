@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Jiquani's Sanctum: clicking the Large Soul Core, killing Zicoatl and looting the core are now separate steps, and the click ticks itself.
 - Jiquani's Sanctum: a picture of the Large Soul Core to click.
 - Jiquani's Sanctum: pictures of a Medium Soul Core, the Generators and where they are on the map. Powering both now ticks itself.
 - Jiquani's Sanctum: summoning Alva now ticks itself, and the step has pictures of where to do it.

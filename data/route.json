@@ -2112,7 +2112,7 @@
     "tasks": [
      {
       "id": "act3-sanctum-talk-alva",
-      "log": [{"who":"Alva","say":"Oh dear. Now we just have to remove it from the giant construct","maybe":true},{"who":"Alva","say":"This is the largest Soul Core"}],
+      "log": [{"who":"Alva","say":"This is the largest Soul Core"}],
       "text": "Summon {npc:Alva} (click the golden beam), then talk to Alva",
       "img": [
        { "file": "local-sanctum-summon-alva.png", "cap": "Click the golden beam: Summon Alva", "credit": "in-game screenshot", "crop": 40 },
@@ -2134,16 +2134,24 @@
      },
      {
       "id": "act3-sanctum-large-core",
-      "text": "Back to start → click {item:Large Soul Core} → kill {boss:Zicoatly} → loot core",
+      "needs": ["act3-sanctum-medium-cores"],
+      "log": [{ "who": "Alva", "say": "Oh dear. Now we just have to remove it from the giant construct" }],
+      "text": "Back to start → click the {item:Large Soul Core}",
       "near": "It's at the Grand Soul Core Nexus, where you met Alva",
       "img": { "file": "local-sanctum-large-core.png", "cap": "Click the Large Soul Core", "credit": "in-game screenshot", "crop": 38 }
      },
      {
       "id": "act3-sanctum-kill-zicoatly",
-      "needs": ["act3-sanctum-medium-cores"],
-      "text": "Kill {boss:Zicoatly}",
+      "needs": ["act3-sanctum-large-core"],
+      "text": "Kill {boss:Zicoatl}",
       "required": true,
       "boss": true
+     },
+     {
+      "id": "act3-sanctum-loot-core",
+      "needs": ["act3-sanctum-kill-zicoatly"],
+      "text": "Loot the {item:Large Soul Core}",
+      "required": true
      },
      {
       "id": "act3-sanctum-tp-barrens",
@@ -2164,7 +2172,7 @@
     "tasks": [
      {
       "id": "act3-infested-barrens-2-use-core",
-      "needs": ["act3-sanctum-kill-zicoatly"],
+      "needs": ["act3-sanctum-loot-core"],
       "text": "Use core on {item:Stone Altar} next to WP",
       "near": "No altar here? Try the one in the Jungle Ruins",
       "required": true
