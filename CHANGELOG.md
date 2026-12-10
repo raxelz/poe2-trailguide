@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Steps say "Teleport" instead of "TP".
 - If the overlay's page crashes, it reloads itself instead of leaving an invisible window.
 - Compact mode scrolling follows the order you play: old town errands no longer show up again. The Drowned City lists Oswald and the Molten Vault before the Apex of Filth.
 - Scrolling forward after the Bog Witch now goes: teleport to town, then Servi's charm. Same order for Oswald's hammer.

@@ -91,10 +91,10 @@ const Campaign = {
         const again = this.flat.slice(0, stop).some((x) => this.norm(x.name) === this.norm(where.name));
         this.talkIdx.push({ id: t.id, act: z.act, zone: this.norm(where.name), who: this.sayNorm(tk[1]), name: this.plain(t.text), after, stop, via: again ? this.flat[stop - 1].id : null });
       }
-      // "Exit to X", "TP to X", "Travel to X", "Sail to X", "Return to X", "TP back to town": done once the log shows you in X
+      // "Exit to X", "Teleport to X", "Travel to X", "Sail to X", "Return to X", "Teleport back to town": done once the log shows you in X
       // (after you were in this step's zone). Ticked for a named zone; only suggested for "town", which you can reach from anywhere.
       if (!en.length) {
-        const mv = this.plain(t.text).match(/\b(?:exit to|tp(?: back)? to|teleport to|travel to|sail to|return to)\s+([^—→,;]+)/i);
+        const mv = this.plain(t.text).match(/\b(?:exit to|teleport(?: back)? to|travel to|sail to|return to)\s+([^—→,;]+)/i);
         if (mv) {
           const dest = this.norm(mv[1].split(/ via |\(| or /i)[0].trim());
           if (dest === 'town') this.flat.filter((x) => x.act === z.act && (x.tags || []).includes('town')).forEach((tz) => this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(tz.name), name: this.plain(t.text), exact: false, from: z.id }));
@@ -158,7 +158,7 @@ const Campaign = {
   // only suggested. Steps you ticked, unticked or dismissed are left alone. Returns how many steps it changed.
   plainStep(id) {
     const t = this.stepMap[id];
-    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|use|travel to|teleport to|tp(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
+    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|use|travel to|teleport(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
   },
   infer() {
     const seen = new Set(); let n = 0;
@@ -583,7 +583,7 @@ const Campaign = {
     const town = this.flat[gi]?.id;
     return this.flat.slice(gi + 1, this.maxReach() + 1)
       .flatMap((z) => z.tasks.filter((t, i) => t.at === town && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id] || this.hint[x.id] // a suggested one is as good as done here
-        || /^TP back to town$/i.test(x.text)))); // and in town, you are back in town
+        || /^Teleport back to town$/i.test(x.text)))); // and in town, you are back in town
   },
   // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
   // zone(s) you just left (pickups and bosses that aren't ticked) so you can tick what you did do, or go back for the rest.
@@ -666,7 +666,7 @@ const Campaign = {
   // "town" in a step is shown by its name: the town of that act
   named(s, act) {
     const town = this.flat.find((z) => z.act === act && (z.tags || []).includes('town'))?.name;
-    return town ? String(s).replace(/\b(in|to|or) town\b/gi, `$1 {loc:${town}}`).replace(/\bTP town\b/g, `TP to {loc:${town}}`).replace(/^Town(?= →)/, `{loc:${town}}`) : String(s);
+    return town ? String(s).replace(/\b(in|to|or) town\b/gi, `$1 {loc:${town}}`).replace(/^Town(?= →)/, `{loc:${town}}`) : String(s);
   },
   markup(s, act = this.view) {
     s = this.named(s, act);
@@ -946,7 +946,7 @@ const Campaign = {
   steps(gi) {
     const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
     if (!((z?.tags || []).includes('town') && this.maxReach() > gi)) return own.concat(errands);
-    const leaving = /^(enter|exit to|tp to|teleport to|travel to|sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
+    const leaving = /^(enter|exit to|teleport to|travel to|sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
     return errands.concat(own.filter((t) => !this.done[t.id] && !leaving.test(t.text)));
   },
   // Once everything in a zone is ticked its step lists fold away; "Power-ups here" and "Route steps" open them again.
