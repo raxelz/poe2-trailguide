@@ -1165,6 +1165,7 @@
      },
      {
       "id": "act2-valley-place-relics",
+      "log": [{ "recv": "30% increased Charm Charges gained", "zone": "Valley of the Titans" }, { "recv": "30% increased Charm Effect Duration", "zone": "Valley of the Titans" }],
       "needs": ["act2-bone-pits-sun-clan-relic", "act2-keth-kabala-relic"],
       "text": "Next to the waypoint, up the stairs to the temple: click the big statue's {item:Medallion} and place both relics",
       "notesAfter": [
@@ -1180,7 +1181,7 @@
         "kind": "perm"
        },
        {
-        "text": "+15% Mana Recovery (alt)",
+        "text": "+30% Charm Effect Duration (alt)",
         "kind": "perm"
        }
       ],
