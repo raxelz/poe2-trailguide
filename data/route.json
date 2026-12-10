@@ -2221,6 +2221,8 @@
      {
       "id": "act3-matlan-pressure-pads",
       "text": "Walk over {item:pressure pads} (6–8 per layout — auto-activate on contact)",
+      "near": "An eight-sided floor plate with a red edge. Just step on it",
+      "img": { "file": "local-matlan-pressure-pad.png", "cap": "A pressure pad", "credit": "in-game screenshot", "crop": 60 },
       "required": true
      },
      {
