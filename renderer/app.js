@@ -494,7 +494,7 @@ const Campaign = {
     return `<div class="zst ${st.state}" title="Passed = the game log shows you moved on. Only steps you tick count as picked up.">${esc(txt)}</div>`;
   },
   markup(s) {
-    return esc(s).replace(/\{(npc|boss|loc|item):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`);
+    return esc(s).replace(/\{(npc|boss|loc|item|b):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`); // b: a term being explained
   },
   render() {
     const acts = this.acts;
@@ -1675,7 +1675,7 @@ const Trial = {
     const rank = (k) => ['gold', 'silver', 'bronze'].indexOf(k.toLowerCase()) >>> 0; // best first, unknown kinds last
     const keys = Object.entries(this.keys).sort(([a], [b]) => rank(a) - rank(b))
       .map(([k, n]) => `<span class="key ${esc(k.toLowerCase())}" title="${n} ${esc(k)} key${n > 1 ? 's' : ''}">${this.KEY_ICON}${n}</span>`).join('');
-    el.innerHTML = `<div class="th"><b>Trial ongoing${this.floor ? ` · Floor ${this.floor}` : ''}</b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>
+    el.innerHTML = `<div class="th"><b>Trial ongoing${this.floor ? ` · Floor ${this.floor}` : ''}<span class="more-i" title="Hover for tips">ⓘ</span></b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>
       <ul><li><b>Watch your Honour.</b> If it runs out, the trial ends, even if you still have health.</li>
       <li><b>Dodge roll through traps.</b> Timed well, the roll takes you through most of them unharmed. Getting hit costs Honour.</li>
       <li><b>Prefer rooms in this order:</b> Ritual &gt; Chalice &gt; Escape &gt; Hourglass &gt; Gauntlet.</li>
@@ -1720,7 +1720,7 @@ const Compact = {
     const needed = Math.ceil($('#bar').offsetHeight + section.offsetHeight + around) + 2; // 2 = the window border
     // while scrolling through steps it does not shrink, so the window stays under the mouse. The hover details don't
     // count towards that: it goes back to its size when the mouse leaves
-    const details = $('#nextStep .more')?.offsetHeight || 0;
+    const details = $$('#nextStep .more, #trialCard ul').reduce((n, e) => n + e.offsetHeight, 0);
     this.floor = Campaign.peek ? Math.max(this.floor || 0, needed - details) : 0;
     window.api.fitCompact(Math.max(needed, this.floor));
   }
