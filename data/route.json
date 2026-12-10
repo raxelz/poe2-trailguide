@@ -2123,15 +2123,20 @@
       "id": "act3-sanctum-medium-cores",
       "count": 2,
       "text": "Loot 2 {item:Medium Soul Cores}, place in Generators",
-      "near": "A Generator is the round platform at the end of a walkway over a pit",
+      "log": [{ "who": "Alva", "say": "The Soul Core is charged" }],
+      "near": "The two Generators are at opposite ends of the map, each by a checkpoint",
       "img": [
-       { "file": "local-sanctum-generator-1.png", "cap": "A Generator", "credit": "in-game screenshot", "crop": 45 },
+       { "file": "local-sanctum-medium-core.png", "cap": "A Medium Soul Core on the ground", "credit": "in-game screenshot", "crop": 65 },
+       { "file": "local-sanctum-map.png", "cap": "Map: the two Generators are the half rings, top and left", "credit": "in-game screenshot", "crop": 15 },
+       { "file": "local-sanctum-generator-3.png", "cap": "A Generator", "credit": "in-game screenshot", "crop": 40 },
        { "file": "local-sanctum-generator-2.png", "cap": "A Generator near a checkpoint", "credit": "in-game screenshot", "crop": 15 }
       ]
      },
      {
       "id": "act3-sanctum-large-core",
-      "text": "Back to start → click {item:Large Soul Core} → kill {boss:Zicoatly} → loot core"
+      "text": "Back to start → click {item:Large Soul Core} → kill {boss:Zicoatly} → loot core",
+      "near": "It's at the Grand Soul Core Nexus, where you met Alva",
+      "img": { "file": "local-sanctum-large-core.png", "cap": "Click the Large Soul Core", "credit": "in-game screenshot", "crop": 38 }
      },
      {
       "id": "act3-sanctum-kill-zicoatly",
