@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Campaign: ticking a step also ticks what it cannot be done without.** Killing the Rust King ticks the three Obelisks, Lachlann ticks Draven and Asinia, the King in the Mists ticks the altars, and so on. (Being seen further along still only suggests kills and pickups.)
 - **Route steps are as prominent as power-ups**: same heading and row style, and open unless you close them.
 - **Campaign: a finished zone folds its steps away**, leaving "Everything here is done". Click "Power-ups here" or "Route steps" to see them again.
 - **Campaign: the relic medallion in Valley of the Titans ticks itself** when you take either buff. The second choice is +30% Charm Effect Duration (it was listed as Mana Recovery).

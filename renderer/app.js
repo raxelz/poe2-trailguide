@@ -141,6 +141,16 @@ const Campaign = {
     const ids = Object.keys(this.needs);
     run(ids.filter((id) => (id.startsWith('z:') ? this.visited[id] : this.done[id] && !this.dismissed[id])), true);
     run(ids.filter((id) => !id.startsWith('z:') && this.hint[id] && !this.done[id] && !this.dismissed[id]), false);
+    // A TICKED step is proof of every step it needs (the Rust King only appears once all three obelisks are activated),
+    // kills and counted steps included: tick those too, and whatever they need in turn.
+    const queue = ids.filter((id) => !id.startsWith('z:') && this.done[id]);
+    while (queue.length) {
+      for (const k of this.needs[queue.pop()] || []) {
+        if (k.startsWith('z:') || this.done[k] || this.dismissed[k]) continue;
+        if (this.stepMap[k]?.count) this.counts[k] = this.stepMap[k].count;
+        this.autoTick(k); n++; queue.push(k);
+      }
+    }
     return n;
   },
   // Steps that are "N of something" (route.json: "count"): a click adds one, the step is ticked at N/N, and a click on a finished one
