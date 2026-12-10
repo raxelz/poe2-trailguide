@@ -2367,15 +2367,15 @@
       "notesAfter": [{ "type": "tip", "text": "Pick up both green drops. Use the {item:Gemrot Skull}, and take {item:Ignagduk's Ghastly Spear} to {npc:Servi}" }]
      },
      {
+      "id": "act3-azak-bog-tp-molten-vault",
+      "text": "TP back to town"
+     },
+     {
       "id": "act3-azak-bog-frozen-charm",
       "img": { "file": "local-town-servi.png", "cap": "Servi in the encampment, with a gold marker", "credit": "in-game screenshot", "crop": 15 },
       "at": "ziggurat-encampment-2",
       "text": "Talk to {npc:Servi} in town with {item:Ignagduk's Ghastly Spear} to get a charm",
       "required": true
-     },
-     {
-      "id": "act3-azak-bog-tp-molten-vault",
-      "text": "TP to {loc:Molten Vault} (1st char) or town"
      }
     ]
    },
@@ -2411,13 +2411,13 @@
       }
      },
      {
+      "id": "act3-molten-vault-tp-town",
+      "text": "TP back to town"
+     },
+     {
       "id": "act3-molten-vault-return-hammer",
       "at": "ziggurat-encampment-2",
       "text": "Return {item:Hammer of Kamasa} to {npc:Oswald} in town"
-     },
-     {
-      "id": "act3-molten-vault-tp-town",
-      "text": "TP back to town"
      }
     ],
     "notes": []

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Scrolling forward after the Bog Witch now goes: teleport to town, then Servi's charm. Same order for Oswald's hammer.
 - Back in town, the next step follows how far you have got: what you came back for goes first. Added a picture of Servi in the encampment.
 - Rewards you collect in town, like Servi's charm after the Bog Witch, now show up when you get to town.
 - Compact mode: a step you scrolled to now moves on to the next one when the game log ticks it.

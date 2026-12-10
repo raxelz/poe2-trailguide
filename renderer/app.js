@@ -550,7 +550,8 @@ const Campaign = {
     const here = this.errands(this.cur), moved = new Set(here.map((t) => t.id));
     const next = Math.max(this.cur + 1, this.onwardFrom(this.cur)), all = this.flat.map((_z, i) => i);
     const order = [...all.filter((i) => i < next && i !== this.cur), this.cur, ...all.filter((i) => i >= next)];
-    return order.flatMap((gi) => (gi === this.cur ? this.flat[gi].tasks.concat(here) : this.flat[gi].tasks.filter((t) => !moved.has(t.id))).map((t) => ({ gi, id: t.id })));
+    const mine = this.steps(this.cur), now = mine.length ? mine : this.flat[this.cur].tasks; // a finished town still shows something
+    return order.flatMap((gi) => (gi === this.cur ? now : this.flat[gi].tasks.filter((t) => !moved.has(t.id))).map((t) => ({ gi, id: t.id })));
   },
   showStep(list, s) {
     const zone = list.filter((x) => x.gi === s.gi);
@@ -584,7 +585,8 @@ const Campaign = {
   errands(gi) {
     const town = this.flat[gi]?.id;
     return this.flat.slice(gi + 1, this.maxReach() + 1)
-      .flatMap((z) => z.tasks.filter((t, i) => t.at === town && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id] || this.hint[x.id]))); // a suggested one is as good as done here
+      .flatMap((z) => z.tasks.filter((t, i) => t.at === town && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id] || this.hint[x.id] // a suggested one is as good as done here
+        || /^TP back to town$/i.test(x.text)))); // and in town, you are back in town
   },
   // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
   // zone(s) you just left (pickups and bosses that aren't ticked) so you can tick what you did do, or go back for the rest.
@@ -935,17 +937,20 @@ const Campaign = {
   // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first.
   // An optional step with "before" (it helps with that step, like a buff for a boss) keeps its place in the order, and
   // is no longer offered once that step is done.
-  // Back in a town you have been beyond, how far you have got decides what to show: what you came back for (its errands)
-  // goes first, and the town's old "go to X" steps no longer apply.
   nextTask(gi) {
     const trip = gi === this.cur && this.sideTrip(gi);
     if (trip) return trip;
-    const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
-    const back = (z?.tags || []).includes('town') && this.maxReach() > gi;
-    const leaving = /^(enter|exit to|tp to|teleport to|travel to|sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
-    const steps = back ? errands.concat(own.filter((t) => !leaving.test(t.text))) : own.concat(errands);
-    const open = steps.filter((t) => !this.done[t.id] && !this.done[t.before]);
+    const open = this.steps(gi).filter((t) => !this.done[t.id] && !this.done[t.before]);
     return open.find((t) => !t.optional || t.before) || open.find((t) => t.worth) || open[0] || null;
+  },
+  // A stop's steps in the order to do them, with a town's errands. Back in a town you have been beyond, how far you have
+  // got decides: what you came back for goes first, and of the town's own steps only the unfinished ones remain, without
+  // its old "go to X" ones.
+  steps(gi) {
+    const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
+    if (!((z?.tags || []).includes('town') && this.maxReach() > gi)) return own.concat(errands);
+    const leaving = /^(enter|exit to|tp to|teleport to|travel to|sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
+    return errands.concat(own.filter((t) => !this.done[t.id] && !leaving.test(t.text)));
   },
   // Once everything in a zone is ticked its step lists fold away; "Power-ups here" and "Route steps" open them again.
   foldDone(gi) {
