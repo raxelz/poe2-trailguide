@@ -130,13 +130,25 @@ const Campaign = {
   // tick / untick a step; ticking it also ends the "potentially done" pulse
   // Unticking is a decision too: a step you untick is never ticked or suggested by the log again.
   toggleDone(id) {
-    if (this.done[id]) { delete this.done[id]; delete this.auto[id]; this.dismissed[id] = Date.now(); }
+    if (this.done[id]) { delete this.done[id]; delete this.auto[id]; this.dismissed[id] = Date.now(); this.dropOrphanTicks(); }
     else { this.done[id] = true; delete this.hint[id]; delete this.dismissed[id]; delete this.auto[id]; }
     this.lastInferred = this.done[id] ? this.infer() : 0; // ticking a late step can show earlier ones as probably done
     this.save();
   },
   // The log showed you in this zone (a zone that was only passed through still counts as visited).
   visit(zoneName) { for (const id of this.zoneIds[this.norm(zoneName)] || []) this.visited['z:' + id] = true; },
+  // A kill or pickup the log cannot see is only ever ticked for you because a ticked step needs it. Untick that step and
+  // this tick goes with it. (Walking and talking steps stay: having been further on proves those too.)
+  dropOrphanTicks() {
+    for (let again = true; again;) {
+      again = false;
+      for (const id of Object.keys(this.auto)) {
+        if (this.detection(id) === 'tick' || this.plainStep(id)) continue;
+        if (Object.keys(this.needs).some((k) => this.done[k] && this.needs[k].includes(id))) continue;
+        delete this.done[id]; delete this.auto[id]; delete this.counts[id]; again = true;
+      }
+    }
+  },
   // Logical derivation: if a step is done or suggested, or a zone was visited, everything it "needs" must have happened
   // before, and so on back along the chain. When the evidence is solid (a zone you were in, a step that is ticked) the plain
   // walking / talking steps before it are ticked automatically ("Talk to X", "Enter X", "Travel to X" ...: you cannot get on
@@ -349,8 +361,9 @@ const Campaign = {
     this.replaying = false;
     if (spot >= 0) { this.visit(this.flat[spot].name); this.go(spot, true, true); }
     hinted += this.infer();
+    this.dropOrphanTicks();
     this.trimReach((events || []).slice(from));
-    this.laterVisit((events || []).slice(from));
+    this.rightVisit((events || []).slice(from));
     Trial.fromLog((events || []).slice(from));
     this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
     if (!ticked && !hinted) return;
@@ -359,14 +372,26 @@ const Campaign = {
     if (hinted) parts.push(`${hinted} detected as potentially done (pulsing)`);
     toast(`✔ Log scan: ${parts.join(', ')}. Untick or right-click to undo.`, 8000);
   },
-  // At start-up only the zone's name is known, which picks a town's first visit. Once the log has been read, move on to
-  // the later visit if you have been to the stop before it.
-  laterVisit(events) {
+  // At start-up only the zone's name is known, and the saved position can be wrong. Once the log has been read, put you
+  // on the right visit of a town: a later one if you have been to the stop before it, and not one you have not earned.
+  rightVisit(events) {
     const last = events.filter((e) => e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))).pop();
     const name = this.norm(this.flat[this.cur].name);
     if (!last || this.norm(last.d.zone) !== name) return;
-    const i = this.flat.findIndex((z, k) => k > this.cur && k <= this.cur + 8 && this.norm(z.name) === name && this.visited['z:' + this.flat[k - 1].id]);
-    if (i >= 0) this.go(i, true, true);
+    const visits = this.flat.map((z, i) => (this.norm(z.name) === name ? i : -1)).filter((i) => i >= 0);
+    let i = visits.find((k) => k > this.cur && k <= this.cur + 8 && this.visited['z:' + this.flat[k - 1].id]);
+    if (i == null && !this.earned(this.cur)) i = visits.filter((k) => k < this.cur && this.earned(k)).pop();
+    if (i == null) return;
+    this.go(i, true, true);
+    this.dropDerivedHints(); // suggestions made while you were thought to be further on
+    this.save(); this.render();
+  },
+  // Have you really got as far as this stop? A first visit always counts. A return visit needs the stop before it in the
+  // log, or something ticked from there on.
+  earned(i) {
+    const name = this.norm(this.flat[i].name);
+    return !this.flat.slice(0, i).some((z) => this.norm(z.name) === name) || !!this.visited['z:' + this.flat[i - 1].id]
+      || this.flat.slice(i).some((z) => z.tasks.some((t) => this.done[t.id]));
   },
   // A furthest-reached mark that neither the log nor any ticked step backs up is pulled back (older versions raised it
   // when the previous / next hotkeys were only used to look ahead, which then sent you "back" to a zone you had never seen).
@@ -417,8 +442,7 @@ const Campaign = {
   // The route stops twice in some places. The later stop only comes into play once you have been to the stop before it
   // (or are already beyond it).
   stopOpen(i) {
-    const name = this.norm(this.flat[i].name);
-    return !this.flat.slice(0, i).some((z) => this.norm(z.name) === name) || !!this.visited['z:' + this.flat[i - 1].id] || this.maxReach() > i;
+    return this.earned(i) || this.maxReach() > i;
   },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
