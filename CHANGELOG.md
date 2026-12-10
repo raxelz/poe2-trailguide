@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fixed: travelling to the next act did not tick the step that sent you there.**
 - **Added a step after Jamanra: talk to Sekhema Asala before you leave the Dreadnought.** It ticks itself.
 - **Jamanra ticks itself when he dies**, and the fight card turns green. The card counts the stages as 1/2 and 2/2.
 - **Resistance targets on the act bosses**, and for Act IV.

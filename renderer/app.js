@@ -65,9 +65,14 @@ const Campaign = {
     //   "Enter {loc:X}"   = entering zone X (ticked when the log shows it; only suggested if more steps follow after a "→")
     //   "Talk to {npc:X}" = X speaking in this zone (suggested only: an NPC can also speak as you walk past)
     this.enterIdx = []; this.talkIdx = [];
+    // the act you will be in on arrival: the step's own, unless the zone is only in another one (the end of each act)
+    const actOf = (dest, own) => {
+      const there = this.flat.filter((x) => this.norm(x.name) === dest);
+      return there.length && !there.some((x) => x.act === own) ? there[0].act : own;
+    };
     this.flat.forEach((z) => z.tasks.forEach((t) => {
       const en = [...t.text.matchAll(/\benter \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
-      if (last) this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→'), from: z.id });
+      if (last) this.enterIdx.push({ id: t.id, act: actOf(this.norm(last[1]), z.act), zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→'), from: z.id });
       const tk = t.text.match(/^talk to \{npc:([^}]+)\}/i);
       if (tk) {
         // a talk done back in town ("at") is listened for there, and only after the steps that lead up to it
@@ -82,7 +87,7 @@ const Campaign = {
         if (mv) {
           const dest = this.norm(mv[1].split(/ via |\(| or /i)[0].trim());
           if (dest === 'town') this.flat.filter((x) => x.act === z.act && (x.tags || []).includes('town')).forEach((tz) => this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(tz.name), name: this.plain(t.text), exact: false, from: z.id }));
-          else if (this.flat.some((x) => this.norm(x.name) === dest)) this.enterIdx.push({ id: t.id, act: z.act, zone: dest, name: this.plain(t.text), exact: true, from: z.id });
+          else if (this.flat.some((x) => this.norm(x.name) === dest)) this.enterIdx.push({ id: t.id, act: actOf(dest, z.act), zone: dest, name: this.plain(t.text), exact: true, from: z.id });
         }
       }
     }));
