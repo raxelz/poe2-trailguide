@@ -2159,14 +2159,14 @@
      },
      {
       "id": "act3-sanctum-tp-barrens",
-      "text": "TP to {loc:Infested Barrens}"
+      "text": "TP to {loc:Jungle Ruins}"
      }
     ],
     "notes": []
    },
    {
     "id": "infested-barrens-2",
-    "name": "Infested Barrens (Return)",
+    "name": "Jungle Ruins (Return)",
     "notes": [
      {
       "type": "info",
@@ -2177,8 +2177,8 @@
      {
       "id": "act3-infested-barrens-2-use-core",
       "needs": ["act3-sanctum-loot-core"],
-      "text": "Use core on {item:Stone Altar} next to WP",
-      "near": "No altar here? Try the one in the Jungle Ruins",
+      "text": "Use the {item:Large Soul Core} on the {item:Stone Altar}",
+      "near": "This opens the way into the Matlan Waterways",
       "required": true
      },
      {

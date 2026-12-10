@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Act III: the Large Soul Core goes on the Stone Altar in the Jungle Ruins (since patch 0.5), not the Infested Barrens.
 - Infested Barrens: the "Field vendor" step is now Sebastian Carroway at the Troubled Camp, with a picture, and ticks itself once you've helped.
 - Jiquani's Sanctum: a picture of the Large Soul Core that Zicoatl drops.
 - Jiquani's Sanctum: clicking the Large Soul Core, killing Zicoatl and looting the core are now separate steps, and the click ticks itself.
