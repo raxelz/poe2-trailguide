@@ -555,7 +555,7 @@ const Campaign = {
   showStep(list, s) {
     const zone = list.filter((x) => x.gi === s.gi);
     this.sel = s.gi === this.cur ? null : s.gi; this.view = this.flat[s.gi].act; this.showBuffs = false;
-    this.peek = s.gi === this.cur && s.id === this.nextTask(this.cur)?.id ? null : { ...s, n: zone.findIndex((x) => x.id === s.id) + 1, of: zone.length };
+    this.peek = s.gi === this.cur && s.id === this.nextTask(this.cur)?.id ? null : { ...s, n: zone.findIndex((x) => x.id === s.id) + 1, of: zone.length, open: !this.done[s.id] };
     this.render();
   },
   // You ticked a step you had scrolled to: on to the next one in that zone that is still open, or back to your own next
@@ -674,6 +674,9 @@ const Campaign = {
     return esc(s).replace(/\{(npc|boss|loc|item|click|b):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`); // b: a term being explained; click: easy to miss, must be clicked
   },
   render() {
+    // the step you scrolled to has been ticked since, by the log for instance: move on (moveOn renders again)
+    const seen = this.peek;
+    if (Compact.on && seen?.open && this.done[seen.id]) { this.peek = null; this.moveOn(seen); return; }
     const acts = this.acts;
     const here = this.flat[this.cur]?.act; // pulses, so you can find your way back after looking at another act
     $('#actPills').innerHTML = acts.map((a, i) => `<button data-a="${i}" class="${i === this.view && !this.showBuffs ? 'on' : ''}${i === here ? ' here' : ''}"${i === here ? ' title="Your character is in this act"' : ''}>${esc(a.label)}</button>`).join('')

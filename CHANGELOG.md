@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Compact mode: a step you scrolled to now moves on to the next one when the game log ticks it.
 - Azak Bog: a picture of the Bog Witch's drops, and a reminder to take the spear to Servi.
 - Azak Bog: the Flameskin ritual now comes before the Bog Witch, explains what to do, and no longer says it has no reward.
 - Pictures of the way into the Apex of Filth and its Waypoint.
