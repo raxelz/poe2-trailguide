@@ -1841,7 +1841,8 @@
      },
      {
       "id": "act3-infested-barrens-tp-venom-crypts",
-      "text": "TP to {loc:Venom Crypts} (via Jungle Ruins WP)"
+      "text": "Teleport to {loc:Jungle Ruins}, then enter {loc:The Venom Crypts}",
+      "near": "The entrance is near the Jungle Ruins waypoint. If you haven't found it yet, search around there"
      }
     ],
     "notes": []
@@ -1866,7 +1867,9 @@
      },
      {
       "id": "act3-venom-crypts-loot-venom",
-      "text": "Find corpse, loot {item:Corpse-snake Venom}",
+      "text": "Find the corpse in the {loc:Den of the Serpent Priestess}, loot {item:Corpse-snake Venom}",
+      "near": "Look for this group of stone coffins",
+      "img": { "file": "local-venom-crypts-corpse.png", "cap": "Den of the Serpent Priestess", "credit": "in-game screenshot" },
       "required": true
      },
      {

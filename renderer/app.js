@@ -244,13 +244,13 @@ const Campaign = {
   },
   // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
   // Have you been in the zone this step belongs to? A zone the route uses twice (Ziggurat Encampment, Infested Barrens,
-  // Kingsmarch) shares one name in the log, so its later stop only counts once your progress has reached that stop.
+  // Kingsmarch) shares one name in the log, so its later stop only counts once you have really got that far.
   ownZoneReached(id) {
     const gi = this.flat.findIndex((z) => z.id === id);
     if (gi < 0) return true;
     const twice = (this.zoneIds[this.norm(this.flat[gi].name)] || []).length > 1;
     // while replaying the log, where you are NOW says nothing about the older line being looked at
-    return (this.visited['z:' + id] || (!this.replaying && this.cur === gi)) && (!twice || this.maxReach() >= gi);
+    return (this.visited['z:' + id] || (!this.replaying && this.cur === gi)) && (!twice || (this.maxReach() >= gi && this.earned(gi)));
   },
   matchEnter(zoneName) {
     const c = this.logCtx(zoneName);
@@ -387,11 +387,12 @@ const Campaign = {
     this.save(); this.render();
   },
   // Have you really got as far as this stop? A first visit always counts. A return visit needs the stop before it in the
-  // log, or something ticked from there on.
+  // log, or something ticked from there on. Having been further along is not enough: you may only have run ahead for a
+  // waypoint.
   earned(i) {
     const name = this.norm(this.flat[i].name);
     return !this.flat.slice(0, i).some((z) => this.norm(z.name) === name) || !!this.visited['z:' + this.flat[i - 1].id]
-      || this.flat.slice(i).some((z) => z.tasks.some((t) => this.done[t.id]));
+      || this.flat.slice(i - 1).some((z) => z.tasks.some((t) => this.done[t.id]));
   },
   // A furthest-reached mark that neither the log nor any ticked step backs up is pulled back (older versions raised it
   // when the previous / next hotkeys were only used to look ahead, which then sent you "back" to a zone you had never seen).
@@ -439,11 +440,6 @@ const Campaign = {
     this.flat.splice(at, 0, { ...z, act: ai, zi: this.acts[ai].zones.length - 1 });
     (this.zoneIds[this.norm(name)] ||= []).push(z.id);
   },
-  // The route stops twice in some places. The later stop only comes into play once you have been to the stop before it
-  // (or are already beyond it).
-  stopOpen(i) {
-    return this.earned(i) || this.maxReach() > i;
-  },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
     this.arrive(name);
@@ -451,7 +447,7 @@ const Campaign = {
     const idx = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
     if (!idx.length) return; // hideout, maps, unknown zone → keep position
     if (idx.includes(this.cur)) { if (this.real !== this.cur) { this.real = this.cur; this.render(); } return; }
-    const open = idx.filter((i) => this.stopOpen(i));
+    const open = idx.filter((i) => this.earned(i)); // the route stops twice in some places
     let pick = open.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
     if (pick == null && catchup) pick = open.find((i) => i > this.cur) ?? open[open.length - 1];
     if (pick == null) { // backtracking (e.g. going back to town): nearest earlier stop
@@ -522,6 +518,11 @@ const Campaign = {
   onwardFrom(gi) {
     const far = this.maxReach();
     if (gi >= far) return gi + 1;
+    // Running ahead for a waypoint can leave stops behind that still come first: a zone you have never been in, or a
+    // return to town (the log cannot tell it from your first visit, so only its ticks count).
+    const again = (z, i) => this.flat.slice(0, i).some((x) => this.norm(x.name) === this.norm(z.name));
+    const skipped = this.flat.findIndex((z, i) => i > gi && i < far && !z.unlogged && (!this.visited['z:' + z.id] || again(z, i)) && z.tasks.some((t) => !t.optional && !t.at && !this.done[t.id]));
+    if (skipped >= 0) return skipped;
     const unfinished = !this.zoneStatus(far).complete && this.flat[far].tasks.some((t) => !t.optional && !t.at && !this.done[t.id]);
     return unfinished ? far : far + 1;
   },

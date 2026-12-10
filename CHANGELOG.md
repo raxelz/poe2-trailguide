@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Venom Crypts: the venom step names the Den of the Serpent Priestess.
+- Fix: running ahead for a waypoint no longer skips the zone in between: it stays your next zone, and town stays on its first visit.
+- Infested Barrens: the Venom Crypts step now spells out the way: teleport to the Jungle Ruins, then enter the crypts.
 - Fix: the Azak Bog is entered from the Matlan Waterways, not the Infested Barrens, and Alva is no longer asked for in the Barrens.
 - Fix: a wrongly saved second town visit now corrects itself at start-up, and unticking a step also takes back the kills and pickups that were ticked only because of it.
 - **Gwendolyn's camp is suggested once you have saved it**, from what Gwendolyn says.
