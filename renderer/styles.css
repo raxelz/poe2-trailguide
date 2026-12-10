@@ -151,7 +151,7 @@ li.done .hand { display: none; }
 #tasks .rw span.gem { background: #1f3326; color: #9fe29c; } #tasks .rw span.perm { background: #3d2a1f; color: #ffc08a; }
 #tasks .tn { grid-column: 2; font-size: 11.5px; color: var(--muted); }
 .npc { color: var(--npc); } .boss { color: var(--boss); font-weight: 600; } .loc { color: var(--loc); } .item { color: var(--item); }
-#upNext { margin-top: 8px; font-size: 12px; color: var(--muted); } #upNext b { color: var(--text); }
+#nowTitle .setcur { font-size: 11px; font-weight: 400; margin-left: 8px; }
 #logState { margin-top: 8px; }
 /* campaign: ★ Buffs view */
 #buffs { display: none; }
@@ -323,6 +323,8 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #route li.opt { opacity: .78; } #route li.opt .t::after { content: " (optional)"; color: var(--muted); font-size: 11px; }
 #route li.done { opacity: 1; } #route li.done .t { color: var(--muted); text-decoration: line-through var(--green) 2px; } #route li.done .tn { opacity: .4; }
 #route li.done::before { content: "✓"; background: #29402a; color: var(--green); }
+#route li.onward::before { content: "→"; background: none; box-shadow: inset 0 0 0 1px #5a4a2c; }
+#route li.onward .t { color: var(--muted); } #route li.onward b { color: var(--text); } #route li.onward:not([title]) { cursor: default; }
 #route .tn { grid-column: 2; font-size: 11px; color: var(--muted); }
 #tasks .tn, #route .tn { white-space: pre-line; }
 

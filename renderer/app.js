@@ -607,7 +607,7 @@ const Campaign = {
     const z = this.flat[gi]; if (!z) return;
     const isCur = gi === this.cur;
     $('#actSum').innerHTML = this.actSummary(z.act);
-    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${isCur ? '<span class="here">YOU ARE HERE</span>' : ''}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
+    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${isCur ? '<span class="here">YOU ARE HERE</span>' : '<a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>'}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     const best = (t) => Math.min(...t.rewards.map((r) => this.KIND_ORDER[r.kind] ?? 9));
     const power = z.tasks.filter((t) => this.isPower(t)).sort((a, b) => best(a) - best(b));
     const route = z.tasks.filter((t) => !this.isPower(t));
@@ -623,13 +623,18 @@ const Campaign = {
     $('#powerHead').classList.toggle('hidden', !power.length);
     $('#tasks').classList.toggle('hidden', !power.length);
     $('#tasks').innerHTML = power.map(li).join('');
-    $('#route').innerHTML = route.map(li).join('');
+    // the route always ends with where to go next: its own last step if that names the next zone, otherwise an extra row
+    const nx = this.flat[gi + 1], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
+    const onward = !nx ? 'Campaign complete — off to the Atlas! 🗺'
+      : route.length && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
+        : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
+    $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
     $('#zoneNotes').innerHTML = (z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
-    $('#routeN').textContent = `(${route.length})`;
+    $('#routeN').textContent = route.length ? `(${route.length})` : '';
     const tip = Guide.get(z.name)?.note; // the guide's level is under the zone name; its advice goes here
     $('#zoneGuide').innerHTML = tip ? `<div class="guide"><div class="gn">${esc(tip)}</div></div>` : '';
     const box = $('#routeBox');
-    box.classList.toggle('hidden', !route.length && !(z.notes || []).length);
+    box.classList.toggle('hidden', !route.length && !onward && !(z.notes || []).length);
     box.open = store.get('routeSteps', true) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
     // opening or closing it in a finished zone is just a peek and does not change your usual setting
     box.ontoggle = () => { if (this.nextTask(gi)) store.set('routeSteps', box.open); else this.peekRoute = box.open ? z.id : null; };
@@ -648,8 +653,8 @@ const Campaign = {
       if (el.classList.contains('hint')) { e.preventDefault(); this.dismissHint(id); } // a suggestion: dismiss it
       else if (this.stepMap[id]?.count) { e.preventDefault(); this.untap(id); this.refreshPill(el, id); this.drawNext(gi); } // a counted step: one less
     }));
-    const nx = this.flat[gi + 1];
-    $('#upNext').innerHTML = nx ? `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}${!isCur ? ' · <a href="#" id="setCur">set this as current</a>' : ''}` : 'Campaign complete — off to the Atlas! 🗺';
+    const on = $('#route li.onward');
+    if (on && nx) on.onclick = () => { this.sel = gi + 1 === this.cur ? null : gi + 1; this.view = nx.act; this.render(); };
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
   },
   // How the game log can tell that a step happened: 'tick' (it ticks itself), 'suggest' (it pulses, you confirm) or

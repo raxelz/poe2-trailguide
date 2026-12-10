@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **"Next zone" is now the last of the route steps** instead of a separate line under them. Click it to look at that zone. "Set as current" moved next to the zone name.
 - **The act map takes at most half the window's height.** When it needs more, it scrolls, keeping your current zone in view.
 - **The tracked character moved into the title bar**, next to the XP percentage, so it is visible on every tab. Click it to switch characters.
 - **The recommended level sits under the zone name**, in place of the "All done: 1/1 recommended" count (the map and the steps already show that). A warning still appears there if you left a permanent buff behind.
