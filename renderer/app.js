@@ -44,7 +44,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 const TICK_ICON = '<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
 
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
     for (const f of store.get('foundZones', [])) this.acts.find((a) => a.id === f.act)?.zones.push(this.foundZone(f));
@@ -377,6 +377,7 @@ const Campaign = {
     this.dropOrphanTicks();
     this.trimReach((events || []).slice(from));
     this.rightVisit((events || []).slice(from));
+    this.backFromSideTrip((events || []).slice(from));
     Trial.fromLog((events || []).slice(from));
     this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
     if (!ticked && !hinted) return;
@@ -456,10 +457,17 @@ const Campaign = {
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
     this.arrive(name);
-    const n = this.norm(name);
+    const n = this.norm(name), was = this.inZone;
+    if (!/^act d/.test(n)) this.inZone = n; // "Act 3" is only the map being open
     const idx = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
     if (!idx.length) return; // hideout, maps, unknown zone → keep position
-    if (idx.includes(this.cur)) { if (this.real !== this.cur) { this.real = this.cur; this.render(); } return; }
+    // back where you were, or gone on a side trip from here: the position stays, the next step may change
+    if (idx.includes(this.cur) || this.sideTrip(this.cur)) {
+      // back from a side trip: you very likely took the waypoint
+      const t = !catchup && idx.includes(this.cur) && this.flat[this.cur].tasks.find((x) => x.trip && this.norm(x.trip) === was);
+      if (t && !this.done[t.id] && !this.dismissed[t.id]) { this.hint[t.id] = true; this.save(); }
+      this.real = this.cur; this.peek = null; this.render(); return;
+    }
     const open = idx.filter((i) => this.earned(i)); // the route stops twice in some places
     let pick = open.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
     if (pick == null && catchup) pick = open.find((i) => i > this.cur) ?? open[open.length - 1];
@@ -469,6 +477,24 @@ const Campaign = {
     }
     if (pick == null) return;
     this.go(pick, true, catchup); // no warnings while catching up from the log
+  },
+  // A side trip is stepping into another zone only for its waypoint and coming straight back (route.json "trip": that
+  // zone, or a step worded "Enter X → take WP → return"). It is not moving on to that zone's own stop, which the route
+  // reaches later with other things to do there: you stay, and the side trip's step is the one to do now.
+  tripTo(t) { return t.trip || (t.text.match(/^enter {loc:([^}]+)} → take wp → return$/i) || [])[1] || ''; },
+  sideTrip(gi) {
+    return (this.inZone && this.flat[gi]?.tasks.find((t) => !this.done[t.id] && this.norm(this.tripTo(t)) === this.inZone)) || null;
+  },
+  // At start-up the saved position can be the far end of a side trip: if you walked in from the stop that sends you
+  // there and back, that stop is where you are.
+  backFromSideTrip(events) {
+    const zones = events.filter((e) => e.t === 'zone').map((e) => this.norm(e.d.zone)).filter((n) => !/^act d/.test(n));
+    const here = zones[zones.length - 1];
+    if (!here) return;
+    this.inZone = here;
+    if (this.norm(this.flat[this.cur].name) !== here) return;
+    const before = zones.filter((n) => n !== here).pop();
+    for (let i = this.cur - 1; i >= 0; i--) if (this.norm(this.flat[i].name) === before && this.sideTrip(i)) { this.go(i, true, true); return; }
   },
   go(i, auto, quiet) {
     const from = this.cur;
@@ -874,7 +900,7 @@ const Campaign = {
   detection(id) {
     const is = (list, ok = () => true) => (list || []).some((x) => x.id === id && ok(x));
     if (is(this.areaIdx) || is(this.pointIdx) || is(this.recvIdx) || is(this.sayIdx, (x) => x.sure) || is(this.enterIdx, (x) => x.exact)) return 'tick';
-    if (is(this.sayIdx) || is(this.enterIdx) || is(this.talkIdx) || is(this.incIdx)) return 'suggest';
+    if (is(this.sayIdx) || is(this.enterIdx) || is(this.talkIdx) || is(this.incIdx) || this.stepMap[id]?.trip) return 'suggest';
     return 'manual';
   },
   // A suggestion on a step the log cannot see can only have been derived from the route's "needs". Those are worked out
@@ -885,6 +911,8 @@ const Campaign = {
   },
   // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first
   nextTask(gi) {
+    const trip = gi === this.cur && this.sideTrip(gi);
+    if (trip) return trip;
     const open = (this.flat[gi]?.tasks || []).concat(this.errands(gi)).filter((t) => !this.done[t.id]);
     return open.find((t) => !t.optional) || open.find((t) => t.worth) || open[0] || null;
   },
@@ -927,9 +955,11 @@ const Campaign = {
       : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log may suggest it. If not, click once you have done it', manual: `${TICK_ICON}Can't be detected automatically: click here once you have done it` }[this.detection(t.id)];
     const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
     const more = this.moreHtml(t, z);
+    // already inside the side trip's zone: say what to do there, not how to get there
+    const text = !t.trip && gi === this.cur && t === this.sideTrip(gi) ? `Take the waypoint, then go back to {loc:${z.name}}` : t.text;
     el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" title="${done ? 'Click to untick' : 'Click to tick'}">
       <span class="nxl">${label}${t.optional ? ' · optional' : ''}${peek && gi === this.cur ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}</span>
-      <span class="nxt">${this.pillHtml(t)}${this.markup(t.text)}</span>
+      <span class="nxt">${this.pillHtml(t)}${this.markup(text)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
       <span class="nxh">${how}${more ? `<span class="nxi"> · ${more.hint}</span>` : ''}</span>

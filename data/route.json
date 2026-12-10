@@ -2239,10 +2239,18 @@
       ]
      },
      {
-      "id": "act3-matlan-azak-wp",
-      "text": "Enter {loc:Azak Bog} → take WP → return",
-      "near": "A side exit off the Waterways. Take its waypoint now, you come back to it later",
+      "id": "act3-matlan-azak-enter",
+      "text": "Enter {loc:Azak Bog} for a moment",
+      "near": "A side exit off the Waterways. You only need its waypoint for now",
       "img": { "file": "local-matlan-azak-entrance.png", "cap": "The way into Azak Bog", "credit": "in-game screenshot", "crop": 20 }
+     },
+     {
+      "id": "act3-matlan-azak-wp",
+      "needs": ["act3-matlan-azak-enter"],
+      "trip": "Azak Bog",
+      "text": "Take the waypoint, then go back to {loc:The Matlan Waterways}",
+      "near": "The waypoint is right by where you come in",
+      "img": { "file": "local-azak-waypoint.png", "cap": "The Azak Bog waypoint", "credit": "in-game screenshot", "crop": 30 }
      },
      {
       "id": "act3-matlan-tp-town",
