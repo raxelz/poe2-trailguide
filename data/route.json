@@ -1820,8 +1820,7 @@
     "tasks": [
      {
       "id": "act3-infested-barrens-find-alva",
-      "text": "Take the waypoint, then summon {npc:Alva} next to it",
-      "near": "The waypoint is on a stone platform by the water, with a checkpoint beside it"
+      "text": "Take the waypoint"
      },
      {
       "id": "act3-infested-barrens-field-vendor",
@@ -1839,10 +1838,6 @@
      {
       "id": "act3-infested-barrens-chimeral-wp",
       "text": "Enter {loc:Chimeral Wetlands} → take WP → return"
-     },
-     {
-      "id": "act3-infested-barrens-azak-wp",
-      "text": "Enter {loc:Azak Bog} → take WP → return"
      },
      {
       "id": "act3-infested-barrens-tp-venom-crypts",
@@ -2128,6 +2123,7 @@
       "id": "act3-infested-barrens-2-use-core",
       "needs": ["act3-sanctum-kill-zicoatly"],
       "text": "Use core on {item:Stone Altar} next to WP",
+      "near": "No altar here? Try the one in the Jungle Ruins",
       "required": true
      },
      {
@@ -2165,6 +2161,11 @@
       "id": "act3-matlan-pressure-pads",
       "text": "Walk over {item:pressure pads} (6–8 per layout — auto-activate on contact)",
       "required": true
+     },
+     {
+      "id": "act3-matlan-azak-wp",
+      "text": "Enter {loc:Azak Bog} → take WP → return",
+      "near": "A side exit off the Waterways. Take its waypoint now, you come back to it later"
      },
      {
       "id": "act3-matlan-tp-town",
