@@ -2058,7 +2058,12 @@
      },
      {
       "id": "act3-machinarium-small-soul-core",
-      "text": "Loot {item:Small Soul Core} → use on Stone Altar next to {npc:Alva}"
+      "text": "Loot {item:Small Soul Core} → use on Stone Altar next to {npc:Alva}",
+      "near": "The core drops with a green beam of light",
+      "img": [
+       { "file": "local-machinarium-soul-core.png", "cap": "The Small Soul Core on the ground", "credit": "in-game screenshot", "crop": 60 },
+       { "file": "local-machinarium-use-core.png", "cap": "Use it on this Stone Altar next to Alva", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act3-machinarium-three-cores",

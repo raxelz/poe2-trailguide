@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Jiquani's Machinarium: pictures of the Small Soul Core and the Stone Altar to use it on.
 - Finishing your second trial now ticks itself, once you spend one of its Ascendancy points.
 - Trial of Chaos: the step about picking modifiers now has a picture and says where to click.
 - Going into the Trial of Chaos now ticks using the Inscribed Ultimatum.
