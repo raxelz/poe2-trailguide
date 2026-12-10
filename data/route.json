@@ -2230,7 +2230,7 @@
      },
      {
       "id": "act3-matlan-servi-corpse",
-      "text": "Click Summon {npc:Servi}, then click the {b:Ravaged Corpse} and pick a reward",
+      "text": "Click Summon {npc:Servi}, then click the {click:Ravaged Corpse} and pick a reward",
       "near": "Just before the way into Azak Bog",
       "rewards": [{ "text": "Belt with 2 charm slots (pick 1 of 2)", "kind": "item" }],
       "img": [

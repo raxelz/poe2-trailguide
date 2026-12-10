@@ -625,7 +625,7 @@ const Campaign = {
     return `<span class="worth ${t.worth ? 'yes' : 'skip'}"><b>${t.worth ? 'Worth it' : 'Safe to skip'}</b>${esc(t.why || '')}</span>`;
   },
   markup(s) {
-    return esc(s).replace(/\{(npc|boss|loc|item|b):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`); // b: a term being explained
+    return esc(s).replace(/\{(npc|boss|loc|item|click|b):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`); // b: a term being explained; click: easy to miss, must be clicked
   },
   render() {
     const acts = this.acts;
