@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Infested Barrens: the Alva step now says where to find her.
 - Fix: a wrongly saved second town visit now corrects itself at start-up, and unticking a step also takes back the kills and pickups that were ticked only because of it.
 - **Gwendolyn's camp is suggested once you have saved it**, from what Gwendolyn says.
 - **Jungle Ruins:** the field vendor is now Gwendolyn's camp, with a picture, and marked worth it for its free rare gloves.

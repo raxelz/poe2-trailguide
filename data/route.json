@@ -1820,7 +1820,8 @@
     "tasks": [
      {
       "id": "act3-infested-barrens-find-alva",
-      "text": "Find/talk {npc:Alva}, take WP near her"
+      "text": "Take the waypoint, then summon {npc:Alva} next to it",
+      "near": "The waypoint is on a stone platform by the water, with a checkpoint beside it"
      },
      {
       "id": "act3-infested-barrens-field-vendor",
