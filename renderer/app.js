@@ -358,7 +358,7 @@ const Campaign = {
     this.reach = Math.max(this.reach, this.cur);
     if (auto && !quiet && this.cur > from) this.openLeave(from, this.cur);
     this.view = this.flat[this.cur].act;
-    this.sel = null;
+    this.sel = null; this.peek = null;
     if (auto) this.real = this.cur; // where the game log says you are; you can move away from it by hand
     this.save(); this.render();
     if (!auto) return;
@@ -375,7 +375,24 @@ const Campaign = {
     if (!Xp.logOk) { this.go(this.cur + d); return; }
     this.look(Math.max(0, Math.min(this.flat.length - 1, (this.sel ?? this.cur) + d)));
   },
-  look(gi) { this.sel = gi === this.cur ? null : gi; this.view = this.flat[gi].act; this.showBuffs = false; this.render(); },
+  look(gi) { this.sel = gi === this.cur ? null : gi; this.peek = null; this.view = this.flat[gi].act; this.showBuffs = false; this.render(); },
+  // Compact mode: the mouse wheel goes through the route one step at a time, across zones. `peek` is the step being
+  // looked at; it is empty while the card shows your real next step.
+  scrollStep(d) {
+    const here = this.errands(this.cur), moved = new Set(here.map((t) => t.id));
+    const list = this.flat.flatMap((z, gi) => (gi === this.cur ? z.tasks.concat(here) : z.tasks.filter((t) => !moved.has(t.id))).map((t) => ({ gi, id: t.id })));
+    if (!list.length) return;
+    const shown = this.sel ?? this.cur, id = this.peek?.gi === shown ? this.peek.id : this.nextTask(shown)?.id;
+    let i = list.findIndex((s) => s.gi === shown && s.id === id);
+    if (i < 0) { // a zone with nothing left to do: go to the step just after it, or just before
+      const after = list.findIndex((s) => s.gi > shown), edge = after < 0 ? list.length : after;
+      i = d > 0 ? edge - 1 : edge;
+    }
+    const s = list[Math.max(0, Math.min(list.length - 1, i + d))], zone = list.filter((x) => x.gi === s.gi);
+    this.sel = s.gi === this.cur ? null : s.gi; this.view = this.flat[s.gi].act; this.showBuffs = false;
+    this.peek = s.gi === this.cur && s.id === this.nextTask(this.cur)?.id ? null : { ...s, n: zone.findIndex((x) => x.id === s.id) + 1, of: zone.length };
+    this.render();
+  },
   // Where to go once a zone is done: the next stop on the route. But in a zone you have already been beyond (a trip back to
   // town), it is where you had got to: the furthest stop if something is still to do there, otherwise the one after it.
   onwardFrom(gi) {
@@ -730,22 +747,25 @@ const Campaign = {
   drawNext(gi) {
     const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
     this.foldDone(gi);
-    const t = this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
+    const peek = Compact.on && this.peek?.gi === gi ? this.peek : null;
+    const t = peek ? this.stepMap[peek.id] : this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
     if (!t) {
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}</div>` : '';
       return;
     }
-    const hinted = !!this.hint[t.id];
-    const how = hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
+    const done = !!this.done[t.id], hinted = !done && !!this.hint[t.id];
+    const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
       : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log will suggest it; click to confirm', manual: '✋ Can\'t be detected automatically: click here once you have done it' }[this.detection(t.id)];
-    el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}" title="Click to tick">
-      <span class="nxl">${gi === this.cur ? 'Next step' : 'Still to do here'}${t.optional ? ' · optional' : ''}</span>
+    const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
+    el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" title="${done ? 'Click to untick' : 'Click to tick'}">
+      <span class="nxl">${label}${t.optional ? ' · optional' : ''}${peek && gi === this.cur ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(t.text)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
       <span class="nxh">${how}</span>
     </div>`;
     const card = el.querySelector?.('.nx'); if (!card) return;
     card.onclick = () => { this.tap(t.id); this.drawBuffs(); this.render(); };
+    const back = el.querySelector('.nxback'); if (back) back.onclick = (e) => { e.preventDefault(); e.stopPropagation(); this.look(this.cur); };
     card.oncontextmenu = (e) => {
       if (this.hint[t.id]) { e.preventDefault(); this.dismissHint(t.id); }
       else if (t.count) { e.preventDefault(); this.untap(t.id); this.render(); }
@@ -1603,6 +1623,14 @@ const Compact = {
   init() {
     $('#btnCompact').onclick = () => window.api.compact(!this.on);
     new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
+    let turned = 0, last = 0;
+    window.addEventListener('wheel', (e) => {
+      if (!this.on || e.ctrlKey) return;
+      e.preventDefault();
+      turned += e.deltaY;
+      if (Math.abs(turned) < 40 || Date.now() - last < 90) return; // one step per notch, also on a touchpad
+      Campaign.scrollStep(Math.sign(turned)); turned = 0; last = Date.now();
+    }, { passive: false });
   },
   set(on) {
     if (on === this.on) return;
@@ -1612,6 +1640,7 @@ const Compact = {
     b.textContent = on ? '⊞' : '⊟';
     b.title = (on ? 'Show the full window' : 'Compact mode: just the zone and your next step') + (key ? ` (${key})` : '');
     // it always shows the zone you are in, not one you were looking at
+    Campaign.peek = null; this.height = 0;
     if (on) { Campaign.sel = null; Campaign.showBuffs = false; Campaign.view = Campaign.flat[Campaign.cur]?.act || 0; $('main').scrollTop = 0; }
     Campaign.render();
     this.fit(); sendHotRect();
@@ -1622,7 +1651,10 @@ const Compact = {
     if (!this.on || !section.offsetHeight) return; // not compact, or hidden because collapsed to the orb
     const main = $('main'), c = getComputedStyle(main);
     const around = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);
-    window.api.fitCompact(Math.ceil($('#bar').offsetHeight + section.offsetHeight + around) + 2); // 2 = the window border
+    const needed = Math.ceil($('#bar').offsetHeight + section.offsetHeight + around) + 2; // 2 = the window border
+    // while scrolling through steps it only grows, so the window does not shrink away from under the mouse
+    this.height = Campaign.peek ? Math.max(this.height || 0, needed) : needed;
+    window.api.fitCompact(this.height);
   }
 };
 
