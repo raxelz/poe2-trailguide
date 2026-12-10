@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Compact mode scrolling follows the order you play: old town errands no longer show up again. The Drowned City lists Oswald and the Molten Vault before the Apex of Filth.
 - Scrolling forward after the Bog Witch now goes: teleport to town, then Servi's charm. Same order for Oswald's hammer.
 - Back in town, the next step follows how far you have got: what you came back for goes first. Added a picture of Servi in the encampment.
 - Rewards you collect in town, like Servi's charm after the Bog Witch, now show up when you get to town.

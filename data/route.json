@@ -2283,15 +2283,6 @@
     "level": "35-36",
     "tasks": [
      {
-      "id": "act3-drowned-city-apex-wp",
-      "text": "Enter {loc:Apex of Filth} → take the Waypoint → go back to {loc:The Drowned City}",
-      "near": "The map is random. Follow the middle path to the second large area, then try toward a corner: look for a very wide flight of stairs with a Checkpoint on it",
-      "img": [
-       { "file": "local-drowned-city-apex-entrance.png", "cap": "The way into the Apex of Filth", "credit": "in-game screenshot", "crop": 20 },
-       { "file": "local-apex-waypoint.png", "cap": "Inside: click the Waypoint, then go back to The Drowned City (marked on your map)", "credit": "in-game screenshot", "crop": 40 }
-      ]
-     },
-     {
       "id": "act3-drowned-city-summon-oswald",
       "text": "Talk to {npc:Oswald}: click {click:Summon Oswald} outside {loc:The Molten Vault}",
       "log": [{ "who": "Oswald", "say": "What's all this then" }],
@@ -2305,6 +2296,15 @@
       "img": [
        { "file": "local-drowned-city-summon-oswald.png", "cap": "The way into the Molten Vault", "credit": "in-game screenshot", "crop": 10 },
        { "file": "local-molten-vault-waypoint.png", "cap": "Inside: click the Waypoint, then take the way back to The Drowned City", "credit": "in-game screenshot", "crop": 35 }
+      ]
+     },
+     {
+      "id": "act3-drowned-city-apex-wp",
+      "text": "Enter {loc:Apex of Filth} → take the Waypoint → go back to {loc:The Drowned City}",
+      "near": "The map is random. Follow the middle path to the second large area, then try toward a corner: look for a very wide flight of stairs with a Checkpoint on it",
+      "img": [
+       { "file": "local-drowned-city-apex-entrance.png", "cap": "The way into the Apex of Filth", "credit": "in-game screenshot", "crop": 20 },
+       { "file": "local-apex-waypoint.png", "cap": "Inside: click the Waypoint, then go back to The Drowned City (marked on your map)", "credit": "in-game screenshot", "crop": 40 }
       ]
      },
      {

@@ -536,27 +536,24 @@ const Campaign = {
     const list = this.stepList();
     if (!list.length) return;
     const shown = this.sel ?? this.cur, id = this.peek?.gi === shown ? this.peek.id : this.nextTask(shown)?.id;
-    let i = list.findIndex((s) => s.gi === shown && s.id === id);
-    if (i < 0) { // a zone with nothing left to do: go to the step just after it, or just before
-      const first = list.findIndex((s) => s.gi === shown);
-      if (first >= 0) i = d > 0 ? first + list.filter((s) => s.gi === shown).length - 1 : first;
-      else { const after = list.findIndex((s) => s.gi > shown), edge = after < 0 ? list.length : after; i = d > 0 ? edge - 1 : edge; }
+    let i = list.findIndex((s) => s.id === id); // a town's errand is found with the zone it follows from
+    if (i < 0) { // nothing left to do here: carry on from this stop, or from a town to where you are heading
+      const to = (this.flat[shown].tags || []).includes('town') ? this.onwardFrom(shown) : shown + 1;
+      const edge = list.findIndex((s) => s.gi >= to);
+      i = (edge < 0 ? list.length : edge) - (d > 0 ? 1 : 0);
     }
     this.showStep(list, list[Math.max(0, Math.min(list.length - 1, i + d))]);
   },
-  // Every step in the order you meet them: what is behind you, where you are, then what is ahead. Back in a town, the
-  // stops that follow it in the route may be long done; those are behind you. A town's errands are listed with the town.
+  // Every step in the route's order, which is the order you play them. A town errand stays with the zone it follows
+  // from (kill the boss, teleport to town, talk to Servi), so scrolling never shows an older errand in between.
   stepList() {
-    const here = this.errands(this.cur), moved = new Set(here.map((t) => t.id));
-    const next = Math.max(this.cur + 1, this.onwardFrom(this.cur)), all = this.flat.map((_z, i) => i);
-    const order = [...all.filter((i) => i < next && i !== this.cur), this.cur, ...all.filter((i) => i >= next)];
-    const mine = this.steps(this.cur), now = mine.length ? mine : this.flat[this.cur].tasks; // a finished town still shows something
-    return order.flatMap((gi) => (gi === this.cur ? now : this.flat[gi].tasks.filter((t) => !moved.has(t.id))).map((t) => ({ gi, id: t.id })));
+    return this.flat.flatMap((z, gi) => z.tasks.map((t) => ({ gi, id: t.id })));
   },
   showStep(list, s) {
+    if (s.id === this.nextTask(this.cur)?.id) return this.look(this.cur); // back at your next step
     const zone = list.filter((x) => x.gi === s.gi);
     this.sel = s.gi === this.cur ? null : s.gi; this.view = this.flat[s.gi].act; this.showBuffs = false;
-    this.peek = s.gi === this.cur && s.id === this.nextTask(this.cur)?.id ? null : { ...s, n: zone.findIndex((x) => x.id === s.id) + 1, of: zone.length, open: !this.done[s.id] };
+    this.peek = { ...s, n: zone.findIndex((x) => x.id === s.id) + 1, of: zone.length, open: !this.done[s.id] };
     this.render();
   },
   // You ticked a step you had scrolled to: on to the next one in that zone that is still open, or back to your own next
