@@ -2334,10 +2334,12 @@
     "tasks": [
      {
       "id": "act3-azak-bog-flameskin-rituals",
-      "worth": false,
-      "why": "No set reward",
-      "text": "Flameskin rituals",
-      "optional": true
+      "worth": true,
+      "why": "+25% Fire Resistance for the Bog Witch fight, plus better drops. Lasts until you leave the zone or die",
+      "text": "Flameskin ritual: {click:Set Ablaze} the 5 small effigies, then walk up to the big one in the middle",
+      "optional": true,
+      "before": "act3-azak-bog-kill-ignagduk",
+      "img": { "file": "local-azak-set-ablaze.png", "cap": "One of the effigies: click Set Ablaze", "credit": "in-game screenshot", "crop": 15 }
      },
      {
       "id": "act3-azak-bog-kill-ignagduk",

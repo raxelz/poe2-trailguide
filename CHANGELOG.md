@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Azak Bog: the Flameskin ritual now comes before the Bog Witch, explains what to do, and no longer says it has no reward.
 - Pictures of the way into the Apex of Filth and its Waypoint.
 - Summoning Oswald in The Drowned City ticks itself, and the Molten Vault Waypoint step has a picture of what to click.
 - The Drowned City: a step to summon Oswald outside the Molten Vault, with a picture of the entrance.

@@ -929,12 +929,14 @@ const Campaign = {
     for (const id of Object.keys(this.hint)) if (this.detection(id) === 'manual') delete this.hint[id];
     for (const h of this.talkIdx) if (this.hint[h.id] && (!h.after.every((id) => this.done[id]) || (h.via && this.maxReach() < h.stop))) delete this.hint[h.id]; // too early to be it
   },
-  // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first
+  // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first.
+  // An optional step with "before" (it helps with that step, like a buff for a boss) keeps its place in the order, and
+  // is no longer offered once that step is done.
   nextTask(gi) {
     const trip = gi === this.cur && this.sideTrip(gi);
     if (trip) return trip;
-    const open = (this.flat[gi]?.tasks || []).concat(this.errands(gi)).filter((t) => !this.done[t.id]);
-    return open.find((t) => !t.optional) || open.find((t) => t.worth) || open[0] || null;
+    const open = (this.flat[gi]?.tasks || []).concat(this.errands(gi)).filter((t) => !this.done[t.id] && !this.done[t.before]);
+    return open.find((t) => !t.optional || t.before) || open.find((t) => t.worth) || open[0] || null;
   },
   // Once everything in a zone is ticked its step lists fold away; "Power-ups here" and "Route steps" open them again.
   foldDone(gi) {
