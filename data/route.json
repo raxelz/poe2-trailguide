@@ -1446,10 +1446,18 @@
       "optional": true
      },
      {
+      "id": "act2-trial-sekhemas-boss",
+      "needs": ["act2-trial-sekhemas-barya"],
+      "log": [{ "who": "Balbala, the Advisor", "say": "I knew you would succeed!" }],
+      "text": "Defeat the final boss of the trial",
+      "required": true,
+      "boss": true
+     },
+     {
       "id": "act2-trial-sekhemas-ascend",
-      "log": [{ "who": "Balbala, the Advisor", "say": "I knew you would succeed!", "maybe": true }],
+      "needs": ["act2-trial-sekhemas-boss"],
       "near": "After the boss, claim your Ascendancy before you leave",
-      "text": "Complete trial → 1st Ascendancy",
+      "text": "Claim your 1st Ascendancy",
       "required": true,
       "rewards": [
        {

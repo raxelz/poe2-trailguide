@@ -39,6 +39,7 @@ contextBridge.exposeInMainWorld('api', {
   onLevel: on('level'),
   onArea: on('area'),
   onKey: on('key'),
+  onNoKey: on('nokey'),
   onCrystals: on('crystals'),
   onSay: on('say'),
   onReward: on('reward'),
