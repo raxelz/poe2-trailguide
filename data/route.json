@@ -685,6 +685,10 @@
       "boss": true,
       "notesAfter": [
        {
+        "type": "tip",
+        "text": "{b:Cold resistance} helps here (press C to check yours)"
+       },
+       {
         "type": "warning",
         "text": "Phase 2: dodge roll under his sword. Frost bomb at start of Phase 2 chills him"
        }
@@ -1522,7 +1526,13 @@
        ]
       },
       "required": true,
-      "boss": true
+      "boss": true,
+      "notesAfter": [
+       {
+        "type": "tip",
+        "text": "Aim for {b:30% lightning resistance} or more (press C to check). Any ring, belt or boots with it will help"
+       }
+      ]
      },
      {
       "id": "act2-dreadnought-return-caravan",
@@ -2386,6 +2396,10 @@
       "boss": true,
       "notesAfter": [
        {
+        "type": "tip",
+        "text": "Aim for {b:30% fire, cold and lightning resistance} or more (press C to check)"
+       },
+       {
         "type": "warning",
         "text": "Phase 2 (Doryani's Triumph): rage → fortifying buff before engaging"
        }
@@ -2432,6 +2446,10 @@
      "town"
     ],
     "notes": [
+     {
+      "type": "tip",
+      "text": "Resistances: aim for 40–50% each in fire, cold and lightning during this act (press C to check)"
+     },
      {
       "type": "tip",
       "text": "Weapon Fragments and Matiki are randomized across the four islands — Kingsmarch dialogue tells you which"
