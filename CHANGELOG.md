@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Trial: Escape rooms show how many Death Crystals are left.** Beating the final boss is now its own step and ticks itself, followed by claiming your Ascendancy.
+- **Trial: Escape rooms show how many Death Crystals are left.** Beating the final boss is now its own step and ticks itself, followed by claiming your Ascendancy, which ticks when you spend your first Ascendancy point.
 - **Trial keys can be counted down:** click a key when you use it (right-click puts it back). Trying a chest without the right key sets that colour to 0.
 - **Trial rooms: added Escape** to the preferred order (Ritual > Chalice > Escape > Hourglass > Gauntlet), with a line on what each room type asks of you.
 - **Trial of the Sekhemas help.** Starting a run ticks "Enter trial" by itself, and while you are inside, a card explains Honour, traps and keys, and counts your keys by colour. In compact mode the card is a single line until you hover it.

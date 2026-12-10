@@ -59,7 +59,8 @@ const Campaign = {
     this.incIdx = logs.filter((e) => e.l.inc).map((e) => ({ id: e.id, act: e.act, zone: e.zone, name: e.name, who: this.sayNorm(e.l.who) })); this.incTimes = {};
     this.sayIdx = logs.filter((e) => e.l.say).map((e) => ({ id: e.id, act: e.act, name: e.name, who: this.sayNorm(e.l.who), say: this.sayNorm(e.l.say), sure: !e.l.maybe })); // "maybe": a line that is not proof, only suggest the step
     this.recvIdx = logs.filter((e) => e.l.recv).map((e) => ({ id: e.id, act: e.act, name: e.name, key: this.recvKey(e.l.recv), zone: e.l.zone ? this.norm(e.l.zone) : '' }));
-    this.areaIdx = logs.filter((e) => e.l.area).map((e) => ({ id: e.id, name: e.name, area: e.l.area }));
+    // { passive } = you allocating a passive skill whose internal name starts like that ("Ascendancy…")
+    this.areaIdx = logs.filter((e) => e.l.area || e.l.passive).map((e) => ({ id: e.id, name: e.name, area: e.l.area || e.l.passive }));
     // steps that are plainly something the log records, found from their wording:
     //   "Enter {loc:X}"   = entering zone X (ticked when the log shows it; only suggested if more steps follow after a "→")
     //   "Talk to {npc:X}" = X speaking in this zone (suggested only: an NPC can also speak as you walk past)
@@ -310,7 +311,7 @@ const Campaign = {
     for (const id of Object.keys(this.auto)) if ((this.stepAct[id] ?? 0) > reachAct) { delete this.auto[id]; delete this.done[id]; }
     let spot = -1; // the unlogged area you were last seen in, unless the log shows a zone change after that
     for (const e of (events || []).slice(from)) {
-      if (e.t === 'area') { for (const h of this.matchArea(e.d.id)) { this.autoTick(h.id); ticked++; } continue; }
+      if (e.t === 'area' || e.t === 'passive') { for (const h of this.matchArea(e.d.id)) { this.autoTick(h.id); ticked++; } continue; }
       if (e.t === 'key' || e.t === 'nokey') continue; // the trial card's business (Trial.fromLog)
       if (e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))) spot = -1;
       if (e.t === 'say') { const gi = this.cueZone(e.d.who, e.d.text, e.zone || ''); if (gi >= 0) spot = gi; }
@@ -1770,6 +1771,7 @@ const Compact = {
   window.api.onZone((d) => Trial.onZone(d.zone));
   window.api.onKey((d) => Trial.onKey(d));
   window.api.onNoKey((d) => Trial.onNoKey(d));
+  window.api.onPassive((d) => { if (Chars.live()) Campaign.onArea(d.id); });
   window.api.onCrystals((d) => Trial.onCrystals(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });

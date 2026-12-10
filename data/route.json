@@ -1456,6 +1456,7 @@
      {
       "id": "act2-trial-sekhemas-ascend",
       "needs": ["act2-trial-sekhemas-boss"],
+      "log": [{ "passive": "Ascendancy" }],
       "near": "After the boss, claim your Ascendancy before you leave",
       "text": "Claim your 1st Ascendancy",
       "required": true,

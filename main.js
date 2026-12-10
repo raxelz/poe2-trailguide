@@ -365,6 +365,8 @@ const NAME_RE = /\[INFO Client \d+\] : (.+?) (?:\([^)\r\n]+\) is now level \d+|h
 const KEY_RE = /\[INFO Client \d+\] : Collected an? (\w+) Key\b/;
 // ": Requires a Silver Key to open": using a key logs nothing, but trying a chest without one does
 const NO_KEY_RE = /\[INFO Client \d+\] : Requires an? (\w+) Key to open/;
+// "Successfully allocated passive skill id: AscendancyHuntress2Small1, …": you have ascended and are spending the points
+const ASCEND_RE = /\[INFO Client \d+\] Successfully allocated passive skill id: (Ascendancy\w+)/;
 // ": 3 Death Crystals remaining" (the trial's Escape rooms)
 const CRYSTAL_RE = /\[INFO Client \d+\] : (\d+) Death Crystals? remaining/;
 // engine / system lines that look the same ("Enumerated adapter: …", "Tile hash: …")
@@ -408,6 +410,8 @@ function parseLines(text, send) {
     if (m) { send('key', { kind: m[1], time: line.slice(0, 19) }); continue; }
     m = line.match(NO_KEY_RE);
     if (m) { send('nokey', { kind: m[1], time: line.slice(0, 19) }); continue; }
+    m = line.match(ASCEND_RE);
+    if (m) { send('passive', { id: m[1], time: line.slice(0, 19) }); continue; }
     m = line.match(CRYSTAL_RE);
     if (m) { send('crystals', { left: +m[1] }); continue; }
     m = line.match(LEVEL_RE);
@@ -456,7 +460,7 @@ async function scanRun(p) {
       carry = all.subarray(nl + 1);
       parseLines(all.subarray(0, nl + 1).toString('utf8'), (t, d) => {
         if (t === 'zone') { zone = d.zone; events.push({ t, d, zone }); }
-        else if (t === 'say' || t === 'reward' || t === 'area' || t === 'key' || t === 'nokey') events.push({ t, d, zone });
+        else if (t === 'say' || t === 'reward' || t === 'area' || t === 'key' || t === 'nokey' || t === 'passive') events.push({ t, d, zone });
       });
       await yieldUi();
     }
