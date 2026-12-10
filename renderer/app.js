@@ -512,7 +512,8 @@ const Campaign = {
   },
   render() {
     const acts = this.acts;
-    $('#actPills').innerHTML = acts.map((a, i) => `<button data-a="${i}" class="${i === this.view && !this.showBuffs ? 'on' : ''}">${esc(a.label)}</button>`).join('')
+    const here = this.flat[this.cur]?.act; // pulses, so you can find your way back after looking at another act
+    $('#actPills').innerHTML = acts.map((a, i) => `<button data-a="${i}" class="${i === this.view && !this.showBuffs ? 'on' : ''}${i === here ? ' here' : ''}"${i === here ? ' title="Your character is in this act"' : ''}>${esc(a.label)}</button>`).join('')
       + `<button id="buffsBtn" class="${this.showBuffs ? 'on' : ''}" title="All permanent buffs of the campaign">★ Buffs</button>`;
     $$('#actPills button[data-a]').forEach((b) => (b.onclick = () => { this.showBuffs = false; this.view = +b.dataset.a; this.sel = null; this.render(); }));
     $('#buffsBtn').onclick = () => { this.showBuffs = !this.showBuffs; this.render(); };
