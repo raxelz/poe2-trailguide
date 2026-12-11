@@ -448,11 +448,14 @@
         "kind": "item"
        }
       ],
-      "img": {
-       "file": "Asinia,_the_Praetor's_Consort.jpg",
-       "cap": "Asinia, the Praetor's Consort",
-       "page": "Asinia, the Praetor's Consort"
-      }
+      "img": [
+       { "file": "local-cemetery-consort-tomb.webp", "cap": "The Tomb of the Consort entrance, beside a Checkpoint", "credit": "in-game screenshot" },
+       {
+        "file": "Asinia,_the_Praetor's_Consort.jpg",
+        "cap": "Asinia, the Praetor's Consort",
+        "page": "Asinia, the Praetor's Consort"
+       }
+      ]
      },
      {
       "id": "act1-cemetery-kill-lachlann",
