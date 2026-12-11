@@ -55,8 +55,7 @@ Focused on what makes your character stronger.
 - **Pictures** of the event itself (the boss, chest or shrine that gives the reward). Click to enlarge. Pictures: poe2wiki.net, CC BY-NC 3.0.
 - **Guide levels**: the recommended level for each zone from GuyThatDies' "How To: Campaign EXP" guide (Mobalytics), checked against your level. ⚡ marks the guide's great-EXP zones.
 - **★ Buffs**: the last pill next to the acts lists every permanent buff in the campaign: how many you have collected, the totals still to get and already collected, then one card per act. A collected buff shrinks to a green line, and an act with everything collected folds away (click its title to open it). Click a row to tick it, or its zone name to jump there.
-- **Game Settings Recommendations**: a short checklist of game settings worth changing (life bars, screen shake, cursor, loot filter), with the menu path for each. It shows on the Campaign tab during Act I until you press **Skip setup** or **Done**, and is always on the Tips tab. Click its title to fold it.
-- **Tips tab**: three sections. **Fundamentals** (six things worth knowing: crafting, damage bonuses, searching the skill tree, finding your way), **Finding your way around**, and **Game Settings Recommendations**. Click a title to open it; it stays as you left it.
+- **Game Settings Recommendations**: a short checklist of game settings worth changing (life bars, screen shake, cursor, loot filter), with the menu path for each. It shows on the Campaign tab during Act I until you press **Skip setup** or **Done**, and is always on the Guides tab, under Tips. On the Campaign tab, click its title to fold it.
 - **Notifications** (in ⚙ Settings): on/off switches for the pop-ups and hints below.
 - **Finding your way around**: landmarks that lead to exits and bosses, such as trails, roads and glowing roots. The area you're in is shown first, then tricks that work anywhere, then every area by act. Gathered from community guides ([Odealo](https://odealo.com/articles/path-of-exile-2-campaign-guide-act-1-walkthrough), [Maxroll](https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide), [Definitive Guide](https://www.definitivguide.com/docs/PoE2/Act%203/Jungle%20Ruins)); the text is in `data/wayfinding.json`.
 - **Tips**: some steps have a one-line tip underneath, folded until you click it. **Got it** hides that tip for good, and one you came across on an earlier character doesn't come back. **Turn off all tips** hides them all; turn them back on in ⚙ Settings.
@@ -67,7 +66,9 @@ Focused on what makes your character stronger.
 League and seasonal content is left out on purpose.
 
 ## Guides tab
-Links to build guides (mostly on Mobalytics), opened in your browser: a grid of well-known build creators, and one per class with your character's class marked. Below them are the starter builds and the tier list. The list is `Builds` in `renderer/app.js`.
+Links to build guides (mostly on Mobalytics), opened in your browser: well-known build creators in a row you scroll sideways with **‹ ›**, and a second such row with one tile per class: yours first and marked, then Shadow and Duelist, then the rest by popularity. Below them are the starter builds and the tier list. The list is `Builds` in `renderer/app.js`.
+
+Under **Tips** are three tabs: **Fundamentals** (six things worth knowing: crafting, damage bonuses, searching the skill tree, finding your way), **Finding your way around**, and **Game Settings Recommendations**. The app remembers which one you were on.
 
 ## Speedrun timer (⏱ tab)
 - **You start it, it does the rest**: press ▶ Start (or Ctrl+Shift+P) when your run begins. From then on it splits each act automatically and finishes at your first endgame map. Restarting the app mid-run is fine; it catches up from the log.
