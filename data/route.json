@@ -487,6 +487,7 @@
      {
       "id": "act1-cemetery-enter-hunting-grounds",
       "text": "Exit to {loc:Hunting Grounds} — take {item:Waypoint}",
+      "img": { "file": "local-cemetery-hunting-grounds-exit.webp", "cap": "The exit from the Cemetery of the Eternals to the Hunting Grounds", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "tip",
