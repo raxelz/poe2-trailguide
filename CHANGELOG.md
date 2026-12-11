@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.4
+
+### Campaign
+- Two more optional steps for the battle at the **Forest Outpost**: win it (kill enough soldiers, then the rare officer Tormund), then loot the chests and talk to Varric, who asks you to meet him back in Clearfell.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.3
 
 ### Campaign

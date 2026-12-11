@@ -181,6 +181,26 @@
       "img": { "file": "local-army-forest-outpost.webp", "cap": "The Forest Outpost on the world map: your troops, the enemy's power, and the Attack button", "credit": "in-game screenshot" }
      },
      {
+      "id": "act1-the-grelwood-outpost-battle",
+      "at": "clearfell-encampment",
+      "log": [{ "who": "Varric", "say": "Let's meet back in Clearfell", "maybe": true }],
+      "text": "Win the battle at the Forest Outpost: kill enough soldiers to move on, then the rare officer {boss:Tormund, Vanguard Officer}",
+      "near": "Your troops fight beside you. A progress bar fills as you kill soldiers; once it is full, the rare officer appears",
+      "optional": true,
+      "img": { "file": "local-outpost-camp.webp", "cap": "The camp at the Forest Outpost, with Tormund's Report on the table", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act1-the-grelwood-outpost-loot",
+      "at": "clearfell-encampment",
+      "text": "Open the chests and loot the rare's drops, then talk to {npc:Varric}: he asks you to meet him back in Clearfell",
+      "near": "Drops are random. One player's included an Outpost Key and an Exalted Orb",
+      "optional": true,
+      "img": [
+       { "file": "local-outpost-loot.webp", "cap": "What dropped from the rare officer: an Outpost Key and an Exalted Orb among the gear", "credit": "in-game screenshot" },
+       { "file": "local-outpost-varric.webp", "cap": "Varric waits by the fallen officer", "credit": "in-game screenshot" }
+      ]
+     },
+     {
       "id": "act1-the-grelwood-enter-red-vale",
       "text": "Enter {loc:The Red Vale} → take the Waypoint → go back to {loc:The Grelwood}",
       "img": { "file": "local-red-vale-waypoint.webp", "cap": "Inside The Red Vale: the Waypoint, with a Checkpoint beside it", "credit": "in-game screenshot" }
