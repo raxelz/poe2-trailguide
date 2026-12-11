@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tips tab: new "Finding your way around" section with landmarks for every area (roads, trails, glowing roots, which side the exit is on). The area you're in comes first, and "Lost? Follow one wall" links to it.
 - Tips tab: three sections that start closed, with "New to PoE2?" first and a line under each title saying what is inside.
 - Tips tab: the settings are now on/off switches with plainer explanations, and each box folds when you click its title.
 - Setup checklist: click its title to fold it, a clear "Skip setup" button, menu paths shown step by step, and it is now always available on the Tips tab. On the Campaign tab it shows during Act I until skipped.

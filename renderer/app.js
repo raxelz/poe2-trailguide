@@ -986,6 +986,7 @@ const Campaign = {
     const t = peek ? this.stepMap[peek.id] : this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
     Tips.show(gi, t);
     Setup.draw();
+    Wayfinding.draw();
     if (!t) {
       const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}</div>` : '';
@@ -1155,6 +1156,38 @@ const Setup = {
   }
 };
 
+// ── finding your way around ───────────────────────────────────────────────
+// Landmarks for each area (data/wayfinding.json), on the Tips tab. The area you are in comes first, then tricks that
+// work anywhere, then every area by act.
+const Wayfinding = {
+  data: null,
+  at: null,  // id of the area you were in when this was last drawn
+  act: 0,    // the act whose areas are listed
+  async init() {
+    this.data = await window.api.data('wayfinding');
+    $('#toWayfinding').onclick = (e) => { e.preventDefault(); const s = $('#wayfinding'); s.open = true; s.scrollIntoView({ block: 'start' }); };
+    $('#wayBody').onclick = (e) => { const b = e.target.closest('button[data-a]'); if (b) { this.act = +b.dataset.a; this.draw(true); } };
+    this.draw();
+  },
+  // redrawn only when you change area, so the ones you opened stay open
+  draw(force) {
+    const here = Campaign.flat[Campaign.cur];
+    if (!this.data || !here || (!force && this.at === here.id)) return;
+    const { general, areas } = this.data;
+    const acts = Campaign.acts.map((a, i) => ({ i, label: a.label, zones: a.zones.filter((z) => areas[z.id]) })).filter((a) => a.zones.length);
+    if (this.at !== here.id) { this.at = here.id; this.act = acts.some((a) => a.i === here.act) ? here.act : acts[0]?.i; }
+    const list = (id, act) => `<dl>${areas[id].map(([what, how]) => `<dt>${Campaign.markup(what, act)}</dt><dd>${Campaign.markup(how, act)}</dd>`).join('')}</dl>`;
+    $('#wayBody').innerHTML =
+      (areas[here.id] ? `<div class="wayhere"><b>📍 You're in ${esc(here.name)}</b>${list(here.id, here.act)}</div>` : '') +
+      '<h4>Works in any area</h4>' +
+      `<ul>${general.map(([icon, title, text]) => `<li><span class="ic" aria-hidden="true">${icon}</span><div class="tx"><b>${esc(title)}</b><span>${esc(text)}</span></div></li>`).join('')}</ul>` +
+      '<h4>Area by area</h4>' +
+      `<div class="acts">${acts.map((a) => `<button data-a="${a.i}" class="${a.i === this.act ? 'on' : ''}">${esc(a.label)}</button>`).join('')}</div>` +
+      (acts.find((a) => a.i === this.act)?.zones || []).map((z) => `<details class="wayarea"><summary>${esc(z.name)}${z.id === here.id ? '<em>You\'re here</em>' : ''}</summary>${list(z.id, this.act)}</details>`).join('') +
+      '<p>Areas are shuffled for every character, so treat these as good bets rather than promises. Gathered from guides by Odealo, Maxroll and Definitive Guide.</p>';
+  }
+};
+
 // ── tips ──────────────────────────────────────────────────────────────────
 // One line of advice under the next step, from `tip` on that step or else on the zone. It stays folded until clicked.
 // "Got it" hides that tip for good, and a tip one character has already come across is not shown to the next.
@@ -1165,7 +1198,7 @@ const Tips = {
   seen: store.get('tipsSeen', {}), // tip id → the character that came across it, or true once dismissed
   init() {
     // the sections on the Tips tab start closed, then stay as you left them
-    for (const card of $$('#tab-tips details')) {
+    for (const card of $$('#tab-tips > details')) {
       card.open = store.get('open.' + card.id, false);
       card.ontoggle = () => store.set('open.' + card.id, card.open);
     }
@@ -2200,6 +2233,7 @@ const Compact = {
   Vendors.init();
   Tips.init();
   Setup.init();
+  Wayfinding.init();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });

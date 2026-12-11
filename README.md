@@ -55,7 +55,8 @@ Focused on what makes your character stronger.
 - **Route steps**: the walking directions, folded away by default.
 - **★ Buffs**: the last pill next to the acts lists every permanent buff in the campaign, with totals for what you have ticked off and what is still missing. Click a row to tick it, or its zone name to jump there.
 - **Set up your game**: a short checklist of game settings worth changing (life bars, screen shake, cursor, loot filter), with the menu path for each. It shows on the Campaign tab during Act I until you press **Skip setup** or **Done**, and is always on the Tips tab. Click its title to fold it.
-- **Tips tab**: three sections. **New to PoE2?** (six things worth knowing: crafting, damage bonuses, searching the skill tree, finding your way), the **game setup checklist**, and **Configure Automated Tips & Reminders**, with on/off switches for the pop-ups and hints below. Click a title to open it; it stays as you left it.
+- **Tips tab**: four sections. **New to PoE2?** (six things worth knowing: crafting, damage bonuses, searching the skill tree, finding your way), **Finding your way around**, the **game setup checklist**, and **Configure Automated Tips & Reminders**, with on/off switches for the pop-ups and hints below. Click a title to open it; it stays as you left it.
+- **Finding your way around**: landmarks that lead to exits and bosses, such as trails, roads and glowing roots. The area you're in is shown first, then tricks that work anywhere, then every area by act. Gathered from community guides ([Odealo](https://odealo.com/articles/path-of-exile-2-campaign-guide-act-1-walkthrough), [Maxroll](https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide), [Definitive Guide](https://www.definitivguide.com/docs/PoE2/Act%203/Jungle%20Ruins)); the text is in `data/wayfinding.json`.
 - **Tips**: some steps have a one-line tip underneath, folded until you click it. **Got it** hides that tip for good, and one you came across on an earlier character doesn't come back. **Turn off all tips** hides them all; turn them back on in the Tips tab.
 - **Vendor reminder**: every 5 levels a card says to check vendors for better items. It goes away when you press **Got it**, or once you have been to town and left. **Don't remind me again** turns it off; you can turn it back on in the Tips tab.
 - **Missed-buff warning**: if you leave an area without collecting its permanent buff, a message asks whether you got it. The app goes by what is ticked, so tick any buff it didn't detect. Turn it off in the Tips tab.
@@ -100,7 +101,7 @@ Builds come from `data/builds.json`. To update them for every user without a new
 Item and currency pictures are downloaded **once**, saved to `%APPDATA%\P4wny PoE2 Companion\icon-cache` and loaded from disk from then on, so they also work offline. The folder is capped at 4,000 files (a few MB). To ship pictures with the app instead, copy files from that cache into `resources/app/data/icons` (same names). Those are used first and never downloaded. They are GGG's artwork, so bundling them is your call.
 
 ## Updating data (e.g. PoE2 1.0 on Dec 11)
-Under ⚙ → **Open data folder**, put an edited `route.json`, `vendor.json` or `relics.json` there. It overrides the built-in file. No rebuild is needed.
+Under ⚙ → **Open data folder**, put an edited `route.json`, `wayfinding.json`, `vendor.json` or `relics.json` there. It overrides the built-in file. No rebuild is needed.
 
 ## Develop
 `npm install` then `npm start`. The project is plain JS with no build step. `main.js` is the overlay, hotkeys, Client.txt and poe.ninja code. `renderer/` is the UI. `data/` is the route and regex data.
