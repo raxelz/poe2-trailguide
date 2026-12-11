@@ -1,6 +1,6 @@
 # PoE2 Trailguide
 
-> Based on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof). The original app is their work; this fork changes it in its own direction. MIT licensed, see [LICENSE](LICENSE).
+> Based on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof). The original app is their work; this fork changes it in its own direction. PoE2 Trailguide is free to use and to change for yourself, but not to redistribute; see [LICENSE](LICENSE).
 
 A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and relic regex builder, and a poe.ninja price lookup.
 

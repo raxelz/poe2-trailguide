@@ -5,7 +5,7 @@
   "description": "A PoE2 overlay that guides you through the campaign, with a route map, tips, regex builder and price lookup.",
   "main": "main.js",
   "author": "P4wnyhof",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "start": "electron .",
     "package": "node scripts/package.js"

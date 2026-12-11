@@ -1,3 +1,26 @@
+PoE2 Trailguide License
+
+Copyright (c) 2026 raxelz
+
+You may, free of charge:
+- use PoE2 Trailguide
+- read its source code, and change it for your own personal use
+
+You may not redistribute it, changed or unchanged. That means no sharing, re-uploading, publishing, sublicensing or selling copies of the app or its source code.
+
+Anything not allowed above needs written permission from the copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+----------------------------------------------------------------------
+
+Code from other people
+
+The terms above cover what has been changed and added in PoE2 Trailguide. They do not cover the following, which keep their own licenses:
+
+- PoE2 Trailguide is based on P4wny PoE2 Companion (https://github.com/P4wnyhof/p4wny-poe2-companion) by P4wnyhof. The parts that come from it remain under the MIT License below.
+- Route data, wiki pictures and other third-party material: see THIRD_PARTY_NOTICES.txt.
+
 MIT License
 
 Copyright (c) 2026 P4wnyhof
