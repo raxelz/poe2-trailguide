@@ -49,13 +49,13 @@ Click **◉** in the top bar and the overlay shrinks to the app's icon at its **
 
 ## Campaign tab
 Focused on what makes your character stronger.
-- **Act header**: every permanent buff in the act (skill points, Spirit, life, resistances, ascendancies and so on).
+- **Buffs in act** (under the map): every permanent buff in the act (skill points, Spirit, life, resistances, ascendancies and so on).
 - **Map**: ★ = permanent buff in that zone, ◆ = a free gem or item, gold pulse = you are here. **Inside a circle you see how many pickups you have done: gold = recommended (e.g. 2/3), purple below it = optional (e.g. 1/2). When everything in a zone is done, the circle becomes a green ✓.** A grey circle is a zone you have moved past; a small amber **!** on it means a permanent buff there is not ticked (the game log only tells the app where you went, not what you picked up). The zone header says the same in words, e.g. "Passed: 1 of 3 pickups ticked off".
 - **Power-ups here**: the zone's permanent buffs first, then guaranteed gems, items, currency and unlocks. Click one to tick it off.
 - **Pictures** of the event itself (the boss, chest or shrine that gives the reward). Click to enlarge. Pictures: poe2wiki.net, CC BY-NC 3.0.
 - **Guide levels**: the recommended level for each zone from GuyThatDies' "How To: Campaign EXP" guide (Mobalytics), checked against your level. ⚡ marks the guide's great-EXP zones.
 - **Route steps**: the walking directions, folded away by default.
-- **★ Buffs**: the last pill next to the acts lists every permanent buff in the campaign, with totals for what you have ticked off and what is still missing. Click a row to tick it, or its zone name to jump there.
+- **★ Buffs**: the last pill next to the acts lists every permanent buff in the campaign: how many you have collected, the totals still to get and already collected, then one card per act. A collected buff shrinks to a green line, and an act with everything collected folds away (click its title to open it). Click a row to tick it, or its zone name to jump there.
 - **Recommended Game Settings**: a short checklist of game settings worth changing (life bars, screen shake, cursor, loot filter), with the menu path for each. It shows on the Campaign tab during Act I until you press **Skip setup** or **Done**, and is always on the Tips tab. Click its title to fold it.
 - **Tips tab**: four sections. **New to PoE2?** (six things worth knowing: crafting, damage bonuses, searching the skill tree, finding your way), **Finding your way around**, **Recommended Game Settings**, and **Configure Automated Tips & Reminders**, with on/off switches for the pop-ups and hints below. Click a title to open it; it stays as you left it.
 - **Finding your way around**: landmarks that lead to exits and bosses, such as trails, roads and glowing roots. The area you're in is shown first, then tricks that work anywhere, then every area by act. Gathered from community guides ([Odealo](https://odealo.com/articles/path-of-exile-2-campaign-guide-act-1-walkthrough), [Maxroll](https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide), [Definitive Guide](https://www.definitivguide.com/docs/PoE2/Act%203/Jungle%20Ruins)); the text is in `data/wayfinding.json`.
@@ -72,6 +72,7 @@ League and seasonal content is left out on purpose.
 - **Start / pause / resume**: Ctrl+Shift+P by default (starts a run if none is going). Paused time doesn't count. Optional hotkeys for stop, split and reset can be set under ⚙ → Hotkeys; F-keys work on their own.
 - **Hundredths**: the clock runs with hundredths of a second.
 - **Mini timer**: collapse (◉) while on the timer tab and the overlay shrinks into a small timer (or from any tab while a run is going) instead of the icon, with ▶/⏸ (start, pause, resume) and ⏹ (stop) buttons. Drag it, click to open, right-click to pin.
+- **In compact mode**: once you start a run, the timer sits above your next step, and your time stays there after you stop. **✕** hides it; the Timer tab and ⚙ Settings each have a switch to show it again.
 
 ## XP
 A badge in the top bar, such as **XP 100%**, shows how much XP the area you're in gives you. Hover it to see the calculation; click it, or open **About → How EXP is calculated**, for everything.

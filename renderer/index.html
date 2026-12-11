@@ -36,6 +36,11 @@
   <main>
     <!-- CAMPAIGN -->
     <section id="tab-campaign" class="tab on">
+      <!-- the speedrun timer, in compact mode: from the moment you start a run, until you reset it or hide it -->
+      <div id="compactTimer" class="hidden">
+        <span class="mt-act" id="ctAct"></span><span id="ctTime"></span><span class="mt-delta" id="ctDelta"></span>
+        <div class="mt-btns"><button id="ctPlay" title="Pause / resume">⏸</button><button id="ctStop" title="Stop (finish run)">⏹</button><button id="ctHide" title="Hide the timer in compact mode">✕</button></div>
+      </div>
       <div id="charAsk"></div>
       <div id="setupCard" class="checkcard setup hidden"></div>
       <div id="vendorTip" role="status" class="hidden"></div>
@@ -45,8 +50,8 @@
       <!-- map and zone details: one above the other, side by side in a wide window -->
       <div class="split">
       <div class="split-map">
-      <div id="actSum"></div>
       <div class="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="mapfoot">
       <details id="mapLegend"><summary>ⓘ Map legend</summary>
         <div class="lgrid">
           <span><b class="lstar">★</b>permanent buff</span>
@@ -63,6 +68,8 @@
         </div>
         <div class="ltip">Click a zone to preview it.</div>
       </details>
+      <div id="actSum"></div>
+      </div>
       </div>
       <div class="split-zone">
       <div class="nowbar">
@@ -119,6 +126,7 @@
       <div class="row tbtns">
         <button id="tStart">▶ Start</button><button id="tPause">⏸ Pause</button><button id="tSplit">⤵ Split</button><button id="tFinish">⏹ Finish</button><button id="tReset">↺ Reset</button>
       </div>
+      <label class="row"><input type="checkbox" id="tCompact"> Show the timer in compact mode</label>
       <div class="muted small" id="tPbInfo"></div>
       <div class="muted small" style="margin-top:6px">Press <b>▶ Start</b> (or your start hotkey) to begin. While it runs, it splits by itself when you enter each new act (read from the game log) and finishes at your first endgame map. Collapse (◉) while on this tab to shrink the overlay into a small timer. <a href="#" id="tClearPb">Clear personal best</a></div>
     </section>
@@ -168,6 +176,7 @@
       <div class="row"><button id="logAuto">Auto-detect</button><button id="logPick">Browse…</button><button id="logApply" class="primary">Use</button></div>
       <h3>Overlay</h3>
       <label class="row">Opacity <input id="opacity" type="range" min="0.4" max="1" step="0.02"></label>
+      <label class="row"><input type="checkbox" id="sCompact"> Show the timer in compact mode</label>
       <h3>Hotkeys</h3>
       <div class="muted small">Click a box, then press the key or combination (e.g. F6 or Ctrl+Shift+P). Backspace clears it. Works while the game has focus.</div>
       <div id="hkList"></div>
@@ -219,6 +228,7 @@
       </details>
       <div class="checkcard about">
         <div class="sh"><b>Credits</b></div>
+        <p>In development and Maintained by <a href="#" data-url="https://github.com/raxelz">Raxalot</a></p>
         <ul>
           <li>Based on <a href="#" data-url="https://github.com/P4wnyhof/p4wny-poe2-companion">P4wny PoE2 Companion</a>, created by <a href="#" data-url="https://youtube.com/@P4wnyhof">P4wnyhof</a> (MIT, © 2026 P4wnyhof)</li>
           <li>Campaign route adapted from <a href="#" data-url="https://github.com/andreins/ExileXP">ExileXP</a> (MIT, © 2026 andreins), based on Domistae’s leveling guide</li>

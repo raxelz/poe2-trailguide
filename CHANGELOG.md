@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.14.1
+
+### Speedrun timer
+- Compact mode now shows your timer once you start a run, and keeps your time up after you stop.
+- Hide it with **✕**, and bring it back from the Timer tab or Settings.
+- The timer buttons have a gold outline and gold icons.
+
+### Permanent buffs
+- The **★ Buffs** view has a card for each act, and an act with everything collected folds away.
+- What you have collected is clearly separate from what is still to get, and you’re told when you’ve passed a zone without ticking its buff.
+- The act’s buffs now sit under the map, as **Buffs in act**, in text that’s easier to read.
+
+### Map
+- Zones no longer shrink in a small window: the map scrolls instead.
+
+### Smaller changes
+- The top bar shows your character’s name and level. The ascendancy is in the drop-down.
+- The About tab says who develops the app.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.14.0
 
 ### A new icon
