@@ -36,9 +36,6 @@ const E = {
 
   async init() {
     this.S = await window.api.getSettings();
-    const L = this.S.links || {};
-    const link = (id, u) => { const a = $(id); a.classList.toggle('hidden', !u); a.onclick = (e) => { e.preventDefault(); window.api.open(u); }; };
-    link('#ftw', L.twitch); link('#fyt', L.youtube); link('#fsup', L.support);
     $$('a[data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     $('#q').oninput = () => { this.q = $('#q').value.trim().toLowerCase(); this.draw(); };
     $('#unit').onchange = () => { this.unit = $('#unit').value; store.set('eco.unit', this.unit); this.draw(); this.drawDetail(); };

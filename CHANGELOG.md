@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.13.0
+
+### A new name
+- The app is now **PoE2 Trailguide**. Your settings and progress come with you.
+
+### Updates
+- The app now updates itself: press **Update now** and it restarts on the new version, with your progress and settings as they were.
+- Updates are a few MB instead of the whole app.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
+## 0.12.0
+
+### Help for new players
+- **A new Tips tab** with the basics: what to craft first, how damage bonuses work, searching the skill tree and more.
+- **Finding your way around:** the landmarks that lead to exits and bosses, area by area. The area you're in comes first.
+- **Set up your game:** a short checklist of game settings worth changing, showing where to find each one.
+- **Tips right where you need them,** under some steps, such as where to find a better weapon.
+- **A reminder every 5 levels** to check vendors for better items.
+- Every tip and reminder can be switched off.
+
+### Following the campaign
+- Your next step is shown in large type. Click it to tick it off.
+- Optional steps say whether they're **Worth it** or **Safe to skip**, and why.
+- Screenshots show what to look for and what to click, especially in Act III.
+- A clearer map that shows how much you've done in each area and stays readable in any window size.
+- New tabs for Act V and Act VI, which fill in as you play.
+
+### Automatic progress tracking
+- The app reads the game log and ticks steps for you, such as areas you enter, bosses you kill and rewards you receive.
+- When it isn't sure, the step pulses green so you can confirm it (English game only). Steps it can't detect say **tick it yourself**.
+- Each character keeps its own progress.
+
+### Permanent buffs
+- **★ Buffs** lists every permanent buff in the campaign: what you have and what's still out there.
+- A warning if you leave an area without collecting one.
+- Optionally, a list of everything you skipped each time you leave an area.
+
+### Compact mode
+- Shrink the overlay to just your next step with **⊟** or **Ctrl+Shift+↓**.
+- Scroll the mouse wheel to look ahead or back, and hover a step for its pictures and tips.
+
+### Bosses and trials
+- **Trial of the Sekhemas helper:** explains Honour, traps and room types, and keeps count of your keys.
+- **Jamanra fight:** shows which stage you're in and what to do.
+- Resistance targets for the act bosses.
+
+### Fixes
+- Many route corrections, including where the Large Soul Core goes in Act III.
+- If the overlay crashes, it reloads instead of leaving an invisible window.
+- The **—** button now minimizes to the taskbar.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof). Thank you for making it.
+
+## 0.11.3
+- The timer tab is labelled "Timer" instead of the ⏱ symbol.
+
 ## 0.11.2
 - **Weapon DPS search**: martial weapons (bows, crossbows, quarterstaves, maces, spears, swords, axes, daggers, claws, flails, talismans) are priced by total DPS like the trade site, with pDPS/eDPS as options. Local damage and attack-speed mods start unticked since DPS covers them. Wands, staves and sceptres are searched by their mods. Listings show each weapon's DPS.
 - **"Open on trade site" opens in your normal browser** — the trade site's Cloudflare human check loops inside embedded browsers. You're usually already logged in there, so whispering works right away.

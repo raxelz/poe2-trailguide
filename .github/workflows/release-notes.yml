@@ -1,0 +1,27 @@
+# Rewording a published version's section in CHANGELOG.md and pushing it updates the notes on its release page.
+name: Release notes
+
+on:
+  push:
+    branches: ['**']
+    paths: ['CHANGELOG.md']
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the release of the version in package.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null; then
+            echo "$tag is not released yet"
+            exit 0
+          fi
+          node scripts/notes.js > notes.md
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file notes.md

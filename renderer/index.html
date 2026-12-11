@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: p4icon: p4data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
-<title>P4wny PoE2 Companion</title>
+<title>PoE2 Trailguide</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -11,50 +11,108 @@
 <div id="miniTimer" class="mini" title="Click to open · drag to move · right-click to pin"><div class="mt-act" id="mtAct">ACT 1</div><div class="mt-time" id="mtTime">0:00.00</div><div class="mt-delta" id="mtDelta"></div><div class="mt-btns"><button id="mtPlay" title="Start / pause / resume">▶</button><button id="mtStop" title="Stop (finish run)">⏹</button></div><b class="pin">📌</b></div>
 <div id="shell">
   <header id="bar">
-    <div class="brand"><span class="gem">◆</span> PoE2 Companion <span id="xpPill" class="pill hidden"></span></div>
+    <div class="brand"><span class="gem">◆</span> <span class="name">PoE2 Trailguide</span> <span id="xpPill" class="pill hidden"></span></div>
+    <div id="charBar"></div>
     <div class="ctrl">
       <button id="btnUpd" class="upd hidden" title="A new version is available">⬆ Update</button>
       <button id="btnCT" title="Click-through (Ctrl+Shift+X)">⇱</button>
+      <button id="btnCompact" title="Compact mode: just the zone and your next step">⊟</button>
       <button id="btnMin" title="Collapse to icon — drag it anywhere, click to open">◉</button>
-      <button id="btnHide" title="Hide (Ctrl+Shift+Space)">—</button>
+      <button id="btnHide" title="Minimize to the taskbar (Ctrl+Shift+Space shows / hides it)">—</button>
       <button id="btnQuit" title="Quit">✕</button>
     </div>
   </header>
 
   <nav id="tabs">
     <button data-tab="campaign" class="on">Campaign</button>
+    <button data-tab="tips">Tips</button>
     <button data-tab="xp" id="xpTab">XP</button>
-    <button data-tab="timer" id="timerTab">⏱</button>
+    <button data-tab="timer" id="timerTab">Timer</button>
     <button data-tab="regex">Regex</button>
     <button data-tab="prices">Prices</button>
-    <button data-tab="hub" id="hubTab">P4wny</button>
     <button data-tab="settings">⚙</button>
   </nav>
 
   <main>
     <!-- CAMPAIGN -->
     <section id="tab-campaign" class="tab on">
+      <div id="charAsk"></div>
+      <div id="setupCard" class="checkcard setup hidden"></div>
+      <div id="vendorTip" role="status" class="hidden"></div>
       <div class="acts" id="actPills"></div>
+      <div id="buffs"></div>
+      <div id="actEmpty"></div>
+      <!-- map and zone details: one above the other, side by side in a wide window -->
+      <div class="split">
+      <div class="split-map">
       <div id="actSum"></div>
       <div class="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <details id="mapLegend"><summary>ⓘ Map legend</summary>
+        <div class="lgrid">
+          <span><b class="lstar">★</b>permanent buff</span>
+          <span><b class="lloot">◆</b>free gem / item</span>
+          <span><b>⚡</b>great EXP</span>
+          <span><b class="lwp">WP</b>waypoint</span>
+          <span><b><svg width="11" height="11" viewBox="0 0 12 12"><path d="M1.5 11V5L6 1.2 10.5 5v6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></b>town</span>
+          <span><b class="lbang">!</b>passed, buff not ticked</span>
+          <span><b class="lrec">0/1</b>recommended picked up</span>
+          <span><b class="lopt">0/1</b>optional picked up</span>
+          <span><b class="lok">●</b>green: recommended done</span>
+          <span><b class="lok">✓</b>all done</span>
+          <span><b class="lok">○</b>ring: potentially done</span>
+        </div>
+        <div class="ltip">Click a zone to preview it.</div>
+      </details>
+      </div>
+      <div class="split-zone">
       <div class="nowbar">
         <button id="prevZone" title="Previous (Ctrl+Shift+←)">‹</button>
         <div id="nowTitle"></div>
         <button id="nextZone" title="Next (Ctrl+Shift+→)">›</button>
       </div>
+      <div id="trialCard" class="hidden"></div>
+      <div id="fightCard" class="hidden"></div>
+      <div id="nextStep"></div>
+      <div id="stepTip" class="hidden"></div>
       <div id="zoneGuide"></div>
-      <h4 class="phead">Power-ups here</h4>
+      <h4 class="phead" id="powerHead">Power-ups here</h4>
       <ol id="tasks"></ol>
       <details id="routeBox"><summary>Route steps <span id="routeN" class="muted"></span></summary>
         <div id="zoneNotes"></div>
         <ol id="route"></ol>
       </details>
-      <div id="upNext"></div>
-      <div id="featLine" class="small hidden" style="margin-top:8px"></div>
+      </div>
+      </div>
       <div id="logState" class="muted small"></div>
     </section>
 
     <!-- SPEEDRUN TIMER -->
+    <section id="tab-tips" class="tab">
+      <details class="checkcard foldcard" id="basics">
+        <summary><span class="hd"><b>New to PoE2?</b><small>Crafting, damage and other basics</small></span></summary>
+        <ul>
+          <li><span class="ic" aria-hidden="true">🔨</span><div class="tx"><b>Craft on your weapon and rings first</b><span>Early orbs add the most damage there. Check what vendors sell before using one.</span></div></li>
+          <li><span class="ic" aria-hidden="true">📈</span><div class="tx"><b>“More” damage beats “increased”</b><span>“More” multiplies your total damage. “Increased” bonuses just add together.</span></div></li>
+          <li><span class="ic" aria-hidden="true">⚔️</span><div class="tx"><b>Melee? Use your basic attack</b><span>It hits hard, even on bosses. A Rage support gem makes it stronger.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🔍</span><div class="tx"><b>Search the skill tree</b><span>Type a word from your skill, like “fire”, in the box at the top right.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🧭</span><div class="tx"><b>Lost? Follow one wall</b><span>Pick a wall and follow it to the exit. For landmarks in each area, see <a href="#" id="toWayfinding">Finding your way around</a>.</span></div></li>
+          <li><span class="ic" aria-hidden="true">↩️</span><div class="tx"><b>Mistakes can be fixed</b><span>You can change your skill points, gems and Ascendancy later.</span></div></li>
+        </ul>
+      </details>
+      <details class="checkcard foldcard" id="wayfinding">
+        <summary><span class="hd"><b>Finding your way around</b><small>Landmarks that lead to the exit, area by area</small></span></summary>
+        <div id="wayBody"></div>
+      </details>
+      <div id="setupTips" class="checkcard setup"></div>
+      <details class="checkcard foldcard" id="prefs">
+        <summary><span class="hd"><b>Configure Automated Tips &amp; Reminders</b><small>Choose which pop-ups and hints you see</small></span><span class="st" id="prefsCount"></span></summary>
+        <label class="row"><span class="ic" aria-hidden="true">⭐</span><span class="tx"><b>Warn me about missed buffs</b><span>A pop-up appears if you leave an area without its permanent bonus, like extra Spirit or a skill point.</span></span><input type="checkbox" role="switch" id="warnPerm"></label>
+        <label class="row"><span class="ic" aria-hidden="true">📋</span><span class="tx"><b>List what I skipped</b><span>When you leave an area, see the bosses and rewards you didn’t get, so you can go back. Replaces the pop-up above.</span></span><input type="checkbox" role="switch" id="leaveList"></label>
+        <label class="row"><span class="ic" aria-hidden="true">🛒</span><span class="tx"><b>Remind me to check vendors</b><span>Every 5 levels, a reminder to look for better gear in town.</span></span><input type="checkbox" role="switch" id="vendorRemind"></label>
+        <label class="row"><span class="ic" aria-hidden="true">💡</span><span class="tx"><b>Show beginner tips</b><span>A short hint under some steps, such as where to find a better weapon.</span></span><input type="checkbox" role="switch" id="showTips"></label>
+      </details>
+    </section>
+
     <section id="tab-timer" class="tab">
       <div class="tclock"><div id="tTotal">0:00:00</div><div id="tState" class="muted small"></div></div>
       <table id="tSplits"><thead><tr><th></th><th>Segment</th><th>Split</th><th>vs PB</th></tr></thead><tbody></tbody></table>
@@ -127,19 +185,6 @@
       <div id="pflip" class="hidden"></div>
     </section>
 
-    <!-- CREATOR HUB -->
-    <section id="tab-hub" class="tab">
-      <h3>Latest videos <label class="muted small" style="float:right;text-transform:none;letter-spacing:0"><input type="checkbox" id="poeOnly" style="width:auto;margin:0 4px 0 0;vertical-align:-2px" checked>PoE only</label></h3>
-      <div id="videos"><div class="muted small">Loading…</div></div>
-      <h3>My builds</h3>
-      <div id="builds"></div>
-      <div class="card support" id="supportCard">
-        <b>This tool is free — no ads, no tiers.</b>
-        <div class="muted small">If it saved you some time, a small tip keeps it updated for every new patch. Totally optional ♥</div>
-        <button id="supportBtn" class="primary">♥ Support the tool</button>
-      </div>
-    </section>
-
     <!-- SETTINGS -->
     <section id="tab-settings" class="tab">
       <h3>Game log (Client.txt)</h3>
@@ -157,30 +202,22 @@
       <div class="row"><button id="updCheck">Check for updates</button><span id="verInfo" class="muted small"></span></div>
       <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button></div>
       <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
-      <h3>Links</h3>
-      <input id="lnTwitch" placeholder="Twitch URL"><input id="lnYoutube" placeholder="YouTube URL"><input id="lnSupport" placeholder="Support URL (Ko-fi / PayPal / Patreon)">
-      <input id="lnBuilds" placeholder="Builds page URL (Mobalytics)">
-      <input id="buildsFeed" placeholder="Builds feed URL (optional, raw builds.json you host)">
       <h3>poe.ninja</h3>
       <input id="ninjaBase" placeholder="API base URL">
       <div class="muted small">Leave as default, or point at your own proxy if you distribute the app widely.</div>
       <div class="row"><button id="saveSettings" class="primary">Save</button></div>
       <h3>Credits</h3>
-      <div class="muted small">Campaign route data adapted from <a href="#" data-url="https://github.com/andreins/ExileXP">ExileXP</a> (MIT, © 2026 andreins), based on Domistae's leveling guide. Prices from <a href="#" data-url="https://poe.ninja">poe.ninja</a>. Not affiliated with Grinding Gear Games. <span id="ver"></span></div>
+      <div class="muted small">Based on <a href="#" data-url="https://github.com/P4wnyhof/p4wny-poe2-companion">P4wny PoE2 Companion</a>, created by <a href="#" data-url="https://youtube.com/@P4wnyhof">P4wnyhof</a> (MIT, © 2026 P4wnyhof). Campaign route data adapted from <a href="#" data-url="https://github.com/andreins/ExileXP">ExileXP</a> (MIT, © 2026 andreins), based on Domistae's leveling guide. Prices from <a href="#" data-url="https://poe.ninja">poe.ninja</a>. Not affiliated with Grinding Gear Games. <span id="ver"></span></div>
     </section>
   </main>
 
-  <footer id="foot">
-    <a href="#" id="fTwitch">● Twitch</a>
-    <a href="#" id="fYoutube">▶ YouTube</a>
-    <a href="#" id="fSupport" class="hidden">♥ Support</a>
-  </footer>
+  <div id="leaveBox" class="updbox leavebox hidden"></div>
   <div id="updBox" class="updbox hidden">
     <div class="row between"><b id="updTitle">Update available</b><button id="updX" title="Close">✕</button></div>
     <div id="updSub" class="muted small"></div>
     <div id="updNotes" class="updnotes small"></div>
     <div class="row"><button id="updDl" class="primary">⬇ Download</button><button id="updPage">What's new ↗</button><button id="updSkip">Skip this version</button></div>
-    <div class="muted small">After downloading: extract the zip, then delete the old folder. Your settings, hotkeys and personal bests carry over.</div>
+    <div class="muted small" id="updHow"></div>
   </div>
   <div id="toast" class="hidden"></div>
   <div id="lightbox" class="hidden"><img alt=""><div class="cap"></div></div>

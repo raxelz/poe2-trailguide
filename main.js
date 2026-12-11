@@ -1,4 +1,4 @@
-// P4wny PoE2 Companion — Electron main process.
+// PoE2 Trailguide — Electron main process.
 // Overlay window, global hotkeys, tray, settings, Client.txt tailing, poe.ninja fetching.
 const { app, BrowserWindow, globalShortcut, ipcMain, dialog, shell, clipboard, Tray, Menu, nativeImage, screen, protocol, net } = require('electron');
 const crypto = require('crypto');
@@ -36,7 +36,7 @@ async function serveIcon(request) {
   if (!iconInflight.has(key)) iconInflight.set(key, (async () => {
     for (const host of [u.host, ...ICON_HOSTS.filter((h) => h !== u.host)]) {
       try {
-        const res = await net.fetch(`https://${host}${u.pathname}${u.search}`, { headers: { 'User-Agent': `P4wnyPoE2Companion/${APP_VERSION}` } });
+        const res = await net.fetch(`https://${host}${u.pathname}${u.search}`, { headers: { 'User-Agent': `PoE2Trailguide/${APP_VERSION}` } });
         if (!res.ok) continue;
         const buf = Buffer.from(await res.arrayBuffer());
         if (buf.length < 50 || buf.length > 2 * 1024 * 1024) continue;
@@ -59,6 +59,20 @@ function pruneIconCache(max = 4000) { // keep the folder bounded (icons are a fe
 const fs = require('fs');
 const path = require('path');
 
+// The app used to be called "P4wny PoE2 Companion", and Windows keeps each name's settings and progress in a folder of
+// its own. On the first start under the new name they are copied over; the old folder is left as it was.
+(function bringOverOldData() {
+  const to = app.getPath('userData'), appData = app.getPath('appData'), from = path.join(appData, 'P4wny PoE2 Companion');
+  const here = (f) => fs.existsSync(path.join(to, f));
+  if (to !== path.join(appData, app.getName()) || here('settings.json') || here('Local Storage') || !fs.existsSync(from)) return;
+  const skip = /^(LOCK|Cache|Code Cache|.*GPUCache|.*ShaderCache|Dawn.*Cache|Service Worker|mobalytics)$/;
+  // settings.json last: "Local State" holds the key to the trade site's saved login
+  for (const name of ['Local Storage', 'Local State', 'Partitions', 'data', 'icon-cache', 'trade', 'settings.json']) {
+    try { if (fs.existsSync(path.join(from, name))) fs.cpSync(path.join(from, name), path.join(to, name), { recursive: true, filter: (f) => !skip.test(path.basename(f)) }); }
+    catch (e) { console.error('Could not bring over ' + name + ':', e.message); }
+  }
+})();
+
 const APP_VERSION = require('./package.json').version;
 const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
 const DEFAULTS = {
@@ -67,58 +81,13 @@ const DEFAULTS = {
   ninjaBase: 'https://poe.ninja/poe2/api/economy', // swap for your own proxy later
   opacity: 0.94,
   bounds: { width: 480, height: 760 },
-  hotkeys: { priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' },
-  links: {
-    twitch: 'https://twitch.tv/p4wnyhof',
-    youtube: 'https://youtube.com/@P4wnyhof',
-    builds: 'https://mobalytics.gg/poe-2/profile/p4wnyhof/builds',
-    support: ''
-  },
-  creator: {
-    youtubeChannelId: 'UCni5pNpPYvejsMn1yWDsMNA',
-    buildsFeed: '' // optional URL to a builds.json you host (GitHub/Gist raw) — update builds for everyone without a new release
-  }
+  hotkeys: { priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' }
 };
 
 // a stray error must never pop up a crash dialog over the game: log it and carry on
 process.on('uncaughtException', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + (e && e.stack || e) + '\n'); } catch {} });
 process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' (promise) ' + (e && e.stack || e) + '\n'); } catch {} });
 let win, ecoWin, tray, settings, clickThrough = false, collapsed = false, priceCheck = null;
-
-// ── build viewer: the real Mobalytics page in its own window (no app code injected into it) ──
-const BUILD_HOSTS = /(^|\.)mobalytics\.gg$/;
-let buildWin = null;
-function isBuildUrl(u) { try { const x = new URL(u); return x.protocol === 'https:' && BUILD_HOSTS.test(x.hostname); } catch { return false; } }
-function openBuild(url) {
-  if (!isBuildUrl(url)) { if (/^https?:\/\//.test(url)) shell.openExternal(url); return; }
-  if (buildWin && !buildWin.isDestroyed()) { buildWin.loadURL(url); buildWin.show(); buildWin.focus(); return; }
-  const b = settings.buildBounds || { width: 1100, height: 850 };
-  buildWin = new BrowserWindow({
-    width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 420, minHeight: 320, title: 'Mobalytics — P4wny Companion',
-    backgroundColor: '#101014', autoHideMenuBar: false,
-    // remote website: no preload, sandboxed, own persistent session (stays logged in if you log in)
-    webPreferences: { partition: 'persist:mobalytics', sandbox: true, contextIsolation: true, nodeIntegration: false }
-  });
-  const ses = buildWin.webContents.session;
-  ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false)); // no notifications/camera/etc.
-  // identify as the plain Chrome engine it is, so the site treats it like a normal browser visit
-  buildWin.webContents.setUserAgent(app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ (?:p4wny-poe2-companion|P4wny PoE2 Companion)\/\S+/gi, ''));
-  const pinItem = { label: '📌 Keep on top', type: 'checkbox', checked: false, click: (m) => buildWin.setAlwaysOnTop(m.checked, m.checked ? 'screen-saver' : undefined) };
-  buildWin.setMenu(Menu.buildFromTemplate([
-    { label: '← Back', click: () => buildWin.webContents.navigationHistory.canGoBack() && buildWin.webContents.navigationHistory.goBack() },
-    { label: '⟳ Reload', click: () => buildWin.webContents.reload() },
-    pinItem,
-    { label: '↗ Open in browser', click: () => shell.openExternal(buildWin.webContents.getURL()) }
-  ]));
-  // stay on Mobalytics; anything else (YouTube, Discord, PoB links…) opens in the normal browser
-  buildWin.webContents.on('will-navigate', (e, u) => { if (!isBuildUrl(u)) { e.preventDefault(); shell.openExternal(u); } });
-  buildWin.webContents.setWindowOpenHandler(({ url: u }) => { if (isBuildUrl(u)) buildWin.loadURL(u); else shell.openExternal(u); return { action: 'deny' }; });
-  let saveT = null;
-  const remember = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (buildWin && !buildWin.isDestroyed()) { settings.buildBounds = buildWin.getBounds(); saveSettings(); } }, 400); };
-  buildWin.on('moved', remember); buildWin.on('resized', remember);
-  buildWin.on('closed', () => { clearTimeout(saveT); buildWin = null; });
-  buildWin.loadURL(url);
-}
 
 // ── collapse to a small draggable icon ────────────────────────────────────
 // collapsed form: the Divine Orb, or a small speedrun timer when collapsed from the Timer tab
@@ -131,16 +100,53 @@ function clampToScreen(x, y, w, h) {
   const wa = screen.getDisplayNearestPoint({ x: Math.round(x), y: Math.round(y) }).workArea;
   return { x: Math.min(Math.max(wa.x, x), wa.x + wa.width - w), y: Math.min(Math.max(wa.y, y), wa.y + wa.height - h) };
 }
+// ── compact mode: a small window with just the zone and the next step ──────
+// It remembers its own position and width; its height follows what it shows (reported by the renderer).
+let compact = false, compactH = 180;
+function compactBounds() {
+  const c = settings.compactBounds || settings.bounds, width = settings.compactBounds?.width || 360;
+  return { ...clampToScreen(c.x, c.y, width, compactH), width, height: compactH };
+}
+function fullBounds() {
+  const n = settings.bounds || DEFAULTS.bounds;
+  return { ...clampToScreen(n.x, n.y, n.width, n.height), width: n.width, height: n.height };
+}
+// resize, then set the limits for the form the overlay is in (compact can be made wider, but not taller than its content)
+function setOverlayBounds(b) {
+  win.setMinimumSize(100, 50); win.setMaximumSize(10000, 10000);
+  win.setBounds(b);
+  win.setMinimumSize(compact ? 280 : 320, compact ? compactH : 220);
+  if (compact) win.setMaximumSize(10000, compactH);
+}
+function setCompact(on) {
+  if (!win || win.isDestroyed()) return;
+  if (collapsed) setCollapsed(false);
+  if (on === compact) return;
+  if (on) settings.bounds = win.getBounds(); else settings.compactBounds = win.getBounds();
+  compact = on;
+  setOverlayBounds(on ? compactBounds() : fullBounds());
+  settings.compact = compact; saveSettings();
+  sendOrbState();
+  if (tray) buildTray();
+}
+function fitCompact(h) {
+  if (!compact || collapsed || !win || win.isDestroyed() || win.isMinimized()) return;
+  const room = screen.getDisplayMatching(win.getBounds()).workAreaSize.height; // tall enough for the setup checklist
+  compactH = Math.round(Math.min(Math.max(h, 80), 900, room));
+  const b = win.getBounds();
+  if (b.height !== compactH) setOverlayBounds({ x: b.x, y: b.y, width: b.width, height: compactH });
+}
 function setCollapsed(on, kind) {
   if (!win || win.isDestroyed() || on === collapsed) return;
   if (on) collapseKind = MINI[kind] ? kind : 'orb';
   dragEnd();
   if (on) {
     if (clickThrough) setClickThrough(false);
-    settings.bounds = win.getBounds();
+    const from = win.getBounds();
+    if (compact) settings.compactBounds = from; else settings.bounds = from;
     collapsed = true;
     // pinned orb → its fixed spot; otherwise → the overlay's top-left corner
-    const target = settings.orbPin || { x: settings.bounds.x, y: settings.bounds.y };
+    const target = settings.orbPin || { x: from.x, y: from.y };
     const p = clampToScreen(target.x, target.y, mini().w, mini().h);
     win.setResizable(false);
     win.setMinimumSize(mini().w, mini().h); win.setMaximumSize(mini().w, mini().h); // the collapsed form can never grow
@@ -148,18 +154,18 @@ function setCollapsed(on, kind) {
     win.setOpacity(1);
   } else {
     collapsed = false;
-    const n = settings.bounds || DEFAULTS.bounds;
+    const n = compact ? compactBounds() : settings.bounds || DEFAULTS.bounds;
     // the overlay opens with its top-left corner where the orb is
     const [bx, by] = win.getPosition(), p = clampToScreen(bx, by, n.width, n.height);
-    win.setMaximumSize(10000, 10000); win.setMinimumSize(320, 220); win.setResizable(true);
-    win.setBounds({ x: p.x, y: p.y, width: n.width, height: n.height });
+    win.setResizable(true);
+    setOverlayBounds({ x: p.x, y: p.y, width: n.width, height: n.height });
     win.setOpacity(settings.opacity || 0.94);
   }
   settings.collapsed = collapsed; settings.collapseKind = collapseKind; saveSettings();
   sendOrbState();
   if (tray) buildTray();
 }
-function sendOrbState() { if (win && !win.isDestroyed()) { win.webContents.send('collapsed', { on: collapsed, kind: collapseKind }); win.webContents.send('orb-pinned', !!settings.orbPin); } }
+function sendOrbState() { if (win && !win.isDestroyed()) { win.webContents.send('collapsed', { on: collapsed, kind: collapseKind, compact }); win.webContents.send('orb-pinned', !!settings.orbPin); } }
 function setOrbPinned(on) {
   if (on) { const [x, y] = win.getPosition(); settings.orbPin = { x, y }; } else delete settings.orbPin;
   saveSettings(); sendOrbState(); if (tray) buildTray();
@@ -202,7 +208,7 @@ function openEconomy() {
   const b = settings.ecoBounds || { width: 1180, height: 780 };
   ecoWin = new BrowserWindow({
     width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 760, minHeight: 480,
-    title: 'PoE2 Economy — P4wny Companion', backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
+    title: 'PoE2 Economy — PoE2 Trailguide', backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   ecoWin.loadFile(path.join(__dirname, 'renderer', 'economy.html'));
@@ -218,7 +224,7 @@ function openEconomy() {
 function loadSettings() {
   try {
     const s = JSON.parse(fs.readFileSync(SETTINGS_FILE(), 'utf8'));
-    return { ...DEFAULTS, ...s, hotkeys: { ...DEFAULTS.hotkeys, ...(s.hotkeys || {}) }, links: { ...DEFAULTS.links, ...(s.links || {}) }, creator: { ...DEFAULTS.creator, ...(s.creator || {}) } };
+    return { ...DEFAULTS, ...s, hotkeys: { ...DEFAULTS.hotkeys, ...(s.hotkeys || {}) } };
   } catch { return JSON.parse(JSON.stringify(DEFAULTS)); }
 }
 function saveSettings() {
@@ -234,7 +240,7 @@ function createWindow() {
     frame: false, transparent: true, resizable: true,
     alwaysOnTop: true, skipTaskbar: false, show: false,
     backgroundColor: '#00000000',
-    title: 'P4wny PoE2 Companion',
+    title: 'PoE2 Trailguide',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setAlwaysOnTop(true, 'screen-saver'); // stay above borderless-fullscreen games
@@ -246,19 +252,31 @@ function createWindow() {
   const remember = () => {
     clearTimeout(saveT);
     saveT = setTimeout(() => {
-      if (win.isDestroyed()) return;
-      if (collapsed) { const [x, y] = win.getPosition(); settings.bubble = { x, y }; } else settings.bounds = win.getBounds();
+      if (win.isDestroyed() || win.isMinimized()) return; // a minimised window reports a position off screen
+      if (collapsed) { const [x, y] = win.getPosition(); settings.bubble = { x, y }; } else if (compact) settings.compactBounds = win.getBounds(); else settings.bounds = win.getBounds();
       saveSettings();
     }, 400);
   };
   win.on('moved', remember); win.on('resized', remember);
-  win.on('resize', () => { if (collapsed) { const b = win.getBounds(); if (b.width !== mini().w || b.height !== mini().h) win.setBounds(ORB_BOUNDS(b.x, b.y)); } });
-  win.webContents.once('did-finish-load', () => { if (settings.collapsed) setCollapsed(true, settings.collapseKind); sendOrbState(); });
+  win.on('restore', () => win.setAlwaysOnTop(true, 'screen-saver')); // back on top of the game after a minimise
+  win.on('resize', () => { if (collapsed && !win.isMinimized()) { const b = win.getBounds(); if (b.width !== mini().w || b.height !== mini().h) win.setBounds(ORB_BOUNDS(b.x, b.y)); } });
+  win.webContents.once('did-finish-load', () => { if (settings.compact) setCompact(true); if (settings.collapsed) setCollapsed(true, settings.collapseKind); sendOrbState(); });
+  // If the page's process crashes, the see-through window stays on screen but empty, so it looks gone: load it again.
+  let crashedAt = 0; // at most twice a minute, so a page that always crashes does not loop
+  win.webContents.on('render-process-gone', (_e, d) => {
+    if (d.reason === 'clean-exit' || Date.now() - crashedAt < 30000) return;
+    crashedAt = Date.now();
+    console.error(`The overlay page stopped (${d.reason}), loading it again`);
+    if (clickThrough) setClickThrough(false); // the new page would not know it is on
+    if (tail) logStatus = startTail(tail.path); // so it is told the zone you are in now
+    setTimeout(() => { if (!win.isDestroyed()) win.reload(); }, 500);
+  });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
 function toggleWindow() {
   if (!win) return;
+  if (win.isMinimized()) { win.restore(); return; }
   if (win.isVisible()) win.hide(); else { win.showInactive(); win.setAlwaysOnTop(true, 'screen-saver'); }
 }
 function setClickThrough(on) {
@@ -283,6 +301,7 @@ function registerHotkeys() {
   reg(h.timerSplit, () => win.webContents.send('timer', 'split'));
   reg(h.timerReset, () => win.webContents.send('timer', 'reset'));
   reg(h.clickThrough, () => setClickThrough(!clickThrough));
+  reg(h.compact, () => setCompact(!compact));
   reg(h.next, () => win.webContents.send('route-step', +1));
   reg(h.prev, () => win.webContents.send('route-step', -1));
   return fails;
@@ -297,10 +316,11 @@ function trayIcon() {
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 function buildTray() {
-  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('P4wny PoE2 Companion'); tray.on('click', toggleWindow); }
+  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('PoE2 Trailguide'); tray.on('click', toggleWindow); }
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Show / Hide  (' + settings.hotkeys.toggle + ')', click: toggleWindow },
     { label: collapsed ? 'Expand overlay' : 'Collapse to orb', click: () => setCollapsed(!collapsed) },
+    { label: 'Compact mode  (' + settings.hotkeys.compact + ')', type: 'checkbox', checked: compact, click: () => setCompact(!compact) },
     { label: 'Pin orb in place', type: 'checkbox', checked: !!settings.orbPin, enabled: collapsed || !!settings.orbPin, click: () => setOrbPinned(!settings.orbPin) },
     { label: 'Economy tracker  (' + settings.hotkeys.economy + ')', click: openEconomy },
     { label: 'Click-through', type: 'checkbox', checked: clickThrough, click: () => setClickThrough(!clickThrough) },
@@ -315,6 +335,26 @@ const ZONE_RE = /You have entered ([^\r\n]+?)\.\s*$/;
 const SCENE_RE = /\[SCENE\] Set Source \[([^\]\r\n]+)\]/;
 const LEVEL_RE = /: (.+?) \(([^)]+)\) is now level (\d+)/;
 const GEN_RE = /Generating level (\d+) area "([^"]+)"/;
+// spoken lines: "Count Geonor: Easy prey!" (NPCs, bosses, monsters). Chat channels start with # $ % & @ and are skipped.
+const SAY_RE = /\[INFO Client \d+\] ([^\s#$%&@:[][^:\r\n]{0,60}): (.+?)\s*$/;
+// rewards: ": Faladune has received +10% to [Resistances|Cold Resistance]." / ": You have received 2 Passive Skill Points."
+const REWARD_RE = /\[INFO Client \d+\] : (?:(.+?) has|You have) received (.+?)\.\s*$/;
+// lines that name a character: level-ups, deaths, personal rewards
+const NAME_RE = /\[INFO Client \d+\] : (.+?) (?:\([^)\r\n]+\) is now level \d+|has been slain|has received )[^\r\n]*/;
+// ": Collected a Gold Key" (Trial of the Sekhemas)
+const KEY_RE = /\[INFO Client \d+\] : Collected an? (\w+) Key\b/;
+// ": Requires a Silver Key to open": using a key logs nothing, but trying a chest without one does
+const NO_KEY_RE = /\[INFO Client \d+\] : Requires an? (\w+) Key to open/;
+// "Successfully allocated passive skill id: AscendancyHuntress2Small1, …": you have ascended and are spending the points
+// ("unallocated": a respec takes one back)
+const ASCEND_RE = /\[INFO Client \d+\] Successfully (allocated|unallocated) passive skill id: (Ascendancy\w+)/;
+// ": 3 Death Crystals remaining" (the trial's Escape rooms)
+const CRYSTAL_RE = /\[INFO Client \d+\] : (\d+) Death Crystals? remaining/;
+// ": The entrance to the Temple of Chaos has been revealed." (a logbook or a character marked it on your map). Passed on
+// as a line spoken by "Map", so route.json can listen for it like any other.
+const REVEAL_RE = /\[INFO Client \d+\] : (The entrance to .+ has been revealed)\./;
+// engine / system lines that look the same ("Enumerated adapter: …", "Tile hash: …")
+const SAY_NOISE_RE = /^(Enumerated|Tile hash|Doodad hash|Successfully|Connecting|Tried|Unable|Got|Wiping|Found|Attempting|Online)\b/;
 let tail = null, catchup = null, logStatus = null;
 
 function candidateLogPaths() {
@@ -350,9 +390,68 @@ function parseLines(text, send) {
     if (m) { send('area', { level: +m[1], id: m[2], time: line.slice(0, 19) }); continue; }
     m = line.match(ZONE_RE) || line.match(SCENE_RE);
     if (m && m[1].trim() !== '(null)') { send('zone', { zone: m[1].trim(), time: line.slice(0, 19) }); continue; }
+    m = line.match(KEY_RE);
+    if (m) { send('key', { kind: m[1], time: line.slice(0, 19) }); continue; }
+    m = line.match(NO_KEY_RE);
+    if (m) { send('nokey', { kind: m[1], time: line.slice(0, 19) }); continue; }
+    m = line.match(ASCEND_RE);
+    if (m) { send('passive', { id: m[2], off: m[1] === 'unallocated', time: line.slice(0, 19) }); continue; }
+    m = line.match(CRYSTAL_RE);
+    if (m) { send('crystals', { left: +m[1] }); continue; }
     m = line.match(LEVEL_RE);
-    if (m) send('level', { name: m[1], cls: m[2], level: +m[3] });
+    if (m) { send('level', { name: m[1], cls: m[2], level: +m[3] }); continue; }
+    m = line.match(REWARD_RE);
+    if (m) { send('reward', { who: m[1] || null, text: m[2], time: line.slice(0, 19) }); continue; }
+    m = line.match(REVEAL_RE);
+    if (m) { send('say', { who: 'Map', text: m[1], time: line.slice(0, 19) }); continue; }
+    m = line.match(SAY_RE);
+    if (m && !SAY_NOISE_RE.test(m[1])) send('say', { who: m[1], text: m[2], time: line.slice(0, 19) });
   }
+}
+// Background scan for the "potentially done" hints: spoken lines and rewards from the current character's run
+// (since the log last named a different character), each tagged with the zone it happened in. Reads in 4 MB steps and yields
+// between them, so the window never stalls; a 60 MB log takes well under a second of work.
+async function scanRun(p) {
+  if (!p) return [];
+  const st = fs.statSync(p), CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024, yieldUi = () => new Promise((r) => setImmediate(r));
+  const events = [], fd = fs.openSync(p, 'r');
+  try {
+    // 1. whose log is this? The current character is the last one named in the log; the window starts right
+    // after the last line that names somebody else. No other name = same character, however many sessions.
+    let start = Math.max(0, st.size - MAX), cur = null;
+    search: for (let end = st.size; end > 0 && st.size - end < MAX;) {
+      const from = Math.max(0, end - CH), buf = Buffer.alloc(end - from);
+      fs.readSync(fd, buf, 0, buf.length, from);
+      const text = buf.toString('latin1'), found = [], re = new RegExp(NAME_RE.source, 'g'); // latin1 keeps string index = byte offset
+      let m; while ((m = re.exec(text))) found.push({ name: m[1], at: m.index + m[0].length });
+      for (let k = found.length - 1; k >= 0; k--) {
+        if (cur === null) cur = found[k].name;
+        else if (found[k].name !== cur) {
+          const nl = text.indexOf('\n', found[k].at);
+          start = from + (nl < 0 ? text.length : nl + 1);
+          break search;
+        }
+      }
+      if (from === 0) break;
+      end = from + 512; // overlap, so a line cut by the step edge is still seen whole
+      await yieldUi();
+    }
+    // 2. read forward from there, line by line, remembering the zone
+    let zone = '', carry = Buffer.alloc(0);
+    for (let pos = start; pos < st.size && events.length < 50000;) {
+      const buf = Buffer.alloc(Math.min(CH, st.size - pos));
+      fs.readSync(fd, buf, 0, buf.length, pos); pos += buf.length;
+      const all = Buffer.concat([carry, buf]), nl = pos >= st.size ? all.length - 1 : all.lastIndexOf(10);
+      if (nl < 0) { carry = all; continue; }
+      carry = all.subarray(nl + 1);
+      parseLines(all.subarray(0, nl + 1).toString('utf8'), (t, d) => {
+        if (t === 'zone') { zone = d.zone; events.push({ t, d, zone }); }
+        else if (t === 'say' || t === 'reward' || t === 'area' || t === 'key' || t === 'nokey' || t === 'passive') events.push({ t, d, zone });
+      });
+      await yieldUi();
+    }
+  } finally { fs.closeSync(fd); }
+  return events;
 }
 function stopTail() { if (tail) { fs.unwatchFile(tail.path); tail = null; } }
 function startTail(p) {
@@ -372,7 +471,7 @@ function startTail(p) {
         let text = buf.toString('utf8');
         if (start > 0) text = text.slice(text.indexOf('\n') + 1); // first line may be cut off; the previous step overlaps it
         let z = null, a = null, l = null;
-        parseLines(text, (t, d) => { if (t === 'zone') z = d; else if (t === 'area') a = d; else l = d; });
+        parseLines(text, (t, d) => { if (t === 'zone') z = d; else if (t === 'area') a = d; else if (t === 'level') l = d; });
         if (!lastZone) lastZone = z; if (!lastArea) lastArea = a; if (!lastLevel) lastLevel = l;
         if (start === 0) break;
         end += 4096; // small overlap so a line split across steps is still seen whole
@@ -412,7 +511,7 @@ async function ninjaGet(rel) {
   const url = settings.ninjaBase.replace(/\/$/, '') + rel;
   const hit = ninjaCache.get(url);
   if (hit && Date.now() - hit.at < NINJA_TTL) return { ok: true, data: hit.data, cached: true, at: hit.at };
-  const headers = { 'User-Agent': `P4wnyPoE2Companion/${APP_VERSION} (+https://twitch.tv/p4wnyhof)`, Accept: 'application/json' };
+  const headers = { 'User-Agent': `PoE2Trailguide/${APP_VERSION}`, Accept: 'application/json' };
   if (hit && hit.etag) headers['If-None-Match'] = hit.etag;
   try {
     const res = await fetch(url, { headers });
@@ -429,26 +528,45 @@ async function ninjaGet(rel) {
 
 // ── IPC ───────────────────────────────────────────────────────────────────
 // ── update check: latest GitHub release vs. this version (startup + every 6 h) ──
-const REPO = 'P4wnyhof/p4wny-poe2-companion';
+const REPO = 'raxelz/p4wny-poe2-companion';
 let update = null;
+const updater = require('./updater.js');
+// only the downloaded app updates itself in place; run from source, updating is up to git
+const OWN_FILES = () => (app.isPackaged && path.resolve(__dirname) === path.join(process.resourcesPath, 'app') ? __dirname : null);
 const verNum = (v) => String(v || '').replace(/^v/i, '').split(/[.-]/).slice(0, 3).map((n) => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
 async function checkUpdate(manual) {
   try {
-    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'P4wny-PoE2-Companion/' + APP_VERSION } });
+    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PoE2-Trailguide/' + APP_VERSION } });
     if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
     const d = await r.json();
     const asset = (d.assets || []).find((a) => /win64\.zip$/i.test(a.name)) || (d.assets || [])[0];
-    const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: asset ? asset.size : 0, current: APP_VERSION };
+    const small = OWN_FILES() && (d.assets || []).find((a) => a.name === updater.patchName(process.versions.electron));
+    const patch = small ? { url: small.browser_download_url, digest: small.digest || '' } : null;
+    const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: (small || asset)?.size || 0, patch, current: APP_VERSION };
     update = newer(info.version, APP_VERSION) ? info : null;
     if (win && !win.isDestroyed()) win.webContents.send('update', update ? { ...update, skipped: settings.skipVersion === update.version && !manual } : null);
-    if (tray && update) tray.setToolTip(`P4wny PoE2 Companion — update ${update.version} available`);
+    if (tray && update) tray.setToolTip(`PoE2 Trailguide — update ${update.version} available`);
     return { ok: true, update, current: APP_VERSION };
   } catch (e) { return { ok: false, error: String(e.message || e), current: APP_VERSION }; }
 }
 ipcMain.handle('update:check', () => checkUpdate(true));
 ipcMain.handle('update:get', () => (update ? { ...update, skipped: settings.skipVersion === update.version } : null));
 ipcMain.handle('update:download', () => { if (update) shell.openExternal(update.download); });
+let installing = false;
+ipcMain.handle('update:install', async () => {
+  if (!update?.patch || installing) return { ok: false, error: 'nothing to install' };
+  installing = true;
+  try {
+    await updater.install({ appDir: OWN_FILES(), url: update.patch.url, digest: update.patch.digest, version: update.version, fetch: (u) => net.fetch(u),
+      progress: (p) => win && !win.isDestroyed() && win.webContents.send('update-progress', p) });
+    setTimeout(() => { app.relaunch(); app.quit(); }, 300); // after the page has had its answer
+    return { ok: true };
+  } catch (e) {
+    console.error('Update failed:', e);
+    return { ok: false, error: String(e.message || e) };
+  } finally { installing = false; }
+});
 ipcMain.handle('update:page', () => shell.openExternal(update ? update.page : `https://github.com/${REPO}/releases/latest`));
 ipcMain.handle('update:skip', (_e, v) => { settings.skipVersion = String(v || ''); saveSettings(); });
 app.whenReady().then(() => { setTimeout(() => checkUpdate(false), 8000); setInterval(() => checkUpdate(false), 6 * 3600e3); });
@@ -496,25 +614,10 @@ ipcMain.handle('log:areas', (_e, sinceStamp) => {
   if (!sinceStamp && !out.some((e) => e.id === 'G1_1')) return []; // no campaign start found
   return out.reverse();
 });
+ipcMain.handle('log:scan', () => scanRun(tail?.path || settings.logPath).catch((e) => { console.error(e); return []; }));
 ipcMain.handle('log:catchup', () => ({ ...(catchup || {}), status: logStatus }));
 ipcMain.handle('log:start', (_e, p) => { settings.logPath = p; saveSettings(); return (logStatus = startTail(p)); });
 ipcMain.handle('ninja:get', (_e, rel) => ninjaGet(rel));
-// creator hub: fetch text from a small allow-list of hosts (YouTube feed, your builds feed)
-const webCache = new Map();
-ipcMain.handle('web:get', async (_e, url, ttlMs = 10 * 60 * 1000) => {
-  let u; try { u = new URL(url); } catch { return { ok: false, error: 'bad url' }; }
-  const allowed = ['www.youtube.com'];
-  try { if (settings.creator.buildsFeed) allowed.push(new URL(settings.creator.buildsFeed).host); } catch {}
-  if (u.protocol !== 'https:' || !allowed.includes(u.host)) return { ok: false, error: 'host not allowed' };
-  const hit = webCache.get(url);
-  if (hit && Date.now() - hit.at < ttlMs) return { ok: true, text: hit.text };
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': `P4wnyPoE2Companion/${APP_VERSION}` } });
-    if (!res.ok) return { ok: false, error: 'HTTP ' + res.status };
-    const text = await res.text(); webCache.delete(url); webCache.set(url, { at: Date.now(), text }); prune(webCache, 20);
-    return { ok: true, text };
-  } catch (e) { return hit ? { ok: true, text: hit.text, stale: true } : { ok: false, error: String(e.message || e) }; }
-});
 // data files: a copy in <userData>/data/ overrides the bundled one (lets you update the route for new patches)
 ipcMain.handle('data:get', (_e, name) => {
   if (!/^[a-z]+$/.test(name)) return null;
@@ -527,12 +630,14 @@ ipcMain.handle('data:folder', () => { const d = path.join(app.getPath('userData'
 ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text)); return true; });
 ipcMain.handle('open', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle('win:hide', () => win.hide());
+ipcMain.handle('win:minimize', () => win.minimize()); // a real minimise: it stays on the taskbar
 ipcMain.handle('win:economy', () => openEconomy());
 // which hotkeys are really active (false = another program has that key)
 ipcMain.handle('hotkeys:status', () => Object.fromEntries(Object.entries(settings.hotkeys).filter(([, a]) => a).map(([k, a]) => { try { return [k, globalShortcut.isRegistered(a)]; } catch { return [k, false]; } })));
-ipcMain.handle('open:build', (_e, url) => openBuild(String(url)));
 ipcMain.handle('win:collapse', (_e, on, kind) => setCollapsed(!!on, kind));
-ipcMain.handle('win:collapsed', () => ({ on: collapsed, kind: collapseKind }));
+ipcMain.handle('win:collapsed', () => ({ on: collapsed, kind: collapseKind, compact }));
+ipcMain.handle('win:compact', (_e, on) => setCompact(!!on));
+ipcMain.on('win:compact-height', (_e, h) => fitCompact(+h || 0));
 ipcMain.on('drag:start', () => dragStart());
 ipcMain.on('drag:end', () => dragEnd());
 ipcMain.on('orb:menu', () => orbMenu());
@@ -556,6 +661,43 @@ function startHotZone() {
 }
 function stopHotZone() { if (hotTimer) clearInterval(hotTimer); hotTimer = null; hotOn = false; }
 
+// ── run from source: pick up edits while running ──────────────────────────
+// Only for `npm start`, never the packaged app. A changed page or data file reloads the windows; a changed main-process
+// file restarts the app. A file that doesn't parse (saved half-way) is left alone until its next save.
+function watchSource() {
+  if (app.isPackaged) return;
+  const seen = new Map(); // file -> last change. Windows also reports files that were merely read.
+  const mtime = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
+  const parses = (f) => {
+    try {
+      const text = fs.readFileSync(f, 'utf8');
+      if (f.endsWith('.json')) JSON.parse(text); else if (f.endsWith('.js')) new (require('vm').Script)(text);
+      return true;
+    } catch (e) { console.error(`Not reloading, ${path.basename(f)}: ${e.message}`); return false; }
+  };
+  let timer = null, restart = false;
+  const apply = () => {
+    if (restart) { app.relaunch(); app.quit(); return; }
+    if (clickThrough) setClickThrough(false); // the new page would not know it is on
+    if (tail) logStatus = startTail(tail.path); // so the new page is told the zone you are in now, not the one at startup
+    win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.send('toast', 'Reloaded with the latest changes'), 1500));
+    for (const w of BrowserWindow.getAllWindows()) if (w.webContents.getURL().startsWith('file:')) w.webContents.reloadIgnoringCache();
+  };
+  const watch = (dir, wanted, needsRestart) => {
+    for (const name of fs.readdirSync(dir)) if (wanted.test(name)) seen.set(path.join(dir, name), mtime(path.join(dir, name)));
+    fs.watch(dir, (_e, name) => {
+      if (!name || !wanted.test(name)) return;
+      const f = path.join(dir, name), t = mtime(f);
+      if (!t || t === seen.get(f) || !parses(f)) return;
+      seen.set(f, t); restart = restart || needsRestart;
+      clearTimeout(timer); timer = setTimeout(apply, 500); // several files saved together = one reload
+    });
+  };
+  watch(__dirname, /^(main|preload|pricecheck|updater)\.js$/, true);
+  watch(path.join(__dirname, 'renderer'), /\.(js|css|html)$/, false);
+  watch(path.join(__dirname, 'data'), /\.json$/, false);
+}
+
 // ── lifecycle ─────────────────────────────────────────────────────────────
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -564,12 +706,14 @@ else {
     protocol.handle('p4icon', serveIcon);
     protocol.handle('p4data', serveData);
     pruneIconCache();
+    if (OWN_FILES()) updater.tidy(OWN_FILES());
     settings = loadSettings();
     priceCheck = require('./pricecheck.js')({ app, getSettings: () => settings, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
       toast: (m) => win && !win.isDestroyed() && win.webContents.send('toast', m) });
     createWindow();
     buildTray();
     const fails = registerHotkeys();
+    watchSource();
     win.webContents.once('did-finish-load', () => {
       if (fails.length) win.webContents.send('toast', 'Hotkey taken by another app: ' + fails.join(', '));
       const logs = findLogs(), saved = logs.find((l) => l.p.toLowerCase() === (settings.logPath || '').replace(/\\/g, '/').toLowerCase());

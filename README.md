@@ -1,21 +1,23 @@
-# P4wny PoE2 Companion
+# PoE2 Trailguide
+
+> Based on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof). The original app is their work; this fork changes it in its own direction. MIT licensed, see [LICENSE](LICENSE).
 
 A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and relic regex builder, and a poe.ninja price lookup.
 
 ## How to install
-1. Go to **[Releases](https://github.com/P4wnyhof/p4wny-poe2-companion/releases/latest)** and download **P4wny-PoE2-Companion-win64.zip** (under *Assets*).
+1. Go to **[Releases](https://github.com/raxelz/p4wny-poe2-companion/releases/latest)** and download **PoE2-Trailguide-win64.zip** (under *Assets*).
 2. Right-click the zip → **Extract All…** and put the folder anywhere, e.g. your Desktop or `C:\Games`. Don't run it from inside the zip.
-3. Open the folder and double-click **P4wny PoE2 Companion.exe**.
+3. Open the folder and double-click **PoE2 Trailguide.exe**.
 4. Windows may show a blue **"Windows protected your PC"** window because the app isn't code-signed. Click **More info → Run anyway**. You only have to do this once.
 5. In PoE2, set **Options → Graphics → Display mode** to **Windowed Fullscreen**, so the overlay can stay on top of the game.
-6. The companion finds your PoE2 log file (Client.txt) by itself on drives C–H. If the Campaign or XP tab says it can't find it, open ⚙ and click **Auto-detect** or **Browse** (it's in `Path of Exile 2\logs\Client.txt`).
+6. The app finds your PoE2 log file (Client.txt) by itself on drives C–H. If the Campaign or XP tab says it can't find it, open ⚙ and click **Auto-detect** or **Browse** (it's in `Path of Exile 2\logs\Client.txt`).
 
-Nothing gets installed: to remove it, delete the folder. Your settings live in `%APPDATA%\P4wny PoE2 Companion`.
+Nothing gets installed: to remove it, delete the folder. Your settings live in `%APPDATA%\PoE2 Trailguide`. If you used P4wny PoE2 Companion before, your settings and progress are copied over the first time you start.
 
-**Updating:** the companion tells you when a new version is out (gold ⬆ button at the top). Download the new zip, extract it, and delete the old folder. Your settings, personal bests and hotkeys carry over.
+**Updating:** the app tells you when a new version is out (gold ⬆ button at the top). Press **Update now** and it restarts on the new version. Your settings, progress, personal bests and hotkeys carry over. Now and then a version needs the whole app again; the button then says **Download**: extract the new zip and delete the old folder.
 
 ## Price check
-Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
+Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The app presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)
 - the cheapest listings with seller online status and how long they've been listed
 - for martial weapons, the weapon's **total DPS** (plus physical / elemental DPS) as a filter, like the trade site
@@ -31,7 +33,8 @@ The trade site allows about 5 searches per 10 seconds; the popup shows a countdo
 |---|---|
 | Ctrl+Shift+Space | Show / hide overlay |
 | Ctrl+Shift+X | Click-through on/off (mouse goes to the game). The ⇱ — ✕ buttons stay clickable while it is on. |
-| Ctrl+Shift+← / → | Previous / next campaign stop |
+| Ctrl+Shift+← / → | Look at the previous / next campaign stop (without a game log: move there) |
+| Ctrl+Shift+↓ | Compact mode on/off (also the ⊟ button): just the zone, its level and your next step. Scroll the mouse wheel there to go through the other steps, and hover a step for its picture and tips |
 | Ctrl+Shift+P | Speedrun timer: pause / resume |
 
 All hotkeys can be changed under ⚙ → Hotkeys: click a box and press the key; it saves straight away and shows ✓ (active) or ✗ (taken by another program).
@@ -47,11 +50,19 @@ Click **◉** in the top bar and the overlay shrinks to a small Divine Orb at it
 ## Campaign tab
 Focused on what makes your character stronger.
 - **Act header**: every permanent buff in the act (skill points, Spirit, life, resistances, ascendancies and so on).
-- **Map**: ★ = permanent buff in that zone, ◆ = a free gem or item, gold pulse = you are here, ✓ = done.
+- **Map**: ★ = permanent buff in that zone, ◆ = a free gem or item, gold pulse = you are here. **Inside a circle you see how many pickups you have done: gold = recommended (e.g. 2/3), purple below it = optional (e.g. 1/2). When everything in a zone is done, the circle becomes a green ✓.** A grey circle is a zone you have moved past; a small amber **!** on it means a permanent buff there is not ticked (the game log only tells the app where you went, not what you picked up). The zone header says the same in words, e.g. "Passed: 1 of 3 pickups ticked off".
 - **Power-ups here**: the zone's permanent buffs first, then guaranteed gems, items, currency and unlocks. Click one to tick it off.
 - **Pictures** of the event itself (the boss, chest or shrine that gives the reward). Click to enlarge. Pictures: poe2wiki.net, CC BY-NC 3.0.
 - **Guide levels**: the recommended level for each zone from GuyThatDies' "How To: Campaign EXP" guide (Mobalytics), checked against your level. ⚡ marks the guide's great-EXP zones.
 - **Route steps**: the walking directions, folded away by default.
+- **★ Buffs**: the last pill next to the acts lists every permanent buff in the campaign, with totals for what you have ticked off and what is still missing. Click a row to tick it, or its zone name to jump there.
+- **Set up your game**: a short checklist of game settings worth changing (life bars, screen shake, cursor, loot filter), with the menu path for each. It shows on the Campaign tab during Act I until you press **Skip setup** or **Done**, and is always on the Tips tab. Click its title to fold it.
+- **Tips tab**: four sections. **New to PoE2?** (six things worth knowing: crafting, damage bonuses, searching the skill tree, finding your way), **Finding your way around**, the **game setup checklist**, and **Configure Automated Tips & Reminders**, with on/off switches for the pop-ups and hints below. Click a title to open it; it stays as you left it.
+- **Finding your way around**: landmarks that lead to exits and bosses, such as trails, roads and glowing roots. The area you're in is shown first, then tricks that work anywhere, then every area by act. Gathered from community guides ([Odealo](https://odealo.com/articles/path-of-exile-2-campaign-guide-act-1-walkthrough), [Maxroll](https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide), [Definitive Guide](https://www.definitivguide.com/docs/PoE2/Act%203/Jungle%20Ruins)); the text is in `data/wayfinding.json`.
+- **Tips**: some steps have a one-line tip underneath, folded until you click it. **Got it** hides that tip for good, and one you came across on an earlier character doesn't come back. **Turn off all tips** hides them all; turn them back on in the Tips tab.
+- **Vendor reminder**: every 5 levels a card says to check vendors for better items. It goes away when you press **Got it**, or once you have been to town and left. **Don't remind me again** turns it off; you can turn it back on in the Tips tab.
+- **Missed-buff warning**: if you leave an area without collecting its permanent buff, a message asks whether you got it. The app goes by what is ticked, so tick any buff it didn't detect. Turn it off in the Tips tab.
+- **"Potentially done" hints** (English game only): when the log has a line that only plays once a step is done (e.g. Geonor after his defeat), that step's row and its map circle pulse green (the circle with a solid green ring, the step with a green highlight and a note; the folded Route steps list opens by itself if the step is in it). It is only a suggestion; tick the step to confirm, or right-click it to dismiss the suggestion for good. Rewards the game itself logs ("You have received 2 Passive Skill Points", a permanent resistance) are **ticked for you**, marked "from log"; untick one and the app leaves it alone (unless the game logs that reward again after you unticked it). When the app starts it also looks through the log of your current character (everything since the log last named a different character) in the background, so steps you did earlier get suggested too; steps you already ticked or dismissed are left alone. Steps worded "Enter X" (and "Exit to X", "Teleport to X", "Travel to X", "Sail to X", "Return to X") are ticked when the log shows you arriving in that zone ("teleport back to town" is only suggested), and "Talk to X" steps are suggested when that NPC speaks in that zone. Three kinds of log line are used besides that: spoken lines (a boss after his defeat) and the game's own "You have received …" messages (permanent resistances, skill points). Steps that are "N of something" ("count" in route.json) show a progress pill: click to add one, right-click to take one away, ticked automatically at N/N. Steps get them through an optional "log" entry in route.json: { "who", "say" } or { "recv", "zone" }. Not every step has a line, so many still need a manual tick. Steps and zones can also list what must have happened before them (a "needs" list in route.json: the Memorial Gate opens only with both Key Pieces, Act 2 starts only after Geonor, and so on). When the log shows you at a later point, or you tick it yourself, everything it needs is suggested too, step by step back along the chain. Act 4 is non-linear, so only links the game forces are listed there. The top of the Campaign tab shows which character the progress belongs to ("Tracking: Name · Class · Lv N"). The game log only names a character at a level-up, so the last named one is assumed; click the badge to switch between characters (each keeps its own progress) or to start a new one. When a different name shows up in the log you are asked whether to switch, and entering The Riverbank after the campaign was under way asks whether this is a new character (it gets its real name at its first level-up). Events from the log are held back while it shows a different character than the one you track. In Settings you can switch on **"Show a checklist of what I might have missed when I leave an area"**: when the log moves you on, a panel lists the pickups and bosses of the area (or areas) you just left that are not ticked yet, so you can tick what you did get (or "Tick the N detected") and see what is left to go back for. Each area is only offered once. A zone entry for The Riverbank after later-act zones is treated as a new character, and the older zones are ignored.
 - It advances automatically when Client.txt logs "You have entered …". Double-click a stop to set it as current.
 League and seasonal content is left out on purpose.
 
@@ -83,18 +94,22 @@ Live data from poe.ninja, cached for 10 minutes. There are three views:
 - **Heatmap**: one tile per item, coloured by 7-day change and sized by trade volume.
 - **Flips**: cross-rate gaps (an item that's cheaper or pricier in its most-traded pair than its average value), plus the top risers and fallers. These are ideas only: check in-game before trading.
 
-## P4wny tab
-Your latest YouTube videos (from the channel's public feed, with a PoE-only filter), featured builds and an optional support button. Set the support link under ⚙ → Links.
-Clicking a build opens the real Mobalytics page in an in-app window (menu: Back, Reload, 📌 Keep on top, Open in browser). Ctrl+click opens your normal browser instead. The window only shows mobalytics.gg; other links go to your browser. If you log in to Mobalytics there, the login is remembered.
-Builds come from `data/builds.json`. To update them for every user without a new release, host that file somewhere (e.g. a GitHub Gist "raw" link) and paste the URL into ⚙ → Builds feed.
-
 ## Pictures (offline cache)
-Item and currency pictures are downloaded **once**, saved to `%APPDATA%\P4wny PoE2 Companion\icon-cache` and loaded from disk from then on, so they also work offline. The folder is capped at 4,000 files (a few MB). To ship pictures with the app instead, copy files from that cache into `resources/app/data/icons` (same names). Those are used first and never downloaded. They are GGG's artwork, so bundling them is your call.
+Item and currency pictures are downloaded **once**, saved to `%APPDATA%\PoE2 Trailguide\icon-cache` and loaded from disk from then on, so they also work offline. The folder is capped at 4,000 files (a few MB). To ship pictures with the app instead, copy files from that cache into `resources/app/data/icons` (same names). Those are used first and never downloaded. They are GGG's artwork, so bundling them is your call.
 
 ## Updating data (e.g. PoE2 1.0 on Dec 11)
-Under ⚙ → **Open data folder**, put an edited `route.json`, `vendor.json` or `relics.json` there. It overrides the built-in file. No rebuild is needed.
+Under ⚙ → **Open data folder**, put an edited `route.json`, `wayfinding.json`, `vendor.json` or `relics.json` there. It overrides the built-in file. No rebuild is needed.
 
 ## Develop
 `npm install` then `npm start`. The project is plain JS with no build step. `main.js` is the overlay, hotkeys, Client.txt and poe.ninja code. `renderer/` is the UI. `data/` is the route and regex data.
+
+## Publish a new version
+1. Set the new number in `package.json` (`npm version 0.13.0 --no-git-tag-version`).
+2. In `CHANGELOG.md`, put the changes under a `## 0.13.0` heading. They become the release notes.
+3. Commit, then `git tag v0.13.0` and push both the commit and the tag.
+
+GitHub then builds the zip and publishes the release (see `.github/workflows/release.yml`), and the app tells everyone running an older version. To build the zip on your own PC instead: `npm run package` puts it in `dist/`.
+
+To reword the notes of a version that is already out, edit its section in `CHANGELOG.md` and push; the release page follows.
 
 Not affiliated with Grinding Gear Games. Uses only the game log and public web data; no memory reading or input automation.

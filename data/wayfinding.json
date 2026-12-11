@@ -1,0 +1,231 @@
+{
+  "about": "Landmarks for each area, shown under Tips > Finding your way around. The keys under \"areas\" are zone ids from route.json; each line is [what you are looking for, how to find it]. Gathered from community guides (Odealo, Maxroll, Definitive Guide) and this route's own notes.",
+  "general": [
+    ["🗺️", "Check the World Map", "If the next area is to the left of yours on the World Map, the way there is usually on the left side too."],
+    ["🚪", "Head away from where you came in", "The way on is usually at the far end of the area."],
+    ["👣", "Follow what's on the ground", "Roads, rails, trails and cracks usually lead somewhere that matters."],
+    ["🚩", "A new checkpoint is a good sign", "They often sit right by the way on, or by something worth finding."]
+  ],
+  "areas": {
+    "riverbank": [
+      ["The way on", "There's only one path. The boss waits at the end, with {loc:Clearfell Encampment} just behind."]
+    ],
+    "clearfell": [
+      ["To {loc:The Grelwood}", "Usually near the top of the map, often top right. Follow the outside edge on that side. The entrance is lit by fire, so look for an orange glow."],
+      ["{boss:Beira of the Rotten Pack}", "Toward the top of the map. Listen for singing."],
+      ["{loc:Mud Burrow}", "Usually on the right side."],
+      ["{loc:Mysterious Campsite}", "A small camp with tents. Its campfire glows orange in the dark, and the chest there holds a free skill gem. Often across from the {loc:Mud Burrow}."]
+    ],
+    "the-grelwood": [
+      ["Tree of Souls", "Follow the glowing roots in the ground."],
+      ["To {loc:Grim Tangle}", "Follow the mushrooms. They get thicker as you get close, and the way in is a hole in the ground. It's usually on the opposite side from the Tree of Souls."],
+      ["To {loc:The Red Vale}", "Follow the river. {boss:Brambleghast} is often nearby."]
+    ],
+    "the-red-vale": [
+      ["The three Obelisks of Rust", "They're spread around the area. Circle the outside first, then work your way in."]
+    ],
+    "grim-tangle": [
+      ["To {loc:Cemetery of the Eternals}", "See which side it's on in the World Map and head that way. If a path opens up wider, you're usually going right."]
+    ],
+    "cemetery-of-the-eternals": [
+      ["The two tombs", "Start at the Waypoint and circle the area. One tomb entrance is often on the same wall as the {item:Memorial Gate}."],
+      ["{boss:Draven}, in the Mausoleum", "Find the round room with four exits, near the middle. The boss is usually further on, in a straight line from the entrance through that room."],
+      ["{boss:Asinia}, in the Tomb", "Follow the long walls. The boss room is usually deep inside."]
+    ],
+    "hunting-grounds": [
+      ["To {loc:Freythorn}", "Follow the trail of locusts. Walking the outside edge usually finds it too."],
+      ["{boss:The Crowbell}", "Follow the trails of blood."],
+      ["To {loc:Ogham Farmlands}", "Follow the road. A signpost points the way."]
+    ],
+    "freythorn": [
+      ["The small Ritual Altars", "Smoke from the big altar drifts toward them. Follow it. Each sits on a square platform."],
+      ["The big altar", "Usually toward the top of the area."]
+    ],
+    "ogham-farmlands": [
+      ["Una's lute", "Follow the main dirt road to Una's house. Wagons blocking the road mean you're close; go around behind them."],
+      ["To {loc:Ogham Village}", "Check which side it's on in the World Map. If the road doesn't take you there, try the far edge from where you came in."]
+    ],
+    "ogham-village": [
+      ["The way through", "Follow the road. It leads you to what you need to do here."],
+      ["{boss:The Executioner}", "Usually along the top of the map."],
+      ["The smith's workshop", "Look for an anvil sign and a checkpoint. It can be on either side."]
+    ],
+    "manor-ramparts": [
+      ["To {loc:Ogham Manor}", "The area is a big U shape. From the first checkpoint, follow the inner wall."],
+      ["Forks", "Paths around buildings usually join up again, so take whichever looks shorter."]
+    ],
+    "ogham-manor": [
+      ["Each floor", "Head to the far side from where you came in and look for a bridge or stairs."],
+      ["{boss:Candlemass}", "On the first floor."],
+      ["{boss:Geonor}", "On the last floor. Go toward the top of the map when you can, and right when you can't."]
+    ],
+
+    "vastiri-outskirts": [
+      ["{boss:Rathbreaker}", "Start along the side with the Waypoint. The way to the boss is a narrow passage with a sharp bend."]
+    ],
+    "mawdun-quarry": [
+      ["To {loc:Mawdun Mine}", "The path winds in an S shape. Checkpoints mark the way on, and a bridge over the last stretch leads to the mine."],
+      ["Dead ends", "A bridge into a small closed-off corner goes nowhere. Head back."]
+    ],
+    "mawdun-mine": [
+      ["{boss:Rudja}", "Follow the rails. At a split, take the way where the rails carry on. The boss is at the far end, usually toward the top."]
+    ],
+    "traitors-passage": [
+      ["To {loc:The Halani Gates}", "Look for a staircase with statues on both sides. Opening the {item:Ancient Seal} door gives you a shortcut: follow the torches."],
+      ["{boss:Balbala}", "Yellow paper seals on the cave walls mark the way."]
+    ],
+    "the-halani-gates": [
+      ["The way through", "Keep going the way the first bridge points, away from where you came in."]
+    ],
+    "mastodon-badlands": [
+      ["To {loc:The Bone Pits}", "Follow the cracks in the ground. They also lead to the {loc:Lightless Passage}."],
+      ["If you lose the cracks", "Follow the edge of the area that has the Waypoint, on the side where {loc:The Bone Pits} is in the World Map."]
+    ],
+    "the-bone-pits": [
+      ["The boss", "Walk under the giant skull to the pit full of bones, go around it, and carry on to the far end."]
+    ],
+    "keth": [
+      ["To {loc:The Lost City}", "Usually in the opposite corner from where you came in. Sand turning into paved ruins means you're getting closer."]
+    ],
+    "the-lost-city": [
+      ["To {loc:Buried Shrines}", "The exit is on the far side from the entrance. The area has two halves joined by a bridge, so find the bridge first."]
+    ],
+    "buried-shrines": [
+      ["Which wall to follow", "Look at the first room. If it leans right, follow the smooth wall. If it leans left, follow the jagged one."],
+      ["To {loc:The Heart of Keth}", "Always along the top right edge."]
+    ],
+    "valley-of-the-titans": [
+      ["The three Ancient Seals", "Look for the giant stone heads half buried in the sand. The seals are in passages near them."],
+      ["The Medallion", "Near the Waypoint, up the stairs to the temple."]
+    ],
+    "the-titan-grotto": [
+      ["The boss", "Start along the side with the checkpoint and keep moving away from the entrance. The boss is along the far edge."]
+    ],
+    "deshar": [
+      ["To {loc:Path of Mourning}", "On the far side from where you came in. Look for a building with lit fire bowls."],
+      ["The fallen Dekhara's body", "Check around the bottom of the towers."]
+    ],
+    "path-of-mourning": [
+      ["To {loc:The Spires of Deshar}", "Round platforms joined by narrow bridges. Keep going the way you started; at the far wall, turn toward the opposite corner, not back."]
+    ],
+    "spires-of-deshar": [
+      ["{boss:Tor Gul}", "Keep going straight from the entrance to the far side."],
+      ["Sisters of Garukhan", "On a platform near the middle, easy to miss if you only walk the edge."]
+    ],
+    "the-dreadnought": [
+      ["The way through", "Keep moving toward the front of the caravan, taking the bridges that lead away from where you started."]
+    ],
+
+    "sandswept-marsh": [
+      ["To {loc:Ziggurat Encampment}", "Get through the sandy part to where the trees start. The exit is in a corner there."],
+      ["Orok Campsite", "In the opposite corner of the tree area from the exit."],
+      ["The hanging tree", "A dead tree in the sandy part, about halfway."]
+    ],
+    "jungle-ruins": [
+      ["To {loc:Infested Barrens}", "Help at an explorer camp and the way is revealed on your minimap. Otherwise head away from where you came in."],
+      ["To {loc:The Venom Crypts}", "Follow the way the snakes are slithering. The entrance is right beside a Waypoint."]
+    ],
+    "infested-barrens": [
+      ["To {loc:Chimeral Wetlands}", "Go on until the jungle turns into bare ground with insect nests. Follow the edge of that part to a wide opening."]
+    ],
+    "venom-crypts": [
+      ["The body you need", "Follow the wall you came in by. If both ways dead-end, try the opposite wall. More and more enemies means you're close."],
+      ["What to look for", "A group of stone coffins."]
+    ],
+    "chimeral-wetlands": [
+      ["Where to look", "Walk around the outside edge."],
+      ["{loc:Temple of Chaos}", "Look for a big stone building with a staircase."],
+      ["To {loc:Jiquani's Machinarium}", "Deep in the area, behind the boss."]
+    ],
+    "jiquanis-machinarium": [
+      ["Shape of the map", "A squared U, with the things you need at the two tips."],
+      ["If rubble blocks the main hall", "Go through the rooms beside it until you're back in the hall."],
+      ["{boss:Blackjaw}", "Usually in a far corner."]
+    ],
+    "jiquanis-sanctum": [
+      ["The two Generators", "At opposite ends of the map, each by a checkpoint. Square symbols on the floor lead to them."]
+    ],
+    "infested-barrens-2": [
+      ["To {loc:The Matlan Waterways}", "Use the Stone Altar where you first met Alva. The entrance is close by."]
+    ],
+    "matlan-waterways": [
+      ["Water in your way", "Step on the eight-sided floor plates with a red edge to drain it."],
+      ["The Canal Mechanism", "At the far end. It's mostly one winding path."]
+    ],
+    "the-drowned-city": [
+      ["Getting across", "Follow the paved road down the middle, over the bridge, to the second large area."],
+      ["{loc:Apex of Filth}", "In the second area, usually toward a corner. Look for a very wide flight of stairs with a checkpoint on it."],
+      ["{loc:The Molten Vault}", "Often on the opposite side from {loc:Apex of Filth}, near the edge. Look for stairs going up, with a checkpoint at the bottom."]
+    ],
+    "azak-bog": [
+      ["The boss", "Always toward the top right."]
+    ],
+    "molten-vault": [
+      ["The way through", "Follow the flowing molten gold. Check the side rooms at dead ends."]
+    ],
+    "apex-of-filth": [
+      ["{boss:The Queen of Filth}", "Go through the narrow gap with a checkpoint, then check the far corners."]
+    ],
+    "temple-of-kopec": [
+      ["Stairs up", "Each floor is a triangle with the stairs in a corner. Try the far corner first."],
+      ["Second floor", "The stairs are often past the big break in the floor."]
+    ],
+    "utzaal": [
+      ["The way through", "Follow the paved road. It leads you to the boss."]
+    ],
+    "aggorat": [
+      ["Which way", "Follow the sound of chanting toward the big crowd of worshippers."],
+      ["The boss", "At the edge of the pyramid."]
+    ],
+    "black-chambers": [
+      ["{boss:Doryani}", "At the opposite end from the entrance. After the second big bridge, stick to the middle."]
+    ],
+
+    "whakapanu-island": [
+      ["To {loc:Singing Caverns}", "Follow the coast and see which way it bends. It doesn't always lead straight across: some islands curve back round."]
+    ],
+    "singing-caverns": [
+      ["The boss", "The cave wraps around a lake. Follow either wall to the side across from the entrance."]
+    ],
+    "shrike-island": [
+      ["The way up", "Follow the main path around its bends. Short side paths only lead to loot."],
+      ["The Corpse Nest", "There's a checkpoint next to it."]
+    ],
+    "abandoned-prison": [
+      ["To {loc:Solitary Confinement}", "Follow the outside wall on the side where your ship is, even when it curves back."]
+    ],
+    "solitary-confinement": [
+      ["The way through", "Follow the outside wall where the waves crash in. You can skip the flooded cells."]
+    ],
+    "isle-of-kin": [
+      ["To {loc:Volcanic Warrens}", "Cross the quarry from the dock. At the first far wall, follow it away from where you started. The entrance is on the far side."]
+    ],
+    "volcanic-warrens": [
+      ["The boss", "Don't follow a wall here. Stick to the wider tunnels, even when they curve back."]
+    ],
+    "eye-of-hinekora": [
+      ["Hidden chest", "Behind the waterfall."],
+      ["After the third test", "The path splits. Check the side path before you leave."]
+    ],
+    "halls-of-the-dead": [
+      ["The three tests", "The area is a long rectangle. Follow the left wall all the way round and you'll pass them, then the boss."]
+    ],
+    "kedge-bay": [
+      ["To {loc:Journey's End}", "Follow the main coast path away from the ship. Side inlets are optional fights."]
+    ],
+    "journeys-end": [
+      ["The way through", "Keep heading to the far end. The side shipwrecks are only for loot."]
+    ],
+    "arastas": [
+      ["Evening Bell", "From the start, follow the upper wall along the ridge to a checkpoint. The bell is near it."],
+      ["Morning Bell", "Roughly straight across the ridge from the Evening Bell."]
+    ],
+    "the-excavation": [
+      ["The boss", "Two halves joined in the middle. Go to the far corner of the first half, then search the far edges of the second."]
+    ],
+    "ngakanu": [
+      ["To the village", "Go through the first big building and out through a gap in the fence."],
+      ["To the Heart of the Tribe", "Follow the village's outside wall. The huts in the middle are mostly optional."]
+    ]
+  }
+}

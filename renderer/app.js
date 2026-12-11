@@ -1,4 +1,4 @@
-// P4wny PoE2 Companion — renderer
+// PoE2 Trailguide — renderer
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -24,6 +24,7 @@ function iconHtml(u, name, cls = '') {
 // one capturing listener for every image error (no per-image handlers → nothing to leak)
 document.addEventListener('error', (e) => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
+  const pic = img.closest('.pic'); if (pic) { pic.remove(); return; } // a step picture whose file is not there: no box at all
   if (img.closest('#bubble')) { setBubbleIcon(''); return; } // keep the stored URL: it may work next time we're online
   const ph = document.createElement('span'); ph.className = 'ph ' + (img.className || ''); ph.textContent = initials(img.dataset.name); img.replaceWith(ph);
 }, true);
@@ -39,64 +40,696 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // ═════════════════════════════════════════════════════════════════════════
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
+// "you tick this one": a box with a check mark going into it
+const TICK_ICON = '<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
+
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {},
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
   async init() {
     this.acts = (await window.api.data('route')) || [];
+    for (const f of store.get('foundZones', [])) this.acts.find((a) => a.id === f.act)?.zones.push(this.foundZone(f));
     this.flat = [];
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
+    this.reach = p.reach || 0; this.counts = p.counts || {};
     this.done = p.done || {};
+    this.hint = p.hint || {};
+    this.dismissed = p.dismissed || {};
+    this.auto = p.auto || {};
+    // "log" entries in route.json: { who, say } = a spoken line, { recv, zone? } = a "You have received …" line (in that zone),
+    // { area } = the game creating an area whose internal name starts like that (the inside of a trial); with `whole`, is exactly that
+    const logs = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, zone: this.norm(z.name), name: this.plain(t.text), l }))));
+    // { who, inc: true }: every time that character speaks in this zone counts one towards a counted step (11 s apart at least)
+    this.incIdx = logs.filter((e) => e.l.inc).map((e) => ({ id: e.id, act: e.act, zone: e.zone, name: e.name, who: this.sayNorm(e.l.who) })); this.incTimes = {};
+    this.sayIdx = logs.filter((e) => e.l.say).map((e) => ({ id: e.id, act: e.act, name: e.name, who: this.sayNorm(e.l.who), say: this.sayNorm(e.l.say), sure: !e.l.maybe })); // "maybe": a line that is not proof, only suggest the step
+    this.recvIdx = logs.filter((e) => e.l.recv).map((e) => ({ id: e.id, act: e.act, name: e.name, key: this.recvKey(e.l.recv), zone: e.l.zone ? this.norm(e.l.zone) : '' }));
+    // { passive } = you allocating a passive skill whose internal name starts like that ("Ascendancy…")
+    this.areaIdx = logs.filter((e) => e.l.area || e.l.passive).map((e) => ({ id: e.id, name: e.name, area: e.l.area || e.l.passive, whole: !!e.l.whole }));
+    // { points: 3 } = you holding that many Ascendancy points
+    this.pointIdx = logs.filter((e) => e.l.points).map((e) => ({ id: e.id, name: e.name, points: e.l.points }));
+    // steps that are plainly something the log records, found from their wording:
+    //   "Enter {loc:X}"   = entering zone X (ticked when the log shows it; only suggested if more steps follow after a "→")
+    //   "Talk to {npc:X}" = X speaking in this zone (suggested only: an NPC can also speak as you walk past)
+    this.enterIdx = []; this.talkIdx = [];
+    // the act you will be in on arrival: the step's own, unless the zone is only in another one (the end of each act)
+    const actOf = (dest, own) => {
+      const there = this.flat.filter((x) => this.norm(x.name) === dest);
+      return there.length && !there.some((x) => x.act === own) ? there[0].act : own;
+    };
+    this.flat.forEach((z) => z.tasks.forEach((t) => {
+      const en = [...t.text.matchAll(/\benter \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
+      if (last) this.enterIdx.push({ id: t.id, act: actOf(this.norm(last[1]), z.act), zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→'), from: z.id });
+      const tk = t.text.match(/^talk to \{npc:([^}]+)\}/i);
+      if (tk) {
+        // a talk done back in town ("at") is listened for there, and only after the steps that lead up to it
+        const town = t.at && this.flat.find((x) => x.id === t.at);
+        const after = town ? z.tasks.slice(0, z.tasks.indexOf(t)).filter((x) => !x.at && !x.optional).map((x) => x.id) : [];
+        // The route stops twice in some places. The later stop only counts once you have been to the stop before it: in the
+        // log both are the same zone, and the character greets you on your first visit too.
+        const where = town || z, stop = this.flat.findIndex((x) => x.id === where.id);
+        const again = this.flat.slice(0, stop).some((x) => this.norm(x.name) === this.norm(where.name));
+        this.talkIdx.push({ id: t.id, act: z.act, zone: this.norm(where.name), who: this.sayNorm(tk[1]), name: this.plain(t.text), after, stop, via: again ? this.flat[stop - 1].id : null });
+      }
+      // "Exit to X", "Teleport to X", "Travel to X", "Sail to X", "Return to X", "Teleport back to town": done once the log shows you in X
+      // (after you were in this step's zone). Ticked for a named zone; only suggested for "town", which you can reach from anywhere.
+      if (!en.length) {
+        const mv = this.plain(t.text).match(/\b(?:exit to|teleport(?: back)? to|travel to|sail to|return to)\s+([^—→,;]+)/i);
+        if (mv) {
+          const dest = this.norm(mv[1].split(/ via |\(| or /i)[0].trim());
+          // You go to town from all over, so being there only suggests this once the rest of the zone is done ("after"):
+          // stepping in for the waypoint and later visiting town is not it.
+          const after = z.tasks.slice(0, z.tasks.indexOf(t)).filter((x) => !x.optional && !x.at).map((x) => x.id);
+          if (dest === 'town') this.flat.filter((x) => x.act === z.act && (x.tags || []).includes('town')).forEach((tz) => this.enterIdx.push({ id: t.id, act: z.act, zone: this.norm(tz.name), name: this.plain(t.text), exact: false, from: z.id, after }));
+          else if (this.flat.some((x) => this.norm(x.name) === dest)) this.enterIdx.push({ id: t.id, act: actOf(dest, z.act), zone: dest, name: this.plain(t.text), exact: true, from: z.id });
+        }
+      }
+    }));
+    // "needs" in route.json: what must have happened before a step or zone ("z:id" = having been in that zone).
+    // Seeing a later point proves the earlier ones, so those get suggested too (see infer()).
+    this.needs = {}; this.zoneIds = {}; this.visited = {}; this.stepAct = {}; this.stepMap = {};
+    this.flat.forEach((z) => {
+      (this.zoneIds[this.norm(z.name)] ||= []).push(z.id);
+      if (z.needs) this.needs['z:' + z.id] = z.needs;
+      z.tasks.forEach((t) => { this.stepAct[t.id] = z.act; this.stepMap[t.id] = t; if (t.needs) this.needs[t.id] = t.needs; });
+    });
+    this.dropDerivedHints();
+    if (this.infer()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
+    // once the cross-off animation of an obtained buff has played, it is just the ✓ square
+    $('#actSum').onanimationend = (e) => { if (e.animationName === 'permFold') e.target.closest('.perm').classList.remove('just'); };
+    // the map legend starts closed; if you open it, it stays that way
+    const legend = $('#mapLegend');
+    legend.open = store.get('legendOpen', false);
+    legend.ontoggle = () => store.set('legendOpen', legend.open);
+    // redraw when the window gets narrow or wide enough for a different number of columns (or the tab becomes visible)
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => requestAnimationFrame(() => {
+      if (!$('#map').parentElement.offsetWidth) return;
+      if (this.mapColsFor() !== this.mapCols || this.mapKey !== this.mapKeyNow()) this.drawMap();
+    })).observe($('#map').parentElement);
     $('#prevZone').onclick = () => this.step(-1);
     $('#nextZone').onclick = () => this.step(+1);
     this.render();
   },
-  save() { store.set('progress', { cur: this.cur, done: this.done }); },
+  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }); },
+  // tick / untick a step; ticking it also ends the "potentially done" pulse
+  // Unticking is a decision too: a step you untick is never ticked or suggested by the log again.
+  toggleDone(id) {
+    if (this.done[id]) { delete this.done[id]; delete this.auto[id]; this.dismissed[id] = Date.now(); this.dropOrphanTicks(); }
+    else { this.done[id] = true; delete this.hint[id]; delete this.dismissed[id]; delete this.auto[id]; }
+    this.lastInferred = this.done[id] ? this.infer() : 0; // ticking a late step can show earlier ones as probably done
+    this.save();
+  },
+  // The log showed you in this zone (a zone that was only passed through still counts as visited).
+  visit(zoneName) { for (const id of this.zoneIds[this.norm(zoneName)] || []) this.visited['z:' + id] = true; },
+  // A kill or pickup the log cannot see is only ever ticked for you because a ticked step needs it. Untick that step and
+  // this tick goes with it. (Walking and talking steps stay: having been further on proves those too.)
+  dropOrphanTicks() {
+    for (let again = true; again;) {
+      again = false;
+      for (const id of Object.keys(this.auto)) {
+        if (this.detection(id) === 'tick' || this.plainStep(id)) continue;
+        if (Object.keys(this.needs).some((k) => this.done[k] && this.needs[k].includes(id))) continue;
+        delete this.done[id]; delete this.auto[id]; delete this.counts[id]; again = true;
+      }
+    }
+  },
+  // Logical derivation: if a step is done or suggested, or a zone was visited, everything it "needs" must have happened
+  // before, and so on back along the chain. When the evidence is solid (a zone you were in, a step that is ticked) the plain
+  // walking / talking steps before it are ticked automatically ("Talk to X", "Enter X", "Travel to X" ...: you cannot get on
+  // without them); kills, pickups and the rest get the pulsing suggestion, and anything derived from a mere suggestion is
+  // only suggested. Steps you ticked, unticked or dismissed are left alone. Returns how many steps it changed.
+  plainStep(id) {
+    const t = this.stepMap[id];
+    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|use|travel to|teleport(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
+  },
+  infer() {
+    const seen = new Set(); let n = 0;
+    const run = (origins, strong) => {
+      const stack = [];
+      const push = (k) => { if (!seen.has(k)) { seen.add(k); stack.push(k); } };
+      origins.forEach(push);
+      while (stack.length) {
+        for (const k of this.needs[stack.pop()] || []) {
+          if (!k.startsWith('z:') && !this.done[k] && !this.dismissed[k]) {
+            if (strong && this.plainStep(k)) { this.autoTick(k); n++; }
+            else if (!this.hint[k]) { this.hint[k] = true; n++; }
+          }
+          push(k);
+        }
+      }
+    };
+    const ids = Object.keys(this.needs);
+    run(ids.filter((id) => (id.startsWith('z:') ? this.visited[id] : this.done[id] && !this.dismissed[id])), true);
+    run(ids.filter((id) => !id.startsWith('z:') && this.hint[id] && !this.done[id] && !this.dismissed[id]), false);
+    // A TICKED step is proof of every step it needs (the Rust King only appears once all three obelisks are activated),
+    // kills and counted steps included: tick those too, and whatever they need in turn.
+    const queue = ids.filter((id) => !id.startsWith('z:') && this.done[id]);
+    while (queue.length) {
+      for (const k of this.needs[queue.pop()] || []) {
+        if (k.startsWith('z:') || this.done[k] || this.dismissed[k]) continue;
+        if (this.stepMap[k]?.count) this.counts[k] = this.stepMap[k].count;
+        this.autoTick(k); n++; queue.push(k);
+      }
+    }
+    return n;
+  },
+  // Steps that are "N of something" (route.json: "count"): a click adds one, the step is ticked at N/N, and a click on a finished one
+  // unticks it. Right-click takes one away. Everything else is a plain tick.
+  tap(id) {
+    const n = this.stepMap[id]?.count;
+    if (!n) { this.toggleDone(id); return; }
+    if (this.done[id]) { this.counts[id] = 0; this.toggleDone(id); return; }
+    const c = (this.counts[id] || 0) + 1;
+    if (c >= n) { this.counts[id] = n; this.toggleDone(id); } else { this.counts[id] = c; this.lastInferred = 0; this.save(); }
+  },
+  untap(id) { if (this.stepMap[id]?.count && !this.done[id] && this.counts[id] > 0) { this.counts[id]--; this.save(); } },
+  pillHtml(t) {
+    if (!t.count) return '';
+    const done = !!this.done[t.id], c = done ? t.count : (this.counts[t.id] || 0);
+    return `<span class="cntp ${done ? 'full' : c ? 'part' : ''}">${c}/${t.count}</span>`;
+  },
+  refreshPill(el, id) {
+    const t = this.stepMap[id], pill = el.querySelector('.cntp'); if (!t || !pill) return;
+    const done = !!this.done[id], c = done ? t.count : (this.counts[id] || 0);
+    pill.textContent = c + '/' + t.count; pill.classList.toggle('full', done); pill.classList.toggle('part', !done && c > 0);
+  },
+  // a step the game log clearly says was received ("You have received …"): ticked for you, marked "from log"
+  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; },
+  // English only: spoken log lines ("Speaker: text") that show a step was probably done, e.g. a boss's after-the-kill line.
+  // We only suggest it (pulsing tick); the player confirms by ticking.
+  sayNorm(s) { return String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); },
+  plain(s) { return String(s).replace(/\{\w+:([^}]+)\}/g, '$1'); },
+  // "+10% to [Resistances|Cold Resistance]" and "+10% Cold Resistance" both become "+10% cold resistance"
+  recvKey(s) { return this.sayNorm(String(s).replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, '$1').replace(/^(\+?\d+%?) to /, '$1 ')); },
+  // the game logs permanent rewards ("You have received 2 Passive Skill Points."); route.json says which step each belongs to
+  // where a log line happened: its zone and the act(s) that zone belongs to. No zone given = where you are now.
+  logCtx(zoneName) {
+    if (zoneName == null) { const z = this.flat[this.cur]; return { zone: this.norm(z?.name || ''), acts: new Set(z ? [z.act] : []) }; }
+    const n = this.norm(zoneName);
+    return { zone: n, acts: new Set(this.flat.filter((z) => this.norm(z.name) === n).map((z) => z.act)) };
+  },
+  // a step can be suggested only while the player has not decided about it (ticked it, or dismissed the suggestion)
+  open(id) { return !this.done[id] && !this.hint[id] && !this.dismissed[id]; },
+  // when a step was unticked / its suggestion dismissed (ms); saves from older versions held a plain true, i.e. "a while ago"
+  dtime(id) { const v = this.dismissed[id]; return typeof v === 'number' ? v : v ? 1 : 0; },
+  // a log time ("2026/12/09 23:43:48") as ms; 0 when unknown
+  ts(time) { return Date.parse(String(time || '').replace(/\//g, '-').replace(' ', 'T')) || 0; },
+  matchReward(text, zoneName, time) {
+    const key = this.recvKey(text), c = this.logCtx(zoneName), t = this.ts(time) || Date.now();
+    // a step that only has the older "suggestion" state can still be ticked; one you ticked, unticked or dismissed cannot
+    return this.recvIdx.find((h) => c.acts.has(h.act) && h.key === key && (!h.zone || h.zone === c.zone) && !this.done[h.id] && (!this.dismissed[h.id] || t > this.dtime(h.id))); // a reward received AFTER you unticked the step ticks it again
+  },
+  matchSay(who, text, zoneName) {
+    const w = this.sayNorm(who), t = this.sayNorm(text), c = this.logCtx(zoneName);
+    // one line can belong to several steps (Lachlann's "It's open!" means both Key Pieces were handed in)
+    const hits = this.sayIdx.filter((h) => c.acts.has(h.act) && h.who === w && t.startsWith(h.say) && !this.done[h.id] && !this.dismissed[h.id]);
+    return hits.length ? hits : this.talkIdx.filter((h) => c.acts.has(h.act) && h.who === w && h.zone === c.zone && this.open(h.id) && h.after.every((id) => this.done[id])
+      && (!h.via || this.visited['z:' + h.via] || (!this.replaying && this.cur === h.stop)));
+  },
+  // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
+  // Have you been in the zone this step belongs to? A zone the route uses twice (Ziggurat Encampment, Infested Barrens,
+  // Kingsmarch) shares one name in the log, so its later stop only counts once you have really got that far.
+  ownZoneReached(id) {
+    const gi = this.flat.findIndex((z) => z.id === id);
+    if (gi < 0) return true;
+    const twice = (this.zoneIds[this.norm(this.flat[gi].name)] || []).length > 1;
+    // while replaying the log, where you are NOW says nothing about the older line being looked at
+    return (this.visited['z:' + id] || (!this.replaying && this.cur === gi)) && (!twice || (this.maxReach() >= gi && this.earned(gi)));
+  },
+  matchEnter(zoneName) {
+    const c = this.logCtx(zoneName);
+    // a place the route has no stop of its own for (The Temple of Chaos) is in no act: its name is enough
+    return this.enterIdx.filter((h) => h.zone === c.zone && (!c.acts.size || c.acts.has(h.act)) &&!this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.ownZoneReached(h.from)) // only after you were in the step's own zone
+      && this.didFirst(h));
+  },
+  didFirst(h) { return !h.after || h.after.every((id) => this.done[id] || this.hint[id]); },
+  onEnter(zoneName) {
+    const hits = this.matchEnter(zoneName);
+    this.visit(zoneName);
+    hits.forEach((h) => (h.exact ? this.autoTick(h.id) : (this.hint[h.id] = true)));
+    if (!this.infer() && !hits.length) return;
+    this.save(); this.render();
+  },
+  matchArea(areaId) { return this.areaIdx.filter((h) => (h.whole ? String(areaId) === h.area : String(areaId).startsWith(h.area)) && !this.done[h.id] && !this.dismissed[h.id]); },
+  onArea(areaId) { this.tickSeen(this.matchArea(areaId)); },
+  // Ascendancy points come two per trial, so holding a third proves the second trial. The log names each point as it is
+  // spent, and again when a respec takes it back.
+  matchPassive(d) {
+    if (d.off) { delete this.points[d.id]; return []; }
+    this.points[d.id] = true;
+    const held = Object.keys(this.points).length;
+    return this.matchArea(d.id).concat(this.pointIdx.filter((h) => held >= h.points && !this.done[h.id] && !this.dismissed[h.id]));
+  },
+  onPassive(d) { this.tickSeen(this.matchPassive(d)); },
+  tickSeen(hits) {
+    if (!hits.length) return;
+    hits.forEach((h) => this.autoTick(h.id)); this.infer();
+    this.save(); this.render();
+    toast(`✔ Ticked from the log: ${hits.map((h) => h.name).join(', ')}`, 5000);
+  },
+  onReward(text, time) {
+    const hit = this.recvIdx.length && this.matchReward(text, undefined, time);
+    if (!hit) return;
+    this.autoTick(hit.id); this.infer();
+    this.save(); this.render();
+    toast(`✔ Ticked from the log: ${hit.name} (received ${String(text).replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, '$1')})`, 6000);
+  },
+  // Counted steps that the log can count (e.g. each Freythorn altar makes The King in the Mists speak): raises the count, never lowers it.
+  // Reaching N only suggests the step (pulsing); returns how many steps changed.
+  incSay(who, time, zoneName) {
+    if (!this.incIdx.length) return 0;
+    const w = this.sayNorm(who), c = this.logCtx(zoneName), t = Date.parse(String(time || '').replace(/\//g, '-').replace(' ', 'T')) || 0; let n = 0;
+    for (const h of this.incIdx) {
+      if (h.who !== w || h.zone !== c.zone || !c.acts.has(h.act) || this.done[h.id] || this.dismissed[h.id]) continue;
+      const list = (this.incTimes[h.id] ||= []);
+      if (t && list.length && t - list[list.length - 1] < 11000) continue; // the same activation (or an event seen twice)
+      if (t && list.includes(t)) continue;
+      list.push(t || Date.now());
+      const max = this.stepMap[h.id]?.count || 1, got = Math.min(list.length, max);
+      if (got > (this.counts[h.id] || 0)) { this.counts[h.id] = got; n++; if (got >= max) this.hint[h.id] = true; }
+    }
+    return n;
+  },
+  // Some areas never show up as a zone in the log (route.json: "unlogged", e.g. The Heart of Keth). An outcome line that
+  // belongs to one of their steps, or to the "Enter" step leading there, proves you are in it. Returns that route stop, or -1.
+  cueZone(who, text, zoneName) {
+    const w = this.sayNorm(who), t = this.sayNorm(text), c = this.logCtx(zoneName);
+    for (const h of this.sayIdx) {
+      if (!h.sure || !c.acts.has(h.act) || h.who !== w || !t.startsWith(h.say)) continue;
+      const into = this.enterIdx.find((e) => e.id === h.id && e.exact);
+      const gi = this.flat.findIndex((z) => z.unlogged && (into ? this.norm(z.name) === into.zone : z.tasks.some((x) => x.id === h.id)));
+      if (gi >= 0) return gi;
+    }
+    return -1;
+  },
+  onSay(who, text, time) {
+    const spot = this.cueZone(who, text);
+    if (spot >= 0 && spot !== this.cur) { this.visit(this.flat[spot].name); this.go(spot, true); }
+    if (this.incSay(who, time, null)) { this.save(); this.render(); toast('✔ Counted from the log: ' + this.incIdx.filter((h) => h.who === this.sayNorm(who)).map((h) => `${h.name} ${this.counts[h.id] || 0}/${this.stepMap[h.id]?.count || '?'}`).join(', '), 5000); }
+    const hits = this.sayIdx.length ? this.matchSay(who, text) : [];
+    if (!hits.length) return;
+    const sure = hits.filter((h) => h.sure), maybe = hits.filter((h) => !h.sure && this.open(h.id));
+    if (!sure.length && !maybe.length) return;
+    sure.forEach((h) => this.autoTick(h.id)); maybe.forEach((h) => (this.hint[h.id] = true)); this.infer();
+    this.save(); this.render();
+    if (sure.length) toast(`✔ Ticked from the log: ${sure.map((h) => h.name).join(', ')}`, 5000);    if (maybe.length) toast(`✔ Detected as potentially done: ${maybe.map((h) => h.name).join(', ')}. Tick to confirm`, 5000);
+  },
+  // Background scan at startup: the log lines since the campaign was last started (read by main.js, each with its zone).
+  // Steps you have already ticked or dismissed are left alone; everything else only gets the pulsing suggestion.
+  replay(events) {
+    for (const e of events || []) { if (e.t === 'area') this.arriving = e.d; else if (e.t === 'zone') this.arrive(e.d.zone); }
+    this.arriving = null;
+    let ticked = 0, hinted = 0;
+    // Nobody can arrive at The Riverbank (the very first zone) from a later act: if the log shows later-act zones and then the
+    // Riverbank, those earlier zones belonged to another character that never got a name line, so they are ignored.
+    let from = 0, maxAct = 0;
+    (events || []).forEach((e, i) => {
+      if (e.t !== 'zone') return;
+      const z = this.flat.find((x) => this.norm(x.name) === this.norm(e.d.zone));
+      if (!z) return;
+      if (z.id === 'riverbank' && maxAct > 0) { from = i; maxAct = 0; }
+      maxAct = Math.max(maxAct, z.act);
+    });
+    // zones this character really visited raise the furthest-reached mark (the earliest route stop of that name, to stay on the safe side)
+    for (const e of this.movedOn((events || []).slice(from))) {
+      const gi = this.flat.findIndex((z) => this.norm(z.name) === this.norm(e.d.zone));
+      if (gi > this.reach) this.reach = gi;
+    }
+    // ticks made from the log by an older version, in acts beyond where you have been (another character's log lines), are removed;
+    // anything that really belongs to this character is ticked again by the replay below
+    const reachAct = this.flat[this.maxReach()]?.act ?? 0;
+    for (const id of Object.keys(this.auto)) if ((this.stepAct[id] ?? 0) > reachAct) { delete this.auto[id]; delete this.done[id]; }
+    let spot = -1; // the unlogged area you were last seen in, unless the log shows a zone change after that
+    this.replaying = true;
+    this.points = {}; // counted again from the log
+    for (const e of (events || []).slice(from)) {
+      if (e.t === 'area' || e.t === 'passive') { for (const h of e.t === 'area' ? this.matchArea(e.d.id) : this.matchPassive(e.d)) { this.autoTick(h.id); ticked++; } continue; }
+      if (e.t === 'key' || e.t === 'nokey') continue; // the trial card's business (Trial.fromLog)
+      if (e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))) spot = -1;
+      if (e.t === 'say') { const gi = this.cueZone(e.d.who, e.d.text, e.zone || ''); if (gi >= 0) spot = gi; }
+      if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } }
+      else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || '', e.d.time); if (hit) { this.autoTick(hit.id); ticked++; } }
+      else {
+        hinted += this.incSay(e.d.who, e.d.time, e.zone || '');
+        for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { if (hit.sure) { this.autoTick(hit.id); ticked++; } else if (this.open(hit.id)) { this.hint[hit.id] = true; hinted++; } }
+      }
+    }
+    this.replaying = false;
+    if (spot >= 0) { this.visit(this.flat[spot].name); this.go(spot, true, true); }
+    hinted += this.infer();
+    this.dropOrphanTicks();
+    this.trimReach((events || []).slice(from));
+    this.rightVisit((events || []).slice(from));
+    this.backFromSideTrip((events || []).slice(from));
+    Trial.fromLog((events || []).slice(from));
+    this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
+    if (!ticked && !hinted) return;
+    const parts = [];
+    if (ticked) parts.push(`${ticked} step${ticked > 1 ? 's' : ''} ticked from the log`);
+    if (hinted) parts.push(`${hinted} detected as potentially done (pulsing)`);
+    toast(`✔ Log scan: ${parts.join(', ')}. Untick or right-click to undo.`, 8000);
+  },
+  // At start-up only the zone's name is known, and the saved position can be wrong. Once the log has been read, put you
+  // on the right visit of a town: a later one if you have been to the stop before it, and not one you have not earned.
+  rightVisit(events) {
+    const last = events.filter((e) => e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))).pop();
+    const name = this.norm(this.flat[this.cur].name);
+    if (!last || this.norm(last.d.zone) !== name) return;
+    const visits = this.flat.map((z, i) => (this.norm(z.name) === name ? i : -1)).filter((i) => i >= 0);
+    let i = visits.find((k) => k > this.cur && k <= this.cur + 8 && this.visited['z:' + this.flat[k - 1].id]);
+    if (i == null && !this.earned(this.cur)) i = visits.filter((k) => k < this.cur && this.earned(k)).pop();
+    if (i == null) return;
+    this.go(i, true, true);
+    this.dropDerivedHints(); // suggestions made while you were thought to be further on
+    this.save(); this.render();
+  },
+  // Have you really got as far as this stop? A first visit always counts. A return visit needs the stop before it in the
+  // log, or something ticked from there on. Having been further along is not enough: you may only have run ahead for a
+  // waypoint.
+  earned(i) {
+    const name = this.norm(this.flat[i].name);
+    return !this.flat.slice(0, i).some((z) => this.norm(z.name) === name) || !!this.visited['z:' + this.flat[i - 1].id]
+      || this.flat.slice(i - 1).some((z) => z.tasks.some((t) => this.done[t.id]));
+  },
+  // A furthest-reached mark that neither the log nor any ticked step backs up is pulled back (older versions raised it
+  // when the previous / next hotkeys were only used to look ahead, which then sent you "back" to a zone you had never seen).
+  trimReach(events) {
+    let seen = -1;
+    const been = new Set();
+    for (const e of this.movedOn(events)) {
+      const n = this.norm(e.d.zone), all = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
+      const stops = all.filter((i, k) => !k || been.has(this.norm(this.flat[i - 1].name))); // a later visit needs the stop before it
+      been.add(n);
+      // a name the route uses twice: the later stop counts when it is the one just ahead
+      const gi = stops.find((i) => i > seen && i <= seen + 8) ?? (stops[0] > seen ? stops[0] : null);
+      if (gi != null) seen = gi;
+    }
+    if (seen < 0) return; // the log shows no zones: nothing to compare with
+    this.flat.forEach((z, i) => { if (i > seen && z.tasks.some((t) => this.done[t.id])) seen = i; });
+    this.reach = Math.min(this.reach, seen);
+  },
+  // "no, that wasn't it": remove the suggestion for good (the scan won't suggest it again)
+  dismissHint(id) { delete this.hint[id]; this.dismissed[id] = Date.now(); this.save(); this.render(); },
   norm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); },
+  // Acts the route has no steps for yet (route.json "learn": how their areas' internal names start) fill themselves in
+  // from the game log. The log creates an area, then names it: that first name belongs to it.
+  foundZone(f) {
+    return { id: f.id, name: f.name, level: f.level, found: true, tags: f.town ? ['town'] : [], tasks: [], notes: [{ type: 'tip', text: 'New area, added from your game log. Steps and tips are not written yet.' }] };
+  },
+  arrive(name) {
+    const area = this.arriving;
+    if (!area || /^act \d+$|^\(/i.test(name)) return; // the map screen, a loading screen
+    this.arriving = null;
+    const ai = this.acts.findIndex((a) => a.learn && String(area.id).startsWith(a.learn));
+    if (ai < 0 || this.acts[ai].zones.some((z) => this.norm(z.name) === this.norm(name))) return;
+    const f = { act: this.acts[ai].id, id: 'found-' + area.id, name, level: String(area.level), town: /_town$/i.test(area.id) };
+    store.set('foundZones', store.get('foundZones', []).concat(f));
+    const z = this.foundZone(f), at = this.flat.filter((x) => x.act <= ai).length;
+    this.acts[ai].zones.push(z);
+    // positions after the new zone move up by one
+    if (at < this.flat.length) {
+      if (this.cur >= at) this.cur++;
+      if (this.reach >= at) this.reach++;
+      if (this.real >= at) this.real++;
+      this.sel = null; this.peek = null;
+    }
+    this.flat.splice(at, 0, { ...z, act: ai, zi: this.acts[ai].zones.length - 1 });
+    (this.zoneIds[this.norm(name)] ||= []).push(z.id);
+  },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
-    const n = this.norm(name);
+    this.arrive(name);
+    const n = this.norm(name), was = this.inZone;
+    if (!/^act \d/.test(n)) this.inZone = n; // "Act 3" is only the map being open
     const idx = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
     if (!idx.length) return; // hideout, maps, unknown zone → keep position
-    if (idx.includes(this.cur)) return;
-    let pick = idx.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
-    if (pick == null && catchup) pick = idx.find((i) => i > this.cur) ?? idx[idx.length - 1];
+    // back where you were, or gone on a side trip from here: the position stays, the next step may change
+    if (idx.includes(this.cur) || this.sideTrip(this.cur)) {
+      // back from a side trip: you very likely took the waypoint
+      const t = !catchup && idx.includes(this.cur) && this.flat[this.cur].tasks.find((x) => x.trip && this.norm(x.trip) === was);
+      if (t && !this.done[t.id] && !this.dismissed[t.id]) { this.hint[t.id] = true; this.save(); }
+      this.real = this.cur; this.peek = null; this.render(); return;
+    }
+    const open = idx.filter((i) => this.earned(i)); // the route stops twice in some places
+    let pick = open.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
+    if (pick == null && catchup) pick = open.find((i) => i > this.cur) ?? open[open.length - 1];
     if (pick == null) { // backtracking (e.g. going back to town): nearest earlier stop
-      const back = idx.filter((i) => i < this.cur);
-      pick = back.length ? back[back.length - 1] : idx.find((i) => i > this.cur);
+      const back = open.filter((i) => i < this.cur);
+      pick = back.length ? back[back.length - 1] : open.find((i) => i > this.cur);
     }
     if (pick == null) return;
-    this.go(pick, true);
+    this.go(pick, true, catchup); // no warnings while catching up from the log
   },
-  go(i, auto) {
+  // A side trip is stepping into another zone only for its waypoint and coming straight back (route.json "trip": that
+  // zone, or a step worded "Enter X → take the Waypoint → go back to Y"). It is not moving on to that zone's own stop, which the route
+  // reaches later with other things to do there: you stay, and the side trip's step is the one to do now.
+  tripTo(t) { return t.trip || (t.text.match(/^enter \{loc:([^}]+)\} → take the waypoint → go back to /i) || [])[1] || ''; },
+  sideTrip(gi) {
+    return (this.inZone && this.flat[gi]?.tasks.find((t) => !this.done[t.id] && this.norm(this.tripTo(t)) === this.inZone)) || null;
+  },
+  // the zone changes in the log that mean you moved on: stepping out for a waypoint and straight back does not
+  movedOn(events) {
+    let from = '';
+    return events.filter((e) => {
+      if (e.t !== 'zone') return false;
+      const n = this.norm(e.d.zone);
+      if (/^act \d/.test(n)) return false; // the map being open
+      const trip = this.flat.some((z) => this.norm(z.name) === from && z.tasks.some((t) => this.norm(this.tripTo(t)) === n));
+      if (!trip) from = n;
+      return !trip;
+    });
+  },
+  // At start-up the saved position can be the far end of a side trip: if you walked in from the stop that sends you
+  // there and back, that stop is where you are.
+  backFromSideTrip(events) {
+    const zones = events.filter((e) => e.t === 'zone').map((e) => this.norm(e.d.zone)).filter((n) => !/^act \d/.test(n));
+    const here = zones[zones.length - 1];
+    if (!here) return;
+    this.inZone = here;
+    if (this.norm(this.flat[this.cur].name) !== here) return;
+    const before = zones.filter((n) => n !== here).pop();
+    for (let i = this.cur - 1; i >= 0; i--) if (this.norm(this.flat[i].name) === before && this.sideTrip(i)) { this.go(i, true, true); return; }
+  },
+  go(i, auto, quiet) {
+    const from = this.cur;
     this.cur = Math.max(0, Math.min(this.flat.length - 1, i));
+    this.reach = Math.max(this.reach, this.cur);
+    if (auto && !quiet && this.cur > from) this.openLeave(from, this.cur);
     this.view = this.flat[this.cur].act;
-    this.sel = null;
+    this.sel = null; this.peek = null;
+    if (auto) this.real = this.cur; // where the game log says you are; you can move away from it by hand
     this.save(); this.render();
-    if (auto) toast('▶ ' + this.flat[this.cur].name);
+    if (!auto) return;
+    // moved on automatically: warn about permanent buffs in the zones we just left that aren't ticked off
+    const missed = quiet || !store.get('warnPerm', true) || store.get('leaveList', false) ? [] : this.permList().filter((p) => p.gi >= from && p.gi < this.cur && !this.done[p.t.id]);
+    if (missed.length) {
+      const names = missed.slice(0, 2).map((p) => `${p.main[0].text} (${p.z.name})`).join(', ') + (missed.length > 2 ? ` +${missed.length - 2} more` : '');
+      toast(`▶ ${this.flat[this.cur].name}  ·  ⚠ Did you get ${names}?`, 7000);
+    } else toast('▶ ' + this.flat[this.cur].name);
   },
-  step(d) { this.go(this.cur + d); },
-  zoneIsDone(gi) { const z = this.flat[gi]; return gi < this.cur || (z.tasks.length && z.tasks.every((t) => this.done[t.id])); },
-  markup(s) {
-    return esc(s).replace(/\{(npc|boss|loc|item):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`);
+  // ‹ › and their hotkeys look at the zone before or after. Where you are only changes with the game log, or when you
+  // say so ("set as current", double-click on the map). Without a game log they are how you move along.
+  step(d) {
+    if (!Xp.logOk) { this.go(this.cur + d); return; }
+    this.look(Math.max(0, Math.min(this.flat.length - 1, (this.sel ?? this.cur) + d)));
+  },
+  look(gi) { this.sel = gi === this.cur ? null : gi; this.peek = null; this.view = this.flat[gi].act; this.showBuffs = false; this.render(); },
+  // Compact mode: the mouse wheel goes through the route one step at a time, across zones. `peek` is the step being
+  // looked at; it is empty while the card shows your real next step.
+  scrollStep(d) {
+    const list = this.stepList();
+    if (!list.length) return;
+    const shown = this.sel ?? this.cur, id = this.peek?.gi === shown ? this.peek.id : this.nextTask(shown)?.id;
+    let i = list.findIndex((s) => s.id === id); // a town's errand is found with the zone it follows from
+    if (i < 0) { // nothing left to do here: carry on from this stop, or from a town to where you are heading
+      const to = (this.flat[shown].tags || []).includes('town') ? this.onwardFrom(shown) : shown + 1;
+      const edge = list.findIndex((s) => s.gi >= to);
+      i = (edge < 0 ? list.length : edge) - (d > 0 ? 1 : 0);
+    }
+    this.showStep(list, list[Math.max(0, Math.min(list.length - 1, i + d))]);
+  },
+  // Every step in the route's order, which is the order you play them. A town errand stays with the zone it follows
+  // from (kill the boss, teleport to town, talk to Servi), so scrolling never shows an older errand in between.
+  stepList() {
+    return this.flat.flatMap((z, gi) => z.tasks.map((t) => ({ gi, id: t.id })));
+  },
+  showStep(list, s) {
+    if (s.id === this.nextTask(this.cur)?.id) return this.look(this.cur); // back at your next step
+    const zone = list.filter((x) => x.gi === s.gi);
+    this.sel = s.gi === this.cur ? null : s.gi; this.view = this.flat[s.gi].act; this.showBuffs = false;
+    this.peek = { ...s, n: zone.findIndex((x) => x.id === s.id) + 1, of: zone.length, open: !this.done[s.id] };
+    this.render();
+  },
+  // You ticked a step you had scrolled to: on to the next one in that zone that is still open, or back to your own next
+  // step when there is none after it. (The next-step card moves on by itself.)
+  moveOn({ gi, id }) {
+    const list = this.stepList(), i = list.findIndex((s) => s.gi === gi && s.id === id);
+    const next = i >= 0 && list.slice(i + 1).find((s) => s.gi === gi && !this.done[s.id]);
+    if (next) this.showStep(list, next);
+    else this.look(this.cur);
+  },
+  // Where to go once a zone is done: the next stop on the route. But in a zone you have already been beyond (a trip back to
+  // town), it is where you had got to: the furthest stop if something is still to do there, otherwise the one after it.
+  onwardFrom(gi) {
+    const far = this.maxReach();
+    if (gi >= far) return gi + 1;
+    // Running ahead for a waypoint can leave stops behind that still come first: a zone you have never been in, or a
+    // return to town (the log cannot tell it from your first visit, so only its ticks count).
+    const again = (z, i) => this.flat.slice(0, i).some((x) => this.norm(x.name) === this.norm(z.name));
+    const skipped = this.flat.findIndex((z, i) => i > gi && i < far && !z.unlogged && (!this.visited['z:' + z.id] || again(z, i)) && z.tasks.some((t) => !t.optional && !t.at && !this.done[t.id]));
+    if (skipped >= 0) return skipped;
+    const unfinished = !this.zoneStatus(far).complete && this.flat[far].tasks.some((t) => !t.optional && !t.at && !this.done[t.id]);
+    return unfinished ? far : far + 1;
+  },
+  // Errands: steps that follow from a zone but are done back in town (route.json "at": the town's id), like giving Zarka
+  // the Flame Ruby after the Titan Grotto. The town lists one once the steps before it in its own zone are done.
+  errands(gi) {
+    const town = this.flat[gi]?.id;
+    return this.flat.slice(gi + 1, this.maxReach() + 1)
+      .flatMap((z) => z.tasks.filter((t, i) => t.at === town && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id] || this.hint[x.id] // a suggested one is as good as done here
+        || /^Teleport back to town$/i.test(x.text)))); // and in town, you are back in town
+  },
+  // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
+  // zone(s) you just left (pickups and bosses that aren't ticked) so you can tick what you did do, or go back for the rest.
+  leaveItems(gi) { return this.flat[gi].tasks.filter((t) => this.isPower(t) || t.boss); },
+  openLeave(from, to) {
+    if (!store.get('leaveList', false)) return;
+    let added = false;
+    for (let g = from; g < to; g++) {
+      if (this.leaveShown.has(g)) continue; // each zone is only offered once (portals back and forth don't repeat it)
+      this.leaveShown.add(g);
+      if (this.leaveItems(g).some((t) => !this.done[t.id]) && !this.leaveGis.includes(g)) { this.leaveGis.push(g); added = true; }
+    }
+    if (added) this.drawLeave();
+  },
+  drawLeave() {
+    const box = $('#leaveBox'), gis = this.leaveGis;
+    if (!gis.length) { box.classList.add('hidden'); return; }
+    const best = (t) => Math.min(9, ...(t.rewards || []).map((r) => this.KIND_ORDER[r.kind] ?? 9));
+    const row = (t) => `<li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''}">
+        <span class="rw">${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>
+        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}</span>
+        ${this.worthHtml(t)}
+        ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen" style="grid-column:2">✔ Detected as potentially done: tick it to confirm</span>' : ''}
+      </li>`;
+    const sorted = (gi) => this.leaveItems(gi).slice().sort((a, b) => (a.optional ? 1 : 0) - (b.optional ? 1 : 0) || best(a) - best(b));
+    const left = gis.reduce((n, g) => n + this.leaveItems(g).filter((t) => !this.done[t.id]).length, 0);
+    const hinted = gis.flatMap((g) => this.leaveItems(g)).filter((t) => this.hint[t.id] && !this.done[t.id]);
+    box.innerHTML = `<div class="between row" style="margin:0"><h4>Before you move on: anything missed?</h4><button id="lvX" title="Close" style="background:transparent;border:none;color:var(--muted)">✕</button></div>
+      <div class="muted small">Tick what you did get. Whatever stays unticked can still be picked up: the previous area is a waypoint away.</div>
+      ${gis.map((g) => `<div class="lz">${esc(this.flat[g].name)}</div><ul class="blist">${sorted(g).map(row).join('')}</ul>`).join('')}
+      <div class="lbtns">${hinted.length ? `<button id="lvHints">Tick the ${hinted.length} detected</button>` : ''}<button id="lvDone">${left ? 'Close' : '✓ All done, close'}</button></div>`;
+    box.classList.remove('hidden');
+    const close = () => { this.leaveGis = []; box.classList.add('hidden'); };
+    $('#lvX').onclick = close; $('#lvDone').onclick = close;
+    const lh = $('#lvHints'); if (lh) lh.onclick = () => { hinted.forEach((t) => this.toggleDone(t.id)); this.refreshAfterLeave(); };
+    $$('#leaveBox li[data-id]').forEach((el) => (el.onclick = () => { this.tap(el.dataset.id); this.refreshAfterLeave(); }));
+    $$('#leaveBox li.hint').forEach((el) => (el.oncontextmenu = (e) => { e.preventDefault(); this.dismissHint(el.dataset.id); this.drawLeave(); }));
+  },
+  refreshAfterLeave() { this.render(); this.drawLeave(); },
+  // What we actually know about a zone. Only YOUR ticks (or a suggestion you confirm) count as picked up:
+  //   done   = every pickup here (steps that give a gem, buff, item…) is ticked
+  //   missed = you have moved past it, but a permanent buff here is not ticked
+  //   passed = you have moved past it; nothing is confirmed (the game log only tells us where you went)
+  //   cur / ahead = you are here / not visited yet
+  // The furthest zone you have been in: going back to town does not undo having passed the zones in between.
+  // "Passed" and "missed" are measured from here, not from the current zone. Raised by moving on and by the log scan.
+  maxReach() { return Math.max(this.reach || 0, this.cur); },
+  zoneStatus(gi) {
+    const z = this.flat[gi], power = z.tasks.filter((t) => this.isPower(t)), ticked = power.filter((t) => this.done[t.id]).length;
+    const permLeft = power.filter((t) => !this.done[t.id] && this.mainPerms(t).length);
+    // recommended = pickups not marked optional in the route data; optional = the rest
+    const count = (list) => ({ d: list.filter((t) => this.done[t.id]).length, n: list.length });
+    const rec = count(power.filter((t) => !t.optional)), opt = count(power.filter((t) => t.optional));
+    // a zone with pickups is complete when they are all ticked; one without any is complete when all its steps are ticked
+    const complete = power.length ? ticked === power.length : z.tasks.length > 0 && z.tasks.every((t) => this.done[t.id]);
+    const state = gi === this.cur ? 'cur' : complete ? 'done' : gi <= this.maxReach() ? (permLeft.length ? 'missed' : 'passed') : 'ahead';
+    return { state, complete, n: power.length, ticked, permLeft, rec, opt };
+  },
+  // text inside a map circle: ✓ when everything is done, otherwise recommended done/total (and optional below it);
+  // zones with nothing to pick up show their number
+  nodeText(gi, i, x, y) {
+    const s = this.zoneStatus(gi);
+    if (s.complete) return `<text class="num" x="${x}" y="${y}">✓</text>`;
+    if (!s.n) return `<text class="num" x="${x}" y="${y}">${i + 1}</text>`;
+    const r = s.rec.n ? `${s.rec.d}/${s.rec.n}` : '', o = s.opt.n ? `${s.opt.d}/${s.opt.n}` : '';
+    if (r && o) return `<text class="cnt rec" x="${x}" y="${y - 4}">${r}</text><text class="cnt opt" x="${x}" y="${y + 7}">${o}</text>`;
+    return `<text class="cnt ${r ? 'rec' : 'opt'}" x="${x}" y="${y}">${r || o}</text>`;
+  },
+  // a line under the zone name, only when a permanent buff was left behind (the map and the step list show the rest)
+  statusHtml(gi) {
+    const st = this.zoneStatus(gi);
+    const txt = st.state === 'missed' ? `⚠ Passed, not ticked: ${st.permLeft.map((t) => this.mainPerms(t)[0].text).join(', ')}` : '';
+    return `<div class="zst ${st.state}" title="Passed = the game log shows you moved on. Only steps you tick count as picked up.">${esc(txt)}</div>`;
+  },
+  // optional steps say whether the detour pays off (route.json: "worth" and "why")
+  worthHtml(t) {
+    if (t.worth === undefined) return '';
+    return `<span class="worth ${t.worth ? 'yes' : 'skip'}"><b>${t.worth ? 'Worth it' : 'Safe to skip'}</b>${esc(t.why || '')}</span>`;
+  },
+  // "town" in a step is shown by its name: the town of that act
+  named(s, act) {
+    const town = this.flat.find((z) => z.act === act && (z.tags || []).includes('town'))?.name;
+    return town ? String(s).replace(/\b(in|to|or) town\b/gi, `$1 {loc:${town}}`).replace(/^Town(?= →)/, `{loc:${town}}`) : String(s);
+  },
+  markup(s, act = this.view) {
+    s = this.named(s, act);
+    return esc(s).replace(/\{(npc|boss|loc|item|click|b):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`); // b: a term being explained; click: easy to miss, must be clicked
   },
   render() {
+    // the step you scrolled to has been ticked since, by the log for instance: move on (moveOn renders again)
+    const seen = this.peek;
+    if (Compact.on && seen?.open && this.done[seen.id]) { this.peek = null; this.moveOn(seen); return; }
     const acts = this.acts;
-    $('#actPills').innerHTML = acts.map((a, i) => `<button data-a="${i}" class="${i === this.view ? 'on' : ''}">${esc(a.label)}</button>`).join('');
-    $$('#actPills button').forEach((b) => (b.onclick = () => { this.view = +b.dataset.a; this.sel = null; this.render(); }));
+    const here = this.flat[this.cur]?.act; // pulses, so you can find your way back after looking at another act
+    $('#actPills').innerHTML = acts.map((a, i) => `<button data-a="${i}" class="${i === this.view && !this.showBuffs ? 'on' : ''}${i === here ? ' here' : ''}"${i === here ? ' title="Your character is in this act"' : ''}>${esc(a.label)}</button>`).join('')
+      + `<button id="buffsBtn" class="${this.showBuffs ? 'on' : ''}" title="All permanent buffs of the campaign">★ Buffs</button>`;
+    $$('#actPills button[data-a]').forEach((b) => (b.onclick = () => { this.showBuffs = false; this.view = +b.dataset.a; this.sel = null; this.render(); }));
+    $('#buffsBtn').onclick = () => { this.showBuffs = !this.showBuffs; this.render(); };
+    $('#tab-campaign').classList.toggle('buffs-on', this.showBuffs);
+    if (this.showBuffs) this.drawBuffs();
     this.drawMap();
-    const showIdx = this.sel ?? (this.flat[this.cur].act === this.view ? this.cur : this.flat.findIndex((z) => z.act === this.view));
+    const act = this.acts[this.view], empty = !this.showBuffs && !!act && !act.zones.length;
+    $('#tab-campaign').classList.toggle('noact', empty);
+    $('#actEmpty').innerHTML = empty ? `<h4>${esc(act.label)} · ${esc(act.title || '')}</h4>${(act.about || []).map((p) => `<p>${this.markup(p)}</p>`).join('')}` : '';
+    const showIdx = empty ? this.cur : this.sel ?? (this.flat[this.cur].act === this.view ? this.cur : this.flat.findIndex((z) => z.act === this.view));
     this.showZone(showIdx);
+  },
+  // how many zones fit side by side at a readable size (0 width = the tab is hidden: assume the normal layout)
+  mapColsFor() {
+    const w = $('#map').parentElement?.offsetWidth || 0;
+    return !w || w >= 405 ? 4 : w >= 310 ? 3 : 2;
+  },
+  // in a scrolling map, bring the current zone into view when you move or resize the window
+  // (not on every redraw, so your own scrolling stays)
+  mapKeyNow() { return `${this.view}:${this.cur}:${this.mapCols}:${$('#map').parentElement?.clientHeight}`; },
+  centerMap(i, pos, W, H) {
+    const svg = $('#map'), box = svg.parentElement, key = this.mapKeyNow();
+    if (!box || !svg.clientWidth || key === this.mapKey) return;
+    this.mapKey = key;
+    box.scrollTop = i < 0 ? 0 : pos[i].y * Math.min(svg.clientWidth / W, svg.clientHeight / H) - box.clientHeight / 2;
+  },
+  // a zone name under its circle, broken between words into lines that fit the space between two zones
+  wrapName(name, max = 16) {
+    const lines = [];
+    for (const w of String(name).split(/\s+/)) {
+      if (lines.length && `${lines[lines.length - 1]} ${w}`.length <= max) lines[lines.length - 1] += ' ' + w;
+      else lines.push(w);
+    }
+    return lines;
   },
   drawMap() {
     const svg = $('#map');
     const zones = this.flat.map((z, gi) => ({ ...z, gi })).filter((z) => z.act === this.view);
-    const W = 460, cols = 4, padX = 62, padY = 34, rowH = 74;
-    const colW = (W - padX * 2) / (cols - 1);
+    // The map is never shrunk until it is unreadable: a narrow window gets fewer columns instead, which makes it taller,
+    // and the map box then scrolls up and down.
+    const cols = this.mapColsFor(), padX = 62, padY = 34, rowH = 82, colW = 112;
+    const W = padX * 2 + (cols - 1) * colW;
     const rows = Math.ceil(zones.length / cols);
-    const H = padY * 2 + (rows - 1) * rowH + 22;
+    const H = padY * 2 + (rows - 1) * rowH + 18;
+    this.mapCols = cols;
+    svg.parentElement.classList.toggle('narrow', cols < 4);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     // serpentine layout: row 0 left→right, row 1 right→left, …
     const pos = zones.map((_, i) => {
@@ -107,30 +740,35 @@ const Campaign = {
     for (let i = 0; i < zones.length - 1; i++) {
       const a = pos[i], b = pos[i + 1];
       const d = a.y === b.y ? `M${a.x},${a.y} L${b.x},${b.y}` : `M${a.x},${a.y} C${a.x + (a.x > W / 2 ? 46 : -46)},${a.y} ${b.x + (b.x > W / 2 ? 46 : -46)},${b.y} ${b.x},${b.y}`;
-      out += `<path class="edge ${zones[i + 1].gi <= this.cur ? 'done' : ''}" d="${d}"/>`;
+      out += `<path class="edge ${zones[i + 1].gi <= this.maxReach() ? 'passed' : ''}" d="${d}"/>`;
     }
     zones.forEach((z, i) => {
       const { x, y } = pos[i], tags = z.tags || [];
       const town = tags.includes('town');
       const pw = this.zonePower(z);
-      const cls = ['node', town ? 'town' : '', pw === 'perm' ? 'perm' : '', z.gi === this.cur ? 'cur' : '', this.zoneIsDone(z.gi) && z.gi !== this.cur ? 'done' : '', z.gi === this.sel ? 'sel' : ''].join(' ');
-      const shape = town ? `<rect class="body" x="${x - 14}" y="${y - 14}" width="28" height="28" rx="6"/>` : `<circle class="body" cx="${x}" cy="${y}" r="15"/>`;
+      const zs = this.zoneStatus(z.gi), st = zs.state;
+      const recDone = zs.rec.n > 0 && zs.rec.d === zs.rec.n && !zs.complete; // everything recommended is ticked, optional ones remain
+      // "missed" only adds a badge; the circle itself looks like any other passed zone
+      const cls = ['node', town ? 'town' : '', pw === 'perm' ? 'perm' : '', st === 'missed' ? 'passed missed' : st, z.gi === this.sel ? 'sel' : '', z.tasks.some((t) => this.hint[t.id] && !this.done[t.id]) ? 'hint' : '', recDone ? 'recdone' : '', zs.complete ? 'complete' : ''].join(' ');
+      // towns are drawn as a little house: walls with a pointed roof
+      const shape = town ? `<path class="body" d="M${x - 14},${y + 14} V${y - 3} L${x},${y - 17} L${x + 14},${y - 3} V${y + 14} Z"/>` : `<circle class="body" cx="${x}" cy="${y}" r="15"/>`;
       const label = z.name.replace(/\s*\((.*?)\)/, ' ·$1').replace(/\s*—.*$/, '').replace(/^The /, '');
-      const short = label.length > 17 ? label.slice(0, 16) + '…' : label;
+      const lines = this.wrapName(label).map((l, n) => `<tspan x="${x}" dy="${n ? 11 : 0}">${esc(l)}</tspan>`).join('');
       out += `<g class="${cls}" data-gi="${z.gi}">
         ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
         ${shape}
-        <text class="num" x="${x}" y="${y}">${this.zoneIsDone(z.gi) && z.gi !== this.cur ? '✓' : i + 1}</text>
+        ${this.nodeText(z.gi, i, x, town ? y + 3 : y)}
+        ${st === 'missed' ? `<g class="miss"><circle cx="${x - 13}" cy="${y + 13}" r="6.5"/><text x="${x - 13}" y="${y + 13.5}">!</text></g>` : ''}
         ${tags.includes('waypoint') ? `<text class="wp" x="${x + 15}" y="${y - 13}">WP</text>` : ''}
         ${Guide.get(z.name)?.great ? `<text class="bolt" x="${x + 16}" y="${y + 9}">⚡</text>` : ''}
         ${pw === 'perm' ? `<text class="star" x="${x - 16}" y="${y - 12}">★</text>` : pw === 'loot' ? `<text class="loot" x="${x - 15}" y="${y - 12}">◆</text>` : ''}
-        <text class="label" x="${x}" y="${y + 27}">${esc(short)}</text>
+        <text class="label" x="${x}" y="${y + 29}">${lines}</text>
         <title>${esc(z.name)}${z.level ? ' — lvl ' + esc(z.level) : ''}</title>
       </g>`;
     });
-    out += `<text class="legend" x="8" y="${H - 6}">★ permanent buff   ◆ free gem/item   ⚡ great EXP   WP waypoint   · click to preview</text>`;
     svg.innerHTML = out;
+    this.centerMap(zones.findIndex((z) => z.gi === this.cur), pos, W, H);
     $$('#map .node').forEach((g) => (g.onclick = (e) => {
       const gi = +g.dataset.gi;
       if (e.detail === 2) { this.go(gi); return; } // double-click = set as current
@@ -144,62 +782,531 @@ const Campaign = {
     const kinds = new Set(); z.tasks.forEach((t) => (t.rewards || []).forEach((r) => kinds.add(r.kind)));
     return kinds.has('perm') ? 'perm' : kinds.size ? 'loot' : '';
   },
-  // act header: total of all permanent buffs in the act
-  actSummary(ai) {
-    const sums = new Map(), other = [];
-    for (const z of this.acts[ai].zones) for (const t of z.tasks) for (const r of t.rewards || []) {
-      if (r.kind !== 'perm' || /\(alt\)/.test(r.text)) continue;
+  // permanent-buff rewards of a step, without the "(alt)" alternatives
+  mainPerms(t) { return (t.rewards || []).filter((r) => r.kind === 'perm' && !/\(alt\)/.test(r.text)); },
+  // "+10% Cold Res" style rewards are added up ("+20% Cold Res"); anything else is listed as it is
+  sumPerms(rewards) { return this.permChips(rewards).map((c) => c.text); },
+  // the same, with progress: rewards may carry done:true; a chip is 'done' when all of it is obtained, 'part' when some is ("+10/20% Cold Res")
+  permChips(rewards) {
+    const sums = new Map(), other = new Map();
+    for (const r of rewards) {
       const m = r.text.match(/^\+(\d+)(%?) (.+?)(?: \(.*\))?$/);
-      if (m) { const k = m[2] + '|' + m[3]; sums.set(k, (sums.get(k) || 0) + +m[1]); } else if (!other.includes(r.text)) other.push(r.text);
+      if (m) { const k = m[2] + '|' + m[3], e = sums.get(k) || { v: 0, got: 0 }; e.v += +m[1]; if (r.done) e.got += +m[1]; sums.set(k, e); }
+      else { const e = other.get(r.text) || { n: 0, got: 0 }; e.n++; if (r.done) e.got++; other.set(r.text, e); }
     }
     const rank = (k) => (/Skill Points/.test(k) ? 0 : /Spirit/.test(k) ? 1 : /Life/.test(k) ? 2 : 3);
-    const chips = [...sums].sort((a, b) => rank(a[0]) - rank(b[0])).map(([k, v]) => { const [pct, label] = k.split('|'); return `+${v}${pct} ${label}`; }).concat(other);
-    return chips.length ? `<span class="lbl">Permanent in this act:</span>` + chips.map((c) => `<span class="perm">${esc(c)}</span>`).join('') : '';
+    const state = (got, all) => (!got ? '' : got === all ? 'done' : 'part');
+    return [...sums].sort((a, b) => rank(a[0]) - rank(b[0])).map(([k, e]) => {
+      const [pct, label] = k.split('|'), s = state(e.got, e.v);
+      return { text: s === 'part' ? `+${e.got}/${e.v}${pct} ${label}` : `+${e.v}${pct} ${label}`, state: s };
+    }).concat([...other].map(([text, e]) => ({ text, state: state(e.got, e.n) })));
   },
-  // reward / area pictures (from poe2wiki.net, CC BY-NC 3.0), bundled in data/wiki
+  // act header: total of all permanent buffs in the act
+  actSummary(ai) {
+    const chips = this.permChips(this.acts[ai].zones.flatMap((z) => z.tasks.flatMap((t) => this.mainPerms(t).map((r) => ({ ...r, done: !!this.done[t.id] })))));
+    // when each buff was crossed off, to play that once (what was already obtained when first shown does not animate)
+    const seen = (this.permGot ||= {}), first = !seen[ai], got = (seen[ai] ||= {});
+    const chip = (c) => {
+      if (c.state !== 'done') { delete got[c.text]; return `<span class="perm ${c.state}"${c.state ? ' title="Partly obtained"' : ''}>${esc(c.text)}</span>`; }
+      got[c.text] ??= first ? 0 : Date.now();
+      const age = Date.now() - got[c.text], just = age < 1500; // a redraw half-way carries on where the animation was
+      return `<span class="perm done${just ? ' just' : ''}"${just ? ` style="--t:${-age / 1000}s"` : ''} aria-label="Obtained: ${esc(c.text)}"><i>✓</i><span class="full"><span class="strike">${esc(c.text)}</span></span></span>`;
+    };
+    if (!chips.length) return '';
+    // obtained ones come first, kept together after the label: one can widen on hover without moving out from under the mouse
+    const lbl = `<span class="lbl">Permanent in this act:</span>`;
+    const done = chips.filter((c) => c.state === 'done').map(chip).join(''), todo = chips.filter((c) => c.state !== 'done').map(chip).join('');
+    return done ? `<span class="got">${lbl}${done}</span>${todo}` : lbl + todo;
+  },
+  // every step that gives a permanent buff, in route order
+  permList() {
+    const out = [];
+    this.flat.forEach((z, gi) => z.tasks.forEach((t) => {
+      const main = this.mainPerms(t);
+      if (main.length) out.push({ gi, z, t, main, alt: (t.rewards || []).filter((r) => r.kind === 'perm' && /\(alt\)/.test(r.text)) });
+    }));
+    return out;
+  },
+  // "★ Buffs" view: every permanent buff of the whole campaign; tick them off as you get them
+  drawBuffs() {
+    const list = this.permList(), got = list.filter((p) => this.done[p.t.id]), left = list.filter((p) => !this.done[p.t.id]);
+    const chips = (items) => (items.length ? this.sumPerms(items.flatMap((p) => p.main)).map((c) => `<span class="perm">${esc(c)}</span>`).join('') : '<span class="muted">—</span>');
+    const row = (p) => {
+      const missed = !this.done[p.t.id] && p.gi !== this.cur && p.gi <= this.maxReach();
+      return `<li data-id="${esc(p.t.id)}" class="${this.done[p.t.id] ? 'done' : ''} ${missed ? 'missed' : ''} ${this.hint[p.t.id] && !this.done[p.t.id] ? 'hint' : ''} ${this.auto[p.t.id] && this.done[p.t.id] ? 'auto' : ''}" title="${missed ? 'You have passed this zone: tick it if you got it' : ''}">
+        <span class="rw">${p.main.map((r) => `<span class="perm">${this.markup(r.text)}</span>`).join('')}${p.alt.map((r) => `<span class="alt">or ${this.markup(r.text.replace(/\s*\(alt\)/, ''))}</span>`).join('')}</span>
+        <span class="t">${this.markup(p.t.text, p.z.act)} <a href="#" class="zl" data-gi="${p.gi}">${esc(p.z.name)} ↗</a></span>
+        ${this.hint[p.t.id] && !this.done[p.t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
+      </li>`;
+    };
+    $('#buffs').innerHTML = `
+      <div class="bsum"><b>${got.length} / ${list.length}</b> permanent buffs ticked off${got.length < list.length ? '' : ' 🎉'}</div>
+      <div class="bchips"><span class="lbl">Collected:</span>${chips(got)}</div>
+      <div class="bchips"><span class="lbl">Still to get:</span>${chips(left)}</div>
+      ${this.acts.map((a, ai) => {
+        const ps = list.filter((p) => p.z.act === ai); if (!ps.length) return '';
+        return `<h4 class="phead">${esc(a.label)} <span class="muted">${ps.filter((p) => this.done[p.t.id]).length}/${ps.length}</span></h4><ol class="blist">${ps.map(row).join('')}</ol>`;
+      }).join('')}
+      <div class="muted small">Ticks are shared with the zone view. Highlighted rows are buffs in zones you have already passed.</div>`;
+    $$('#buffs li[data-id]').forEach((el) => (el.onclick = (e) => {
+      const zl = e.target.closest('.zl');
+      if (zl) { e.preventDefault(); this.showBuffs = false; this.sel = +zl.dataset.gi; this.view = this.flat[this.sel].act; this.render(); return; }
+      this.toggleDone(el.dataset.id); this.drawBuffs(); this.drawMap();
+      if (this.lastInferred) this.render();
+    }));
+    $$('#buffs li.hint').forEach((el) => (el.oncontextmenu = (e) => { e.preventDefault(); this.dismissHint(el.dataset.id); }));
+  },
+  // reward / area pictures, in data/wiki: from poe2wiki.net (CC BY-NC 3.0) unless "credit" and "url" say otherwise.
+  // "crop": for a tall picture, how far down (0-100 %) the part the small version shows is (the full one opens on click)
   picUrl(f) { return 'p4data://wiki/' + encodeURIComponent(f); },
-  picHtml(img) { return `<span class="pic" data-f="${esc(img.file)}" data-cap="${esc(img.cap || '')}" data-src="${esc(img.page || '')}"><img src="${this.picUrl(img.file)}" alt="" loading="lazy"><em>${esc(img.cap || '')}</em></span>`; },
+  picHtml(img) { return `<span class="pic" data-f="${esc(img.file)}" data-cap="${esc(img.cap || '')}" data-src="${esc(img.page || '')}" data-credit="${esc(img.credit || '')}" data-url="${esc(img.url || '')}"><img src="${this.picUrl(img.file)}" alt="" loading="lazy"${img.crop ? ` style="object-fit:cover;object-position:50% ${+img.crop}%"` : ''}><em>${esc(img.cap || '')}</em></span>`; },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
     const isCur = gi === this.cur;
     $('#actSum').innerHTML = this.actSummary(z.act);
-    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${isCur ? '<span class="here">YOU ARE HERE</span>' : ''}`;
+    // moved by hand (hotkey, arrows) away from where the game last saw you: offer the way back instead of "you are here"
+    const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
+    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? '<span class="here">YOU ARE HERE</span>' : `<a href="#" id="backCur" class="setcur" title="Back to the zone you are in">↩ back to ${esc(this.flat[this.cur].name)}</a><a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>`}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     const best = (t) => Math.min(...t.rewards.map((r) => this.KIND_ORDER[r.kind] ?? 9));
     const power = z.tasks.filter((t) => this.isPower(t)).sort((a, b) => best(a) - best(b));
-    const route = z.tasks.filter((t) => !this.isPower(t));
+    const route = z.tasks.filter((t) => !this.isPower(t)).concat(this.errands(gi));
     const li = (t) => `
-      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''}">
+      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
-        <span class="t">${this.markup(t.text)}</span>
-        ${t.img ? this.picHtml(t.img) : ''}
+        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? `<span class="hand" title="The app can't detect this step. Click it once you have done it.">${TICK_ICON}tick it yourself</span>` : ''}</span>
+        ${this.worthHtml(t)}
+        ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
+        ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
+        ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
       </li>`;
-    $('#tasks').innerHTML = power.map(li).join('') || '<li class="none">Nothing to pick up here — just pass through.</li>';
-    $('#route').innerHTML = route.map(li).join('');
-    $('#zoneNotes').innerHTML = (z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
-    $('#routeN').textContent = `(${route.length})`;
-    $('#zoneGuide').innerHTML = Guide.html(z.name, Xp.manual.char || Xp.char?.level);
+    // a zone with no power-ups shows no section for them at all
+    $('#powerHead').classList.toggle('hidden', !power.length);
+    $('#tasks').classList.toggle('hidden', !power.length);
+    $('#tasks').innerHTML = power.map(li).join('');
+    // the route always ends with where to go next: its own last step if that names the next zone, otherwise an extra row
+    const to = this.onwardFrom(gi), nx = this.flat[to], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
+    const later = this.acts[z.act + 1];
+    const onward = z.found ? '' // nobody knows the way through these yet
+      : !nx ? (later ? `Next: <b>${esc(later.label)}</b>` : 'Campaign complete — off to the Atlas! 🗺')
+      : route.length && (to === gi + 1 || route[route.length - 1].at) && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
+        : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
+    $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
+    $('#zoneNotes').innerHTML = (z.travel ? [{ type: 'tip', text: '🧭 ' + z.travel }] : []).concat(z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
+    $('#routeN').textContent = route.length ? `(${route.length})` : '';
+    const tip = Guide.get(z.name)?.note; // the guide's level is under the zone name; its advice goes here
+    $('#zoneGuide').innerHTML = tip ? `<div class="guide"><div class="gn">${esc(tip)}</div></div>` : '';
     const box = $('#routeBox');
-    box.classList.toggle('hidden', !route.length && !(z.notes || []).length);
-    box.open = store.get('routeOpen', false);
-    box.ontoggle = () => store.set('routeOpen', box.open);
+    box.classList.toggle('hidden', !route.length && !onward && !(z.notes || []).length);
+    box.open = store.get('routeSteps', true) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
+    // opening or closing it in a finished zone is just a peek and does not change your usual setting
+    box.ontoggle = () => { if (this.nextTask(gi)) store.set('routeSteps', box.open); else this.peekRoute = box.open ? z.id : null; };
+    this.drawNext(gi);
     $$('#zonePic .pic, #tasks .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
     $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.onclick = (e) => {
       if (e.target.closest('a, .pic')) return;
-      const id = el.dataset.id; this.done[id] = !this.done[id]; if (!this.done[id]) delete this.done[id];
-      this.save(); el.classList.toggle('done', !!this.done[id]); this.drawMap();
+      const id = el.dataset.id; this.tap(id); this.refreshPill(el, id);
+      el.classList.toggle('done', !!this.done[id]); el.classList.remove('hint'); el.querySelector('.seen')?.remove(); this.drawMap(); $('#actSum').innerHTML = this.actSummary(z.act);
+      if (this.lastInferred) this.render(); // other steps now look done too
+      const zs = $('#nowTitle .zst'); if (zs) zs.outerHTML = this.statusHtml(gi);
+      this.drawNext(gi);
     }));
-    const nx = this.flat[gi + 1];
-    $('#upNext').innerHTML = nx ? `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}${!isCur ? ' · <a href="#" id="setCur">set this as current</a>' : ''}` : 'Campaign complete — off to the Atlas! 🗺';
+    $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.oncontextmenu = (e) => {
+      const id = el.dataset.id;
+      if (el.classList.contains('hint')) { e.preventDefault(); this.dismissHint(id); } // a suggestion: dismiss it
+      else if (this.stepMap[id]?.count) { e.preventDefault(); this.untap(id); this.refreshPill(el, id); this.drawNext(gi); } // a counted step: one less
+    }));
+    const on = $('#route li.onward');
+    if (on && nx) on.onclick = () => { this.sel = to === this.cur ? null : to; this.view = nx.act; this.render(); };
     const sc = $('#setCur'); if (sc) sc.onclick = (e) => { e.preventDefault(); this.go(gi); };
+    const back = $('#backHere'); if (back) back.onclick = (e) => { e.preventDefault(); this.go(this.real, true, true); };
+    const home = $('#backCur'); if (home) home.onclick = (e) => { e.preventDefault(); this.look(this.cur); };
   },
-  reset() { this.cur = 0; this.done = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  // How the game log can tell that a step happened: 'tick' (it ticks itself), 'suggest' (it pulses, you confirm) or
+  // 'manual' (the log has nothing for it, so only you can tick it).
+  detection(id) {
+    const is = (list, ok = () => true) => (list || []).some((x) => x.id === id && ok(x));
+    if (is(this.areaIdx) || is(this.pointIdx) || is(this.recvIdx) || is(this.sayIdx, (x) => x.sure) || is(this.enterIdx, (x) => x.exact)) return 'tick';
+    if (is(this.sayIdx) || is(this.enterIdx) || is(this.talkIdx) || is(this.incIdx) || this.stepMap[id]?.trip) return 'suggest';
+    return 'manual';
+  },
+  // A suggestion on a step the log cannot see can only have been derived from the route's "needs". Those are worked out
+  // again at every start (here and in the log scan), so a rule that has since been corrected leaves nothing behind.
+  dropDerivedHints() {
+    for (const id of Object.keys(this.hint)) if (this.detection(id) === 'manual') delete this.hint[id];
+    for (const h of this.talkIdx) if (this.hint[h.id] && (!h.after.every((id) => this.done[id]) || (h.via && this.maxReach() < h.stop))) delete this.hint[h.id]; // too early to be it
+    for (const h of this.enterIdx) if (this.hint[h.id] && !this.didFirst(h)) delete this.hint[h.id]; // a trip to town before the zone was done
+  },
+  // the first step of this zone you have not ticked; optional ones last, and of those the ones worth doing first.
+  // An optional step with "before" (it helps with that step, like a buff for a boss) keeps its place in the order, and
+  // is no longer offered once that step is done.
+  nextTask(gi) {
+    const trip = gi === this.cur && this.sideTrip(gi);
+    if (trip) return trip;
+    const open = this.steps(gi).filter((t) => !this.done[t.id] && !this.done[t.before]);
+    return open.find((t) => !t.optional || t.before) || open.find((t) => t.worth) || open[0] || null;
+  },
+  // A stop's steps in the order to do them, with a town's errands. Back in a town you have been beyond, how far you have
+  // got decides: what you came back for goes first, and of the town's own steps only the unfinished ones remain, without
+  // its old "go to X" ones.
+  steps(gi) {
+    const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
+    if (!((z?.tags || []).includes('town') && this.maxReach() > gi)) return own.concat(errands);
+    const leaving = /^(enter|exit to|teleport to|travel to|sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
+    return errands.concat(own.filter((t) => !this.done[t.id] && !leaving.test(t.text)));
+  },
+  // Once everything in a zone is ticked its step lists fold away; "Power-ups here" and "Route steps" open them again.
+  foldDone(gi) {
+    const z = this.flat[gi], done = z.tasks.length > 0 && !this.nextTask(gi), open = !done || this.peekPower === z.id;
+    const power = z.tasks.some((t) => this.isPower(t)), head = $('#powerHead');
+    head.classList.toggle('hidden', !power);
+    head.classList.toggle('fold', done);
+    head.textContent = done ? `${open ? '▾' : '▸'} Power-ups here ✓` : 'Power-ups here';
+    head.onclick = done ? () => { this.peekPower = open ? null : z.id; this.foldDone(gi); } : null;
+    $('#tasks').classList.toggle('hidden', !power || !open);
+    if (done) $('#routeBox').open = this.peekRoute === z.id;
+  },
+  // Compact mode, on hovering the step: its picture, how to spot it, and tips (a boss also gets the zone's warnings)
+  moreHtml(t, z) {
+    const pics = [].concat(t.img || []).map((i) => this.picHtml(i)).join('');
+    const tips = [
+      ...(z.travel && z.tasks[0]?.id === t.id ? [`🧭 ${this.markup(z.travel)}`] : []),
+      ...(t.near ? [`👀 ${this.markup(t.near)}`] : []),
+      ...(t.notesAfter || []).map((n) => `💡 ${this.markup(n.text)}`),
+      ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text)}`) : []),
+    ].map((x) => `<span class="tn">${x}</span>`).join('');
+    return pics || tips ? { hint: pics ? '📷 hover to see it' : '💡 hover for tips', html: `<span class="more">${tips}${pics}</span>` } : null;
+  },
+  // "what do I do now", in large type right under the zone name; a click ticks it, like in the lists below
+  drawNext(gi) {
+    const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
+    Fight.draw(); // ticking the boss closes its card
+    this.foldDone(gi);
+    const peek = Compact.on && this.peek?.gi === gi ? this.peek : null;
+    const t = peek ? this.stepMap[peek.id] : this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
+    Tips.show(gi, t);
+    Setup.draw();
+    Wayfinding.draw();
+    if (!t) {
+      const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
+      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}</div>` : '';
+      return;
+    }
+    const done = !!this.done[t.id], hinted = !done && !!this.hint[t.id];
+    const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
+      : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log may suggest it. If not, click once you have done it', manual: `${TICK_ICON}Can't be detected automatically: click here once you have done it` }[this.detection(t.id)];
+    const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
+    const more = this.moreHtml(t, z);
+    // already inside the side trip's zone: say what to do there, not how to get there
+    const text = !t.trip && gi === this.cur && t === this.sideTrip(gi) ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
+    el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" title="${done ? 'Click to untick' : 'Click to tick'}">
+      <span class="nxl">${label}${t.optional ? ' · optional' : ''}${peek && gi === this.cur ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}</span>
+      <span class="nxt">${this.pillHtml(t)}${this.markup(text)}</span>
+      ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
+      ${done ? '' : this.worthHtml(t)}
+      <span class="nxh">${how}${more ? `<span class="nxi"> · ${more.hint}</span>` : ''}</span>
+      ${more ? more.html : ''}
+    </div>`;
+    const card = el.querySelector?.('.nx'); if (!card) return;
+    card.onclick = (e) => {
+      if (e.target.closest('.more')) return;
+      const scrolled = Compact.on && this.peek, was = !!this.done[t.id];
+      this.tap(t.id); this.drawBuffs(); this.render();
+      if (scrolled && !was && this.done[t.id]) this.moveOn(scrolled);
+    };
+    const back = el.querySelector('.nxback'); if (back) back.onclick = (e) => { e.preventDefault(); e.stopPropagation(); this.look(this.cur); };
+    card.oncontextmenu = (e) => {
+      if (this.hint[t.id]) { e.preventDefault(); this.dismissHint(t.id); }
+      else if (t.count) { e.preventDefault(); this.untap(t.id); this.render(); }
+    };
+  },
+  // one character's progress, as stored (see Chars)
+  snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }; },
+  load(p) {
+    p = p || {};
+    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = p.reach || 0; this.counts = p.counts || {};
+    this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.auto = p.auto || {};
+    this.visited = {}; this.points = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
+    this.view = this.flat[this.cur]?.act || 0; this.sel = null;
+    this.dropDerivedHints(); this.infer(); this.save(); this.render();
+  },
+  reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+};
+
+// ═════════════════════════════════════════════════════════════════════════
+// CHARACTERS: which character the campaign progress belongs to
+// The game log names a character only when it levels up, dies or gets a reward, so: the last named character is assumed,
+// a different name asks "switch?", and entering The Riverbank after the campaign was under way means a new character.
+// ═════════════════════════════════════════════════════════════════════════
+const Chars = {
+  list: {}, active: null, latest: null, ignored: [], progress: {}, pending: null, open: false,
+  init() {
+    this.list = store.get('chars', {}); this.active = store.get('activeChar', null);
+    this.ignored = store.get('charIgnored', []); this.progress = store.get('charProgress', {});
+    // click outside closes the list (composedPath, because the clicked element may already have been redrawn away)
+    document.addEventListener('click', (e) => { if (this.open && !e.composedPath().some((el) => el.id === 'charBar')) { this.open = false; this.draw(); } });
+    this.draw();
+  },
+  persist() { store.set('chars', this.list); store.set('activeChar', this.active); store.set('charIgnored', this.ignored); store.set('charProgress', this.progress); },
+  // should log events change the tracked progress right now? Not while the log shows a different character, or while we ask about a new one.
+  live() { return !(this.pending && this.pending.type === 'new') && (!this.latest || !this.active || this.latest === this.active); },
+  // a level-up line names a character (the catch-up at startup sends the newest one)
+  onLevel(d) {
+    if (!d || !d.name) return;
+    const n = d.name;
+    if (this.ignored.includes(n) && n !== this.active) return; // someone else's level-up (a party member): not ours, never ask about it again
+    this.latest = n;
+    const known = !!this.list[n];
+    const c = (this.list[n] ||= {}); c.cls = d.cls || c.cls; c.level = d.level; c.seen = Date.now(); delete c.temp;
+    if (!this.active) { this.active = n; }
+    else if (n !== this.active && !known && this.list[this.active]?.temp) { // the placeholder made at The Riverbank now has its real name
+      const old = this.active; delete this.list[old]; this.active = n; // its progress is the live one, nothing stored under the old name
+      Tips.rename(old, n);
+      toast('Tracking ' + n);
+    } else if (n !== this.active) this.pending = { type: 'name', name: n };
+    this.persist(); this.draw();
+  },
+  // The Riverbank is where every character starts; nobody comes back to it
+  onZone(name, catchup) {
+    if (catchup || !this.active || (this.pending && this.pending.type === 'new')) return;
+    if (Campaign.norm(name) !== 'riverbank' || Campaign.cur === 0) return;
+    this.pending = { type: 'new' }; this.draw();
+  },
+  newName() { let i = 1; while (this.list['New character' + (i > 1 ? ' ' + i : '')]) i++; return 'New character' + (i > 1 ? ' ' + i : ''); },
+  switchTo(name, fresh) {
+    if (name === this.active) { this.pending = null; this.open = false; this.draw(); return; }
+    if (this.active) this.progress[this.active] = Campaign.snapshot();
+    this.active = name; this.pending = null; this.open = false;
+    Campaign.load(fresh ? null : this.progress[name]); delete this.progress[name];
+    const c = this.list[name]; if (c && c.level && !c.temp) Xp.onLevel({ name, level: c.level });
+    if (fresh && c && c.temp) this.latest = name; // nothing is known about the log's character yet: this is the one being played
+    this.persist(); this.draw();
+    // the startup scan only covers the log's current character
+    if (!fresh && name === this.latest) window.api.logScan().then((ev) => Campaign.replay(ev)).catch(() => {});
+    toast('Now tracking ' + name);
+  },
+  newCharacter() { const n = this.newName(); this.list[n] = { temp: true, seen: Date.now() }; this.switchTo(n, true); },
+  stay() { const p = this.pending; this.pending = null; if (p && p.type === 'name') { this.ignored.push(p.name); delete this.list[p.name]; this.latest = this.active; } this.persist(); this.draw(); },
+  forget(name) { if (name === this.active) return; delete this.list[name]; delete this.progress[name]; if (!this.ignored.includes(name)) this.ignored.push(name); this.persist(); this.draw(); },
+  label(n) { const c = this.list[n] || {}; return `<b>${esc(n)}</b>${c.cls ? `<span class="ccls"> · ${esc(c.cls)}</span>` : ''}${c.level ? ' · Lv ' + c.level : ''}`; },
+  // the character and the list to switch are in the title bar; the "is this a new one?" question is on the Campaign tab
+  draw() {
+    const bar = $('#charBar'), ask = $('#charAsk'); if (!bar || !ask) return;
+    const names = Object.keys(this.list).sort((a, b) => (this.list[b].seen || 0) - (this.list[a].seen || 0));
+    let h = this.active
+      ? `<button class="charbtn" id="charBtn" title="Which character the campaign progress belongs to. Click to switch."><span class="lbl">Tracking</span><span class="who">${this.label(this.active)}</span><span>▾</span></button>`
+      : '<span class="nochar" title="No character seen yet: the game log names it at your first level-up.">No character yet</span>';
+    if (this.open) h += `<div class="charlist">${names.map((n) => `<div class="crow ${n === this.active ? 'on' : ''}" data-n="${esc(n)}"><span class="cm">${n === this.active ? '✓ ' : ''}${this.label(n)}</span>${n === this.active ? '' : '<button class="cx" title="Forget this character (deletes its saved progress)">✕</button>'}</div>`).join('')}<div class="crow" id="charNew"><span class="cm">＋ Start a new character</span></div></div>`;
+    bar.innerHTML = h;
+    const p = this.pending;
+    ask.innerHTML = p?.type === 'name' ? `<div class="charnew"><span>New character in the log: ${this.label(p.name)}. Track it instead of ${esc(this.active)}?</span><button id="charYes">Switch</button><button id="charNo">Stay</button></div>`
+      : p?.type === 'new' ? `<div class="charnew"><span>You just entered The Riverbank, the start of the campaign. Is this a new character?</span><button id="charYes">New character</button><button id="charNo">Same one</button></div>` : '';
+    const btn = $('#charBtn'); if (btn) btn.onclick = () => { this.open = !this.open; this.draw(); };
+    $$('#charBar .crow[data-n]').forEach((r) => (r.onclick = (e) => { if (e.target.closest('.cx')) { if (confirm('Forget ' + r.dataset.n + ' and its saved progress?')) this.forget(r.dataset.n); } else this.switchTo(r.dataset.n); }));
+    const nw = $('#charNew'); if (nw) nw.onclick = () => this.newCharacter();
+    const y = $('#charYes'); if (y) y.onclick = () => (p.type === 'name' ? this.switchTo(p.name) : this.newCharacter());
+    const no = $('#charNo'); if (no) no.onclick = () => (p.type === 'name' ? this.stay() : (this.pending = null, this.draw()));
+    Vendors.draw(); // a reminder belongs to the character that levelled up
+  }
+};
+
+// ── game setup checklist ──────────────────────────────────────────────────
+// A few game settings worth changing. It shows on the Campaign tab during Act I, until skipped, and is always on the
+// Tips tab. They are settings of the game, so the ticks are shared by all characters.
+const Setup = {
+  ITEMS: [
+    { id: 'lifebar', what: 'Show the small life bar above you and enemies', path: ['Options', 'Interface', 'Gameplay'], then: 'Turn on the mini life bar for you and for enemies.' },
+    { id: 'shake', what: 'Turn off screen shake', path: ['Options', 'Interface', 'Visual Sensitivity'], then: 'Untick Screen Shake.' },
+    { id: 'cursor', what: 'Make your cursor bigger and brighter', path: ['Options', 'Interface', 'Cursor'], then: 'Pick a bright colour and a bigger size.' },
+    { id: 'filter', what: 'Add a loot filter so good drops stand out', first: 'Make one on <a href="#">filterblade.xyz ↗</a> and save it to Path of Exile 2. Then in the game:', path: ['Options', 'Game', 'Item Filter'], then: 'Choose the filter you saved.' },
+  ],
+  PLACES: { campaign: '#setupCard', tips: '#setupTips' },
+  state: store.get('setup', {}), // { ticked: { id: true }, closed, folded: { campaign, tips } }
+  // open on the Campaign tab, closed on the Tips tab, until you click the title
+  folded(place) { return this.state.folded?.[place] ?? place === 'tips'; },
+  init() {
+    for (const [place, sel] of Object.entries(this.PLACES)) {
+      const el = $(sel);
+      el.onchange = (e) => this.save({ ticked: { ...this.state.ticked, [e.target.dataset.id]: e.target.checked } });
+      el.onclick = (e) => {
+        if (e.target.closest('a')) { e.preventDefault(); window.api.open('https://www.filterblade.xyz'); return; }
+        const act = e.target.closest('button')?.dataset.act;
+        if (act === 'fold') this.save({ folded: { ...this.state.folded, [place]: !this.folded(place) } });
+        else if (act === 'close') { this.save({ closed: true }); toast('You can find this checklist in the Tips tab', 4000); }
+      };
+    }
+    this.draw();
+  },
+  save(change) { this.state = { ...this.state, ...change }; store.set('setup', this.state); this.draw(); },
+  draw() {
+    this.fill('campaign', !this.state.closed && Campaign.flat[Campaign.cur]?.act === 0); // act 0 is Act I
+    this.fill('tips', true);
+  },
+  fill(place, show) {
+    const el = $(this.PLACES[place]), { ticked = {} } = this.state;
+    el.classList.toggle('hidden', !show);
+    if (!show) { el.innerHTML = ''; return; }
+    const done = this.ITEMS.filter((i) => ticked[i.id]).length, all = done === this.ITEMS.length, open = !this.folded(place);
+    const title = place === 'tips' ? '<span class="hd"><b>Set up your game</b><small>Four game settings worth changing</small></span>' : '<b>Set up your game</b>';
+    const path = (steps) => `<span class="path">${['Esc', ...steps].map((s) => `<kbd>${s}</kbd>`).join('<i>›</i>')}</span>`;
+    el.innerHTML = `<div class="sh"><button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span>${title}<span class="n">${done} of ${this.ITEMS.length} done</span></button>` +
+      (place === 'campaign' ? `<button class="${all ? 'primary' : 'skip'}" data-act="close">${all ? 'Done' : 'Skip setup'}</button>` : '') + '</div>' +
+      (open ? this.ITEMS.map((i) => `<label class="row"><input type="checkbox" data-id="${i.id}"${ticked[i.id] ? ' checked' : ''}><span><span class="what">${i.what}</span>` +
+        `${i.first ? `<span class="how">${i.first}</span>` : ''}${path(i.path)}<span class="how">${i.then}</span></span></label>`).join('') : '');
+  }
+};
+
+// ── finding your way around ───────────────────────────────────────────────
+// Landmarks for each area (data/wayfinding.json), on the Tips tab. The area you are in comes first, then tricks that
+// work anywhere, then every area by act.
+const Wayfinding = {
+  data: null,
+  at: null,  // id of the area you were in when this was last drawn
+  act: 0,    // the act whose areas are listed
+  async init() {
+    this.data = await window.api.data('wayfinding');
+    $('#toWayfinding').onclick = (e) => { e.preventDefault(); const s = $('#wayfinding'); s.open = true; s.scrollIntoView({ block: 'start' }); };
+    $('#wayBody').onclick = (e) => { const b = e.target.closest('button[data-a]'); if (b) { this.act = +b.dataset.a; this.draw(true); } };
+    this.draw();
+  },
+  // redrawn only when you change area, so the ones you opened stay open
+  draw(force) {
+    const here = Campaign.flat[Campaign.cur];
+    if (!this.data || !here || (!force && this.at === here.id)) return;
+    const { general, areas } = this.data;
+    const acts = Campaign.acts.map((a, i) => ({ i, label: a.label, zones: a.zones.filter((z) => areas[z.id]) })).filter((a) => a.zones.length);
+    if (this.at !== here.id) { this.at = here.id; this.act = acts.some((a) => a.i === here.act) ? here.act : acts[0]?.i; }
+    const list = (id, act) => `<dl>${areas[id].map(([what, how]) => `<dt>${Campaign.markup(what, act)}</dt><dd>${Campaign.markup(how, act)}</dd>`).join('')}</dl>`;
+    $('#wayBody').innerHTML =
+      (areas[here.id] ? `<div class="wayhere"><b>📍 You're in ${esc(here.name)}</b>${list(here.id, here.act)}</div>` : '') +
+      '<h4>Works in any area</h4>' +
+      `<ul>${general.map(([icon, title, text]) => `<li><span class="ic" aria-hidden="true">${icon}</span><div class="tx"><b>${esc(title)}</b><span>${esc(text)}</span></div></li>`).join('')}</ul>` +
+      '<h4>Area by area</h4>' +
+      `<div class="acts">${acts.map((a) => `<button data-a="${a.i}" class="${a.i === this.act ? 'on' : ''}">${esc(a.label)}</button>`).join('')}</div>` +
+      (acts.find((a) => a.i === this.act)?.zones || []).map((z) => `<details class="wayarea" name="wayarea"><summary>${esc(z.name)}${z.id === here.id ? '<em>You\'re here</em>' : ''}</summary>${list(z.id, this.act)}</details>`).join('') +
+      '<p>Areas are shuffled for every character, so treat these as good bets rather than promises. Gathered from guides by Odealo, Maxroll and Definitive Guide.</p>';
+  }
+};
+
+// ── tips ──────────────────────────────────────────────────────────────────
+// One line of advice under the next step, from `tip` on that step or else on the zone. It stays folded until clicked.
+// "Got it" hides that tip for good, and a tip one character has already come across is not shown to the next.
+const Tips = {
+  now: null,    // { id, title, text } of the tip on screen
+  open: null,   // id of the unfolded one
+  undo: false,  // just turned off on the tip itself: offer to undo for a few seconds
+  seen: store.get('tipsSeen', {}), // tip id → the character that came across it, or true once dismissed
+  init() {
+    // the sections on the Tips tab start closed, then stay as you left them
+    for (const card of $$('#tab-tips > details')) {
+      card.open = store.get('open.' + card.id, false);
+      card.ontoggle = () => store.set('open.' + card.id, card.open);
+    }
+    // how many switches are on, shown while that section is closed. Cards elsewhere can flip them, so count on the way in
+    const count = () => { $('#prefsCount').textContent = `${$$('#prefs input:checked').length}/${$$('#prefs input').length} turned on`; };
+    $('#prefs').addEventListener('change', count);
+    $('#tabs [data-tab="tips"]').addEventListener('click', count);
+    count();
+    $('#stepTip').onclick = (e) => {
+      const act = e.target.closest('button')?.dataset.act;
+      if (act === 'fold') this.open = this.open === this.now.id ? null : this.now.id;
+      else if (act === 'ok') this.mark(this.now.id, true);
+      else if (act === 'off') { this.enable(false); this.undo = true; this.timer = setTimeout(() => { this.undo = false; this.draw(); }, 8000); }
+      else if (act === 'undo') this.enable(true);
+      else return;
+      this.draw();
+    };
+    $('#showTips').checked = this.enabled();
+    $('#showTips').onchange = (e) => { this.enable(e.target.checked); this.draw(); };
+    Campaign.render();
+  },
+  enabled() { return store.get('tipsOn', true); },
+  enable(on) { clearTimeout(this.timer); this.undo = false; store.set('tipsOn', on); $('#showTips').checked = on; },
+  mark(id, who) { this.seen[id] = who; store.set('tipsSeen', this.seen); },
+  // a new character is only known by a placeholder until its first level-up
+  rename(from, to) { for (const id in this.seen) if (this.seen[id] === from) this.seen[id] = to; store.set('tipsSeen', this.seen); },
+  // called with the zone and step on the next-step card
+  show(gi, t) {
+    const z = Campaign.flat[gi], from = t?.tip ? t : z;
+    this.now = t && !Campaign.done[t.id] && from.tip ? { id: from.id, ...from.tip } : null;
+    this.here = gi === Campaign.cur && !(Compact.on && Campaign.peek);
+    this.draw();
+  },
+  draw() {
+    const el = $('#stepTip'), who = Chars.active, seen = this.now && this.seen[this.now.id];
+    const tip = this.now && this.enabled() && seen !== true && (!seen || seen === who) ? this.now : null;
+    // only counts when you are really there, not when looking ahead on the map
+    if (tip && this.here && who && !seen && !Chars.pending) this.mark(tip.id, who);
+    const open = !!tip && this.open === tip.id;
+    el.classList.toggle('hidden', !tip && !this.undo);
+    el.classList.toggle('off', this.undo);
+    el.classList.toggle('open', open);
+    if (this.undo) el.innerHTML = '<span role="status">Tips are off. You can turn them back on in the Tips tab.</span><button data-act="undo">Undo</button>';
+    else if (!tip) el.innerHTML = '';
+    else el.innerHTML = `<button class="th" data-act="fold" aria-expanded="${open}"><span>💡</span><span class="tt">${esc(tip.title)}</span><span>${open ? '▴' : '▾'}</span></button>` +
+      (open ? `<div class="tbody"><p>${Campaign.markup(tip.text)}</p><div class="ta"><button class="quiet" data-act="off">Turn off all tips</button><button class="primary" data-act="ok">Got it</button></div></div>` : '');
+  }
+};
+
+// ── vendor reminder ───────────────────────────────────────────────────────
+// Vendors get new stock as you level, so every 5 levels a card says to have a look. It stays until you press
+// "Got it", or until you have been to town and left again. It can be turned off on the card or on the Tips tab.
+const Vendors = {
+  tip: null,   // { level, name, inTown }
+  undo: null,  // set for a few seconds after turning reminders off on the card: { tip }
+  init() {
+    this.tip = store.get('vendorTip', null);
+    $('#vendorTip').onclick = (e) => {
+      const act = e.target.closest('button')?.dataset.act;
+      if (act === 'ok') this.set(null);
+      else if (act === 'off') this.turnOff();
+      else if (act === 'undo') { const { tip } = this.undo; this.enable(true); this.set(tip); }
+    };
+    $('#vendorRemind').checked = this.enabled();
+    $('#vendorRemind').onchange = (e) => { this.enable(e.target.checked); this.set(e.target.checked ? this.tip : null); };
+    this.draw();
+  },
+  enabled() { return store.get('vendorRemind', true); },
+  enable(on) { clearTimeout(this.timer); this.undo = null; store.set('vendorRemind', on); $('#vendorRemind').checked = on; },
+  set(tip) { this.tip = tip; store.set('vendorTip', tip); this.draw(); },
+  turnOff() {
+    const tip = this.tip;
+    this.enable(false);
+    this.undo = { tip };
+    this.timer = setTimeout(() => { this.undo = null; this.draw(); }, 8000);
+    this.set(null);
+  },
+  onLevel(d) {
+    if (!this.enabled() || d.level % 5 || d.name !== Chars.active || !Chars.live()) return;
+    this.set({ level: d.level, name: d.name, inTown: false });
+  },
+  // reaching town makes it "now"; leaving town again means it has done its job
+  onZone(zone) {
+    if (!this.tip || /^act \d/i.test(zone)) return;
+    const inTown = Campaign.flat.some((z) => (z.tags || []).includes('town') && Campaign.norm(z.name) === Campaign.norm(zone));
+    if (inTown !== this.tip.inTown) this.set(inTown ? { ...this.tip, inTown } : null);
+  },
+  draw() {
+    const el = $('#vendorTip'), t = this.tip && this.tip.name === Chars.active ? this.tip : null;
+    el.classList.toggle('hidden', !t && !this.undo);
+    el.classList.toggle('now', !!t?.inTown);
+    if (this.undo) el.innerHTML = '<div class="vt">Vendor reminders are off. You can turn them back on in the Tips tab.</div><div class="vb"><button data-act="undo">Undo</button></div>';
+    else if (!t) el.innerHTML = '';
+    else {
+      const act = Campaign.flat[Campaign.cur]?.act;
+      const town = Campaign.flat.find((z) => z.act === act && (z.tags || []).includes('town'))?.name || 'town';
+      el.innerHTML = `<div class="vt"><b>Level ${t.level}: Check vendors for better items</b><span>${t.inTown ? "You're in town now." : `Next time you're in ${esc(town)}.`} Weapons and flasks matter most.</span></div>
+        <div class="vb"><button class="quiet" data-act="off">Don't remind me again</button><button class="primary" data-act="ok">Got it</button></div>`;
+    }
+  }
 };
 
 // lightbox for reward pictures
 function openLightbox(p) {
   const lb = $('#lightbox'); $('img', lb).src = $('img', p).src;
-  $('.cap', lb).innerHTML = `${esc(p.dataset.cap)}<span>Image: <a href="#" data-u="https://www.poe2wiki.net/wiki/${esc(encodeURIComponent((p.dataset.src || '').replace(/ /g, '_')))}">poe2wiki.net</a> · CC BY-NC 3.0 · click to close</span>`;
+  const own = p.dataset.credit; // not from the wiki
+  const url = own ? p.dataset.url : 'https://www.poe2wiki.net/wiki/' + encodeURIComponent((p.dataset.src || '').replace(/ /g, '_'));
+  $('.cap', lb).innerHTML = `${esc(p.dataset.cap)}<span>Image: <a href="#" data-u="${esc(url)}">${esc(own || 'poe2wiki.net')}</a>${own ? '' : ' · CC BY-NC 3.0'} · click to close</span>`;
   $('.cap a', lb).onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.api.open(e.target.dataset.u); };
   lb.classList.remove('hidden');
 }
@@ -358,11 +1465,15 @@ const Guide = {
   get(name) { const n = this.norm(name); for (const k in this.z) if (this.norm(k) === n) return this.z[k]; return null; },
   // compare the character level with the guide's entry level
   status(g, L) { if (!g?.lvl || !L) return ''; const diff = L - g.lvl; return diff >= 0 ? 'good' : diff >= -1 ? 'warn' : 'bad'; },
-  html(name, L) {
+  line(name, L) {
     const g = this.get(name); if (!g) return '';
     const st = this.status(g, L);
     const lvl = g.lvl ? `<b>Guide: be Lv ${g.lvl}</b>${L ? ` <span class="gs ${st}">${st === 'good' ? '✓ you are ' + L : st === 'warn' ? 'you are ' + L + ' — close' : 'you are ' + L + ' — level a bit first'}</span>` : ''}` : '';
-    return `<div class="guide">${g.great ? '<span class="great">⚡ great EXP zone</span>' : ''}${lvl}${g.note ? `<div class="gn">${esc(g.note)}</div>` : ''}</div>`;
+    return (g.great ? '<span class="great">⚡ great EXP zone</span>' : '') + lvl;
+  },
+  html(name, L) {
+    const g = this.get(name); if (!g) return '';
+    return `<div class="guide">${this.line(name, L)}${g.note ? `<div class="gn">${esc(g.note)}</div>` : ''}</div>`;
   }
 };
 
@@ -723,98 +1834,35 @@ const Prices = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════
-// CREATOR HUB (P4wnyhof)
+// SETTINGS, HEADER
 // ═════════════════════════════════════════════════════════════════════════
-const Hub = {
-  videos: [], seen: store.get('seenVideos', []),
-  async init() {
-    $('#poeOnly').checked = store.get('poeOnly', true);
-    $('#poeOnly').onchange = () => { store.set('poeOnly', $('#poeOnly').checked); this.drawVideos(); };
-    $('#supportBtn').onclick = () => S.links?.support && window.api.open(S.links.support);
-    $('#hubTab').addEventListener('click', () => { this.markSeen(); });
-    await Promise.all([this.loadVideos(), this.loadBuilds()]);
-    setInterval(() => this.loadVideos(), 30 * 60 * 1000);
-    this.applySupport();
-  },
-  applySupport() { $('#supportCard').classList.toggle('hidden', !S.links?.support); },
-  async loadVideos() {
-    const id = S.creator?.youtubeChannelId; if (!id) return;
-    const r = await window.api.web('https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(id));
-    if (!r.ok) { $('#videos').innerHTML = `<div class="muted small">Couldn't load videos (${esc(r.error)}). <a href="#" id="ytFallback">Open the channel</a></div>`; $('#ytFallback').onclick = (e) => { e.preventDefault(); window.api.open(S.links.youtube); }; return; }
-    this.videos = this.parseFeed(r.text);
-    this.drawVideos();
-  },
-  parseFeed(xml) {
-    const doc = new DOMParser().parseFromString(xml, 'application/xml');
-    return [...doc.getElementsByTagName('entry')].map((e) => {
-      const g = (tag) => e.getElementsByTagName(tag)[0];
-      return { id: g('yt:videoId')?.textContent, title: g('title')?.textContent || '', date: g('published')?.textContent, url: g('link')?.getAttribute('href'), thumb: g('media:thumbnail')?.getAttribute('url') };
-    }).filter((v) => v.id);
-  },
-  drawVideos() {
-    const poe = $('#poeOnly').checked;
-    const list = this.videos.filter((v) => !poe || /po?e ?2|path of exile/i.test(v.title)).slice(0, 8);
-    $('#videos').innerHTML = list.map((v) => `<div class="vid ${this.seen.includes(v.id) ? '' : 'new'}" data-u="${esc(v.url || 'https://www.youtube.com/watch?v=' + v.id)}">
-      <img src="${esc(v.thumb || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`)}" alt="" loading="lazy">
-      <div><div class="t">${esc(v.title)}</div><div class="muted small">${v.date ? new Date(v.date).toLocaleDateString() : ''}</div></div></div>`).join('')
-      || '<div class="muted small">No matching videos yet.</div>';
-    $$('#videos .vid').forEach((d) => (d.onclick = () => window.api.open(d.dataset.u)));
-    // surface the newest PoE video on the campaign tab, once, unobtrusively
-    const latest = this.videos.find((v) => /po?e ?2|path of exile/i.test(v.title));
-    const fl = $('#featLine');
-    if (latest && fl) { fl.innerHTML = `▶ New from P4wnyhof: <a href="#">${esc(latest.title)}</a>`; fl.classList.remove('hidden'); $('a', fl).onclick = (e) => { e.preventDefault(); window.api.open(latest.url); }; }
-  },
-  markSeen() { this.seen = [...new Set([...this.seen, ...this.videos.map((v) => v.id)])].slice(-60); store.set('seenVideos', this.seen); },
-  async loadBuilds() {
-    let data = null;
-    if (S.creator?.buildsFeed) { const r = await window.api.web(S.creator.buildsFeed, 30 * 60 * 1000); if (r.ok) { try { data = JSON.parse(r.text); } catch {} } }
-    if (!data) data = await window.api.data('builds');
-    const b = data?.builds || [];
-    $('#builds').innerHTML = b.map((x) => `<div class="build" data-u="${esc(x.url || data.profile)}">
-      <div><b>${esc(x.title)}</b><div class="muted small">${esc([x.class, x.patch && 'Patch ' + x.patch].filter(Boolean).join(' · '))}</div></div>
-      <div>${(x.tags || []).map((t) => `<span class="tg">${esc(t)}</span>`).join('')}</div></div>`).join('')
-      + `<div class="build" data-u="${esc(S.links?.builds || data?.profile || '')}"><span>All my builds on Mobalytics</span><span>→</span></div>`;
-    // builds open in the in-app Mobalytics window; Ctrl+click opens the normal browser instead
-    $$('#builds .build').forEach((d) => (d.onclick = (e) => d.dataset.u && (e.ctrlKey ? window.api.open(d.dataset.u) : window.api.openBuild(d.dataset.u))));
-  }
-
-};
-
-// ═════════════════════════════════════════════════════════════════════════
-// SETTINGS, HEADER, FOOTER
-// ═════════════════════════════════════════════════════════════════════════
-function applyLinks() {
-  const L = S.links || {};
-  const set = (id, u) => { const a = $(id); a.classList.toggle('hidden', !u); a.onclick = (e) => { e.preventDefault(); window.api.open(u); }; };
-  set('#fTwitch', L.twitch); set('#fYoutube', L.youtube); set('#fSupport', L.support);
-}
 async function initSettings() {
   S = await window.api.getSettings();
   $('#ver').textContent = 'v' + S.version;
   $('#logPath').value = S.logPath || '';
   $('#opacity').value = S.opacity || 0.94;
   $('#ninjaBase').value = S.ninjaBase || '';
-  $('#lnTwitch').value = S.links?.twitch || ''; $('#lnYoutube').value = S.links?.youtube || ''; $('#lnSupport').value = S.links?.support || ''; $('#lnBuilds').value = S.links?.builds || ''; $('#buildsFeed').value = S.creator?.buildsFeed || '';
   Hotkeys.init();
-  applyLinks();
   $('#logAuto').onclick = async () => { const p = await window.api.autodetectLog(); if (p) { $('#logPath').value = p; toast('Found: ' + p); } else toast('Not found — use Browse…'); };
   $('#logPick').onclick = async () => { const p = await window.api.pickLog(); if (p) $('#logPath').value = p; };
   $('#logApply').onclick = async () => showLog(await window.api.startLog($('#logPath').value.trim()));
   $('#opacity').oninput = (e) => window.api.setSettings({ opacity: +e.target.value });
-  $('#resetProgress').onclick = () => { Campaign.reset(); toast('Campaign progress reset'); };
+  $('#warnPerm').checked = store.get('warnPerm', true);
+  $('#warnPerm').onchange = () => store.set('warnPerm', $('#warnPerm').checked);
+  $('#leaveList').checked = store.get('leaveList', false);
+  $('#leaveList').onchange = () => { store.set('leaveList', $('#leaveList').checked); if (!$('#leaveList').checked) { Campaign.leaveGis = []; Campaign.drawLeave(); } };
+  $('#resetProgress').onclick =() => { Campaign.reset(); toast('Campaign progress reset'); };
   $('#openData').onclick = () => window.api.openDataFolder();
   $('#saveSettings').onclick = async () => {
-    S.links = { twitch: $('#lnTwitch').value.trim(), youtube: $('#lnYoutube').value.trim(), support: $('#lnSupport').value.trim(), builds: $('#lnBuilds').value.trim() };
-    S.creator = { ...S.creator, buildsFeed: $('#buildsFeed').value.trim() };
     S.ninjaBase = $('#ninjaBase').value.trim() || 'https://poe.ninja/poe2/api/economy';
-    await window.api.setSettings({ links: S.links, ninjaBase: S.ninjaBase, creator: S.creator });
-    applyLinks(); Hub.applySupport(); Hub.loadBuilds(); toast('Saved');
+    await window.api.setSettings({ ninjaBase: S.ninjaBase });
+    toast('Saved');
   };
   $$('a[data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
 }
 // hotkey editor: click a box and press a combination; it's turned into an Electron accelerator
 const Hotkeys = {
-  LABELS: [['priceCheck', 'Price check (hover an item)'], ['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker']],
+  LABELS: [['priceCheck', 'Price check (hover an item)'], ['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['compact', 'Compact mode on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker']],
   KEYMAP: { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', '+': 'Plus', Escape: 'Esc' },
   init() {
     this.draw(S.hotkeys);
@@ -856,7 +1904,12 @@ const Update = {
     window.api.updateGet().then((u) => this.set(u));
     $('#btnUpd').onclick = () => this.open();
     $('#updX').onclick = () => $('#updBox').classList.add('hidden');
-    $('#updDl').onclick = () => { window.api.updateDownload(); toast('Download started in your browser'); $('#updBox').classList.add('hidden'); };
+    $('#updDl').onclick = () => this.get();
+    window.api.onUpdateProgress((p) => { $('#updDl').textContent = `Updating… ${Math.round(p * 100)}%`; });
+    // the first start after an update says so, once the other start-up messages have had their turn
+    const was = store.get('version', null);
+    if (was && was !== S.version) setTimeout(() => toast('✓ Updated to version ' + S.version, 5000), 4000);
+    store.set('version', S.version);
     $('#updPage').onclick = () => window.api.updatePage();
     $('#updSkip').onclick = () => { if (this.info) window.api.updateSkip(this.info.version); $('#updBox').classList.add('hidden'); $('#btnUpd').classList.add('hidden'); };
     $('#verInfo').textContent = 'Version ' + (S.version || '');
@@ -878,9 +1931,24 @@ const Update = {
   open() {
     const u = this.info; if (!u) return;
     $('#updTitle').textContent = `Version ${u.version} is available`;
-    $('#updSub').textContent = `You have ${u.current}` + (u.size ? ` · download ${Math.round(u.size / 1048576)} MB` : '');
-    $('#updNotes').textContent = (u.notes || '').replace(/\*\*/g, '').replace(/`/g, '').trim() || u.name || '';
+    $('#updSub').textContent = `You have ${u.current}` + (u.size ? ` · download ${Math.max(1, Math.round(u.size / 1048576))} MB` : '');
+    // the notes are written in Markdown: drop its symbols
+    $('#updNotes').textContent = (u.notes || '').replace(/\*\*|`/g, '').replace(/^#+ /gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim() || u.name || '';
+    $('#updDl').disabled = false;
+    $('#updDl').textContent = u.patch ? '⬆ Update now' : '⬇ Download';
+    $('#updHow').textContent = u.patch ? 'The app restarts by itself. Your settings and progress stay as they are.'
+      : 'After downloading: extract the zip, then delete the old folder. Your settings, hotkeys and personal bests carry over.';
     $('#updBox').classList.remove('hidden');
+  },
+  // update in place if this release allows it, otherwise download it in the browser
+  async get() {
+    if (!this.info?.patch) { window.api.updateDownload(); toast('Download started in your browser'); $('#updBox').classList.add('hidden'); return; }
+    $('#updDl').disabled = true; $('#updDl').textContent = 'Updating…';
+    const r = await window.api.updateInstall();
+    if (r.ok) { $('#updDl').textContent = 'Restarting…'; return; }
+    this.info = { ...this.info, patch: null, size: 0 };
+    this.open();
+    toast(`The app couldn't update itself (${r.error}). Use Download instead.`, 7000);
   }
 };
 
@@ -898,7 +1966,7 @@ function sendHotRect() {
 }
 window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);
-$('#btnHide').onclick = () => window.api.hide();
+$('#btnHide').onclick = () => window.api.minimize(); // the hotkey (Ctrl+Shift+Space) and the tray icon still show/hide it without the taskbar
 // timer view when a run is going (running or paused) from any tab, or when collapsing from the timer tab
 $('#btnMin').onclick = () => { const timer = !!(Timer.run && Timer.run.end == null) || $('#tab-timer').classList.contains('on'); if (!timer) ensureDivineIcon(); window.api.collapse(true, timer ? 'timer' : 'orb'); };
 // collapsed icon = the game's Divine Orb picture (loaded from the image server, remembered); gold diamond as fallback
@@ -946,6 +2014,165 @@ for (const el of $$('.mini')) {
 window.addEventListener('blur', () => orbRelease(false));
 $('#btnQuit').onclick = () => window.api.quit();
 
+// ── inside the Trial of the Sekhemas ──────────────────────────────────────
+// The log names the inside of the trial as its own area ("Sanctum_1_Foyer_1") and reports each key you collect. While you
+// are in there a card explains the basics to someone doing it for the first time.
+const Trial = {
+  on: false, keys: {}, spent: {}, run: '', bossDown: false, crystals: 0, crystalTimer: null, // keys picked up, and those you clicked off
+  KEY_ICON: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.5 5.5a6.5 6.5 0 1 0 6.2 8.5H15v4h3v-4h1.500v4h3.500V10h-9.300a6.500 6.500 0 0 0-6.200-4.500ZM6.5 9.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/></svg>',
+  area(id, time) {
+    this.on = /^Sanctum_/.test(id); // logged once on the way in; moving between rooms or floors logs nothing
+    if (/^Sanctum_1_Foyer/.test(id)) { this.keys = {}; this.spent = {}; this.bossDown = false; this.run = time || ''; } // the entrance: a new run
+  },
+  // The advisor's line after the boss. The chests are still to be opened, so the card stays; it closes when you spend an
+  // Ascendancy point (nothing else marks the end of a run while you are still standing in there)
+  say(who, text) {
+    if (!this.on || !/the advisor$/i.test(who) || !/^i knew you would succeed/i.test(text)) return false;
+    this.bossDown = true; return true;
+  },
+  ascended() { this.on = false; },
+  onSay(d) { if (this.say(d.who, d.text)) this.draw(); },
+  onPassive() { this.ascended(); this.draw(); },
+  held(kind) { return Math.max(0, (this.keys[kind] || 0) - (this.spent[kind] || 0)); },
+  // using a key logs nothing, so you click it off the card (right-click puts it back)
+  spend(kind, n) {
+    this.spent[kind] = Math.max(0, Math.min(this.keys[kind] || 0, (this.spent[kind] || 0) + n));
+    this.save(); this.draw();
+  },
+  noKey(kind) { if (kind in this.keys) { this.keys[kind] = 0; delete this.spent[kind]; } }, // a chest asked for one: none left
+  save() { store.set('trialSpent', { run: this.run, spent: this.spent }); },
+  zone(name) { if (!/^act \d|trial of the sekhemas/i.test(name)) this.on = false; }, // "Act 2" is just the map being open
+  key(kind) { this.keys[kind] = (this.keys[kind] || 0) + 1; },
+  onArea(d) { this.area(d.id, d.time); this.draw(); },
+  onZone(name) { this.zone(name); this.draw(); },
+  onKey(d) { this.key(d.kind); this.draw(); },
+  onNoKey(d) { this.noKey(d.kind); this.save(); this.draw(); },
+  // an Escape room reports how many crystals are left. A failed room reports nothing, so the count also goes after a
+  // minute without news
+  onCrystals(d) {
+    clearTimeout(this.crystalTimer);
+    this.crystals = d.left;
+    if (d.left) this.bossDown = false; // another room after a boss: a longer trial, on its next floor
+    if (d.left) this.crystalTimer = setTimeout(() => { this.crystals = 0; this.draw(); }, 60000);
+    this.draw();
+  },
+  // after a restart: work out from the log whether you are in a run, and with how many keys
+  fromLog(events) {
+    this.on = false; this.keys = {}; this.spent = {}; this.bossDown = false;
+    for (const e of events) {
+      if (e.t === 'area') this.area(e.d.id, e.d.time); else if (e.t === 'zone') this.zone(e.d.zone);
+      else if (e.t === 'key') this.key(e.d.kind); else if (e.t === 'nokey') this.noKey(e.d.kind);
+      else if (e.t === 'say') this.say(e.d.who, e.d.text); else if (e.t === 'passive' && !e.d.off) this.ascended();
+    }
+    const saved = store.get('trialSpent', null);
+    if (saved && saved.run === this.run) this.spent = saved.spent || {};
+    this.draw();
+  },
+  draw() {
+    const el = $('#trialCard'); if (!el) return;
+    const show = this.on && Chars.live();
+    el.classList.toggle('hidden', !show);
+    if (!show) { this.crystals = 0; return; }
+    const n = this.crystals, left = n ? `<div class="cry">💎 <b>${n}</b> Death Crystal${n > 1 ? 's' : ''} left. Click ${n > 1 ? 'them all' : 'it'} before time runs out</div>` : '';
+    const rank =(k) => ['gold', 'silver', 'bronze'].indexOf(k.toLowerCase()) >>> 0; // best first, unknown kinds last
+    const keys = Object.keys(this.keys).sort((a, b) => rank(a) - rank(b)).map((k) => {
+      const n = this.held(k);
+      return `<span class="key ${esc(k.toLowerCase())}${n ? '' : ' none'}" data-k="${esc(k)}" title="${n} ${esc(k)} key${n === 1 ? '' : 's'}. Click when you use one (right-click to put it back)">${this.KEY_ICON}${n}</span>`;
+    }).join('');
+    const tips = this.bossDown
+      ? `<li><b>Open the chests</b> with your keys. Click a key above when you use it.</li>
+      <li><b>Claim your Ascendancy</b> before you leave.</li>`
+      : `<li><b>Watch your Honour.</b> If it runs out, the trial ends, even if you still have health.</li>
+      <li><b>Dodge roll through traps.</b> Timed well, the roll takes you through most of them unharmed. Getting hit costs Honour.</li>
+      <li><b>Prefer rooms in this order:</b> Ritual &gt; Chalice &gt; Escape &gt; Hourglass &gt; Gauntlet.</li>
+      <li><b>Pick up keys.</b> They open reward chests. Click a key above when you use it.</li>`;
+    el.innerHTML = `<div class="th"><b>${this.bossDown ? 'Boss defeated' : 'Trial ongoing'}<span class="more-i" title="Hover for tips">ⓘ</span></b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>${left}
+      <ul>${tips}</ul>`;
+    $$('.key', el).forEach((k) => {
+      k.onclick = () => this.spend(k.dataset.k, 1);
+      k.oncontextmenu = (e) => { e.preventDefault(); this.spend(k.dataset.k, -1); };
+    });
+  }
+};
+
+// ── boss fights with stages (route.json "fight") ──────────────────────────
+// A boss's own lines show which stage the fight is in: each stage lists the openings of the lines that start it. The card
+// names the stage and has the tips for it, until the boss step is ticked or you leave the zone.
+const Fight = {
+  now: null, // { id, zone, name, stage, of, tips }
+  onSay(d) {
+    const who = Campaign.sayNorm(d.who), text = Campaign.sayNorm(d.text);
+    for (const z of Campaign.flat) for (const t of z.tasks) {
+      const f = t.fight; if (!f || Campaign.sayNorm(f.who) !== who) continue;
+      const i = f.stages.findIndex((s) => s.on.some((o) => text.startsWith(Campaign.sayNorm(o))));
+      if (i < 0) continue;
+      this.now = { id: t.id, zone: Campaign.norm(z.name), name: f.name, stage: i + 1, of: f.stages.length, tips: f.stages[i].tips };
+      this.draw();
+      return;
+    }
+  },
+  onZone(name) { if (this.now && !/^act \d/i.test(name) && Campaign.norm(name) !== this.now.zone) { this.now = null; this.draw(); } },
+  draw() {
+    const el = $('#fightCard'); if (!el) return;
+    const f = this.now, show = !!f && Chars.live(), won = show && !!Campaign.done[f.id];
+    el.classList.toggle('hidden', !show);
+    el.classList.toggle('won', won); // stays, in green, until you leave the zone
+    if (!show) return;
+    el.innerHTML = won ? `<div class="th"><b>✓ ${esc(f.name)} defeated</b></div>`
+      : `<div class="th"><b>${esc(f.name)} · Stage ${f.stage}/${f.of}<span class="more-i" title="Hover for tips">ⓘ</span></b></div>
+      <ul>${f.tips.map((x) => `<li>${Campaign.markup(x)}</li>`).join('')}</ul>`;
+  }
+};
+
+// Your zone on the map and your act's tab pulse together. Each is redrawn at its own moments, which would restart its
+// animation out of step, so every new one is put on the same clock.
+document.addEventListener('animationstart', (e) => {
+  if (e.animationName === 'pulse' || e.animationName === 'herePulse') e.target.getAnimations().forEach((a) => (a.startTime = 0));
+});
+
+// compact mode: only the zone, its level and the next step, in a window just tall enough for them
+const Compact = {
+  on: false,
+  init() {
+    $('#btnCompact').onclick = () => window.api.compact(!this.on);
+    new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
+    let turned = 0, last = 0;
+    window.addEventListener('wheel', (e) => {
+      if (!this.on || e.ctrlKey) return;
+      e.preventDefault();
+      turned += e.deltaY;
+      if (Math.abs(turned) < 40 || Date.now() - last < 90) return; // one step per notch, also on a touchpad
+      Campaign.scrollStep(Math.sign(turned)); turned = 0; last = Date.now();
+    }, { passive: false });
+  },
+  set(on) {
+    if (on === this.on) return;
+    this.on = on;
+    document.body.classList.toggle('compact', on);
+    const b = $('#btnCompact'), key = (S.hotkeys?.compact || '').replace(/Control/g, 'Ctrl').replace('Down', '↓');
+    b.textContent = on ? '⊞' : '⊟';
+    b.title = (on ? 'Show the full window' : 'Compact mode: just the zone and your next step') + (key ? ` (${key})` : '');
+    // it always shows the zone you are in, not one you were looking at
+    Campaign.peek = null; this.floor = 0;
+    if (on) { Campaign.sel = null; Campaign.showBuffs = false; Campaign.view = Campaign.flat[Campaign.cur]?.act || 0; $('main').scrollTop = 0; }
+    Campaign.render();
+    this.fit(); sendHotRect();
+  },
+  // tell the window how tall it needs to be
+  fit() {
+    const section = $('#tab-campaign');
+    if (!this.on || !section.offsetHeight) return; // not compact, or hidden because collapsed to the orb
+    const main = $('main'), c = getComputedStyle(main);
+    const around = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);
+    const needed = Math.ceil($('#bar').offsetHeight + section.offsetHeight + around) + 2; // 2 = the window border
+    // while scrolling through steps it does not shrink, so the window stays under the mouse. The hover details don't
+    // count towards that: it goes back to its size when the mouse leaves
+    const details = $$('#nextStep .more, #trialCard ul, #fightCard ul').reduce((n, e) => n + e.offsetHeight, 0);
+    this.floor = Campaign.peek ? Math.max(this.floor || 0, needed - details) : 0;
+    window.api.fitCompact(Math.max(needed, this.floor));
+  }
+};
+
 // ── boot ──────────────────────────────────────────────────────────────────
 (async function boot() {
   await initSettings();
@@ -954,24 +2181,44 @@ $('#btnQuit').onclick = () => window.api.quit();
   await Regex.init();
   Xp.init();
   await Timer.init();
-  Hub.init();
-  window.api.onZone((d) => { Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
-  window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); });
+  Chars.init();
+  Vendors.init();
+  Tips.init();
+  Setup.init();
+  Wayfinding.init();
+  window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
+  window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
+  window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
+  window.api.onZone((d) => { if (Chars.live()) Campaign.onEnter(d.zone); });
+  window.api.onZone((d) => Trial.onZone(d.zone));
+  window.api.onKey((d) => Trial.onKey(d));
+  window.api.onNoKey((d) => Trial.onNoKey(d));
+  window.api.onPassive((d) => { if (!d.off) Trial.onPassive(); if (Chars.live()) Campaign.onPassive(d); });
+  window.api.onSay((d) => Trial.onSay(d));
+  window.api.onSay((d) => Fight.onSay(d));
+  window.api.onZone((d) => Fight.onZone(d.zone));
+  window.api.onCrystals((d) => Trial.onCrystals(d));
+  window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
+  window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
+  window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
   if (cu?.status) showLog(cu.status);
   if (cu) {
-    if (cu.level) Xp.onLevel(cu.level);
-    if (cu.area) Xp.onArea(cu.area);
-    if (cu.zone) { Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); }
+    if (cu.level) { Xp.onLevel(cu.level); Chars.onLevel(cu.level); }
+    if (cu.area) { Xp.onArea(cu.area); Trial.onArea(cu.area); }
+    if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); Trial.onZone(cu.zone.zone); }
   }
-  window.api.onLevel((d) => { Xp.onLevel(d); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
+  // in the background: look through the log of the current campaign run for steps that look done
+  window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
+  window.api.onLevel((d) => { Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });
   window.api.onToast((m) => toast(m, 4000));
   Update.init();
-  const applyCollapsed = (c) => { document.body.classList.toggle('collapsed', !!c?.on); document.body.classList.toggle('mini-timer', !!c?.on && c.kind === 'timer'); Timer.tick(); };
+  const applyCollapsed = (c) => { document.body.classList.toggle('collapsed', !!c?.on); document.body.classList.toggle('mini-timer', !!c?.on && c.kind === 'timer'); Timer.tick(); Compact.set(!!c?.compact); };
+  Compact.init();
   window.api.onCollapsed(applyCollapsed);
   window.api.onOrbPinned((on) => { orbPinned = on; $$('.mini').forEach((m) => m.classList.toggle('pinned', on)); bubble.title = on ? 'Click to open · right-click to unpin' : 'Click to open · drag to move · right-click to pin'; });
   setBubbleIcon(store.get('divineIcon', ''));

@@ -1,13 +1,14 @@
 {
-  "name": "p4wny-poe2-companion",
-  "productName": "P4wny PoE2 Companion",
-  "version": "0.11.2",
-  "description": "Lightweight PoE2 overlay: campaign route map, vendor & relic regex builder, poe.ninja price lookup.",
+  "name": "poe2-trailguide",
+  "productName": "PoE2 Trailguide",
+  "version": "0.13.0",
+  "description": "A PoE2 overlay that guides you through the campaign, with a route map, tips, regex builder and price lookup.",
   "main": "main.js",
   "author": "P4wnyhof",
   "license": "MIT",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "package": "node scripts/package.js"
   },
   "devDependencies": {
     "electron": "^45.4.1"
