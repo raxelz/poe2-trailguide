@@ -1,5 +1,7 @@
 # P4wny PoE2 Companion
 
+> Based on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof). The original app is their work; this fork changes it in its own direction. MIT licensed, see [LICENSE](LICENSE).
+
 A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and relic regex builder, and a poe.ninja price lookup.
 
 ## How to install
@@ -91,11 +93,6 @@ Live data from poe.ninja, cached for 10 minutes. There are three views:
 - **List**: prices with 7-day trend lines. Click two rows to compare them (e.g. "1 Divine = 312 Exalted"). **⇄** switches the price unit.
 - **Heatmap**: one tile per item, coloured by 7-day change and sized by trade volume.
 - **Flips**: cross-rate gaps (an item that's cheaper or pricier in its most-traded pair than its average value), plus the top risers and fallers. These are ideas only: check in-game before trading.
-
-## P4wny tab
-Your latest YouTube videos (from the channel's public feed, with a PoE-only filter), featured builds and an optional support button. Set the support link under ⚙ → Links.
-Clicking a build opens the real Mobalytics page in an in-app window (menu: Back, Reload, 📌 Keep on top, Open in browser). Ctrl+click opens your normal browser instead. The window only shows mobalytics.gg; other links go to your browser. If you log in to Mobalytics there, the login is remembered.
-Builds come from `data/builds.json`. To update them for every user without a new release, host that file somewhere (e.g. a GitHub Gist "raw" link) and paste the URL into ⚙ → Builds feed.
 
 ## Pictures (offline cache)
 Item and currency pictures are downloaded **once**, saved to `%APPDATA%\P4wny PoE2 Companion\icon-cache` and loaded from disk from then on, so they also work offline. The folder is capped at 4,000 files (a few MB). To ship pictures with the app instead, copy files from that cache into `resources/app/data/icons` (same names). Those are used first and never downloaded. They are GGG's artwork, so bundling them is your call.

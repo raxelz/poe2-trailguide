@@ -67,58 +67,13 @@ const DEFAULTS = {
   ninjaBase: 'https://poe.ninja/poe2/api/economy', // swap for your own proxy later
   opacity: 0.94,
   bounds: { width: 480, height: 760 },
-  hotkeys: { priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' },
-  links: {
-    twitch: 'https://twitch.tv/p4wnyhof',
-    youtube: 'https://youtube.com/@P4wnyhof',
-    builds: 'https://mobalytics.gg/poe-2/profile/p4wnyhof/builds',
-    support: ''
-  },
-  creator: {
-    youtubeChannelId: 'UCni5pNpPYvejsMn1yWDsMNA',
-    buildsFeed: '' // optional URL to a builds.json you host (GitHub/Gist raw) — update builds for everyone without a new release
-  }
+  hotkeys: { priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' }
 };
 
 // a stray error must never pop up a crash dialog over the game: log it and carry on
 process.on('uncaughtException', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + (e && e.stack || e) + '\n'); } catch {} });
 process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' (promise) ' + (e && e.stack || e) + '\n'); } catch {} });
 let win, ecoWin, tray, settings, clickThrough = false, collapsed = false, priceCheck = null;
-
-// ── build viewer: the real Mobalytics page in its own window (no app code injected into it) ──
-const BUILD_HOSTS = /(^|\.)mobalytics\.gg$/;
-let buildWin = null;
-function isBuildUrl(u) { try { const x = new URL(u); return x.protocol === 'https:' && BUILD_HOSTS.test(x.hostname); } catch { return false; } }
-function openBuild(url) {
-  if (!isBuildUrl(url)) { if (/^https?:\/\//.test(url)) shell.openExternal(url); return; }
-  if (buildWin && !buildWin.isDestroyed()) { buildWin.loadURL(url); buildWin.show(); buildWin.focus(); return; }
-  const b = settings.buildBounds || { width: 1100, height: 850 };
-  buildWin = new BrowserWindow({
-    width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 420, minHeight: 320, title: 'Mobalytics — P4wny Companion',
-    backgroundColor: '#101014', autoHideMenuBar: false,
-    // remote website: no preload, sandboxed, own persistent session (stays logged in if you log in)
-    webPreferences: { partition: 'persist:mobalytics', sandbox: true, contextIsolation: true, nodeIntegration: false }
-  });
-  const ses = buildWin.webContents.session;
-  ses.setPermissionRequestHandler((_wc, _perm, cb) => cb(false)); // no notifications/camera/etc.
-  // identify as the plain Chrome engine it is, so the site treats it like a normal browser visit
-  buildWin.webContents.setUserAgent(app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ (?:p4wny-poe2-companion|P4wny PoE2 Companion)\/\S+/gi, ''));
-  const pinItem = { label: '📌 Keep on top', type: 'checkbox', checked: false, click: (m) => buildWin.setAlwaysOnTop(m.checked, m.checked ? 'screen-saver' : undefined) };
-  buildWin.setMenu(Menu.buildFromTemplate([
-    { label: '← Back', click: () => buildWin.webContents.navigationHistory.canGoBack() && buildWin.webContents.navigationHistory.goBack() },
-    { label: '⟳ Reload', click: () => buildWin.webContents.reload() },
-    pinItem,
-    { label: '↗ Open in browser', click: () => shell.openExternal(buildWin.webContents.getURL()) }
-  ]));
-  // stay on Mobalytics; anything else (YouTube, Discord, PoB links…) opens in the normal browser
-  buildWin.webContents.on('will-navigate', (e, u) => { if (!isBuildUrl(u)) { e.preventDefault(); shell.openExternal(u); } });
-  buildWin.webContents.setWindowOpenHandler(({ url: u }) => { if (isBuildUrl(u)) buildWin.loadURL(u); else shell.openExternal(u); return { action: 'deny' }; });
-  let saveT = null;
-  const remember = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (buildWin && !buildWin.isDestroyed()) { settings.buildBounds = buildWin.getBounds(); saveSettings(); } }, 400); };
-  buildWin.on('moved', remember); buildWin.on('resized', remember);
-  buildWin.on('closed', () => { clearTimeout(saveT); buildWin = null; });
-  buildWin.loadURL(url);
-}
 
 // ── collapse to a small draggable icon ────────────────────────────────────
 // collapsed form: the Divine Orb, or a small speedrun timer when collapsed from the Timer tab
@@ -255,7 +210,7 @@ function openEconomy() {
 function loadSettings() {
   try {
     const s = JSON.parse(fs.readFileSync(SETTINGS_FILE(), 'utf8'));
-    return { ...DEFAULTS, ...s, hotkeys: { ...DEFAULTS.hotkeys, ...(s.hotkeys || {}) }, links: { ...DEFAULTS.links, ...(s.links || {}) }, creator: { ...DEFAULTS.creator, ...(s.creator || {}) } };
+    return { ...DEFAULTS, ...s, hotkeys: { ...DEFAULTS.hotkeys, ...(s.hotkeys || {}) } };
   } catch { return JSON.parse(JSON.stringify(DEFAULTS)); }
 }
 function saveSettings() {
@@ -542,7 +497,7 @@ async function ninjaGet(rel) {
   const url = settings.ninjaBase.replace(/\/$/, '') + rel;
   const hit = ninjaCache.get(url);
   if (hit && Date.now() - hit.at < NINJA_TTL) return { ok: true, data: hit.data, cached: true, at: hit.at };
-  const headers = { 'User-Agent': `P4wnyPoE2Companion/${APP_VERSION} (+https://twitch.tv/p4wnyhof)`, Accept: 'application/json' };
+  const headers = { 'User-Agent': `P4wnyPoE2Companion/${APP_VERSION}`, Accept: 'application/json' };
   if (hit && hit.etag) headers['If-None-Match'] = hit.etag;
   try {
     const res = await fetch(url, { headers });
@@ -630,22 +585,6 @@ ipcMain.handle('log:scan', () => scanRun(tail?.path || settings.logPath).catch((
 ipcMain.handle('log:catchup', () => ({ ...(catchup || {}), status: logStatus }));
 ipcMain.handle('log:start', (_e, p) => { settings.logPath = p; saveSettings(); return (logStatus = startTail(p)); });
 ipcMain.handle('ninja:get', (_e, rel) => ninjaGet(rel));
-// creator hub: fetch text from a small allow-list of hosts (YouTube feed, your builds feed)
-const webCache = new Map();
-ipcMain.handle('web:get', async (_e, url, ttlMs = 10 * 60 * 1000) => {
-  let u; try { u = new URL(url); } catch { return { ok: false, error: 'bad url' }; }
-  const allowed = ['www.youtube.com'];
-  try { if (settings.creator.buildsFeed) allowed.push(new URL(settings.creator.buildsFeed).host); } catch {}
-  if (u.protocol !== 'https:' || !allowed.includes(u.host)) return { ok: false, error: 'host not allowed' };
-  const hit = webCache.get(url);
-  if (hit && Date.now() - hit.at < ttlMs) return { ok: true, text: hit.text };
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': `P4wnyPoE2Companion/${APP_VERSION}` } });
-    if (!res.ok) return { ok: false, error: 'HTTP ' + res.status };
-    const text = await res.text(); webCache.delete(url); webCache.set(url, { at: Date.now(), text }); prune(webCache, 20);
-    return { ok: true, text };
-  } catch (e) { return hit ? { ok: true, text: hit.text, stale: true } : { ok: false, error: String(e.message || e) }; }
-});
 // data files: a copy in <userData>/data/ overrides the bundled one (lets you update the route for new patches)
 ipcMain.handle('data:get', (_e, name) => {
   if (!/^[a-z]+$/.test(name)) return null;
@@ -662,7 +601,6 @@ ipcMain.handle('win:minimize', () => win.minimize()); // a real minimise: it sta
 ipcMain.handle('win:economy', () => openEconomy());
 // which hotkeys are really active (false = another program has that key)
 ipcMain.handle('hotkeys:status', () => Object.fromEntries(Object.entries(settings.hotkeys).filter(([, a]) => a).map(([k, a]) => { try { return [k, globalShortcut.isRegistered(a)]; } catch { return [k, false]; } })));
-ipcMain.handle('open:build', (_e, url) => openBuild(String(url)));
 ipcMain.handle('win:collapse', (_e, on, kind) => setCollapsed(!!on, kind));
 ipcMain.handle('win:collapsed', () => ({ on: collapsed, kind: collapseKind, compact }));
 ipcMain.handle('win:compact', (_e, on) => setCompact(!!on));

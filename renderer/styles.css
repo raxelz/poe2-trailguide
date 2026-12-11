@@ -41,7 +41,7 @@ section input { margin: 4px 0; }
 #tabs button { flex: 1 1 auto; min-width: 0; padding-left: 3px; padding-right: 3px; border-radius: 6px 6px 0 0; border-bottom: none; background: transparent; color: var(--muted); }
 #tabs button.on { background: var(--panel); color: var(--gold2); border-color: var(--line); }
 @media (max-width: 380px) { #tabs { gap: 1px; padding-left: 4px; padding-right: 4px; } #tabs button { font-size: 11.5px; padding-left: 1px; padding-right: 1px; } }
-main { flex: 1; overflow-y: auto; padding: 8px 10px; background: var(--panel); margin: 0 8px; border: 1px solid var(--line); border-top: none; border-radius: 0 0 8px 8px; user-select: text; }
+main { flex: 1; overflow-y: auto; padding: 8px 10px; background: var(--panel); margin: 0 8px 8px; border: 1px solid var(--line); border-top: none; border-radius: 0 0 8px 8px; user-select: text; }
 main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { background: #4a3d28; border-radius: 3px; }
 .tab { display: none; } .tab.on { display: block; }
 
@@ -359,8 +359,6 @@ body.compact #setCur { display: none; } /* in the small window, just the way bac
 #ptable td.v small { display: block; color: var(--muted); font-size: 10.5px; }
 #ptable td.ch { width: 48px; text-align: right; font-size: 11px; } .up { color: var(--green); } .down { color: var(--red); }
 
-#foot { display: flex; gap: 12px; justify-content: center; padding: 5px; font-size: 11.5px; }
-#foot a { color: var(--muted); } #foot a:hover { color: var(--gold2); } #fTwitch { color: #b58cff !important; }
 #toast { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); background: #3a2c16; border: 1px solid var(--gold); padding: 6px 12px; border-radius: 6px; font-size: 12px; max-width: 90%; }
 body.ct #shell { border-color: rgba(217,164,65,.5); }
 
@@ -381,26 +379,15 @@ body.ct #shell { border-color: rgba(217,164,65,.5); }
 .flip img { width: 24px; height: 24px; } .flip .g { font-weight: 700; font-variant-numeric: tabular-nums; }
 .warnbox { font-size: 11.5px; color: var(--muted); border-left: 3px solid var(--gold); padding: 4px 8px; margin: 6px 0; background: rgba(0,0,0,.2); }
 
-/* creator hub */
-.card { background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
-@keyframes blink { 50% { opacity: .35; } }
-.card.support { text-align: center; margin-top: 14px; } .card.support button { margin-top: 6px; }
-.vid { display: grid; grid-template-columns: 120px 1fr; gap: 8px; padding: 5px 0; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.04); }
-.vid img { width: 120px; height: 68px; object-fit: cover; border-radius: 5px; display: block; }
-.vid .t { font-size: 12.5px; font-weight: 600; line-height: 1.25; } .vid:hover .t { color: var(--gold2); }
-.vid.new .t::before { content: "NEW "; color: #1a1208; background: var(--gold); font-size: 9.5px; padding: 0 4px; border-radius: 3px; margin-right: 4px; vertical-align: 1px; }
-.build { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; margin: 4px 0; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; background: rgba(0,0,0,.2); }
-.build:hover { border-color: var(--gold); } .build b { color: var(--gold2); } .build .tg { font-size: 10px; padding: 0 5px; border-radius: 3px; background: #3a2c16; color: var(--gold2); margin-left: 3px; }
-
 .flip .g.gold { color: var(--gold2); }
 
 body.ct #bar { background: rgba(90,65,32,.55); }
-body.ct main, body.ct #tabs, body.ct #foot { opacity: .92; }
+body.ct main, body.ct #tabs { opacity: .92; }
 
 /* collapsed icon */
 #bubble { display: none; }
 /* compact mode: only the zone, its level and the next step */
-body.compact :is(#charBar, #tabs, #foot, #leaveBox, .brand .name, .tab:not(#tab-campaign), .acts, #buffs, .split-map, .nowbar button, #zoneGuide, #powerHead, #tasks, #routeBox, #featLine, #logState) { display: none !important; }
+body.compact :is(#charBar, #tabs, #leaveBox, .brand .name, .tab:not(#tab-campaign), .acts, #buffs, .split-map, .nowbar button, #zoneGuide, #powerHead, #tasks, #routeBox, #logState) { display: none !important; }
 body.compact #tab-campaign { display: flex; flex-direction: column; }
 body.compact .split { display: block; }
 body.compact main { flex: none; margin: 6px 8px 8px; padding: 6px 10px 8px; border-top: 1px solid var(--line); border-radius: 8px; }

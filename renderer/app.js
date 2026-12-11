@@ -1834,80 +1834,15 @@ const Prices = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════
-// CREATOR HUB (P4wnyhof)
+// SETTINGS, HEADER
 // ═════════════════════════════════════════════════════════════════════════
-const Hub = {
-  videos: [], seen: store.get('seenVideos', []),
-  async init() {
-    $('#poeOnly').checked = store.get('poeOnly', true);
-    $('#poeOnly').onchange = () => { store.set('poeOnly', $('#poeOnly').checked); this.drawVideos(); };
-    $('#supportBtn').onclick = () => S.links?.support && window.api.open(S.links.support);
-    $('#hubTab').addEventListener('click', () => { this.markSeen(); });
-    await Promise.all([this.loadVideos(), this.loadBuilds()]);
-    setInterval(() => this.loadVideos(), 30 * 60 * 1000);
-    this.applySupport();
-  },
-  applySupport() { $('#supportCard').classList.toggle('hidden', !S.links?.support); },
-  async loadVideos() {
-    const id = S.creator?.youtubeChannelId; if (!id) return;
-    const r = await window.api.web('https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(id));
-    if (!r.ok) { $('#videos').innerHTML = `<div class="muted small">Couldn't load videos (${esc(r.error)}). <a href="#" id="ytFallback">Open the channel</a></div>`; $('#ytFallback').onclick = (e) => { e.preventDefault(); window.api.open(S.links.youtube); }; return; }
-    this.videos = this.parseFeed(r.text);
-    this.drawVideos();
-  },
-  parseFeed(xml) {
-    const doc = new DOMParser().parseFromString(xml, 'application/xml');
-    return [...doc.getElementsByTagName('entry')].map((e) => {
-      const g = (tag) => e.getElementsByTagName(tag)[0];
-      return { id: g('yt:videoId')?.textContent, title: g('title')?.textContent || '', date: g('published')?.textContent, url: g('link')?.getAttribute('href'), thumb: g('media:thumbnail')?.getAttribute('url') };
-    }).filter((v) => v.id);
-  },
-  drawVideos() {
-    const poe = $('#poeOnly').checked;
-    const list = this.videos.filter((v) => !poe || /po?e ?2|path of exile/i.test(v.title)).slice(0, 8);
-    $('#videos').innerHTML = list.map((v) => `<div class="vid ${this.seen.includes(v.id) ? '' : 'new'}" data-u="${esc(v.url || 'https://www.youtube.com/watch?v=' + v.id)}">
-      <img src="${esc(v.thumb || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`)}" alt="" loading="lazy">
-      <div><div class="t">${esc(v.title)}</div><div class="muted small">${v.date ? new Date(v.date).toLocaleDateString() : ''}</div></div></div>`).join('')
-      || '<div class="muted small">No matching videos yet.</div>';
-    $$('#videos .vid').forEach((d) => (d.onclick = () => window.api.open(d.dataset.u)));
-    // surface the newest PoE video on the campaign tab, once, unobtrusively
-    const latest = this.videos.find((v) => /po?e ?2|path of exile/i.test(v.title));
-    const fl = $('#featLine');
-    if (latest && fl) { fl.innerHTML = `▶ New from P4wnyhof: <a href="#">${esc(latest.title)}</a>`; fl.classList.remove('hidden'); $('a', fl).onclick = (e) => { e.preventDefault(); window.api.open(latest.url); }; }
-  },
-  markSeen() { this.seen = [...new Set([...this.seen, ...this.videos.map((v) => v.id)])].slice(-60); store.set('seenVideos', this.seen); },
-  async loadBuilds() {
-    let data = null;
-    if (S.creator?.buildsFeed) { const r = await window.api.web(S.creator.buildsFeed, 30 * 60 * 1000); if (r.ok) { try { data = JSON.parse(r.text); } catch {} } }
-    if (!data) data = await window.api.data('builds');
-    const b = data?.builds || [];
-    $('#builds').innerHTML = b.map((x) => `<div class="build" data-u="${esc(x.url || data.profile)}">
-      <div><b>${esc(x.title)}</b><div class="muted small">${esc([x.class, x.patch && 'Patch ' + x.patch].filter(Boolean).join(' · '))}</div></div>
-      <div>${(x.tags || []).map((t) => `<span class="tg">${esc(t)}</span>`).join('')}</div></div>`).join('')
-      + `<div class="build" data-u="${esc(S.links?.builds || data?.profile || '')}"><span>All my builds on Mobalytics</span><span>→</span></div>`;
-    // builds open in the in-app Mobalytics window; Ctrl+click opens the normal browser instead
-    $$('#builds .build').forEach((d) => (d.onclick = (e) => d.dataset.u && (e.ctrlKey ? window.api.open(d.dataset.u) : window.api.openBuild(d.dataset.u))));
-  }
-
-};
-
-// ═════════════════════════════════════════════════════════════════════════
-// SETTINGS, HEADER, FOOTER
-// ═════════════════════════════════════════════════════════════════════════
-function applyLinks() {
-  const L = S.links || {};
-  const set = (id, u) => { const a = $(id); a.classList.toggle('hidden', !u); a.onclick = (e) => { e.preventDefault(); window.api.open(u); }; };
-  set('#fTwitch', L.twitch); set('#fYoutube', L.youtube); set('#fSupport', L.support);
-}
 async function initSettings() {
   S = await window.api.getSettings();
   $('#ver').textContent = 'v' + S.version;
   $('#logPath').value = S.logPath || '';
   $('#opacity').value = S.opacity || 0.94;
   $('#ninjaBase').value = S.ninjaBase || '';
-  $('#lnTwitch').value = S.links?.twitch || ''; $('#lnYoutube').value = S.links?.youtube || ''; $('#lnSupport').value = S.links?.support || ''; $('#lnBuilds').value = S.links?.builds || ''; $('#buildsFeed').value = S.creator?.buildsFeed || '';
   Hotkeys.init();
-  applyLinks();
   $('#logAuto').onclick = async () => { const p = await window.api.autodetectLog(); if (p) { $('#logPath').value = p; toast('Found: ' + p); } else toast('Not found — use Browse…'); };
   $('#logPick').onclick = async () => { const p = await window.api.pickLog(); if (p) $('#logPath').value = p; };
   $('#logApply').onclick = async () => showLog(await window.api.startLog($('#logPath').value.trim()));
@@ -1919,11 +1854,9 @@ async function initSettings() {
   $('#resetProgress').onclick =() => { Campaign.reset(); toast('Campaign progress reset'); };
   $('#openData').onclick = () => window.api.openDataFolder();
   $('#saveSettings').onclick = async () => {
-    S.links = { twitch: $('#lnTwitch').value.trim(), youtube: $('#lnYoutube').value.trim(), support: $('#lnSupport').value.trim(), builds: $('#lnBuilds').value.trim() };
-    S.creator = { ...S.creator, buildsFeed: $('#buildsFeed').value.trim() };
     S.ninjaBase = $('#ninjaBase').value.trim() || 'https://poe.ninja/poe2/api/economy';
-    await window.api.setSettings({ links: S.links, ninjaBase: S.ninjaBase, creator: S.creator });
-    applyLinks(); Hub.applySupport(); Hub.loadBuilds(); toast('Saved');
+    await window.api.setSettings({ ninjaBase: S.ninjaBase });
+    toast('Saved');
   };
   $$('a[data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
 }
@@ -2228,7 +2161,6 @@ const Compact = {
   await Regex.init();
   Xp.init();
   await Timer.init();
-  Hub.init();
   Chars.init();
   Vendors.init();
   Tips.init();

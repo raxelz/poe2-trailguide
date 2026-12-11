@@ -30,7 +30,6 @@
     <button data-tab="timer" id="timerTab">Timer</button>
     <button data-tab="regex">Regex</button>
     <button data-tab="prices">Prices</button>
-    <button data-tab="hub" id="hubTab">P4wny</button>
     <button data-tab="settings">⚙</button>
   </nav>
 
@@ -84,7 +83,6 @@
       </details>
       </div>
       </div>
-      <div id="featLine" class="small hidden" style="margin-top:8px"></div>
       <div id="logState" class="muted small"></div>
     </section>
 
@@ -187,19 +185,6 @@
       <div id="pflip" class="hidden"></div>
     </section>
 
-    <!-- CREATOR HUB -->
-    <section id="tab-hub" class="tab">
-      <h3>Latest videos <label class="muted small" style="float:right;text-transform:none;letter-spacing:0"><input type="checkbox" id="poeOnly" style="width:auto;margin:0 4px 0 0;vertical-align:-2px" checked>PoE only</label></h3>
-      <div id="videos"><div class="muted small">Loading…</div></div>
-      <h3>My builds</h3>
-      <div id="builds"></div>
-      <div class="card support" id="supportCard">
-        <b>This tool is free — no ads, no tiers.</b>
-        <div class="muted small">If it saved you some time, a small tip keeps it updated for every new patch. Totally optional ♥</div>
-        <button id="supportBtn" class="primary">♥ Support the tool</button>
-      </div>
-    </section>
-
     <!-- SETTINGS -->
     <section id="tab-settings" class="tab">
       <h3>Game log (Client.txt)</h3>
@@ -217,24 +202,15 @@
       <div class="row"><button id="updCheck">Check for updates</button><span id="verInfo" class="muted small"></span></div>
       <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button></div>
       <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
-      <h3>Links</h3>
-      <input id="lnTwitch" placeholder="Twitch URL"><input id="lnYoutube" placeholder="YouTube URL"><input id="lnSupport" placeholder="Support URL (Ko-fi / PayPal / Patreon)">
-      <input id="lnBuilds" placeholder="Builds page URL (Mobalytics)">
-      <input id="buildsFeed" placeholder="Builds feed URL (optional, raw builds.json you host)">
       <h3>poe.ninja</h3>
       <input id="ninjaBase" placeholder="API base URL">
       <div class="muted small">Leave as default, or point at your own proxy if you distribute the app widely.</div>
       <div class="row"><button id="saveSettings" class="primary">Save</button></div>
       <h3>Credits</h3>
-      <div class="muted small">Campaign route data adapted from <a href="#" data-url="https://github.com/andreins/ExileXP">ExileXP</a> (MIT, © 2026 andreins), based on Domistae's leveling guide. Prices from <a href="#" data-url="https://poe.ninja">poe.ninja</a>. Not affiliated with Grinding Gear Games. <span id="ver"></span></div>
+      <div class="muted small">Based on <a href="#" data-url="https://github.com/P4wnyhof/p4wny-poe2-companion">P4wny PoE2 Companion</a>, created by <a href="#" data-url="https://youtube.com/@P4wnyhof">P4wnyhof</a> (MIT, © 2026 P4wnyhof). Campaign route data adapted from <a href="#" data-url="https://github.com/andreins/ExileXP">ExileXP</a> (MIT, © 2026 andreins), based on Domistae's leveling guide. Prices from <a href="#" data-url="https://poe.ninja">poe.ninja</a>. Not affiliated with Grinding Gear Games. <span id="ver"></span></div>
     </section>
   </main>
 
-  <footer id="foot">
-    <a href="#" id="fTwitch">● Twitch</a>
-    <a href="#" id="fYoutube">▶ YouTube</a>
-    <a href="#" id="fSupport" class="hidden">♥ Support</a>
-  </footer>
   <div id="leaveBox" class="updbox leavebox hidden"></div>
   <div id="updBox" class="updbox hidden">
     <div class="row between"><b id="updTitle">Update available</b><button id="updX" title="Close">✕</button></div>
