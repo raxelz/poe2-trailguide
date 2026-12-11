@@ -40,10 +40,21 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
 // CAMPAIGN
 // ═════════════════════════════════════════════════════════════════════════
 // "you tick this one": a box with a check mark going into it
-const TICK_ICON = '<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
+// timer button icons, drawn so they take the app's gold (text symbols such as ⏸ look different from font to font)
+const ICONS = {
+  play: 'M4 2.5v11l9-5.5z',
+  pause: 'M3.5 3h3.2v10H3.5zM9.3 3h3.2v10H9.3z',
+  split: 'M2 2.5h6.5a4 4 0 0 1 4 4V8H15l-3.700 5.500L7.600 8h2.700V6.500a1.800 1.800 0 0 0-1.800-1.800H2z',
+  stop: 'M3.5 3.5h9v9h-9z',
+  reset: 'M8.500 3.200a5.400 5.400 0 1 1-5.400 5.400h2.200a3.200 3.200 0 1 0 3.200-3.200v2.700L4.300 4.300l4.200-3.800z',
+};
+const icon = (name) => `<svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+// the timer redraws twice a second: leave a button alone unless what it shows has changed
+const showOn = (sel, name, label = '') => { const b = $(sel); if (b.dataset.shows !== name + label) { b.dataset.shows = name + label; b.innerHTML = icon(name) + label; } };
+const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
 
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false,
+  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false, buffFold: {},
   async init() {
     this.acts = (await window.api.data('route')) || [];
     for (const f of store.get('foundZones', [])) this.acts.find((a) => a.id === f.act)?.zones.push(this.foundZone(f));
@@ -695,10 +706,10 @@ const Campaign = {
     const showIdx = empty ? this.cur : this.sel ?? (this.flat[this.cur].act === this.view ? this.cur : this.flat.findIndex((z) => z.act === this.view));
     this.showZone(showIdx);
   },
-  // how many zones fit side by side at a readable size (0 width = the tab is hidden: assume the normal layout)
+  // how many zones fit side by side without shrinking them (0 width = the tab is hidden: assume the normal layout)
   mapColsFor() {
     const w = $('#map').parentElement?.offsetWidth || 0;
-    return !w || w >= 405 ? 4 : w >= 310 ? 3 : 2;
+    return !w || w >= 476 ? 4 : w >= 364 ? 3 : 2; // the drawing's width for 4 or 3 columns, plus the box around it
   },
   // in a scrolling map, bring the current zone into view when you move or resize the window
   // (not on every redraw, so your own scrolling stays)
@@ -721,8 +732,8 @@ const Campaign = {
   drawMap() {
     const svg = $('#map');
     const zones = this.flat.map((z, gi) => ({ ...z, gi })).filter((z) => z.act === this.view);
-    // The map is never shrunk until it is unreadable: a narrow window gets fewer columns instead, which makes it taller,
-    // and the map box then scrolls up and down.
+    // Zones are never drawn smaller than their size here. A narrow window gets fewer columns, which makes the map taller,
+    // and when it does not fit its box the box scrolls.
     const cols = this.mapColsFor(), padX = 62, padY = 34, rowH = 82, colW = 112;
     const W = padX * 2 + (cols - 1) * colW;
     const rows = Math.ceil(zones.length / cols);
@@ -730,6 +741,7 @@ const Campaign = {
     this.mapCols = cols;
     svg.parentElement.classList.toggle('narrow', cols < 4);
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.style.minWidth = W + 'px'; svg.style.minHeight = H + 'px'; // these win over the height cap in the stylesheet
     // serpentine layout: row 0 left→right, row 1 right→left, …
     const pos = zones.map((_, i) => {
       const r = Math.floor(i / cols), c = i % cols, cc = r % 2 ? cols - 1 - c : c;
@@ -813,7 +825,7 @@ const Campaign = {
     };
     if (!chips.length) return '';
     // obtained ones come first, kept together after the label: one can widen on hover without moving out from under the mouse
-    const lbl = `<span class="lbl">Permanent in this act:</span>`;
+    const lbl = `<span class="lbl">Buffs in act:</span>`;
     const done = chips.filter((c) => c.state === 'done').map(chip).join(''), todo = chips.filter((c) => c.state !== 'done').map(chip).join('');
     return done ? `<span class="got">${lbl}${done}</span>${todo}` : lbl + todo;
   },
@@ -826,27 +838,41 @@ const Campaign = {
     }));
     return out;
   },
-  // "★ Buffs" view: every permanent buff of the whole campaign; tick them off as you get them
+  // "★ Buffs" view: every permanent buff of the whole campaign, one card per act; tick them off as you get them.
+  // A collected buff shrinks to one green line. An act with everything collected folds away.
   drawBuffs() {
-    const list = this.permList(), got = list.filter((p) => this.done[p.t.id]), left = list.filter((p) => !this.done[p.t.id]);
-    const chips = (items) => (items.length ? this.sumPerms(items.flatMap((p) => p.main)).map((c) => `<span class="perm">${esc(c)}</span>`).join('') : '<span class="muted">—</span>');
+    const list = this.permList(), isGot = (p) => !!this.done[p.t.id];
+    const got = list.filter(isGot), left = list.filter((p) => !isGot(p));
+    const totals = (label, items, cls) => (items.length ? `<div class="bgroup ${cls}"><span class="lbl">${label}</span>${this.sumPerms(items.flatMap((p) => p.main)).map((c) => `<span class="perm">${esc(c)}</span>`).join('')}</div>` : '');
     const row = (p) => {
-      const missed = !this.done[p.t.id] && p.gi !== this.cur && p.gi <= this.maxReach();
-      return `<li data-id="${esc(p.t.id)}" class="${this.done[p.t.id] ? 'done' : ''} ${missed ? 'missed' : ''} ${this.hint[p.t.id] && !this.done[p.t.id] ? 'hint' : ''} ${this.auto[p.t.id] && this.done[p.t.id] ? 'auto' : ''}" title="${missed ? 'You have passed this zone: tick it if you got it' : ''}">
-        <span class="rw">${p.main.map((r) => `<span class="perm">${this.markup(r.text)}</span>`).join('')}${p.alt.map((r) => `<span class="alt">or ${this.markup(r.text.replace(/\s*\(alt\)/, ''))}</span>`).join('')}</span>
-        <span class="t">${this.markup(p.t.text, p.z.act)} <a href="#" class="zl" data-gi="${p.gi}">${esc(p.z.name)} ↗</a></span>
-        ${this.hint[p.t.id] && !this.done[p.t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
+      const done = isGot(p), hint = !done && this.hint[p.t.id];
+      const missed = !done && p.gi !== this.cur && p.gi <= this.maxReach();
+      const cls = [done ? 'done' : '', missed ? 'missed' : '', hint ? 'hint' : '', done && this.auto[p.t.id] ? 'auto' : ''].join(' ');
+      const zone = `<a href="#" class="zl" data-gi="${p.gi}" title="Show this zone">${esc(p.z.name)} ↗</a>`;
+      const rewards = p.main.map((r) => `<span class="perm">${this.markup(r.text)}</span>`).join('');
+      if (done) return `<li data-id="${esc(p.t.id)}" class="${cls}" title="Collected. Click to untick."><span class="rw">${rewards}${zone}</span></li>`;
+      return `<li data-id="${esc(p.t.id)}" class="${cls}" title="Click once you have it">
+        <span class="rw">${rewards}${p.alt.map((r) => `<span class="alt">or ${this.markup(r.text.replace(/\s*\(alt\)/, ''))}</span>`).join('')}</span>
+        <span class="t">${this.markup(p.t.text, p.z.act)} ${zone}</span>
+        ${hint ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : missed ? '<span class="gone">You have passed this zone. Tick it if you got it.</span>' : ''}
       </li>`;
     };
+    const card = (a, ai) => {
+      const ps = list.filter((p) => p.z.act === ai); if (!ps.length) return '';
+      const n = ps.filter(isGot).length, complete = n === ps.length;
+      // your own opening or closing holds until the act becomes complete (or stops being so)
+      const mine = this.buffFold[ai], open = mine && mine.complete === complete ? mine.open : !complete;
+      return `<details class="checkcard foldcard bact${complete ? ' complete' : ''}" data-a="${ai}"${open ? ' open' : ''}>
+        <summary><span class="hd"><b>${esc(a.label)}</b></span><span class="st">${complete ? `✓ All ${n} collected` : `${n} of ${ps.length} collected`}</span></summary>
+        <ol class="blist">${ps.map(row).join('')}</ol>
+      </details>`;
+    };
     $('#buffs').innerHTML = `
-      <div class="bsum"><b>${got.length} / ${list.length}</b> permanent buffs ticked off${got.length < list.length ? '' : ' 🎉'}</div>
-      <div class="bchips"><span class="lbl">Collected:</span>${chips(got)}</div>
-      <div class="bchips"><span class="lbl">Still to get:</span>${chips(left)}</div>
-      ${this.acts.map((a, ai) => {
-        const ps = list.filter((p) => p.z.act === ai); if (!ps.length) return '';
-        return `<h4 class="phead">${esc(a.label)} <span class="muted">${ps.filter((p) => this.done[p.t.id]).length}/${ps.length}</span></h4><ol class="blist">${ps.map(row).join('')}</ol>`;
-      }).join('')}
-      <div class="muted small">Ticks are shared with the zone view. Highlighted rows are buffs in zones you have already passed.</div>`;
+      <div class="bsum"><b>${got.length} of ${list.length}</b> Permanent Buffs Collected${left.length ? '' : ' 🎉'}</div>
+      <div class="bbar"><i style="width:${list.length ? (100 * got.length) / list.length : 0}%"></i></div>
+      ${totals('Still to get', left, 'togo')}${totals('✓ Collected', got, 'have')}
+      ${this.acts.map(card).join('')}`;
+    $$('#buffs details.bact').forEach((d) => (d.ontoggle = () => { this.buffFold[d.dataset.a] = { open: d.open, complete: d.classList.contains('complete') }; }));
     $$('#buffs li[data-id]').forEach((el) => (el.onclick = (e) => {
       const zl = e.target.closest('.zl');
       if (zl) { e.preventDefault(); this.showBuffs = false; this.sel = +zl.dataset.gi; this.view = this.flat[this.sel].act; this.render(); return; }
@@ -1337,6 +1363,8 @@ const Timer = {
   el(t) { const r = this.run; if (!r) return 0; if (r.end != null) return r.end; return Math.max(0, (r.pausedAt ?? t) - r.start - (r.paused || 0)); },
   save() { store.set('timer.run2', this.run); store.set('timer.pb2', this.pb); store.set('timer.best2', this.best); },
   async init() {
+    showOn('#tStart', 'play', 'Start'); showOn('#tSplit', 'split', 'Split'); showOn('#tFinish', 'stop', 'Finish'); showOn('#tReset', 'reset', 'Reset');
+    showOn('#mtStop', 'stop'); showOn('#ctStop', 'stop');
     $('#tStart').onclick = () => this.start(Date.now());
     $('#tPause').onclick = () => this.togglePause();
     $('#tSplit').onclick = () => this.split(Date.now());
@@ -1357,7 +1385,14 @@ const Timer = {
     setInterval(() => this.tick(), 47);
     $('#mtPlay').onclick = (e) => { e.stopPropagation(); this.togglePause(); };
     $('#mtStop').onclick = (e) => { e.stopPropagation(); if (this.run && this.run.end == null) this.finish(Date.now()); };
+    $('#ctPlay').onclick = () => this.togglePause();
+    $('#ctStop').onclick = () => this.finish(Date.now());
+    $('#ctHide').onclick = () => { this.showInCompact(false); toast('Timer hidden. Turn it back on in the Timer tab or in Settings', 4000); };
+    $$('#tCompact, #sCompact').forEach((box) => (box.onchange = () => this.showInCompact(box.checked)));
+    this.showInCompact(store.get('timer.compact', true));
   },
+  // one setting with two checkboxes (Timer tab and Settings) and the ✕ on the compact timer
+  showInCompact(on) { store.set('timer.compact', on); $$('#tCompact, #sCompact').forEach((box) => (box.checked = on)); this.render(); },
   start(t, quiet) {
     const act = this.seenAct || 1;
     this.run = { manual: true, start: t, act, splits: {}, end: null, char: null, last: null, g11: t, paused: 0, pausedAt: null };
@@ -1416,12 +1451,13 @@ const Timer = {
   },
   // fast tick: only the clock text (hundredths); the full table every ~half second
   tick() {
-    const vis = $('#tab-timer').classList.contains('on') || document.body.classList.contains('mini-timer');
+    const r = this.run, body = document.body.classList;
+    const vis = $('#tab-timer').classList.contains('on') || body.contains('mini-timer') || (body.contains('compact') && r && r.end == null);
     if (!vis) return;
     if (++this.n % 10 === 0) return this.render();
-    const r = this.run; if (!r || r.end != null || r.pausedAt) return;
+    if (!r || r.end != null || r.pausedAt) return;
     const txt = this.fmt(this.el(Date.now()), false, true);
-    $('#tTotal').textContent = txt; $('#mtTime').textContent = txt;
+    $('#tTotal').textContent = txt; $('#mtTime').textContent = txt; $('#ctTime').textContent = txt;
   },
   n: 0,
   render() {
@@ -1431,7 +1467,8 @@ const Timer = {
     $('#tState').textContent = !r ? 'Press ▶ Start when you begin your run'
       : r.end != null ? 'Finished' + (r.char ? ' · ' + r.char : '')
       : (paused ? '⏸ PAUSED · ' : '') + `Act ${Math.min(r.act, this.ACTS)}` + (r.char ? ' · ' + r.char : '');
-    $('#tPause').textContent = !r || r.end != null ? '▶ Start' : paused ? '▶ Resume' : '⏸ Pause';
+    const idle = !r || r.end != null, play = idle || paused ? 'play' : 'pause';
+    showOn('#tPause', play, idle ? 'Start' : paused ? 'Resume' : 'Pause');
     let rows = '';
     for (let a = 1; a <= this.ACTS; a++) {
       const done = r && r.splits[a] != null, cur = r && r.end == null && r.act === a;
@@ -1451,11 +1488,20 @@ const Timer = {
     // mini timer (collapsed form)
     $('#mtAct').textContent = !r ? 'READY' : r.end != null ? 'DONE' : paused ? 'PAUSED' : 'ACT ' + Math.min(r.act, this.ACTS);
     $('#mtTime').textContent = this.fmt(total, false, true);
-    $('#mtPlay').textContent = r && r.end == null && !paused ? '⏸' : '▶';
+    showOn('#mtPlay', play); showOn('#ctPlay', play);
     const a = r ? (r.end != null ? Math.max(1, ...Object.keys(r.splits).map(Number)) : r.act) : 0, pbc = this.pb?.splits?.[a];
     $('#mtDelta').innerHTML = r && pbc != null ? `<span class="${total - pbc <= 0 ? 'ahead' : 'behind'}">${this.fmt(total - pbc, true)}</span>` : '';
     $('#miniTimer').classList.toggle('running', !!r && r.end == null && !paused);
     $('#miniTimer').classList.toggle('paused', paused);
+    // compact mode shows the same as one line. A stopped run stays up, so you can read your time
+    const done = !!r && r.end != null;
+    $('#compactTimer').classList.toggle('hidden', !r || !store.get('timer.compact', true));
+    $('#compactTimer').classList.toggle('done', done);
+    $('#ctStop').classList.toggle('hidden', done);
+    $('#ctPlay').title = done ? 'Start a new run' : 'Pause / resume';
+    $('#compactTimer').classList.toggle('paused', paused);
+    for (const [to, from] of [['#ctAct', '#mtAct'], ['#ctTime', '#mtTime']]) $(to).textContent = $(from).textContent;
+    $('#ctDelta').innerHTML = $('#mtDelta').innerHTML;
   }
 };
 

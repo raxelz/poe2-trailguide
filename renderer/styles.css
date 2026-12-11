@@ -59,10 +59,10 @@ main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { backgrou
 body:not(.compact) #tab-campaign.noact .split { display: none; }
 body.compact #actEmpty { display: none; }
 @keyframes herePulse { from { box-shadow: 0 0 0 0 rgba(232,194,122,.9); } to { box-shadow: 0 0 0 7px rgba(232,194,122,0); } }
-.mapwrap { background: radial-gradient(ellipse at center, #2a2216 0%, #15120d 80%); border: 1px solid var(--line); border-radius: 8px; padding: 4px; max-height: 50vh; overflow-y: auto; }
+.mapwrap { background: radial-gradient(ellipse at center, #2a2216 0%, #15120d 80%); border: 1px solid var(--line); border-radius: 8px; padding: 4px; max-height: 50vh; overflow: auto; }
 #map { width: 100%; display: block; }
-/* The map never takes more than half the window's height: past that it scrolls inside its box.
-   A big window does not just blow it up either: it stops growing once it has enough room. */
+/* The map box never takes more than half the window's height: past that it scrolls, and the zones keep their size
+   (app.js sets the smallest size). A big window does not just blow the map up either: it stops growing at this height. */
 .mapwrap:not(.narrow) #map { max-height: max(370px, calc(50vh - 10px)); }
 /* wide window: map on the left (it stays put), steps on the right */
 @media (min-width: 860px) {
@@ -301,15 +301,23 @@ body.compact #setCur { display: none; } /* in the small window, just the way bac
 #buffs { display: none; }
 #tab-campaign.buffs-on > #buffs { display: block; }
 #tab-campaign.buffs-on .split { display: none; }
-#buffs .bsum { font-size: 13px; margin: 2px 0 6px; } #buffs .bsum b { color: var(--gold2); font-size: 15px; }
-#buffs .bchips { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 5px; font-size: 11px; } #buffs .bchips .lbl { color: var(--muted); margin-right: 2px; }
-#buffs .perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; font-size: 10.5px; }
-#buffs .alt { background: #2f2a3d; color: var(--item); padding: 0 6px; border-radius: 3px; font-size: 10.5px; }
+#buffs .bsum { font-size: 13px; margin: 2px 0 5px; } #buffs .bsum b { color: var(--gold2); font-size: 15px; }
+#buffs .bbar { height: 6px; margin: 0 0 9px; background: #2a2216; border-radius: 99px; overflow: hidden; } #buffs .bbar i { display: block; height: 100%; background: var(--green); }
+#buffs .bgroup { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 8px; }
+#buffs .bgroup .lbl { flex-basis: 100%; font-size: 12px; font-weight: 600; } #buffs .bgroup.have .lbl { color: var(--green); }
+#buffs .perm, #buffs .alt { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; font-size: 12px; }
+#buffs .alt { background: #2f2a3d; color: var(--item); }
+#buffs .have .perm, #buffs li.done .perm { background: #29402a; color: #bfe8bd; }
+/* one card per act, green once everything in it is collected */
+#buffs .bact summary .st { font-size: 12px; } #buffs .bact.complete { border-left-color: var(--green); } #buffs .bact.complete summary .st { color: var(--green); font-weight: 600; }
+#buffs .blist { margin: 4px 0 2px; } #buffs .blist li { border-bottom: none; border-top: 1px solid rgba(255,255,255,.07); padding: 7px 0; }
+#buffs .blist li.done { align-items: center; padding: 4px 0; } #buffs .blist li.done::before { grid-row: auto; }
+#buffs .blist li.done .rw { opacity: 1; align-items: center; } #buffs .blist li.done .zl { margin-left: 2px; }
+#buffs .blist .gone { grid-column: 2; font-size: 11.5px; color: var(--gold2); }
 .blist { list-style: none; padding: 0; margin: 2px 0 8px; }
 .blist li { display: grid; grid-template-columns: 22px 1fr; gap: 2px 6px; padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,.04); cursor: pointer; }
 .blist li::before { content: ""; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid #6b5530; border-radius: 4px; grid-row: span 2; }
-.blist li.missed::before { border-color: var(--gold2); box-shadow: 0 0 4px rgba(243,207,122,.6); } .blist li.missed .t { color: var(--gold2); }
-.blist li.done { opacity: 1; } .blist li.done .t { color: var(--muted); text-decoration: line-through var(--green) 2px; } .blist li.done .rw { opacity: .4; }
+.blist li.missed::before { border-color: var(--gold2); box-shadow: 0 0 4px rgba(243,207,122,.6); }.blist li.done { opacity: 1; } .blist li.done .t { color: var(--muted); text-decoration: line-through var(--green) 2px; } .blist li.done .rw { opacity: .4; }
 .blist li.done::before { content: "✓"; background: #29402a; border-color: #4e7a4c; color: var(--green); display: grid; place-items: center; font-size: 12px; }
 .blist .rw { grid-column: 2; display: flex; gap: 4px; flex-wrap: wrap; } .blist .t { grid-column: 2; font-size: 12.5px; }
 /* "2/3" progress on steps that are N of something */
@@ -322,10 +330,10 @@ body.compact #setCur { display: none; } /* in the small window, just the way bac
 #charBar .charbtn .who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #charBar .charbtn .lbl { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; } #charBar .charbtn b { color: var(--gold2); }
 #charBar .nochar { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* less room: drop the word "Tracking", then the app's name, then the class */
+#charBar .charbtn .ccls { display: none; } /* the bar shows name and level; the class or ascendancy is in the drop-down list */
+/* less room: drop the word "Tracking", then the app's name */
 @media (max-width: 639px) { #charBar .charbtn .lbl { display: none; } }
 @media (max-width: 559px) { #bar .brand .name { display: none; } }
-@media (max-width: 399px) { #charBar .charbtn .ccls { display: none; } }
 #charAsk .charnew { margin: 0 0 6px; padding: 6px 8px; font-size: 12px; background: #1e2a1c; border: 1px solid #4e7a4c; border-radius: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } #charAsk .charnew span:first-child { flex: 1 1 200px; }
 #charBar .charlist { -webkit-app-region: no-drag; position: absolute; z-index: 40; left: 0; top: calc(100% + 6px); width: max-content; min-width: 200px; max-width: calc(100vw - 110px); background: #1e1912; border: 1px solid var(--gold2); border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.6); }
 #charBar .crow { display: flex; gap: 6px; align-items: center; padding: 5px 8px; border-radius: 5px; cursor: pointer; } #charBar .crow:hover { background: #2a2012; } #charBar .crow.on { color: var(--gold2); }
@@ -392,6 +400,15 @@ body.compact #tab-campaign { display: flex; flex-direction: column; }
 body.compact .split { display: block; }
 body.compact main { flex: none; margin: 6px 8px 8px; padding: 6px 10px 8px; border-top: 1px solid var(--line); border-radius: 8px; }
 body.compact .nowbar { margin: 0; }
+body:not(.compact) #compactTimer { display: none; }
+#compactTimer { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+#compactTimer .mt-act { padding: 3px 6px; font-size: 10.5px; }
+#ctTime { font: 800 20px/1 Consolas, monospace; color: var(--gold2); font-variant-numeric: tabular-nums; }
+#compactTimer .mt-btns { margin-left: auto; } #compactTimer .mt-btns button { width: 26px; height: 24px; font-size: 13px; }
+#compactTimer .mt-btns #ctHide { width: 20px; background: none; border-color: transparent; color: var(--muted); font-size: 11px; }
+#compactTimer .mt-btns #ctHide:hover { color: var(--text); border-color: #6b5530; }
+#compactTimer.done .mt-act { background: var(--green); } #compactTimer.done #ctTime { color: var(--text); }
+#compactTimer.paused .mt-act { background: #6b6358; color: #fff; } #compactTimer.paused #ctTime { color: var(--muted); animation: blink 1.2s infinite; }
 body.compact #nextStep .nx { margin: 6px 0 0; }
 /* notices are one thin line at the bottom, so they do not hide the step */
 body.compact #toast { bottom: 3px; width: max-content; max-width: calc(100% - 24px); padding: 1px 8px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -417,14 +434,18 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #bubble.pinned .pin { display: block; }
 
 /* power-ups focus */
-#actSum { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0 0 6px; font-size: 11px; }
-#actSum .lbl { color: var(--muted); margin-right: 2px; }
+/* under the map: the legend button, and beside it the act's buffs. The open legend takes the whole row */
+.mapfoot { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 5px 10px; margin: 5px 0 0; }
+.mapfoot #mapLegend { margin: 0; } .mapfoot #mapLegend[open] { flex-basis: 100%; }
+#actSum { flex: 1 1 190px; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; min-height: 21px; font: 12px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--text); }
+#actSum .lbl { margin-right: 2px; }
 #actSum .perm, #tasks .rw span.perm { background: #3d2a1f; color: #ffc08a; padding: 0 6px; border-radius: 3px; }
+#actSum .perm { color: var(--text); }
 /* obtained: struck through in green and faded; partly obtained ("+10/20% Cold Res") stays as it is */
 /* obtained: a green square with a check mark; hovering widens it to the crossed-off name, pushing the next squares along */
 #actSum .got { display: flex; min-width: 0; gap: 4px; align-items: center; }
 #actSum .got .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#actSum .perm.done { flex: none; display: inline-flex; align-items: center; height: 17px; padding: 0; background: #29402a; border: 1px solid #4e7a4c; cursor: default; }
+#actSum .perm.done { flex: none; display: inline-flex; align-items: center; height: 19px; padding: 0; background: #29402a; border: 1px solid #4e7a4c; cursor: default; }
 #actSum .perm.done:hover, #actSum .perm.done.just { background: #2a2119; }
 #actSum .perm.done i { width: 17px; text-align: center; font-style: normal; font-weight: 700; color: var(--green); }
 #actSum .perm.done .full { max-width: 0; overflow: hidden; white-space: nowrap; color: #cbb39c; transition: max-width .25s ease; }
@@ -534,7 +555,10 @@ body.compact #xpTip { top: 30px; padding: 4px 9px; line-height: 1.25; } body.com
 #tSplits tr.done td:first-child { color: var(--muted); }
 #tSplits td.gold { color: #ffd86b; font-weight: 700; }
 .ahead { color: var(--green); font-weight: 700; } .behind { color: var(--red); font-weight: 700; }
-.tbtns button { flex: 1; }
+/* the timer's buttons: gold outline, gold icons */
+svg.bi { flex: none; width: 12px; height: 12px; fill: var(--gold2); pointer-events: none; }
+.tbtns button, .mt-btns button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-color: var(--gold); }
+.tbtns button { flex: 1; } .tbtns button:hover { background: #3a2c16; border-color: var(--gold2); }
 /* collapsed mini timer */
 #miniTimer { display: none; }
 body.collapsed.mini-timer #miniTimer { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: 10px; position: fixed; inset: 3px; padding: 6px 12px;
@@ -556,9 +580,9 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 #hkList input:focus { border-color: var(--gold2); background: #3a2c16; }
 
 .mt-btns { grid-column: 3; grid-row: 1 / span 2; display: flex; gap: 4px; }
-.mt-btns button { width: 30px; height: 30px; padding: 0; font-size: 16px; line-height: 1; border-radius: 7px; background: #2b2318; border-color: #6b5530; cursor: pointer; }
+.mt-btns button { width: 30px; height: 30px; padding: 0; font-size: 16px; line-height: 1; border-radius: 7px; background: #2b2318; cursor: pointer; }
 .mt-btns button:hover { border-color: var(--gold2); background: #3a2c16; }
-#mtStop { color: #ffb3a6; }
+.mt-btns svg.bi { width: 14px; height: 14px; }
 .mt-time { font-size: 24px; }
 #hkList { grid-template-columns: 1fr 140px 16px; }
 #hkList .hs { font-size: 13px; text-align: center; } #hkList .hs.ok { color: var(--green); } #hkList .hs.bad { color: var(--red); }
