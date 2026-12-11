@@ -153,10 +153,10 @@ body.compact #actEmpty { display: none; }
 #stepTip .ta .quiet:hover { color: var(--text); }
 #stepTip.off { display: flex; align-items: center; gap: 8px; padding: 6px 8px; } #stepTip.off span { flex: 1; }
 body.compact #stepTip { margin: 4px 0 0; }
-/* game settings worth changing, at the start of a first campaign */
-#setupCard { margin: 0 0 8px; padding: 7px 10px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 8px; font-size: 12px; line-height: 1.35; }
-#setupCard .sh { display: flex; justify-content: space-between; gap: 8px; } #setupCard .sh b { color: var(--gold2); }
-#setupCard label.row { margin: 6px 0 0; } #setupCard input:checked + span { color: var(--muted); text-decoration: line-through; }
+/* a card of checkboxes: the game setup checklist and the Campaign settings */
+.checkcard { margin: 0 0 8px; padding: 7px 10px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 8px; font-size: 12px; line-height: 1.35; }
+.checkcard .sh { display: flex; justify-content: space-between; gap: 8px; } .checkcard .sh b { color: var(--gold2); }
+.checkcard label.row { margin: 6px 0 0; } #setupCard input:checked + span { color: var(--muted); text-decoration: line-through; }
 #setupCard .sf { display: flex; justify-content: flex-end; margin-top: 4px; }
 #setupCard button { padding: 2px 10px; }
 #setupCard .quiet { background: none; border-color: transparent; color: var(--muted); padding: 2px 4px; text-decoration: underline; }

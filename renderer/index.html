@@ -37,7 +37,7 @@
     <!-- CAMPAIGN -->
     <section id="tab-campaign" class="tab on">
       <div id="charAsk"></div>
-      <div id="setupCard" class="hidden"></div>
+      <div id="setupCard" class="checkcard hidden"></div>
       <div id="vendorTip" role="status" class="hidden"></div>
       <div class="acts" id="actPills"></div>
       <div id="buffs"></div>
@@ -188,10 +188,13 @@
       <div class="muted small">Tip: run PoE2 in <b>Windowed Fullscreen</b> so the overlay can sit on top.</div>
       <h3>Campaign</h3>
       <div class="row"><button id="updCheck">Check for updates</button><span id="verInfo" class="muted small"></span></div>
-      <label class="row"><input type="checkbox" id="warnPerm">Warn me if I leave an area without collecting its permanent buff</label>
-      <label class="row"><input type="checkbox" id="leaveList"><span>When I leave an area, show a checklist of what I missed there<small>Bosses, permanent buffs, skill and support gems, items, currency and unlocks. Replaces the warning above.</small></span></label>
-      <label class="row"><input type="checkbox" id="vendorRemind">Remind me every 5 levels to check vendors for better items</label>
-      <label class="row"><input type="checkbox" id="showTips">Show tips for new players under the next step</label>
+      <div class="checkcard">
+        <div class="sh"><b>Reminders and tips</b></div>
+        <label class="row"><input type="checkbox" id="warnPerm"><span>Warn me if I leave an area without collecting its permanent buff<small>A short message asks if you got it.</small></span></label>
+        <label class="row"><input type="checkbox" id="leaveList"><span>When I leave an area, show a checklist of what I missed there<small>Bosses, permanent buffs, skill and support gems, items, currency and unlocks. Replaces the warning above.</small></span></label>
+        <label class="row"><input type="checkbox" id="vendorRemind"><span>Remind me every 5 levels to check vendors for better items<small>A card at levels 5, 10, 15 and so on.</small></span></label>
+        <label class="row"><input type="checkbox" id="showTips"><span>Show tips for new players under the next step<small>One line each. Click it to read more.</small></span></label>
+      </div>
       <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button><button id="setupShow">Game setup checklist</button></div>
       <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
       <h3>Links</h3>
