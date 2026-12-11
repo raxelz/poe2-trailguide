@@ -475,11 +475,14 @@
         "kind": "gem"
        }
       ],
-      "img": {
-       "file": "Lachlann_of_Endless_Lament.jpg",
-       "cap": "Lachlann of Endless Lament",
-       "page": "Lachlann of Endless Lament"
-      }
+      "img": [
+       { "file": "local-cemetery-memorial-gate.webp", "cap": "The Memorial Gate, with Lachlann the Lost and a Checkpoint beside it", "credit": "in-game screenshot" },
+       {
+        "file": "Lachlann_of_Endless_Lament.jpg",
+        "cap": "Lachlann of Endless Lament",
+        "page": "Lachlann of Endless Lament"
+       }
+      ]
      },
      {
       "id": "act1-cemetery-enter-hunting-grounds",
