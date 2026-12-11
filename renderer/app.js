@@ -1127,10 +1127,7 @@ const Setup = {
       if (e.target.closest('a')) { e.preventDefault(); window.api.open('https://www.filterblade.xyz'); }
       else if (e.target.closest('button')) { this.save({ closed: true, reopened: false }); toast('You can open the checklist again in the Tips tab', 4000); }
     };
-    $('#setupShow').onclick = () => {
-      this.save({ closed: false, reopened: true });
-      $('#tabs [data-tab="campaign"]').click(); $('main').scrollTop = 0;
-    };
+    $('#setupShow').onchange = (e) => this.save({ closed: !e.target.checked, reopened: e.target.checked });
     this.draw();
   },
   save(change) { this.state = { ...this.state, ...change }; store.set('setup', this.state); this.draw(); },
@@ -1140,6 +1137,7 @@ const Setup = {
     // shown in the first two stops (The Riverbank and the first town), and after that only while half done
     const show = !closed && (reopened || done > 0 || Campaign.maxReach() <= 1);
     el.classList.toggle('hidden', !show);
+    $('#setupShow').checked = show; // its switch on the Tips tab
     if (!show) { el.innerHTML = ''; return; }
     const all = done === this.ITEMS.length;
     el.innerHTML = `<div class="sh"><b>Set up your game</b><span class="muted">${done} of ${this.ITEMS.length}</span></div>` +
