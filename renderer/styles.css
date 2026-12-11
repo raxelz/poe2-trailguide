@@ -156,6 +156,9 @@ body.compact #actEmpty { display: none; }
 .snz { font: inherit; font-size: 10.5px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 0 8px; border-radius: 999px; background: none; border: 1px solid var(--line); color: var(--muted); cursor: pointer; line-height: 1.5; }
 .snz:hover { color: var(--text); border-color: var(--gold2); }
 #nextStep .nxl .snz { margin-left: 8px; vertical-align: 1px; }
+/* compact: the label row is a line of its own, so the button can sit at its right end, where it is easy to find */
+body.compact #nextStep .nxl { display: flex; align-items: center; align-self: stretch; }
+body.compact #nextStep .nxl .snz { margin-left: auto; padding: 1px 10px; font-size: 11px; color: var(--text); border-color: var(--gold2); }
 #route li .rw .snz { margin-left: 2px; }
 #route li.snoozed:not(.done) { opacity: .5; } #route li.snoozed .snz.wake { color: var(--gold2); border-color: var(--gold2); }
 /* the next optional step in the area, under the next required one: quieter, so the required one still leads */
