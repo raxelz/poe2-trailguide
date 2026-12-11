@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- "New to PoE2?" under the map opens six basics: crafting, damage bonuses, the skill tree and more. Turning off tips hides it.
+- New Basics tab with six things new players should know: crafting, damage bonuses, the skill tree and more. Turning off tips hides it.
 - The Campaign settings are grouped in a card like the setup checklist, each with a short explanation.
 - New players get a short "Set up your game" checklist at the start of the campaign: life bars, screen shake, cursor and a loot filter. Open it any time under ⚙ → Campaign.
 - Tips for new players: some steps have a one-line tip underneath (gem choices, weapon racks, finding your way, hidden shops). Click it to read more, press "Got it" to hide it, or turn all tips off on the tip or under ⚙ → Campaign.

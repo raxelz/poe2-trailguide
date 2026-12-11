@@ -38,8 +38,9 @@ section input { margin: 4px 0; }
 .pill { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #3a2c16; color: var(--gold2); margin-left: 6px; font-weight: 500; }
 
 #tabs { display: flex; gap: 2px; padding: 6px 8px 0; }
-#tabs button { flex: 1; border-radius: 6px 6px 0 0; border-bottom: none; background: transparent; color: var(--muted); }
+#tabs button { flex: 1 1 auto; min-width: 0; padding-left: 3px; padding-right: 3px; border-radius: 6px 6px 0 0; border-bottom: none; background: transparent; color: var(--muted); }
 #tabs button.on { background: var(--panel); color: var(--gold2); border-color: var(--line); }
+@media (max-width: 380px) { #tabs { gap: 1px; padding-left: 4px; padding-right: 4px; } #tabs button { font-size: 11.5px; padding-left: 1px; padding-right: 1px; } }
 main { flex: 1; overflow-y: auto; padding: 8px 10px; background: var(--panel); margin: 0 8px; border: 1px solid var(--line); border-top: none; border-radius: 0 0 8px 8px; user-select: text; }
 main::-webkit-scrollbar { width: 6px; } main::-webkit-scrollbar-thumb { background: #4a3d28; border-radius: 3px; }
 .tab { display: none; } .tab.on { display: block; }
@@ -71,11 +72,10 @@ body.compact #actEmpty { display: none; }
 .mapwrap::-webkit-scrollbar { width: 6px; } .mapwrap::-webkit-scrollbar-thumb { background: #4a3d28; border-radius: 3px; }
 /* legend under the map, with the same colours as on the map: a button that opens a two-column list */
 #mapLegend { color: var(--muted); font-size: 11.5px; margin: 4px 0 0; }
-:is(#mapLegend, #basics) summary { display: inline-flex; gap: 5px; align-items: center; padding: 1px 8px; background: #2a2012; border: 1px solid var(--gold); border-radius: 5px; color: var(--gold2); font-weight: 600; font-size: 10.5px; cursor: pointer; user-select: none; list-style: none; }
-:is(#mapLegend, #basics) summary::-webkit-details-marker { display: none; } :is(#mapLegend, #basics) summary::after { content: '▾'; } :is(#mapLegend, #basics)[open] summary::after { content: '▴'; }
-:is(#mapLegend, #basics) summary:hover { background: #5a4120; }
-#basics { margin: 4px 0 0; } #basics .checkcard { margin: 6px 0 0; }
-#basics p { margin: 7px 0 0; } #basics small { display: block; color: var(--muted); font-size: 11.5px; }
+#mapLegend summary { display: inline-flex; gap: 5px; align-items: center; padding: 1px 8px; background: #2a2012; border: 1px solid var(--gold); border-radius: 5px; color: var(--gold2); font-weight: 600; font-size: 10.5px; cursor: pointer; user-select: none; list-style: none; }
+#mapLegend summary::-webkit-details-marker { display: none; } #mapLegend summary::after { content: '▾'; } #mapLegend[open] summary::after { content: '▴'; }
+#mapLegend summary:hover { background: #5a4120; }
+#basics { padding: 9px 12px 11px; font-size: 13px; } #basics p { margin: 12px 0 0; } #basics small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
 #mapLegend .lgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 6px 0 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: rgba(0,0,0,.2); }
 #mapLegend .lgrid span { display: flex; gap: 6px; align-items: center; min-width: 0; line-height: 1.25; }
 #mapLegend b { flex: 0 0 22px; text-align: center; font-weight: 700; }

@@ -25,6 +25,7 @@
 
   <nav id="tabs">
     <button data-tab="campaign" class="on">Campaign</button>
+    <button data-tab="basics" id="basicsTab">Basics</button>
     <button data-tab="xp" id="xpTab">XP</button>
     <button data-tab="timer" id="timerTab">Timer</button>
     <button data-tab="regex">Regex</button>
@@ -63,17 +64,6 @@
         </div>
         <div class="ltip">Click a zone to preview it.</div>
       </details>
-      <details id="basics"><summary>💡 New to PoE2?</summary>
-        <div class="checkcard">
-          <div class="sh"><b>The basics</b></div>
-          <p>Craft on your weapon and rings first<small>That's where early orbs add the most damage. See what vendors sell before you spend any.</small></p>
-          <p>"More" damage beats "increased"<small>"More" multiplies all your damage. "Increased" bonuses only add up with each other.</small></p>
-          <p>Melee? Your basic attack hits hard<small>Use it on bosses too. A Rage support gem makes it even stronger.</small></p>
-          <p>Search the skill tree<small>Type a word from your skill, like "fire" or "grenade", in the box at the top right.</small></p>
-          <p>Lost? Follow one wall<small>You'll reach the exit, and often find extra loot on the way.</small></p>
-          <p>Mistakes can be fixed<small>You can change your skill points, gems and Ascendancy later.</small></p>
-        </div>
-      </details>
       </div>
       <div class="split-zone">
       <div class="nowbar">
@@ -99,6 +89,18 @@
     </section>
 
     <!-- SPEEDRUN TIMER -->
+    <section id="tab-basics" class="tab">
+      <div class="checkcard" id="basics">
+        <div class="sh"><b>New to PoE2?</b></div>
+        <p>Craft on your weapon and rings first<small>That's where early orbs add the most damage. See what vendors sell before you spend any.</small></p>
+        <p>"More" damage beats "increased"<small>"More" multiplies all your damage. "Increased" bonuses only add up with each other.</small></p>
+        <p>Melee? Your basic attack hits hard<small>Use it on bosses too. A Rage support gem makes it even stronger.</small></p>
+        <p>Search the skill tree<small>Type a word from your skill, like "fire" or "grenade", in the box at the top right.</small></p>
+        <p>Lost? Follow one wall<small>You'll reach the exit, and often find extra loot on the way.</small></p>
+        <p>Mistakes can be fixed<small>You can change your skill points, gems and Ascendancy later.</small></p>
+      </div>
+    </section>
+
     <section id="tab-timer" class="tab">
       <div class="tclock"><div id="tTotal">0:00:00</div><div id="tState" class="muted small"></div></div>
       <table id="tSplits"><thead><tr><th></th><th>Segment</th><th>Split</th><th>vs PB</th></tr></thead><tbody></tbody></table>
@@ -204,7 +206,7 @@
         <label class="row"><input type="checkbox" id="warnPerm"><span>Warn me if I leave an area without collecting its permanent buff<small>A short message asks if you got it.</small></span></label>
         <label class="row"><input type="checkbox" id="leaveList"><span>When I leave an area, show a checklist of what I missed there<small>Bosses, permanent buffs, skill and support gems, items, currency and unlocks. Replaces the warning above.</small></span></label>
         <label class="row"><input type="checkbox" id="vendorRemind"><span>Remind me every 5 levels to check vendors for better items<small>A card at levels 5, 10, 15 and so on.</small></span></label>
-        <label class="row"><input type="checkbox" id="showTips"><span>Show tips for new players<small>A line under some steps, and "New to PoE2?" under the map.</small></span></label>
+        <label class="row"><input type="checkbox" id="showTips"><span>Show tips for new players<small>A line under some steps, and the Basics tab.</small></span></label>
       </div>
       <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button><button id="setupShow">Game setup checklist</button></div>
       <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>

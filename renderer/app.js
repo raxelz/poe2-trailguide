@@ -1183,7 +1183,7 @@ const Tips = {
     this.draw();
   },
   draw() {
-    $('#basics').classList.toggle('hidden', !this.enabled());
+    $('#basicsTab').classList.toggle('hidden', !this.enabled());
     const el = $('#stepTip'), who = Chars.active, seen = this.now && this.seen[this.now.id];
     const tip = this.now && this.enabled() && seen !== true && (!seen || seen === who) ? this.now : null;
     // only counts when you are really there, not when looking ahead on the map
