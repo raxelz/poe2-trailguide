@@ -6,6 +6,9 @@
 - Pictures on the **Enter Cemetery of the Eternals** step, the **Talk to Lachlann the Lost** step and the **Tomb of the Consort** step.
 - Two new optional steps in the Cemetery of the Eternals: **summon Varric** in the Mausoleum of the Praetor (ticks itself when the Eternal Blood Basin shows on your map), then **go to the Eternal Blood Basin**, with a picture.
 
+### Fixes
+- Going back into the **Mausoleum of the Praetor** or the **Tomb of the Consort** (for example by Portal after a trip to Clearfell Encampment) no longer leaves the guide showing Clearfell Encampment. They now count as part of the Cemetery of the Eternals.
+
 ### Conquerors of Wraeclast league
 - The league’s steps (Varric’s quests, the army and its battles) are now kept apart from the main questline. A new switch under **Settings → Notifications**, **Conquerors of Wraeclast league steps**, leaves them out of the route completely, so a player in another league never sees them or has them count towards progress. It is on by default.
 

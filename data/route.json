@@ -352,6 +352,7 @@
     "id": "cemetery-of-the-eternals",
     "needs": ["z:grim-tangle"],
     "name": "Cemetery of the Eternals",
+    "also": ["Mausoleum of the Praetor", "Tomb of the Consort"],
     "level": "6-9",
     "notes": [
      {
