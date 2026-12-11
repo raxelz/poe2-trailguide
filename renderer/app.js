@@ -985,6 +985,7 @@ const Campaign = {
     const peek = Compact.on && this.peek?.gi === gi ? this.peek : null;
     const t = peek ? this.stepMap[peek.id] : this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
     Tips.show(gi, t);
+    Setup.draw();
     if (!t) {
       const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}</div>` : '';
@@ -1105,6 +1106,45 @@ const Chars = {
     const y = $('#charYes'); if (y) y.onclick = () => (p.type === 'name' ? this.switchTo(p.name) : this.newCharacter());
     const no = $('#charNo'); if (no) no.onclick = () => (p.type === 'name' ? this.stay() : (this.pending = null, this.draw()));
     Vendors.draw(); // a reminder belongs to the character that levelled up
+  }
+};
+
+// ── game setup checklist ──────────────────────────────────────────────────
+// A few game settings worth changing, offered once at the very start of a campaign. They belong to the game rather
+// than to a character, so a closed list stays closed. ⚙ can bring it back.
+const Setup = {
+  ITEMS: [
+    ['lifebar', 'Show the small life bar above you and enemies', 'Options → UI'],
+    ['shake', 'Turn off screen shake', 'Options → Game'],
+    ['cursor', 'Make your cursor bigger and brighter', 'Options → Mouse'],
+    ['filter', 'Add a loot filter so good drops stand out', 'Make one on <a href="#">FilterBlade</a>, then pick it under Options → Game'],
+  ],
+  state: store.get('setup', {}), // { ticked: { id: true }, closed, reopened }
+  init() {
+    const el = $('#setupCard');
+    el.onchange = (e) => this.save({ ticked: { ...this.state.ticked, [e.target.dataset.id]: e.target.checked } });
+    el.onclick = (e) => {
+      if (e.target.closest('a')) { e.preventDefault(); window.api.open('https://www.filterblade.xyz'); }
+      else if (e.target.closest('button')) { this.save({ closed: true, reopened: false }); toast('You can open the checklist again under ⚙', 4000); }
+    };
+    $('#setupShow').onclick = () => {
+      this.save({ closed: false, reopened: true });
+      $('#tabs [data-tab="campaign"]').click(); $('main').scrollTop = 0;
+    };
+    this.draw();
+  },
+  save(change) { this.state = { ...this.state, ...change }; store.set('setup', this.state); this.draw(); },
+  draw() {
+    const el = $('#setupCard'), { ticked = {}, closed, reopened } = this.state;
+    const done = this.ITEMS.filter(([id]) => ticked[id]).length;
+    // shown in the first two stops (The Riverbank and the first town), and after that only while half done
+    const show = !closed && (reopened || done > 0 || Campaign.maxReach() <= 1);
+    el.classList.toggle('hidden', !show);
+    if (!show) { el.innerHTML = ''; return; }
+    const all = done === this.ITEMS.length;
+    el.innerHTML = `<div class="sh"><b>Set up your game</b><span class="muted">${done} of ${this.ITEMS.length}</span></div>` +
+      this.ITEMS.map(([id, what, where]) => `<label class="row"><input type="checkbox" data-id="${id}"${ticked[id] ? ' checked' : ''}><span>${what}<small>${where}</small></span></label>`).join('') +
+      `<div class="sf"><button class="${all ? 'primary' : 'quiet'}">${all ? 'Done' : 'Skip'}</button></div>`;
   }
 };
 
@@ -2142,6 +2182,7 @@ const Compact = {
   Chars.init();
   Vendors.init();
   Tips.init();
+  Setup.init();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });

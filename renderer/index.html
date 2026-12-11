@@ -37,6 +37,7 @@
     <!-- CAMPAIGN -->
     <section id="tab-campaign" class="tab on">
       <div id="charAsk"></div>
+      <div id="setupCard" class="hidden"></div>
       <div id="vendorTip" role="status" class="hidden"></div>
       <div class="acts" id="actPills"></div>
       <div id="buffs"></div>
@@ -191,7 +192,7 @@
       <label class="row"><input type="checkbox" id="leaveList"><span>When I leave an area, show a checklist of what I missed there<small>Bosses, permanent buffs, skill and support gems, items, currency and unlocks. Replaces the warning above.</small></span></label>
       <label class="row"><input type="checkbox" id="vendorRemind">Remind me every 5 levels to check vendors for better items</label>
       <label class="row"><input type="checkbox" id="showTips">Show tips for new players under the next step</label>
-      <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button></div>
+      <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button><button id="setupShow">Game setup checklist</button></div>
       <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
       <h3>Links</h3>
       <input id="lnTwitch" placeholder="Twitch URL"><input id="lnYoutube" placeholder="YouTube URL"><input id="lnSupport" placeholder="Support URL (Ko-fi / PayPal / Patreon)">
