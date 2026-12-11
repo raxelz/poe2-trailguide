@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.16.0
+
+### Guides
+- The Tips tab has moved into **Guides**, with a tab each for Fundamentals, Finding your way around, and Game Settings Recommendations.
+- Build creators and classes are each a row you flip through with arrows.
+- Your class comes first, then Shadow, Duelist and the rest by popularity.
+- Creators’ specialties are easier to read.
+
+### See-through overlay
+- The opacity setting, now **Background opacity**, only fades backgrounds. Text and icons stay solid, so you can read them over the game.
+
+### Prices
+- The two ways to price check are clearer, with the keys drawn out.
+- **Ctrl+C** is now listed under Hotkeys in Settings.
+- **⤢ Full** no longer looks selected.
+
+### Campaign
+- In a wide window, the map uses the full height beside the steps.
+- The act you’re in is marked by its pulse alone, so it isn’t mistaken for the act you’re looking at.
+- The “Watching Client.txt” line is gone. You only see a message there if the app can’t read the game log.
+- Tab names are easier to read.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.15.1
 
 ### Steps in each zone

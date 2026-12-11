@@ -152,7 +152,6 @@ function setCollapsed(on, kind) {
     win.setResizable(false);
     win.setMinimumSize(mini().w, mini().h); win.setMaximumSize(mini().w, mini().h); // the collapsed form can never grow
     win.setBounds(ORB_BOUNDS(p.x, p.y));
-    win.setOpacity(1);
   } else {
     collapsed = false;
     const n = compact ? compactBounds() : settings.bounds || DEFAULTS.bounds;
@@ -160,7 +159,6 @@ function setCollapsed(on, kind) {
     const [bx, by] = win.getPosition(), p = clampToScreen(bx, by, n.width, n.height);
     win.setResizable(true);
     setOverlayBounds({ x: p.x, y: p.y, width: n.width, height: n.height });
-    win.setOpacity(settings.opacity || 0.94);
   }
   settings.collapsed = collapsed; settings.collapseKind = collapseKind; saveSettings();
   sendOrbState();
@@ -246,7 +244,6 @@ function createWindow() {
   });
   win.setAlwaysOnTop(true, 'screen-saver'); // stay above borderless-fullscreen games
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  win.setOpacity(settings.opacity || 0.94);
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   win.once('ready-to-show', () => win.show());
   let saveT = null; // debounce: moving fires many events
@@ -567,7 +564,6 @@ ipcMain.handle('settings:get', () => ({ ...settings, version: APP_VERSION, defau
 ipcMain.handle('settings:set', (_e, patch) => {
   settings = { ...settings, ...patch };
   saveSettings();
-  if (patch.opacity) win.setOpacity(patch.opacity);
   if (patch.hotkeys) { const fails = registerHotkeys(); buildTray(); return { fails }; }
   return {};
 });

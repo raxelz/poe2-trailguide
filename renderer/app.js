@@ -1140,7 +1140,7 @@ const Chars = {
 
 // ── game setup checklist ──────────────────────────────────────────────────
 // A few game settings worth changing. It shows on the Campaign tab during Act I, until skipped, and is always on the
-// Tips tab. They are settings of the game, so the ticks are shared by all characters.
+// Guides tab, under Tips. They are settings of the game, so the ticks are shared by all characters.
 const Setup = {
   ITEMS: [
     { id: 'lifebar', what: 'Show the small life bar above you and enemies', path: ['Options', 'Interface', 'Gameplay'], then: 'Turn on the mini life bar for you and for enemies.' },
@@ -1150,8 +1150,8 @@ const Setup = {
   ],
   PLACES: { campaign: '#setupCard', tips: '#setupTips' },
   state: store.get('setup', {}), // { ticked: { id: true }, closed, folded: { campaign, tips } }
-  // open on the Campaign tab, closed on the Tips tab, until you click the title
-  folded(place) { return this.state.folded?.[place] ?? place === 'tips'; },
+  // on the Campaign tab you can fold it by its title; under Tips it has a tab of its own and is always open
+  folded(place) { return place === 'campaign' && !!this.state.folded?.campaign; },
   init() {
     for (const [place, sel] of Object.entries(this.PLACES)) {
       const el = $(sel);
@@ -1160,7 +1160,7 @@ const Setup = {
         if (e.target.closest('a')) { e.preventDefault(); window.api.open('https://www.filterblade.xyz'); return; }
         const act = e.target.closest('button')?.dataset.act;
         if (act === 'fold') this.save({ folded: { ...this.state.folded, [place]: !this.folded(place) } });
-        else if (act === 'close') { this.save({ closed: true }); toast('You can find this checklist in the Tips tab', 4000); }
+        else if (act === 'close') { this.save({ closed: true }); toast('You can find this checklist in the Guides tab, under Tips', 4000); }
       };
     }
     this.draw();
@@ -1177,15 +1177,17 @@ const Setup = {
     const done = this.ITEMS.filter((i) => ticked[i.id]).length, all = done === this.ITEMS.length, open = !this.folded(place);
     const title = `<span class="hd"><b>Game Settings Recommendations</b><small>Game settings worth changing for better experience.</small><small class="n">${done} of ${this.ITEMS.length} done</small></span>`;
     const path = (steps) => `<span class="path">${['Esc', ...steps].map((s) => `<kbd>${s}</kbd>`).join('<i>›</i>')}</span>`;
-    el.innerHTML = `<div class="sh"><button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span>${title}</button>` +
-      (place === 'campaign' ? `<button class="${all ? 'primary' : 'skip'}" data-act="close">${all ? 'Done' : 'Skip setup'}</button>` : '') + '</div>' +
+    const head = place === 'campaign'
+      ? `<button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span>${title}</button><button class="${all ? 'primary' : 'skip'}" data-act="close">${all ? 'Done' : 'Skip setup'}</button>`
+      : `<span class="hd"><small>Game settings worth changing for better experience.</small><small class="n">${done} of ${this.ITEMS.length} done</small></span>`; // its tab already says what it is
+    el.innerHTML = `<div class="sh">${head}</div>` +
       (open ? this.ITEMS.map((i) => `<label class="row"><input type="checkbox" data-id="${i.id}"${ticked[i.id] ? ' checked' : ''}><span><span class="what">${i.what}</span>` +
         `${i.first ? `<span class="how">${i.first}</span>` : ''}${path(i.path)}<span class="how">${i.then}</span></span></label>`).join('') : '');
   }
 };
 
 // ── finding your way around ───────────────────────────────────────────────
-// Landmarks for each area (data/wayfinding.json), on the Tips tab. The area you are in comes first, then tricks that
+// Landmarks for each area (data/wayfinding.json), under Tips. The area you are in comes first, then tricks that
 // work anywhere, then every area by act.
 const Wayfinding = {
   data: null,
@@ -1193,7 +1195,7 @@ const Wayfinding = {
   act: 0,    // the act whose areas are listed
   async init() {
     this.data = await window.api.data('wayfinding');
-    $('#toWayfinding').onclick = (e) => { e.preventDefault(); const s = $('#wayfinding'); s.open = true; s.scrollIntoView({ block: 'start' }); };
+    $('#toWayfinding').onclick = (e) => { e.preventDefault(); Tips.section('wayfinding'); $('#tipTabs').scrollIntoView({ block: 'start' }); };
     $('#wayBody').onclick = (e) => { const b = e.target.closest('button[data-a]'); if (b) { this.act = +b.dataset.a; this.draw(true); } };
     this.draw();
   },
@@ -1225,11 +1227,14 @@ const Tips = {
   undo: false,  // just turned off on the tip itself: offer to undo for a few seconds
   seen: store.get('tipsSeen', {}), // tip id → the character that came across it, or true once dismissed
   init() {
-    // the sections on the Tips and Settings tabs start closed, then stay as you left them
-    for (const card of $$('#tab-tips > details, #tab-settings > details, #setAbout > details')) {
+    // the Settings sections start closed, then stay as you left them
+    for (const card of $$('#tab-settings > details, #setAbout > details')) {
       card.open = store.get('open.' + card.id, false);
       card.ontoggle = () => store.set('open.' + card.id, card.open);
     }
+    $$('#tipCards > details').forEach((d) => (d.open = true)); // on the Guides tab, their tabs show and hide them
+    $$('#tipTabs button').forEach((b) => (b.onclick = () => this.section(b.dataset.tip)));
+    this.section(store.get('tipTab', 'basics'));
     $('#stepTip').onclick = (e) => {
       const act = e.target.closest('button')?.dataset.act;
       if (act === 'fold') this.open = this.open === this.now.id ? null : this.now.id;
@@ -1242,6 +1247,12 @@ const Tips = {
     $('#showTips').checked = this.enabled();
     $('#showTips').onchange = (e) => { this.enable(e.target.checked); this.draw(); };
     Campaign.render();
+  },
+  // the three tips on the Guides tab: one at a time, and the one you were on is remembered
+  section(id) {
+    $$('#tipTabs button').forEach((b) => { const on = b.dataset.tip === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    $$('#tipCards > *').forEach((c) => c.classList.toggle('off', c.id !== id));
+    store.set('tipTab', id);
   },
   enabled() { return store.get('tipsOn', true); },
   enable(on) { clearTimeout(this.timer); this.undo = false; store.set('tipsOn', on); $('#showTips').checked = on; },
@@ -1753,7 +1764,7 @@ const Prices = {
   ready: false, rows: [], unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
   async init() {
-    const pk = () => { $('#pcKey').textContent = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl'); };
+    const pk = () => { $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
     pk(); this.pk = pk;
     $('#pcClip').onclick = async () => {
       const r = await window.api.priceClip();
@@ -1923,13 +1934,15 @@ async function initSettings() {
   S = await window.api.getSettings();
   $('#ver').textContent = 'v' + S.version;
   $('#logPath').value = S.logPath || '';
+  const seeThrough = (v) => document.documentElement.style.setProperty('--alpha', v);
   $('#opacity').value = S.opacity || 0.94;
+  seeThrough(S.opacity || 0.94);
   $('#ninjaBase').value = S.ninjaBase || '';
   Hotkeys.init();
   $('#logAuto').onclick = async () => { const p = await window.api.autodetectLog(); if (p) { $('#logPath').value = p; toast('Found: ' + p); } else toast('Not found — use Browse…'); };
   $('#logPick').onclick = async () => { const p = await window.api.pickLog(); if (p) $('#logPath').value = p; };
   $('#logApply').onclick = async () => showLog(await window.api.startLog($('#logPath').value.trim()));
-  $('#opacity').oninput = (e) => window.api.setSettings({ opacity: +e.target.value });
+  $('#opacity').oninput = (e) => { seeThrough(+e.target.value); window.api.setSettings({ opacity: +e.target.value }); };
   $('#warnPerm').checked = store.get('warnPerm', true);
   $('#warnPerm').onchange = () => store.set('warnPerm', $('#warnPerm').checked);
   $('#leaveList').checked = store.get('leaveList', false);
@@ -1966,7 +1979,9 @@ const Hotkeys = {
     $$('#hkList .hs').forEach((el) => { const k = el.dataset.k, v = $(`#hkList input[data-k="${k}"]`).value; el.textContent = !v ? '' : st[k] ? '✓' : '✗'; el.className = 'hs ' + (!v ? '' : st[k] ? 'ok' : 'bad'); el.title = !v ? '' : st[k] ? 'Active' : 'Not active: another program uses this key'; });
   },
   draw(h) {
-    $('#hkList').innerHTML = this.LABELS.map(([k, label]) => `<span>${esc(label)}</span><input readonly data-k="${k}" value="${esc(h[k] || '')}" placeholder="— none —"><b class="hs" data-k="${k}"></b>`).join('');
+    // the other way to price check starts with the game's own copy key: listed under it, but not one you can change
+    const copy = '<span>Copy an item, then “Check copied item” in Prices</span><span class="fixed" title="This is the game’s own copy key, so it can’t be changed">Control+C</span><b></b>';
+    $('#hkList').innerHTML = this.LABELS.map(([k, label]) => `<span>${esc(label)}</span><input readonly data-k="${k}" value="${esc(h[k] || '')}" placeholder="— none —"><b class="hs" data-k="${k}"></b>${k === 'priceCheck' ? copy : ''}`).join('');
     $$('#hkList input').forEach((inp) => (inp.onkeydown = (e) => {
       e.preventDefault();
       if (e.key === 'Backspace' || e.key === 'Delete') { inp.value = ''; inp.blur(); this.save(); return; }
@@ -2037,7 +2052,8 @@ const Update = {
 function showLog(st) {
   if (st?.switchedFrom && !showLog.told) { showLog.told = true; toast('Using the game log PoE2 writes to now: ' + st.path, 6000); }
   Xp.logOk = !!st?.ok; Xp.render();
-  $('#logState').textContent = st?.ok ? '● Watching Client.txt — zones update automatically' : '○ ' + (st?.error || 'Client.txt not connected') + ' (Settings ⚙)';
+  // only worth a line when something is wrong: without the log, zones do not update by themselves
+  $('#logState').textContent = st?.ok ? '' : '○ ' + (st?.error || 'Client.txt not connected') + ' (Settings ⚙)';
   if (st?.ok && st.path) $('#logPath').value = st.path;
 }
 let ct = false;
@@ -2219,17 +2235,18 @@ const Builds = {
     ['All creators', '＋', 'Everyone else', 'creator-builds'],
   ],
   // [class, its ascendancies (the game log may name either), page, icon]
+  // In the order shown: the two new in 1.0, then most played first (top 1,000 of the last league, Nov 2026).
   CLASSES: [
-    ['Warrior', ['Titan', 'Warbringer', 'Smith of Kitava'], 'builds?ws-ngf1-be4f2cc6-36db-4465-8284-409d7c7fe9cf=tag-class%2Cwarrior', 'M4 8l5-5 6 6-5 5zM12.500 11.500L21 20'],
-    ['Ranger', ['Deadeye', 'Pathfinder'], 'ranger-builds', 'M6 3c9 0 15 6 15 15M6 3l15 15M3 21l11-11M14 15v-5H9'],
-    ['Huntress', ['Amazon', 'Ritualist', 'Spirit Walker'], 'huntress-builds', 'M3 21L14 10M13 5l8-2-2 8-3 1-4-4z'],
-    ['Witch', ['Infernalist', 'Blood Mage', 'Lich', 'Abyssal Lich'], 'witch-builds', 'M5 11a7 7 0 1 1 14 0c0 2-1 3.500-2.500 4.500V20h-9v-4.500C6 14.500 5 13 5 11zM9 11h1M14 11h1M10.500 20v-2.500M13.500 20v-2.500'],
-    ['Sorceress', ['Stormweaver', 'Chronomancer', 'Disciple of Varashta'], 'sorceress-builds', 'M12 3c1 5 6 6 6 11.500a6 6 0 0 1-12 0c0-2.500 1-4 2.500-5 0 2 1 3 2 3 0-3-.500-6 1.500-9.500z'],
-    ['Mercenary', ['Tactician', 'Witchhunter', 'Gemling Legionnaire'], 'mercenary-builds', 'M3 10c4-6 14-6 18 0M3 10h18M12 5.500V21M9 16h6'],
-    ['Monk', ['Invoker', 'Acolyte of Chayula', 'Martial Artist'], 'monk-builds', 'M7 12V7.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v5V7a1.500 1.500 0 0 1 3 0v4V9.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6v-2a1.500 1.500 0 0 1 3 0'],
-    ['Druid', ['Shaman', 'Oracle'], 'druid-builds', 'M8 17c0-2.500 2-5 4-5s4 2.500 4 5c0 1.500-1 2.500-2 2.500s-1-.500-2-.500-1 .500-2 .500-2-1-2-2.500zM5.500 12.500v-1M9 7.500v-2M15 7.500v-2M18.500 12.500v-1'],
     ['Shadow', ['Assassin', 'Infiltrator'], 'shadow-builds', 'M12 2l3 4v9H9V6zM6 15h12M12 15v7'],
     ['Duelist', ['Master at Arms', 'Master-at-Arms'], 'duelist-builds', 'M4 4h3l11 11M4 4v3l11 11M20 4h-3L6 15M20 4v3L9 18M5 19l-2 2M19 19l2 2'],
+    ['Mercenary', ['Tactician', 'Witchhunter', 'Gemling Legionnaire'], 'mercenary-builds', 'M3 10c4-6 14-6 18 0M3 10h18M12 5.500V21M9 16h6'],
+    ['Huntress', ['Amazon', 'Ritualist', 'Spirit Walker'], 'huntress-builds', 'M3 21L14 10M13 5l8-2-2 8-3 1-4-4z'],
+    ['Witch', ['Infernalist', 'Blood Mage', 'Lich', 'Abyssal Lich'], 'witch-builds', 'M5 11a7 7 0 1 1 14 0c0 2-1 3.500-2.500 4.500V20h-9v-4.500C6 14.500 5 13 5 11zM9 11h1M14 11h1M10.500 20v-2.500M13.500 20v-2.500'],
+    ['Monk', ['Invoker', 'Acolyte of Chayula', 'Martial Artist'], 'monk-builds', 'M7 12V7.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v5V7a1.500 1.500 0 0 1 3 0v4V9.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6v-2a1.500 1.500 0 0 1 3 0'],
+    ['Ranger', ['Deadeye', 'Pathfinder'], 'ranger-builds', 'M6 3c9 0 15 6 15 15M6 3l15 15M3 21l11-11M14 15v-5H9'],
+    ['Warrior', ['Titan', 'Warbringer', 'Smith of Kitava'], 'builds?ws-ngf1-be4f2cc6-36db-4465-8284-409d7c7fe9cf=tag-class%2Cwarrior', 'M4 8l5-5 6 6-5 5zM12.500 11.500L21 20'],
+    ['Sorceress', ['Stormweaver', 'Chronomancer', 'Disciple of Varashta'], 'sorceress-builds', 'M12 3c1 5 6 6 6 11.500a6 6 0 0 1-12 0c0-2.500 1-4 2.500-5 0 2 1 3 2 3 0-3-.500-6 1.500-9.500z'],
+    ['Druid', ['Shaman', 'Oracle'], 'druid-builds', 'M8 17c0-2.500 2-5 4-5s4 2.500 4 5c0 1.500-1 2.500-2 2.500s-1-.500-2-.500-1 .500-2 .500-2-1-2-2.500zM5.500 12.500v-1M9 7.500v-2M15 7.500v-2M18.500 12.500v-1'],
   ],
   // the class of the character you are playing, if the game log has named it
   mine() {
@@ -2237,17 +2254,32 @@ const Builds = {
     return this.CLASSES.find(([name, asc]) => [name, ...asc].some((x) => x.toLowerCase() === c))?.[0];
   },
   draw() {
-    const el = $('#tab-guides'), mine = this.mine();
+    const el = $('#builds'), mine = this.mine(), scrolled = [...el.querySelectorAll('.car')].map((c) => c.scrollLeft);
     const tile = (page, icon, name, sub, cls = '') => `<button class="gtile${cls}" data-go="${page}" title="Open in your browser"><span class="gi" aria-hidden="true">${icon}</span><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
+    const arrow = (way, cls, label, d) => `<button class="carbtn ${cls}" data-car="${way}" title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+    const row = (cls, what, tiles) => `<div class="carwrap">${arrow(-1, 'prev', 'Previous ' + what, 'M15 5l-7 7 7 7')}<div class="ggrid car ${cls}">${tiles.join('')}</div>${arrow(1, 'next', 'More ' + what, 'M9 5l7 7-7 7')}</div>`;
+    const classes = [...this.CLASSES].sort((a, b) => (b[0] === mine) - (a[0] === mine)); // yours first
     el.innerHTML = `
       <h3>Top Build Creators</h3>
-      <div class="muted small">Their build guides. Opens in your browser.</div>
-      <div class="ggrid">${this.CREATORS.map(([name, initials, sub, page]) => tile(page, initials, name, sub)).join('')}</div>
+      ${row('creators', 'creators', this.CREATORS.map(([name, initials, sub, page]) => tile(page, initials, name, sub)))}
       <h3>Builds by Class</h3>
-      <div class="ggrid classes">${this.CLASSES.map(([name, , page, d]) => tile(page, `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`, name, name === mine ? 'Your class' : '', name === mine ? ' mine' : '')).join('')}</div>
-      <div class="row"><button data-go="starter-builds">Starter builds ↗</button><button data-go="tier-list">Tier list ↗</button></div>
-      <div class="muted small">New to a class? Pick a starter build. Builds change with every patch, so check that a guide is for the current one.</div>`;
+      ${row('classes', 'classes', classes.map(([name, , page, d]) => tile(page, `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`, name, name === mine ? 'Your class' : '', name === mine ? ' mine' : '')))}
+      <div class="row"><button data-go="starter-builds">Starter builds ↗</button><button data-go="tier-list">Tier list ↗</button></div>`;
     el.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => window.api.open(b.dataset.go.startsWith('https://') ? b.dataset.go : MOBA + b.dataset.go)));
+    el.querySelectorAll('.carwrap').forEach((wrap, i) => this.carousel(wrap, scrolled[i] || 0));
+  },
+  // one row that scrolls sideways, with an arrow at each side. An arrow only shows when there is more that way.
+  carousel(wrap, scrolled) {
+    const car = $('.car', wrap), [back, on] = wrap.querySelectorAll('[data-car]');
+    const ends = () => {
+      const more = car.scrollWidth - car.clientWidth;
+      back.disabled = car.scrollLeft <= 1;
+      on.disabled = car.scrollLeft >= more - 1;
+    };
+    for (const b of [back, on]) b.onclick = () => car.scrollBy({ left: +b.dataset.car * car.clientWidth * 0.8, behavior: 'smooth' });
+    car.scrollLeft = scrolled;
+    car.onscroll = ends;
+    new ResizeObserver(ends).observe(car); // also when the tab is first shown
   },
 };
 
