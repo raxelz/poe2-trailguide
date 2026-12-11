@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The "New to PoE2?" tips are easier to scan, with an icon for each and shorter wording.
 - New Tips tab: switches for the reminders and tips (moved from ⚙), and six things new players should know about crafting, damage bonuses, the skill tree and more.
 - The Campaign settings are grouped in a card like the setup checklist, each with a short explanation.
 - New players get a short "Set up your game" checklist at the start of the campaign: life bars, screen shake, cursor and a loot filter. Open it any time from the Tips tab.

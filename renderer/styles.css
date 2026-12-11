@@ -75,7 +75,12 @@ body.compact #actEmpty { display: none; }
 #mapLegend summary { display: inline-flex; gap: 5px; align-items: center; padding: 1px 8px; background: #2a2012; border: 1px solid var(--gold); border-radius: 5px; color: var(--gold2); font-weight: 600; font-size: 10.5px; cursor: pointer; user-select: none; list-style: none; }
 #mapLegend summary::-webkit-details-marker { display: none; } #mapLegend summary::after { content: '▾'; } #mapLegend[open] summary::after { content: '▴'; }
 #mapLegend summary:hover { background: #5a4120; }
-#basics { padding: 9px 12px 11px; font-size: 13px; } #basics p { margin: 12px 0 0; } #basics small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+#basics { padding: 10px 12px 2px; } #basics .sh b { font-size: 14px; }
+#basics ul { list-style: none; margin: 2px 0 0; padding: 0; }
+#basics li { display: flex; gap: 11px; padding: 10px 0; } #basics li + li { border-top: 1px solid var(--line); }
+#basics .ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #2f2514; font-size: 16px; }
+#basics li b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+#basics li div span { display: block; margin-top: 2px; color: #c2b8a4; font-size: 12.5px; line-height: 1.45; }
 #mapLegend .lgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 6px 0 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: rgba(0,0,0,.2); }
 #mapLegend .lgrid span { display: flex; gap: 6px; align-items: center; min-width: 0; line-height: 1.25; }
 #mapLegend b { flex: 0 0 22px; text-align: center; font-weight: 700; }
