@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The in-game screenshots on route steps are now part of the app (as WebP), so everyone sees them.
 - "Teleport back to town" no longer pulses just because you visited town after stepping into that zone for its Waypoint.
 - Molten Vault: "(1st char)" is spelled out as "skip if you already have the Reforging Bench".
 - Steps say "Teleport" instead of "TP".

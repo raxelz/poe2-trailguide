@@ -1828,7 +1828,7 @@
       "why": "Marks the Chimeral Wetlands on your map, and there are free rare boots",
       "text": "{b:Troubled Camp}: help {npc:Sebastian Carroway} fight, then ask the way",
       "log": [{ "who": "Sebastian Carroway", "say": "Phew. Well that was" }],
-      "img": { "file": "local-barrens-sebastian.png", "cap": "Sebastian Carroway at the Troubled Camp", "credit": "in-game screenshot", "crop": 25 },
+      "img": { "file": "local-barrens-sebastian.webp", "cap": "Sebastian Carroway at the Troubled Camp", "credit": "in-game screenshot", "crop": 25 },
       "optional": true,
       "rewards": [
        {
@@ -1871,7 +1871,7 @@
       "id": "act3-venom-crypts-loot-venom",
       "text": "Find the corpse in the {loc:Den of the Serpent Priestess}, loot {item:Corpse-snake Venom}",
       "near": "Look for this group of stone coffins",
-      "img": { "file": "local-venom-crypts-corpse.png", "cap": "Den of the Serpent Priestess", "credit": "in-game screenshot" },
+      "img": { "file": "local-venom-crypts-corpse.webp", "cap": "Den of the Serpent Priestess", "credit": "in-game screenshot" },
       "required": true
      },
      {
@@ -1916,7 +1916,7 @@
       "id": "act3-ziggurat-2-enter-chimeral",
       "text": "Teleport to {loc:Chimeral Wetlands}",
       "near": "On the world map it's the waypoint at the top left",
-      "img": { "file": "local-act3-map-chimeral.png", "cap": "World map: Chimeral Wetlands, top left", "credit": "in-game screenshot", "crop": 12 }
+      "img": { "file": "local-act3-map-chimeral.webp", "cap": "World map: Chimeral Wetlands, top left", "credit": "in-game screenshot", "crop": 12 }
      }
     ],
     "notes": []
@@ -1935,7 +1935,7 @@
       "why": "Saves searching for the trial entrance, and the chests hold a free rare item",
       "text": "{b:Ravaged Camp}: click the {item:Lost Temple Logbook} to mark the {loc:Temple of Chaos} on your map, then open the chests",
       "log": [{ "who": "Map", "say": "The entrance to the Temple of Chaos has been revealed", "maybe": true }],
-      "img": { "file": "local-chimeral-ravaged-camp.png", "cap": "Ravaged Camp: logbook and chests", "credit": "in-game screenshot" },
+      "img": { "file": "local-chimeral-ravaged-camp.webp", "cap": "Ravaged Camp: logbook and chests", "credit": "in-game screenshot" },
       "optional": true,
       "rewards": [
        {
@@ -1958,7 +1958,7 @@
       ],
       "img": [
        { "file": "NoxiousBehemoth.jpg", "cap": "The Noxious Behemoth", "page": "The Noxious Behemoth" },
-       { "file": "local-chimeral-bloom-drop.png", "cap": "Its drops after the kill", "credit": "in-game screenshot" }
+       { "file": "local-chimeral-bloom-drop.webp", "cap": "Its drops after the kill", "credit": "in-game screenshot" }
       ]
      },
      {
@@ -2014,7 +2014,7 @@
       "id": "act3-trial-chaos-pick-mods",
       "text": "Pick favorable mods (avoid lightning runes if low Lightning Res)",
       "near": "Before each round, click one of the three round icons, then Begin",
-      "img": { "file": "local-trial-chaos-mods.png", "cap": "Pick one of the three modifiers, then Begin", "credit": "in-game screenshot", "crop": 70 }
+      "img": { "file": "local-trial-chaos-mods.webp", "cap": "Pick one of the three modifiers, then Begin", "credit": "in-game screenshot", "crop": 70 }
      },
      {
       "id": "act3-trial-chaos-complete",
@@ -2054,8 +2054,8 @@
       "text": "Summon {npc:Alva}: click the golden beam next to the {item:Stone Altar}",
       "log": [{ "who": "Alva", "say": "Now this is a find! A Vaal ruin" }],
       "img": [
-       { "file": "local-machinarium-summon-alva.png", "cap": "Click Summon Alva", "credit": "in-game screenshot" },
-       { "file": "local-machinarium-alva-altar.png", "cap": "Alva at the Stone Altar", "credit": "in-game screenshot" }
+       { "file": "local-machinarium-summon-alva.webp", "cap": "Click Summon Alva", "credit": "in-game screenshot" },
+       { "file": "local-machinarium-alva-altar.webp", "cap": "Alva at the Stone Altar", "credit": "in-game screenshot" }
       ]
      },
      {
@@ -2064,8 +2064,8 @@
       "log": [{ "who": "Alva", "say": "Oh goodness! Leave no stone unturned" }],
       "near": "The core drops with a green beam of light",
       "img": [
-       { "file": "local-machinarium-soul-core.png", "cap": "The Small Soul Core on the ground", "credit": "in-game screenshot", "crop": 60 },
-       { "file": "local-machinarium-use-core.png", "cap": "Use it on this Stone Altar next to Alva", "credit": "in-game screenshot" }
+       { "file": "local-machinarium-soul-core.webp", "cap": "The Small Soul Core on the ground", "credit": "in-game screenshot", "crop": 60 },
+       { "file": "local-machinarium-use-core.webp", "cap": "Use it on this Stone Altar next to Alva", "credit": "in-game screenshot" }
       ]
      },
      {
@@ -2074,9 +2074,9 @@
       "text": "Loot 3 {item:Small Soul Cores} to open doors",
       "near": "Look for green beams of light, often near a checkpoint",
       "img": [
-       { "file": "local-machinarium-core-1.png", "cap": "A soul core near a checkpoint", "credit": "in-game screenshot", "crop": 60 },
-       { "file": "local-machinarium-core-2.png", "cap": "Another, behind a wall", "credit": "in-game screenshot", "crop": 55 },
-       { "file": "local-machinarium-core-3.png", "cap": "And another, by a checkpoint", "credit": "in-game screenshot", "crop": 55 }
+       { "file": "local-machinarium-core-1.webp", "cap": "A soul core near a checkpoint", "credit": "in-game screenshot", "crop": 60 },
+       { "file": "local-machinarium-core-2.webp", "cap": "Another, behind a wall", "credit": "in-game screenshot", "crop": 55 },
+       { "file": "local-machinarium-core-3.webp", "cap": "And another, by a checkpoint", "credit": "in-game screenshot", "crop": 55 }
       ]
      },
      {
@@ -2102,7 +2102,7 @@
      {
       "id": "act3-machinarium-enter-sanctum",
       "text": "Open another door → enter {loc:Jiquani's Sanctum}",
-      "img": { "file": "local-machinarium-sanctum-door.png", "cap": "The way into Jiquani's Sanctum", "credit": "in-game screenshot", "crop": 50 }
+      "img": { "file": "local-machinarium-sanctum-door.webp", "cap": "The way into Jiquani's Sanctum", "credit": "in-game screenshot", "crop": 50 }
      }
     ]
    },
@@ -2117,8 +2117,8 @@
       "log": [{"who":"Alva","say":"This is the largest Soul Core"}],
       "text": "Summon {npc:Alva} (click the golden beam), then talk to Alva",
       "img": [
-       { "file": "local-sanctum-summon-alva.png", "cap": "Click the golden beam: Summon Alva", "credit": "in-game screenshot", "crop": 40 },
-       { "file": "local-sanctum-alva.png", "cap": "Alva appears: talk to Alva", "credit": "in-game screenshot", "crop": 60 }
+       { "file": "local-sanctum-summon-alva.webp", "cap": "Click the golden beam: Summon Alva", "credit": "in-game screenshot", "crop": 40 },
+       { "file": "local-sanctum-alva.webp", "cap": "Alva appears: talk to Alva", "credit": "in-game screenshot", "crop": 60 }
       ]
      },
      {
@@ -2128,10 +2128,10 @@
       "log": [{ "who": "Alva", "say": "The Soul Core is charged" }],
       "near": "The two Generators are at opposite ends of the map, each by a checkpoint",
       "img": [
-       { "file": "local-sanctum-medium-core.png", "cap": "A Medium Soul Core on the ground", "credit": "in-game screenshot", "crop": 65 },
-       { "file": "local-sanctum-map.png", "cap": "Map: the two Generators are the half rings, top and left", "credit": "in-game screenshot", "crop": 15 },
-       { "file": "local-sanctum-generator-3.png", "cap": "A Generator", "credit": "in-game screenshot", "crop": 40 },
-       { "file": "local-sanctum-generator-2.png", "cap": "A Generator near a checkpoint", "credit": "in-game screenshot", "crop": 15 }
+       { "file": "local-sanctum-medium-core.webp", "cap": "A Medium Soul Core on the ground", "credit": "in-game screenshot", "crop": 65 },
+       { "file": "local-sanctum-map.webp", "cap": "Map: the two Generators are the half rings, top and left", "credit": "in-game screenshot", "crop": 15 },
+       { "file": "local-sanctum-generator-3.webp", "cap": "A Generator", "credit": "in-game screenshot", "crop": 40 },
+       { "file": "local-sanctum-generator-2.webp", "cap": "A Generator near a checkpoint", "credit": "in-game screenshot", "crop": 15 }
       ]
      },
      {
@@ -2140,7 +2140,7 @@
       "log": [{ "who": "Alva", "say": "Oh dear. Now we just have to remove it from the giant construct" }],
       "text": "Back to start → click the {item:Large Soul Core}",
       "near": "It's at the Grand Soul Core Nexus, where you met Alva",
-      "img": { "file": "local-sanctum-large-core.png", "cap": "Click the Large Soul Core", "credit": "in-game screenshot", "crop": 38 }
+      "img": { "file": "local-sanctum-large-core.webp", "cap": "Click the Large Soul Core", "credit": "in-game screenshot", "crop": 38 }
      },
      {
       "id": "act3-sanctum-kill-zicoatly",
@@ -2154,7 +2154,7 @@
       "needs": ["act3-sanctum-kill-zicoatly"],
       "text": "Loot the {item:Large Soul Core}",
       "near": "Zicoatl drops it, with a green beam of light",
-      "img": { "file": "local-sanctum-core-drop.png", "cap": "The Large Soul Core after the fight", "credit": "in-game screenshot", "crop": 65 },
+      "img": { "file": "local-sanctum-core-drop.webp", "cap": "The Large Soul Core after the fight", "credit": "in-game screenshot", "crop": 65 },
       "required": true
      },
      {
@@ -2179,7 +2179,7 @@
       "needs": ["act3-sanctum-loot-core"],
       "text": "Use the {item:Large Soul Core} on the {item:Stone Altar}",
       "near": "It's where you summoned Alva on your first visit. This opens the way into the Matlan Waterways",
-      "img": { "file": "local-ruins-stone-altar.png", "cap": "The Stone Altar in the Jungle Ruins, by a checkpoint", "credit": "in-game screenshot", "crop": 42 },
+      "img": { "file": "local-ruins-stone-altar.webp", "cap": "The Stone Altar in the Jungle Ruins, by a checkpoint", "credit": "in-game screenshot", "crop": 42 },
       "required": true
      },
      {
@@ -2187,8 +2187,8 @@
       "text": "Enter {loc:The Matlan Waterways}",
       "near": "Look for the entrance close to the Stone Altar",
       "img": [
-       { "file": "local-ruins-waterways-entrance.png", "cap": "The way into the Matlan Waterways", "credit": "in-game screenshot", "crop": 49 },
-       { "file": "local-ruins-waterways-map.png", "cap": "On the map: the orange marker", "credit": "in-game screenshot", "crop": 65 }
+       { "file": "local-ruins-waterways-entrance.webp", "cap": "The way into the Matlan Waterways", "credit": "in-game screenshot", "crop": 49 },
+       { "file": "local-ruins-waterways-map.webp", "cap": "On the map: the orange marker", "credit": "in-game screenshot", "crop": 65 }
       ]
      }
     ]
@@ -2223,8 +2223,8 @@
       "text": "Walk over {item:pressure pads} (6–8 per layout — auto-activate on contact)",
       "near": "An eight-sided floor plate with a red edge. Just step on it",
       "img": [
-       { "file": "local-matlan-pressure-pad.png", "cap": "A pressure pad", "credit": "in-game screenshot", "crop": 60 },
-       { "file": "local-matlan-pad-map.png", "cap": "On the map: the round orange marker", "credit": "in-game screenshot", "crop": 53 }
+       { "file": "local-matlan-pressure-pad.webp", "cap": "A pressure pad", "credit": "in-game screenshot", "crop": 60 },
+       { "file": "local-matlan-pad-map.webp", "cap": "On the map: the round orange marker", "credit": "in-game screenshot", "crop": 53 }
       ],
       "required": true
      },
@@ -2234,15 +2234,15 @@
       "near": "Just before the way into Azak Bog",
       "rewards": [{ "text": "Belt with 2 charm slots (pick 1 of 2)", "kind": "item" }],
       "img": [
-       { "file": "local-matlan-summon-servi.png", "cap": "First: Summon Servi", "credit": "in-game screenshot", "crop": 25 },
-       { "file": "local-matlan-corpse-reward.png", "cap": "Then click the Ravaged Corpse and pick a reward", "credit": "in-game screenshot", "crop": 45 }
+       { "file": "local-matlan-summon-servi.webp", "cap": "First: Summon Servi", "credit": "in-game screenshot", "crop": 25 },
+       { "file": "local-matlan-corpse-reward.webp", "cap": "Then click the Ravaged Corpse and pick a reward", "credit": "in-game screenshot", "crop": 45 }
       ]
      },
      {
       "id": "act3-matlan-azak-enter",
       "text": "Enter {loc:Azak Bog} for a moment",
       "near": "A side exit off the Waterways. You only need its waypoint for now",
-      "img": { "file": "local-matlan-azak-entrance.png", "cap": "The way into Azak Bog", "credit": "in-game screenshot", "crop": 20 }
+      "img": { "file": "local-matlan-azak-entrance.webp", "cap": "The way into Azak Bog", "credit": "in-game screenshot", "crop": 20 }
      },
      {
       "id": "act3-matlan-azak-wp",
@@ -2250,15 +2250,15 @@
       "trip": "Azak Bog",
       "text": "Take the Waypoint, then go back to {loc:The Matlan Waterways}",
       "near": "The waypoint is right by where you come in",
-      "img": { "file": "local-azak-waypoint.png", "cap": "The Azak Bog waypoint", "credit": "in-game screenshot", "crop": 30 }
+      "img": { "file": "local-azak-waypoint.webp", "cap": "The Azak Bog waypoint", "credit": "in-game screenshot", "crop": 30 }
      },
      {
       "id": "act3-matlan-tp-town",
       "text": "At the far end, click the {click:Canal Mechanism} → teleport back to town",
       "near": "This drains the water. The game then tells you to talk to Alva",
       "img": [
-       { "file": "local-matlan-canal-mechanism.png", "cap": "The Canal Mechanism", "credit": "in-game screenshot", "crop": 15 },
-       { "file": "local-matlan-canal-used.png", "cap": "Using it: \"Talk to Alva\"", "credit": "in-game screenshot", "crop": 40 }
+       { "file": "local-matlan-canal-mechanism.webp", "cap": "The Canal Mechanism", "credit": "in-game screenshot", "crop": 15 },
+       { "file": "local-matlan-canal-used.webp", "cap": "Using it: \"Talk to Alva\"", "credit": "in-game screenshot", "crop": 40 }
       ]
      },
      {
@@ -2269,9 +2269,9 @@
       "near": "The stairs start by the well, next to The Hooded One. Talking to Alva opens the way into The Drowned City, right there",
       "required": true,
       "img": [
-       { "file": "local-town-alva-stairs.png", "cap": "Alva, at the bottom of the long stairs", "credit": "in-game screenshot", "crop": 40 },
-       { "file": "local-town-drowned-city.png", "cap": "Then the way into The Drowned City opens", "credit": "in-game screenshot", "crop": 45 },
-       { "file": "local-act3-map-talk-alva.png", "cap": "The world map also says: Talk to Alva", "credit": "in-game screenshot", "crop": 35 }
+       { "file": "local-town-alva-stairs.webp", "cap": "Alva, at the bottom of the long stairs", "credit": "in-game screenshot", "crop": 40 },
+       { "file": "local-town-drowned-city.webp", "cap": "Then the way into The Drowned City opens", "credit": "in-game screenshot", "crop": 45 },
+       { "file": "local-act3-map-talk-alva.webp", "cap": "The world map also says: Talk to Alva", "credit": "in-game screenshot", "crop": 35 }
       ]
      }
     ]
@@ -2287,15 +2287,15 @@
       "text": "Talk to {npc:Oswald}: click {click:Summon Oswald} outside {loc:The Molten Vault}",
       "log": [{ "who": "Oswald", "say": "What's all this then" }],
       "notesAfter": [{ "type": "tip", "text": "Part of the quest for the {item:Hammer of Kamasa}, which unlocks the Reforging Bench" }],
-      "img": { "file": "local-drowned-city-summon-oswald.png", "cap": "Summon Oswald, next to the vault stairs", "credit": "in-game screenshot", "crop": 40 }
+      "img": { "file": "local-drowned-city-summon-oswald.webp", "cap": "Summon Oswald, next to the vault stairs", "credit": "in-game screenshot", "crop": 40 }
      },
      {
       "id": "act3-drowned-city-molten-vault-wp",
       "text": "Enter {loc:The Molten Vault} → take the Waypoint → go back to {loc:The Drowned City}",
       "near": "Often on the opposite side from {loc:Apex of Filth}, near the edge of the map. Look for stairs going up, with a Checkpoint at the bottom",
       "img": [
-       { "file": "local-drowned-city-summon-oswald.png", "cap": "The way into the Molten Vault", "credit": "in-game screenshot", "crop": 10 },
-       { "file": "local-molten-vault-waypoint.png", "cap": "Inside: click the Waypoint, then take the way back to The Drowned City", "credit": "in-game screenshot", "crop": 35 }
+       { "file": "local-drowned-city-summon-oswald.webp", "cap": "The way into the Molten Vault", "credit": "in-game screenshot", "crop": 10 },
+       { "file": "local-molten-vault-waypoint.webp", "cap": "Inside: click the Waypoint, then take the way back to The Drowned City", "credit": "in-game screenshot", "crop": 35 }
       ]
      },
      {
@@ -2303,8 +2303,8 @@
       "text": "Enter {loc:Apex of Filth} → take the Waypoint → go back to {loc:The Drowned City}",
       "near": "The map is random. Follow the middle path to the second large area, then try toward a corner: look for a very wide flight of stairs with a Checkpoint on it",
       "img": [
-       { "file": "local-drowned-city-apex-entrance.png", "cap": "The way into the Apex of Filth", "credit": "in-game screenshot", "crop": 20 },
-       { "file": "local-apex-waypoint.png", "cap": "Inside: click the Waypoint, then go back to The Drowned City (marked on your map)", "credit": "in-game screenshot", "crop": 40 }
+       { "file": "local-drowned-city-apex-entrance.webp", "cap": "The way into the Apex of Filth", "credit": "in-game screenshot", "crop": 20 },
+       { "file": "local-apex-waypoint.webp", "cap": "Inside: click the Waypoint, then go back to The Drowned City (marked on your map)", "credit": "in-game screenshot", "crop": 40 }
       ]
      },
      {
@@ -2340,8 +2340,8 @@
       "optional": true,
       "before": "act3-azak-bog-kill-ignagduk",
       "img": [
-       { "file": "local-azak-set-ablaze.png", "cap": "One of the effigies: click Set Ablaze", "credit": "in-game screenshot", "crop": 15 },
-       { "file": "local-azak-big-effigy.png", "cap": "The big one in the middle, burning", "credit": "in-game screenshot", "crop": 20 }
+       { "file": "local-azak-set-ablaze.webp", "cap": "One of the effigies: click Set Ablaze", "credit": "in-game screenshot", "crop": 15 },
+       { "file": "local-azak-big-effigy.webp", "cap": "The big one in the middle, burning", "credit": "in-game screenshot", "crop": 20 }
       ]
      },
      {
@@ -2362,7 +2362,7 @@
         "cap": "Ignagduk, the Bog Witch",
         "page": "Ignagduk, the Bog Witch"
        },
-       { "file": "local-azak-drops.png", "cap": "After the fight: pick up the Gemrot Skull and the spear (green names)", "credit": "in-game screenshot", "crop": 55 }
+       { "file": "local-azak-drops.webp", "cap": "After the fight: pick up the Gemrot Skull and the spear (green names)", "credit": "in-game screenshot", "crop": 55 }
       ],
       "notesAfter": [{ "type": "tip", "text": "Pick up both green drops. Use the {item:Gemrot Skull}, and take {item:Ignagduk's Ghastly Spear} to {npc:Servi}" }]
      },
@@ -2372,7 +2372,7 @@
      },
      {
       "id": "act3-azak-bog-frozen-charm",
-      "img": { "file": "local-town-servi.png", "cap": "Servi in the encampment, with a gold marker", "credit": "in-game screenshot", "crop": 15 },
+      "img": { "file": "local-town-servi.webp", "cap": "Servi in the encampment, with a gold marker", "credit": "in-game screenshot", "crop": 15 },
       "at": "ziggurat-encampment-2",
       "text": "Talk to {npc:Servi} in town with {item:Ignagduk's Ghastly Spear} to get a charm",
       "required": true
