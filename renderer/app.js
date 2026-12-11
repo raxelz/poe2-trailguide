@@ -1,4 +1,4 @@
-// P4wny PoE2 Companion — renderer
+// PoE2 Trailguide — renderer
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -873,7 +873,7 @@ const Campaign = {
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
-        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? `<span class="hand" title="The companion can't detect this step. Click it once you have done it.">${TICK_ICON}tick it yourself</span>` : ''}</span>
+        <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? `<span class="hand" title="The app can't detect this step. Click it once you have done it.">${TICK_ICON}tick it yourself</span>` : ''}</span>
         ${this.worthHtml(t)}
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}

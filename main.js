@@ -1,4 +1,4 @@
-// P4wny PoE2 Companion — Electron main process.
+// PoE2 Trailguide — Electron main process.
 // Overlay window, global hotkeys, tray, settings, Client.txt tailing, poe.ninja fetching.
 const { app, BrowserWindow, globalShortcut, ipcMain, dialog, shell, clipboard, Tray, Menu, nativeImage, screen, protocol, net } = require('electron');
 const crypto = require('crypto');
@@ -36,7 +36,7 @@ async function serveIcon(request) {
   if (!iconInflight.has(key)) iconInflight.set(key, (async () => {
     for (const host of [u.host, ...ICON_HOSTS.filter((h) => h !== u.host)]) {
       try {
-        const res = await net.fetch(`https://${host}${u.pathname}${u.search}`, { headers: { 'User-Agent': `P4wnyPoE2Companion/${APP_VERSION}` } });
+        const res = await net.fetch(`https://${host}${u.pathname}${u.search}`, { headers: { 'User-Agent': `PoE2Trailguide/${APP_VERSION}` } });
         if (!res.ok) continue;
         const buf = Buffer.from(await res.arrayBuffer());
         if (buf.length < 50 || buf.length > 2 * 1024 * 1024) continue;
@@ -58,6 +58,20 @@ function pruneIconCache(max = 4000) { // keep the folder bounded (icons are a fe
 }
 const fs = require('fs');
 const path = require('path');
+
+// The app used to be called "P4wny PoE2 Companion", and Windows keeps each name's settings and progress in a folder of
+// its own. On the first start under the new name they are copied over; the old folder is left as it was.
+(function bringOverOldData() {
+  const to = app.getPath('userData'), appData = app.getPath('appData'), from = path.join(appData, 'P4wny PoE2 Companion');
+  const here = (f) => fs.existsSync(path.join(to, f));
+  if (to !== path.join(appData, app.getName()) || here('settings.json') || here('Local Storage') || !fs.existsSync(from)) return;
+  const skip = /^(LOCK|Cache|Code Cache|.*GPUCache|.*ShaderCache|Dawn.*Cache|Service Worker|mobalytics)$/;
+  // settings.json last: "Local State" holds the key to the trade site's saved login
+  for (const name of ['Local Storage', 'Local State', 'Partitions', 'data', 'icon-cache', 'trade', 'settings.json']) {
+    try { if (fs.existsSync(path.join(from, name))) fs.cpSync(path.join(from, name), path.join(to, name), { recursive: true, filter: (f) => !skip.test(path.basename(f)) }); }
+    catch (e) { console.error('Could not bring over ' + name + ':', e.message); }
+  }
+})();
 
 const APP_VERSION = require('./package.json').version;
 const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
@@ -194,7 +208,7 @@ function openEconomy() {
   const b = settings.ecoBounds || { width: 1180, height: 780 };
   ecoWin = new BrowserWindow({
     width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 760, minHeight: 480,
-    title: 'PoE2 Economy — P4wny Companion', backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
+    title: 'PoE2 Economy — PoE2 Trailguide', backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   ecoWin.loadFile(path.join(__dirname, 'renderer', 'economy.html'));
@@ -226,7 +240,7 @@ function createWindow() {
     frame: false, transparent: true, resizable: true,
     alwaysOnTop: true, skipTaskbar: false, show: false,
     backgroundColor: '#00000000',
-    title: 'P4wny PoE2 Companion',
+    title: 'PoE2 Trailguide',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setAlwaysOnTop(true, 'screen-saver'); // stay above borderless-fullscreen games
@@ -302,7 +316,7 @@ function trayIcon() {
   return nativeImage.createFromBitmap(buf, { width: size, height: size });
 }
 function buildTray() {
-  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('P4wny PoE2 Companion'); tray.on('click', toggleWindow); }
+  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('PoE2 Trailguide'); tray.on('click', toggleWindow); }
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Show / Hide  (' + settings.hotkeys.toggle + ')', click: toggleWindow },
     { label: collapsed ? 'Expand overlay' : 'Collapse to orb', click: () => setCollapsed(!collapsed) },
@@ -497,7 +511,7 @@ async function ninjaGet(rel) {
   const url = settings.ninjaBase.replace(/\/$/, '') + rel;
   const hit = ninjaCache.get(url);
   if (hit && Date.now() - hit.at < NINJA_TTL) return { ok: true, data: hit.data, cached: true, at: hit.at };
-  const headers = { 'User-Agent': `P4wnyPoE2Companion/${APP_VERSION}`, Accept: 'application/json' };
+  const headers = { 'User-Agent': `PoE2Trailguide/${APP_VERSION}`, Accept: 'application/json' };
   if (hit && hit.etag) headers['If-None-Match'] = hit.etag;
   try {
     const res = await fetch(url, { headers });
@@ -523,7 +537,7 @@ const verNum = (v) => String(v || '').replace(/^v/i, '').split(/[.-]/).slice(0, 
 const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
 async function checkUpdate(manual) {
   try {
-    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'P4wny-PoE2-Companion/' + APP_VERSION } });
+    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PoE2-Trailguide/' + APP_VERSION } });
     if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
     const d = await r.json();
     const asset = (d.assets || []).find((a) => /win64\.zip$/i.test(a.name)) || (d.assets || [])[0];
@@ -532,7 +546,7 @@ async function checkUpdate(manual) {
     const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: (small || asset)?.size || 0, patch, current: APP_VERSION };
     update = newer(info.version, APP_VERSION) ? info : null;
     if (win && !win.isDestroyed()) win.webContents.send('update', update ? { ...update, skipped: settings.skipVersion === update.version && !manual } : null);
-    if (tray && update) tray.setToolTip(`P4wny PoE2 Companion — update ${update.version} available`);
+    if (tray && update) tray.setToolTip(`PoE2 Trailguide — update ${update.version} available`);
     return { ok: true, update, current: APP_VERSION };
   } catch (e) { return { ok: false, error: String(e.message || e), current: APP_VERSION }; }
 }

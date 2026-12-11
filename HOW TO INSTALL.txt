@@ -1,10 +1,10 @@
-P4wny PoE2 Companion - how to install
-======================================
+PoE2 Trailguide - how to install
+=================================
 
 1. Extract this zip (right-click > Extract All...) and put the folder anywhere,
    e.g. your Desktop or C:\Games. Don't run it from inside the zip.
 
-2. Open the folder and double-click "P4wny PoE2 Companion.exe".
+2. Open the folder and double-click "PoE2 Trailguide.exe".
 
 3. Windows may show a blue "Windows protected your PC" window, because the app
    isn't code-signed. Click "More info" > "Run anyway". You only do this once.
@@ -12,7 +12,7 @@ P4wny PoE2 Companion - how to install
 4. In Path of Exile 2 set Options > Graphics > Display mode to
    "Windowed Fullscreen", so the overlay can stay on top of the game.
 
-5. The companion finds your PoE2 log file (Client.txt) by itself. If the
+5. The app finds your PoE2 log file (Client.txt) by itself. If the
    Campaign or XP tab says it can't find it, open the gear tab and click
    "Auto-detect" or "Browse" (Path of Exile 2\logs\Client.txt).
 
@@ -23,7 +23,7 @@ Useful hotkeys (change them in the gear tab > Hotkeys):
   Ctrl+Shift+P      Speedrun timer: start / pause / resume
   Ctrl+Shift+E      Economy tracker
 
-To remove it: delete the folder. Settings are in %APPDATA%\P4wny PoE2 Companion.
+To remove it: delete the folder. Settings are in %APPDATA%\PoE2 Trailguide.
 To update: when the gold arrow button appears at the top, click it and press
 "Update now". The app restarts on the new version.
 Your settings, progress, personal bests and hotkeys carry over.

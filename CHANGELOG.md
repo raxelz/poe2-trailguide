@@ -2,9 +2,15 @@
 
 ## 0.13.0
 
+### A new name
+- The app is now **PoE2 Trailguide**. Your settings and progress come with you.
+
 ### Updates
 - The app now updates itself: press **Update now** and it restarts on the new version, with your progress and settings as they were.
 - Updates are a few MB instead of the whole app.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
 
 ## 0.12.0
 

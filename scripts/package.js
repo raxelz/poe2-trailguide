@@ -1,4 +1,4 @@
-// Builds the Windows download, dist/P4wny-PoE2-Companion-win64.zip: Electron with this app in resources/app.
+// Builds the Windows download, dist/PoE2-Trailguide-win64.zip: Electron with this app in resources/app.
 // Run it with `npm run package`. It also writes dist/notes.md, this version's part of the changelog.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { patchName } = require('../updater');
@@ -8,7 +8,7 @@ const { version, productName } = require('../package.json');
 const electron = path.join(root, 'node_modules', 'electron', 'dist');
 const dist = path.join(root, 'dist');
 const out = path.join(dist, productName);
-const zip = path.join(dist, 'P4wny-PoE2-Companion-win64.zip'); // the app's update check looks for "win64.zip"
+const zip = path.join(dist, 'PoE2-Trailguide-win64.zip'); // the app's update check looks for "win64.zip"
 const APP = ['main.js', 'preload.js', 'pricecheck.js', 'updater.js', 'package.json', 'renderer', 'data'];
 const DOCS = ['README.md', 'LICENSE', 'HOW TO INSTALL.txt', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.txt'];
 
