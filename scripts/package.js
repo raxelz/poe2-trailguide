@@ -19,6 +19,9 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.rmSync(zip, { force: true });
 fs.cpSync(electron, out, { recursive: true });
 fs.renameSync(path.join(out, 'electron.exe'), path.join(out, productName + '.exe'));
+// the exe's own icon and name, which Windows shows in Explorer, shortcuts and the taskbar
+execFileSync(path.join(root, 'node_modules', 'rcedit', 'bin', 'rcedit-x64.exe'), [path.join(out, productName + '.exe'), '--set-icon', path.join(root, 'renderer', 'icon.ico'),
+  '--set-version-string', 'ProductName', productName, '--set-version-string', 'FileDescription', productName], { stdio: 'inherit' });
 fs.rmSync(path.join(out, 'resources', 'default_app.asar'), { force: true }); // Electron's welcome app
 fs.renameSync(path.join(out, 'LICENSE'), path.join(out, 'LICENSE.electron.txt'));
 for (const f of [...APP, ...DOCS]) fs.cpSync(path.join(root, f), path.join(out, 'resources', 'app', f), { recursive: true });

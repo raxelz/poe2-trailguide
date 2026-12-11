@@ -33,6 +33,7 @@ section input { margin: 4px 0; }
 
 #bar { -webkit-app-region: drag; display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 12px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,.25); }
 #bar .brand { flex: none; white-space: nowrap; font-weight: 600; letter-spacing: .02em; } .gem { color: var(--gold); }
+.logo { width: 20px; height: 20px; vertical-align: -5px; }
 #bar .ctrl { -webkit-app-region: no-drag; display: flex; gap: 4px; } #bar .ctrl button { padding: 1px 8px; }
 #btnCT.on { background: #5a4120; border-color: var(--gold); }
 .pill { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #3a2c16; color: var(--gold2); margin-left: 6px; font-weight: 500; }
@@ -169,7 +170,6 @@ details.foldcard[open] > summary::before { content: '▾'; }
 .checkcard .hd b { display: block; color: var(--gold2); font-size: 14px; }
 .checkcard .hd small { display: block; margin-top: 1px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .checkcard .st { flex: none; color: var(--muted); font-size: 11.5px; }
-#setupTips .fold { flex-wrap: nowrap; }
 /* their rows: an icon, a title and a line about it */
 #basics ul, #wayBody ul { list-style: none; margin: 0; padding: 0; }
 #basics li, #wayBody li, #prefs label.row { display: flex; gap: 11px; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
@@ -201,9 +201,9 @@ details.foldcard .tx span { display: block; margin-top: 2px; color: #c2b8a4; fon
 #prefs label.row > input:checked { background: #a47a26; border-color: var(--gold2); }
 #prefs input:checked::after { left: 18px; background: #fff6df; }
 .setup { padding: 8px 12px; }
-.setup .sh { align-items: center; }
-.setup .fold { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 3px 0; background: none; border: none; text-align: left; }
-.setup .fold .chev { width: 12px; color: var(--gold2); } .setup .sh .fold b { font-size: 14px; } .setup .fold .n { color: var(--muted); font-size: 11.5px; }
+.setup .sh { align-items: center; flex-wrap: wrap; justify-content: flex-end; } /* the button drops under the title when narrow */
+.setup .fold { flex: 1 1 215px; min-width: 0; display: flex; align-items: center; gap: 2px 8px; padding: 3px 0; background: none; border: none; text-align: left; }
+.setup .fold .chev { width: 12px; color: var(--gold2); } .setup .sh .fold b { font-size: 14px; } .setup .fold .n { margin-top: 3px; font-size: 11.5px; }
 .setup .skip, .setup .primary { flex: none; padding: 4px 14px; border-color: var(--gold); color: var(--gold2); font-weight: 600; }
 .setup label.row { gap: 10px; margin: 8px 0 0; padding: 9px 0 1px; border-top: 1px solid var(--line); }
 .setup label.row > input[type=checkbox] { width: 16px; height: 16px; margin-top: 1px; }
@@ -397,11 +397,10 @@ body.compact #nextStep .nx { margin: 6px 0 0; }
 body.compact #toast { bottom: 3px; width: max-content; max-width: calc(100% - 24px); padding: 1px 8px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.collapsed { background: transparent; }
 body.collapsed #shell { display: none; }
-body.collapsed:not(.mini-timer) #bubble { display: grid; place-items: center; position: fixed; inset: 4px; border-radius: 50%; cursor: grab; touch-action: none;
-  background: radial-gradient(circle at 35% 30%, #5a4120, #1a140c 75%); border: 2px solid var(--gold); box-shadow: 0 2px 10px rgba(0,0,0,.6), inset 0 0 8px rgba(243,207,122,.25); }
-body.collapsed #bubble:hover { border-color: var(--gold2); }
+body.collapsed:not(.mini-timer) #bubble { display: grid; place-items: center; position: fixed; inset: 10px; /* room for the glow */ cursor: grab; touch-action: none; }
 body.collapsed #bubble:active { cursor: grabbing; }
-#bubble span { color: var(--gold2); font-size: 22px; line-height: 1; text-shadow: 0 0 6px rgba(243,207,122,.6); pointer-events: none; }
+#bubble img { width: 100%; height: 100%; display: block; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+body.collapsed #bubble:hover img { filter: drop-shadow(0 0 4px rgba(255,220,130,.95)); }
 
 /* icons */
 .ph { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; background: #3a2c16; color: var(--gold2); font-size: 10px; font-weight: 700; vertical-align: middle; flex-shrink: 0; }
@@ -412,10 +411,6 @@ img.ui, .ph.ui { width: 16px; height: 16px; vertical-align: -3px; margin-left: 3
 .flip img, .flip .ph { width: 26px; height: 26px; object-fit: contain; }
 .cmp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; } .cmp img, .cmp .ph { width: 22px; height: 22px; object-fit: contain; }
 #punit img.ui { margin-left: 2px; }
-
-#bubble span img { width: 44px; height: 44px; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 0 5px rgba(243,207,122,.55)); }
-body.collapsed #bubble.orb { background: radial-gradient(circle at 50% 45%, rgba(90,65,32,.85), rgba(20,15,9,.92) 72%); }
-body.collapsed #bubble.orb:hover span img { filter: drop-shadow(0 0 9px rgba(255,230,160,.9)); }
 
 #bubble .pin { display: none; position: absolute; top: -3px; right: -3px; font-size: 13px; line-height: 1; pointer-events: none; filter: drop-shadow(0 1px 2px #000); }
 body.collapsed #bubble.pinned { cursor: pointer; }
@@ -468,7 +463,7 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #route .tn { grid-column: 2; font-size: 11px; color: var(--muted); }
 #tasks .tn, #route .tn { white-space: pre-line; }
 
-/* XP tab */
+/* how EXP is calculated (About tab) */
 .xpcard { display: flex; gap: 14px; align-items: center; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0,0,0,.25); margin-bottom: 8px; }
 .xpbig { text-align: center; min-width: 92px; } .xpbig span { display: block; font-size: 34px; font-weight: 800; line-height: 1; } .xpbig small { color: var(--muted); font-size: 10.5px; }
 .xpmeta { flex: 1; display: grid; gap: 3px; font-size: 12.5px; }
@@ -486,7 +481,20 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 .tiers .good { background: #24402a; color: #9fe29c; } .tiers .warn { background: #4a3a14; color: var(--gold2); } .tiers .bad { background: #4a1f18; color: #ffb3a6; }
 span.bad { color: var(--red); }
 .pill.xp { margin-left: 4px; } .pill.xp.good { background: #24402a; color: #9fe29c; } .pill.xp.warn { background: #4a3a14; color: var(--gold2); } .pill.xp.bad { background: #5a2018; color: #ffb3a6; }
-#tabs button.alert { color: #ff8a73; }
+#bar button.pill.xp { -webkit-app-region: no-drag; border: none; line-height: 1.5; cursor: pointer; }
+body.compact #bar button.pill.xp { cursor: default; }
+body:not(.compact) #lvPill { display: none; }
+#xpTip { display: none; position: fixed; z-index: 60; left: 8px; top: 34px; width: 232px; max-width: calc(100% - 16px); padding: 8px 11px; background: #1e1912; border: 1px solid var(--gold2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: normal; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
+#xpPill:not(.hidden):hover + #xpTip, #xpPill:not(.hidden):focus-visible + #xpTip { display: block; }
+#xpTip b { font-size: 13px; } #xpTip .good { color: var(--green); } #xpTip .warn { color: var(--gold2); } #xpTip .bad { color: var(--red); }
+#xpTip dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 12px; margin: 5px 0; } #xpTip dt { color: var(--muted); } #xpTip dd { margin: 0; font-weight: 600; }
+#xpTip p { margin: 3px 0 0; } #xpTip p:not([class]) { color: var(--muted); }
+body.compact #xpTip { top: 30px; padding: 4px 9px; line-height: 1.25; } body.compact #xpTip p:not([class]) { display: none; } body.compact #xpTip dl { margin: 2px 0; }
+
+/* About tab */
+.about p { margin: 6px 0; } .about ul { margin: 6px 0; padding-left: 16px; } .about li { margin: 3px 0; }
+.about a { text-decoration: underline; }
+#xpHow[open] { padding-bottom: 10px; } #xpHow .xpcard { margin-top: 6px; }
 
 /* reward pictures */
 .pic { grid-column: 2; display: block; position: relative; margin: 4px 0 2px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); cursor: zoom-in; max-width: 100%; }

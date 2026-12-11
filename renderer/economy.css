@@ -8,7 +8,7 @@ button, select, input { font: inherit; color: var(--text); background: var(--bg3
 button { cursor: pointer; } button:hover, select:hover { border-color: var(--gold); } button.on { background: #5a4120; border-color: var(--gold); }
 
 header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--bg2); border-bottom: 1px solid var(--line); }
-.brand { font-weight: 700; font-size: 15px; margin-right: 6px; } .gem { color: var(--gold); }
+.brand { font-weight: 700; font-size: 15px; margin-right: 6px; } .logo { width: 20px; height: 20px; vertical-align: -5px; }
 #q { width: 280px; } .unit { display: flex; align-items: center; gap: 6px; color: var(--muted); } .spacer { flex: 1; }
 
 #body { flex: 1; display: flex; min-height: 0; }
