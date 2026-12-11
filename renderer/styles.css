@@ -152,6 +152,13 @@ body.compact #actEmpty { display: none; }
 /* a finished step, seen while scrolling through them in compact mode */
 #nextStep .nx.ticked { background: color-mix(in srgb, #1d261b var(--solid), transparent); border-color: #4e7a4c; } #nextStep .nx.ticked .nxt { color: var(--muted); text-decoration: line-through; } #nextStep .nx.ticked .nxh { color: var(--green); }
 #nextStep .nxback { color: var(--npc); }
+/* the next optional step in the area, under the next required one: quieter, so the required one still leads */
+#nextStep .nx.opt { border-color: var(--line); border-style: dashed; background: color-mix(in srgb, #1e1a15 var(--solid), transparent); }
+#nextStep .nx.opt:hover { background: color-mix(in srgb, #2a2218 var(--solid), transparent); }
+#nextStep .nx.opt .nxl { color: var(--muted); }
+#nextStep .nx.opt .nxt { font-size: 13px; font-weight: 500; }
+body.compact #nextStep .nx.opt .long { display: none; } body.compact #nextStep .nx.opt .brief { display: inline; }
+body:not(.compact) #nextStep .nx.opt .nxt { font-size: 12.5px; }
 /* the full window keeps the card short: the label, the reward and how it gets ticked share the first line */
 #nextStep .brief { display: none; }
 body:not(.compact) #nextStep .long { display: none; } body:not(.compact) #nextStep .brief { display: inline; }

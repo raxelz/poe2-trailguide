@@ -1013,6 +1013,29 @@ const Campaign = {
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}</div>` : '';
       return;
     }
+    const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
+    // already inside the side trip's zone: say what to do there, not how to get there
+    const text = !t.trip && gi === this.cur && t === this.sideTrip(gi) ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
+    // beside the next required step, the next optional one in this area (not while stepping through in compact mode)
+    const opt = peek || t.optional || t.trip ? null : this.steps(gi).find((s) => s.optional && !this.done[s.id] && !this.done[s.before]);
+    el.innerHTML = this.nxHtml(t, z, label, text, peek && gi === this.cur) + (opt ? this.nxHtml(opt, z, 'Optional here', opt.text, false, 'opt') : '');
+    for (const card of el.querySelectorAll('.nx[data-id]')) {
+      const id = card.dataset.id, st = this.stepMap[id];
+      card.onclick = (e) => {
+        if (e.target.closest('.more')) return;
+        const scrolled = Compact.on && this.peek, was = !!this.done[id];
+        this.tap(id); this.drawBuffs(); this.render();
+        if (scrolled && !was && this.done[id]) this.moveOn(scrolled);
+      };
+      card.oncontextmenu = (e) => {
+        if (this.hint[id]) { e.preventDefault(); this.dismissHint(id); }
+        else if (st.count) { e.preventDefault(); this.untap(id); this.render(); }
+      };
+    }
+    const back = el.querySelector('.nxback'); if (back) back.onclick = (e) => { e.preventDefault(); e.stopPropagation(); this.look(this.cur); };
+  },
+  // one step as a card: the label, the step, its rewards, whether it is worth it and how it gets ticked
+  nxHtml(t, z, label, text, back, cls = '') {
     const done = !!this.done[t.id], hinted = !done && !!this.hint[t.id];
     // how the step gets ticked: a sentence in compact mode, a few words beside the label in the full window
     const [icon, brief, full] = {
@@ -1022,30 +1045,15 @@ const Campaign = {
     }[this.detection(t.id)];
     const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
       : `<span class="long">${icon}${full}</span><span class="brief" title="${full}">${icon}${brief}</span>`;
-    const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
     const more = this.moreHtml(t, z);
-    // already inside the side trip's zone: say what to do there, not how to get there
-    const text = !t.trip && gi === this.cur && t === this.sideTrip(gi) ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
-    el.innerHTML = `<div class="nx${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" title="${done ? 'Click to untick' : 'Click to tick'}">
-      <span class="nxl">${label}${t.optional ? ' · optional' : ''}${peek && gi === this.cur ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}</span>
+    return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
+      <span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(text)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
       <span class="nxh">${how}${more ? `<span class="nxi"> · ${more.hint}</span>` : ''}</span>
       ${more ? more.html : ''}
     </div>`;
-    const card = el.querySelector?.('.nx'); if (!card) return;
-    card.onclick = (e) => {
-      if (e.target.closest('.more')) return;
-      const scrolled = Compact.on && this.peek, was = !!this.done[t.id];
-      this.tap(t.id); this.drawBuffs(); this.render();
-      if (scrolled && !was && this.done[t.id]) this.moveOn(scrolled);
-    };
-    const back = el.querySelector('.nxback'); if (back) back.onclick = (e) => { e.preventDefault(); e.stopPropagation(); this.look(this.cur); };
-    card.oncontextmenu = (e) => {
-      if (this.hint[t.id]) { e.preventDefault(); this.dismissHint(t.id); }
-      else if (t.count) { e.preventDefault(); this.untap(t.id); this.render(); }
-    };
   },
   // one character's progress, as stored (see Chars)
   snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }; },

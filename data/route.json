@@ -73,7 +73,7 @@
       "id": "act1-clearfell-free-varric",
       "log": [{ "who": "Varric", "say": "Ugh. I'm too old for this" }],
       "text": "Free {npc:Varric} from the prison wagon",
-      "near": "Just after you arrive, by the first Checkpoint. Kill the guards, then open the wagon. He gives you the quest A Call to Arms (Gather Supplies), part of the Conquerors of Wraeclast league",
+      "near": "Right after you arrive, by the first Checkpoint. Kill the guards, then open the wagon. Afterwards he waits by that Checkpoint and gives you the quest A Call to Arms (Gather Supplies), part of the Conquerors of Wraeclast league",
       "optional": true,
       "img": { "file": "local-clearfell-varric-wagon.webp", "cap": "The prison wagon by the first Checkpoint", "credit": "in-game screenshot" }
      },

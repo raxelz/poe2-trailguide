@@ -3,6 +3,7 @@
 ## 0.16.2
 
 ### Campaign
+- The **next step card also shows the next optional step** in the area (dashed, marked “Optional here”) under the next required one, so a worthwhile gem is no longer hidden until the required steps are done.
 - New optional step in Clearfell: **free Varric** from the prison wagon by the first Checkpoint. He gives you the quest A Call to Arms (Gather Supplies), part of the Conquerors of Wraeclast league. It ticks itself from the game log.
 
 ### Regex
