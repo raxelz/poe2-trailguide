@@ -3,7 +3,8 @@
 ## 0.16.3
 
 ### Campaign
-- The **Enter Grim Tangle** step in The Grelwood has a picture of the way in.
+- The **Enter Grim Tangle** step in The Grelwood has pictures of the way in and of the Waypoint inside.
+- Fixed: the **optional step card** no longer shows the Grelwood’s optional steps while you are away in the Grim Tangle for its Waypoint. They come back once you are back in the Grelwood.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).

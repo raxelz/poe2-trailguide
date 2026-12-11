@@ -1015,9 +1015,11 @@ const Campaign = {
     }
     const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
     // already inside the side trip's zone: say what to do there, not how to get there
-    const text = !t.trip && gi === this.cur && t === this.sideTrip(gi) ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
+    const onTrip = !t.trip && gi === this.cur && t === this.sideTrip(gi);
+    const text = onTrip ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
     // beside the next required step, the next optional one in this area (not while stepping through in compact mode)
-    const opt = peek || t.optional || t.trip ? null : this.steps(gi).find((s) => s.optional && !this.done[s.id] && !this.done[s.before]);
+    // (not on a side trip: you are in another zone for a moment, and this zone's optional steps can wait until you are back)
+    const opt = peek || onTrip || t.optional || t.trip ? null : this.steps(gi).find((s) => s.optional && !this.done[s.id] && !this.done[s.before]);
     el.innerHTML = this.nxHtml(t, z, label, text, peek && gi === this.cur) + (opt ? this.nxHtml(opt, z, 'Optional here', opt.text, false, 'opt') : '');
     for (const card of el.querySelectorAll('.nx[data-id]')) {
       const id = card.dataset.id, st = this.stepMap[id];
