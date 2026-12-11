@@ -162,7 +162,8 @@ function setCompact(on) {
 }
 function fitCompact(h) {
   if (!compact || collapsed || !win || win.isDestroyed() || win.isMinimized()) return;
-  compactH = Math.round(Math.min(Math.max(h, 80), 600));
+  const room = screen.getDisplayMatching(win.getBounds()).workAreaSize.height; // tall enough for the setup checklist
+  compactH = Math.round(Math.min(Math.max(h, 80), 900, room));
   const b = win.getBounds();
   if (b.height !== compactH) setOverlayBounds({ x: b.x, y: b.y, width: b.width, height: compactH });
 }

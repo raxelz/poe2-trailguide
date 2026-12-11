@@ -1110,39 +1110,45 @@ const Chars = {
 };
 
 // ── game setup checklist ──────────────────────────────────────────────────
-// A few game settings worth changing, offered once at the very start of a campaign. They belong to the game rather
-// than to a character, so a closed list stays closed. The Tips tab can bring it back.
+// A few game settings worth changing. It shows on the Campaign tab during Act I, until skipped, and is always on the
+// Tips tab. They are settings of the game, so the ticks are shared by all characters.
 const Setup = {
   ITEMS: [
-    ['lifebar', 'Show the small life bar above you and enemies', 'Press Esc → Options → Interface tab → under Gameplay, turn on the mini life bar for you and for enemies'],
-    ['shake', 'Turn off screen shake', 'Press Esc → Options → Interface tab → under Visual Sensitivity, untick Screen Shake'],
-    ['cursor', 'Make your cursor bigger and brighter', 'Press Esc → Options → Interface tab → under Cursor, pick a bright colour and a bigger size'],
-    ['filter', 'Add a loot filter so good drops stand out', 'First make one on <a href="#">filterblade.xyz ↗</a> and save it to Path of Exile 2. Then in game press Esc → Options → Game tab → Item Filter, and choose it'],
+    { id: 'lifebar', what: 'Show the small life bar above you and enemies', path: ['Options', 'Interface', 'Gameplay'], then: 'Turn on the mini life bar for you and for enemies.' },
+    { id: 'shake', what: 'Turn off screen shake', path: ['Options', 'Interface', 'Visual Sensitivity'], then: 'Untick Screen Shake.' },
+    { id: 'cursor', what: 'Make your cursor bigger and brighter', path: ['Options', 'Interface', 'Cursor'], then: 'Pick a bright colour and a bigger size.' },
+    { id: 'filter', what: 'Add a loot filter so good drops stand out', first: 'Make one on <a href="#">filterblade.xyz ↗</a> and save it to Path of Exile 2. Then in the game:', path: ['Options', 'Game', 'Item Filter'], then: 'Choose the filter you saved.' },
   ],
-  state: store.get('setup', {}), // { ticked: { id: true }, closed, reopened }
+  PLACES: { campaign: '#setupCard', tips: '#setupTips' },
+  state: store.get('setup', {}), // { ticked: { id: true }, closed, folded: { campaign, tips } }
   init() {
-    const el = $('#setupCard');
-    el.onchange = (e) => this.save({ ticked: { ...this.state.ticked, [e.target.dataset.id]: e.target.checked } });
-    el.onclick = (e) => {
-      if (e.target.closest('a')) { e.preventDefault(); window.api.open('https://www.filterblade.xyz'); }
-      else if (e.target.closest('button')) { this.save({ closed: true, reopened: false }); toast('You can open the checklist again in the Tips tab', 4000); }
-    };
-    $('#setupShow').onchange = (e) => this.save({ closed: !e.target.checked, reopened: e.target.checked });
+    for (const [place, sel] of Object.entries(this.PLACES)) {
+      const el = $(sel);
+      el.onchange = (e) => this.save({ ticked: { ...this.state.ticked, [e.target.dataset.id]: e.target.checked } });
+      el.onclick = (e) => {
+        if (e.target.closest('a')) { e.preventDefault(); window.api.open('https://www.filterblade.xyz'); return; }
+        const act = e.target.closest('button')?.dataset.act;
+        if (act === 'fold') this.save({ folded: { ...this.state.folded, [place]: !this.state.folded?.[place] } });
+        else if (act === 'close') { this.save({ closed: true }); toast('You can find this checklist in the Tips tab', 4000); }
+      };
+    }
     this.draw();
   },
   save(change) { this.state = { ...this.state, ...change }; store.set('setup', this.state); this.draw(); },
   draw() {
-    const el = $('#setupCard'), { ticked = {}, closed, reopened } = this.state;
-    const done = this.ITEMS.filter(([id]) => ticked[id]).length;
-    // shown in the first two stops (The Riverbank and the first town), and after that only while half done
-    const show = !closed && (reopened || done > 0 || Campaign.maxReach() <= 1);
+    this.fill('campaign', !this.state.closed && Campaign.flat[Campaign.cur]?.act === 0); // act 0 is Act I
+    this.fill('tips', true);
+  },
+  fill(place, show) {
+    const el = $(this.PLACES[place]), { ticked = {}, folded = {} } = this.state;
     el.classList.toggle('hidden', !show);
-    $('#setupShow').checked = show; // its switch on the Tips tab
     if (!show) { el.innerHTML = ''; return; }
-    const all = done === this.ITEMS.length;
-    el.innerHTML = `<div class="sh"><b>Set up your game</b><span class="muted">${done} of ${this.ITEMS.length}</span></div>` +
-      this.ITEMS.map(([id, what, where]) => `<label class="row"><input type="checkbox" data-id="${id}"${ticked[id] ? ' checked' : ''}><span>${what}<small>${where}</small></span></label>`).join('') +
-      `<div class="sf"><button class="${all ? 'primary' : 'quiet'}">${all ? 'Done' : 'Skip'}</button></div>`;
+    const done = this.ITEMS.filter((i) => ticked[i.id]).length, all = done === this.ITEMS.length, open = !folded[place];
+    const path = (steps) => `<span class="path">${['Esc', ...steps].map((s) => `<kbd>${s}</kbd>`).join('<i>›</i>')}</span>`;
+    el.innerHTML = `<div class="sh"><button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span><b>Set up your game</b><span class="n">${done} of ${this.ITEMS.length} done</span></button>` +
+      (place === 'campaign' ? `<button class="${all ? 'primary' : 'skip'}" data-act="close">${all ? 'Done' : 'Skip setup'}</button>` : '') + '</div>' +
+      (open ? this.ITEMS.map((i) => `<label class="row"><input type="checkbox" data-id="${i.id}"${ticked[i.id] ? ' checked' : ''}><span><span class="what">${i.what}</span>` +
+        `${i.first ? `<span class="how">${i.first}</span>` : ''}${path(i.path)}<span class="how">${i.then}</span></span></label>`).join('') : '');
   }
 };
 
