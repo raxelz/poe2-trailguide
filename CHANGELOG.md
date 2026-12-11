@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.16.2
+
+### Campaign
+- The **next step card also shows the next optional step** in the area (dashed, marked “Optional here”) under the next required one, so a worthwhile gem is no longer hidden until the required steps are done.
+- New optional step in Clearfell: **free Varric** from the prison wagon by the first Checkpoint. He gives you the quest A Call to Arms (Gather Supplies), part of the Conquerors of Wraeclast league. It ticks itself from the game log.
+
+### Regex
+- The vendor regex now has **Sword**, **Axe**, **Dagger**, **Claw** and **Flail** under Weapon / base types, so Duelist and Shadow weapons can be searched for.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.1
 
 ### Characters

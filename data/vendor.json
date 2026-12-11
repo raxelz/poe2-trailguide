@@ -252,6 +252,26 @@
           "re": "spear"
         },
         {
+          "label": "Sword",
+          "re": "sword"
+        },
+        {
+          "label": "Axe",
+          "re": "axe"
+        },
+        {
+          "label": "Dagger",
+          "re": "dagger"
+        },
+        {
+          "label": "Claw",
+          "re": "claw"
+        },
+        {
+          "label": "Flail",
+          "re": "flail"
+        },
+        {
           "label": "Mace",
           "re": "mace"
         },
