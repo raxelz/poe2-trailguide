@@ -4,6 +4,7 @@
 
 ### Campaign
 - New optional step in Clearfell Encampment: after winning the Forest Outpost, **hire soldiers from Renly** for your army.
+- The **Find Una** step in The Grelwood has a picture.
 - Another optional step there: **plan and attack the Corrupted Hamlet**, the next battle Varric finds for you.
 
 ### Credits

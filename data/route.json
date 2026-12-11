@@ -144,7 +144,8 @@
     "tasks": [
      {
       "id": "act1-the-grelwood-find-una",
-      "text": "Find/talk {npc:Una}, take Waypoint"
+      "text": "Find/talk {npc:Una}, take Waypoint",
+      "img": { "file": "local-grelwood-una.webp", "cap": "Una waits by the Checkpoint and the Waypoint, near the Tree of Souls", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-the-grelwood-enter-grim-tangle",
@@ -212,9 +213,9 @@
       "id": "act1-the-grelwood-hamlet-battle",
       "at": "clearfell-encampment",
       "text": "Back in town, {npc:Varric} has found more trouble: plan and attack the Corrupted Hamlet",
-      "near": "On the world map, the same army feature as before (monster level 7). It asks for more than the Forest Outpost did: 35 supplies and 80 power against enemy power 158. Hire more soldiers first (see Renly) and gather more supplies",
+      "near": "On the world map, the same army feature as before (monster level 7). It asks for more than the Forest Outpost did: 35 Supplies and 80 power against enemy power 158, and the game says \"Not enough Supplies\" until you have them. Hire more soldiers first (see Renly) and gather more Supplies; Supplies chests like the one in The Grelwood are how you get them",
       "optional": true,
-      "img": { "file": "local-army-corrupted-hamlet.webp", "cap": "The Corrupted Hamlet: the required supplies and power are red until your army is big enough", "credit": "in-game screenshot" }
+      "img": { "file": "local-army-corrupted-hamlet.webp", "cap": "The Corrupted Hamlet: red numbers and \"Not enough Supplies\" until your army and supplies are big enough", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-the-grelwood-enter-red-vale",
