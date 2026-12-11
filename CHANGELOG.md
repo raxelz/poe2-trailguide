@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Every 5 levels a reminder says to check the vendors for a better weapon or flask. Press "Got it", or turn the reminders off on the card or under ⚙ → Campaign.
 - The in-game screenshots on route steps are now part of the app (as WebP), so everyone sees them.
 - "Teleport back to town" no longer pulses just because you visited town after stepping into that zone for its Waypoint.
 - Molten Vault: "(1st char)" is spelled out as "skip if you already have the Reforging Bench".

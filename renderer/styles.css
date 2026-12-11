@@ -138,6 +138,17 @@ body.compact #actEmpty { display: none; }
 /* a finished step, seen while scrolling through them in compact mode */
 #nextStep .nx.ticked { background: #1d261b; border-color: #4e7a4c; } #nextStep .nx.ticked .nxt { color: var(--muted); text-decoration: line-through; } #nextStep .nx.ticked .nxh { color: var(--green); }
 #nextStep .nxback { color: var(--npc); }
+/* every 5 levels: go and see what the vendors have */
+#vendorTip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 7px 10px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 8px; font-size: 12px; line-height: 1.35; }
+#vendorTip.now { background: #2a2012; border-color: var(--gold); }
+#vendorTip .vt { flex: 1 1 180px; display: flex; flex-direction: column; }
+#vendorTip .vt b { color: var(--gold2); }
+#vendorTip .vb { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+#vendorTip button { padding: 3px 10px; }
+#vendorTip button.quiet { background: none; border-color: transparent; color: var(--muted); padding: 3px 4px; text-decoration: underline; }
+#vendorTip button.quiet:hover { color: var(--text); }
+body.compact #vendorTip { order: 1; margin: 6px 0 0; padding: 4px 8px; } /* under the step: that comes first there */
+body.compact #vendorTip .vt span { display: none; }
 /* a boss fight in stages */
 #fightCard { margin: 6px 0 0; padding: 7px 10px; background: #2b1a1a; border: 1px solid #8a4a4a; border-radius: 8px; font-size: 12px; line-height: 1.35; }
 #fightCard .th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #ffab9c; }
@@ -313,7 +324,7 @@ body.ct main, body.ct #tabs, body.ct #foot { opacity: .92; }
 #bubble { display: none; }
 /* compact mode: only the zone, its level and the next step */
 body.compact :is(#charBar, #tabs, #foot, #leaveBox, .brand .name, .tab:not(#tab-campaign), .acts, #buffs, .split-map, .nowbar button, #zoneGuide, #powerHead, #tasks, #routeBox, #featLine, #logState) { display: none !important; }
-body.compact #tab-campaign { display: flow-root; }
+body.compact #tab-campaign { display: flex; flex-direction: column; }
 body.compact .split { display: block; }
 body.compact main { flex: none; margin: 6px 8px 8px; padding: 6px 10px 8px; border-top: 1px solid var(--line); border-radius: 8px; }
 body.compact .nowbar { margin: 0; }

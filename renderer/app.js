@@ -1102,6 +1102,60 @@ const Chars = {
     const nw = $('#charNew'); if (nw) nw.onclick = () => this.newCharacter();
     const y = $('#charYes'); if (y) y.onclick = () => (p.type === 'name' ? this.switchTo(p.name) : this.newCharacter());
     const no = $('#charNo'); if (no) no.onclick = () => (p.type === 'name' ? this.stay() : (this.pending = null, this.draw()));
+    Vendors.draw(); // a reminder belongs to the character that levelled up
+  }
+};
+
+// ── vendor reminder ───────────────────────────────────────────────────────
+// Vendors get new stock as you level, so every 5 levels a card says to have a look. It stays until you press
+// "Got it", or until you have been to town and left again. It can be turned off on the card or under ⚙.
+const Vendors = {
+  tip: null,   // { level, name, inTown }
+  undo: null,  // set for a few seconds after turning reminders off on the card: { tip }
+  init() {
+    this.tip = store.get('vendorTip', null);
+    $('#vendorTip').onclick = (e) => {
+      const act = e.target.closest('button')?.dataset.act;
+      if (act === 'ok') this.set(null);
+      else if (act === 'off') this.turnOff();
+      else if (act === 'undo') { const { tip } = this.undo; this.enable(true); this.set(tip); }
+    };
+    $('#vendorRemind').checked = this.enabled();
+    $('#vendorRemind').onchange = (e) => { this.enable(e.target.checked); this.set(e.target.checked ? this.tip : null); };
+    this.draw();
+  },
+  enabled() { return store.get('vendorRemind', true); },
+  enable(on) { clearTimeout(this.timer); this.undo = null; store.set('vendorRemind', on); $('#vendorRemind').checked = on; },
+  set(tip) { this.tip = tip; store.set('vendorTip', tip); this.draw(); },
+  turnOff() {
+    const tip = this.tip;
+    this.enable(false);
+    this.undo = { tip };
+    this.timer = setTimeout(() => { this.undo = null; this.draw(); }, 8000);
+    this.set(null);
+  },
+  onLevel(d) {
+    if (!this.enabled() || d.level % 5 || d.name !== Chars.active || !Chars.live()) return;
+    this.set({ level: d.level, name: d.name, inTown: false });
+  },
+  // reaching town makes it "now"; leaving town again means it has done its job
+  onZone(zone) {
+    if (!this.tip || /^act \d/i.test(zone)) return;
+    const inTown = Campaign.flat.some((z) => (z.tags || []).includes('town') && Campaign.norm(z.name) === Campaign.norm(zone));
+    if (inTown !== this.tip.inTown) this.set(inTown ? { ...this.tip, inTown } : null);
+  },
+  draw() {
+    const el = $('#vendorTip'), t = this.tip && this.tip.name === Chars.active ? this.tip : null;
+    el.classList.toggle('hidden', !t && !this.undo);
+    el.classList.toggle('now', !!t?.inTown);
+    if (this.undo) el.innerHTML = '<div class="vt">Vendor reminders are off. You can turn them back on under ⚙.</div><div class="vb"><button data-act="undo">Undo</button></div>';
+    else if (!t) el.innerHTML = '';
+    else {
+      const act = Campaign.flat[Campaign.cur]?.act;
+      const town = Campaign.flat.find((z) => z.act === act && (z.tags || []).includes('town'))?.name || 'town';
+      el.innerHTML = `<div class="vt"><b>Level ${t.level}: check the vendors${t.inTown ? ' now' : ''}</b><span>Look for a better weapon or flask${t.inTown ? '' : ` in ${esc(town)}`}.</span></div>
+        <div class="vb"><button class="quiet" data-act="off">Don't remind me again</button><button class="primary" data-act="ok">Got it</button></div>`;
+    }
   }
 };
 
@@ -2034,7 +2088,9 @@ const Compact = {
   await Timer.init();
   Hub.init();
   Chars.init();
+  Vendors.init();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
+  window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onEnter(d.zone); });
   window.api.onZone((d) => Trial.onZone(d.zone));
@@ -2058,7 +2114,7 @@ const Compact = {
   }
   // in the background: look through the log of the current campaign run for steps that look done
   window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
-  window.api.onLevel((d) => { Chars.onLevel(d); Xp.onLevel(d); Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
+  window.api.onLevel((d) => { Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });
