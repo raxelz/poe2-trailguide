@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.2
+
+### Regex
+- The vendor regex now has **Sword**, **Axe**, **Dagger**, **Claw** and **Flail** under Weapon / base types, so Duelist and Shadow weapons can be searched for.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.1
 
 ### Characters
