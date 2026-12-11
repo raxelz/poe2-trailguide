@@ -110,4 +110,6 @@ Under ⚙ → **Open data folder**, put an edited `route.json`, `wayfinding.json
 
 GitHub then builds the zip and publishes the release (see `.github/workflows/release.yml`), and the app tells everyone running an older version. To build the zip on your own PC instead: `npm run package` puts it in `dist/`.
 
+To reword the notes of a version that is already out, edit its section in `CHANGELOG.md` and push; the release page follows.
+
 Not affiliated with Grinding Gear Games. Uses only the game log and public web data; no memory reading or input automation.

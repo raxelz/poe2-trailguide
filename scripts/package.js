@@ -12,9 +12,7 @@ const APP = ['main.js', 'preload.js', 'pricecheck.js', 'package.json', 'renderer
 const DOCS = ['README.md', 'LICENSE', 'HOW TO INSTALL.txt', 'CHANGELOG.md', 'THIRD_PARTY_NOTICES.txt'];
 
 if (!fs.existsSync(path.join(electron, 'electron.exe'))) throw new Error('Electron for Windows is missing. Run: npm install, then npx install-electron');
-const log = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').replace(/\r\n/g, '\n');
-const notes = log.split(/^## /m).find((s) => s.split('\n')[0].trim() === version);
-if (!notes) throw new Error(`CHANGELOG.md has no "## ${version}" section`);
+const notes = require('./notes'); // fails early if the changelog has nothing for this version
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.rmSync(zip, { force: true });
@@ -27,5 +25,5 @@ for (const f of ['README.md', 'LICENSE', 'HOW TO INSTALL.txt']) fs.copyFileSync(
 
 // the tar that comes with Windows writes zip files (the one in Git Bash does not)
 execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-a', '-cf', zip, '-C', dist, productName], { stdio: 'inherit' });
-fs.writeFileSync(path.join(dist, 'notes.md'), notes.slice(notes.indexOf('\n') + 1).trim() + '\n');
+fs.writeFileSync(path.join(dist, 'notes.md'), notes);
 console.log(`Version ${version}: ${zip} (${Math.round(fs.statSync(zip).size / 1e6)} MB)`);
