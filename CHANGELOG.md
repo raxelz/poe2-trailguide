@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.5
+
+### Campaign
+- New optional step in Clearfell Encampment: after winning the Forest Outpost, **hire soldiers from Renly** for your army.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.4
 
 ### Campaign

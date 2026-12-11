@@ -201,6 +201,14 @@
       ]
      },
      {
+      "id": "act1-the-grelwood-renly-hire",
+      "at": "clearfell-encampment",
+      "text": "After the battle, hire soldiers from {npc:Renly} for your army",
+      "near": "Renly opens a recruit window (Disbanded Outpost) once you have won the Forest Outpost. Each soldier costs gold and adds power to your battle plan: an Ezomyte Sharpshooter costs 8 gold for 4 power",
+      "optional": true,
+      "img": { "file": "local-renly-hire-soldiers.webp", "cap": "Renly's recruit window: an Ezomyte Sharpshooter, 4 power for 8 gold", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act1-the-grelwood-enter-red-vale",
       "text": "Enter {loc:The Red Vale} → take the Waypoint → go back to {loc:The Grelwood}",
       "img": { "file": "local-red-vale-waypoint.webp", "cap": "Inside The Red Vale: the Waypoint, with a Checkpoint beside it", "credit": "in-game screenshot" }
