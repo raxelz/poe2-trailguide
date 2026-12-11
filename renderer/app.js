@@ -1170,7 +1170,7 @@ const Tips = {
       card.ontoggle = () => store.set('open.' + card.id, card.open);
     }
     // how many switches are on, shown while that section is closed. Cards elsewhere can flip them, so count on the way in
-    const count = () => { $('#prefsCount').textContent = $$('#prefs input:checked').length + ' on'; };
+    const count = () => { $('#prefsCount').textContent = `${$$('#prefs input:checked').length}/${$$('#prefs input').length} turned on`; };
     $('#prefs').addEventListener('change', count);
     $('#tabs [data-tab="tips"]').addEventListener('click', count);
     count();
