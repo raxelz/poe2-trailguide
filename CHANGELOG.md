@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.15.1
+
+### Steps in each zone
+- “Power-ups here” and “Route steps” are now one numbered list, **Steps here**, in the order to do things and ending with where to go next.
+- Steps you can skip are labelled **Optional**.
+- Finished steps shrink to one line. Point at one to see its details.
+- The list stays open when you finish a zone.
+- Fixed steps listed in the wrong order in Cemetery of the Eternals, Deshar, Singing Caverns and Ngakanu.
+
+### Layout
+- The **Next step** card takes up less room in the full view.
+- The map is never taller than 45% of the window.
+- **Buffs in act** is back above the map.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.15.0
 
 ### Build guides
