@@ -149,6 +149,16 @@ const Campaign = {
     else { this.done[id] = true; delete this.hint[id]; delete this.dismissed[id]; delete this.auto[id]; }
     this.lastInferred = this.done[id] ? this.infer() : 0; // ticking a late step can show earlier ones as probably done
     this.save();
+    this.followSideTrip(id);
+  },
+  // You are in the zone a side trip goes to and tick that trip's step: you are not just passing through for the Waypoint any more,
+  // so the position moves there at once. (Otherwise it stays on the zone you left until the next zone change in the log.)
+  followSideTrip(id) {
+    if (!this.done[id] || !this.inZone) return;
+    const t = this.stepMap[id], z = this.flat[this.cur];
+    if (!t || !z || !z.tasks.includes(t) || this.norm(this.tripTo(t)) !== this.inZone || this.norm(z.name) === this.inZone) return;
+    const zone = this.flat.find((x) => this.norm(x.name) === this.inZone);
+    if (zone) this.onZone(zone.name, true);
   },
   // The log showed you in this zone (a zone that was only passed through still counts as visited).
   visit(zoneName) { for (const id of this.zoneIds[this.norm(zoneName)] || []) this.visited['z:' + id] = true; },
