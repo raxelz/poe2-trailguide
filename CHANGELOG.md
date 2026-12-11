@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The "checklist when I leave an area" setting now says what the checklist includes.
 - Clearer missed-buff setting ("Warn me if I leave an area without collecting its permanent buff"), and the warning now asks "Did you get …?"
 - Settings checkboxes sit on the left with their text right after them, instead of pushing the text to the right.
 - Every 5 levels a reminder says to check vendors for better items. Press "Got it", or turn the reminders off on the card or under ⚙ → Campaign.
