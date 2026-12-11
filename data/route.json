@@ -164,6 +164,23 @@
       "img": { "file": "local-grelwood-supplies.webp", "cap": "The Supplies chest in The Grelwood", "credit": "in-game screenshot" }
      },
      {
+      "id": "act1-the-grelwood-varric-hand-in",
+      "at": "clearfell-encampment",
+      "log": [{ "who": "Varric", "say": "Ah. There ye are", "maybe": true }],
+      "text": "Back in town, take the Supplies to {npc:Varric} (only if you opened the chest)",
+      "near": "He stands next to Una. This finishes the Supplies part of his quest A Call to Arms",
+      "optional": true,
+      "img": { "file": "local-encampment-varric.webp", "cap": "Varric, next to Una, in Clearfell Encampment", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act1-the-grelwood-varric-battle-plan",
+      "at": "clearfell-encampment",
+      "text": "Set up a battle plan and attack the Forest Outpost on the world map (the army feature)",
+      "near": "Varric sends you to it after you hand in the Supplies. Pick your troops for the plan, then press Attack. Part of the Conquerors of Wraeclast league, so it is optional",
+      "optional": true,
+      "img": { "file": "local-army-forest-outpost.webp", "cap": "The Forest Outpost on the world map: your troops, the enemy's power, and the Attack button", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act1-the-grelwood-enter-red-vale",
       "text": "Enter {loc:The Red Vale} → take the Waypoint → go back to {loc:The Grelwood}",
       "img": { "file": "local-red-vale-waypoint.webp", "cap": "Inside The Red Vale: the Waypoint, with a Checkpoint beside it", "credit": "in-game screenshot" }
