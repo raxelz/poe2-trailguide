@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.15.0
+
+### Build guides
+- A new **Guides** tab with links to build guides from well-known creators.
+- Builds for each class, with your character’s class highlighted.
+- Shortcuts to starter builds and the tier list.
+
+### Clearer names
+- “New to PoE2?” is now **Fundamentals**.
+- “Recommended Game Settings” is now **Game Settings Recommendations**.
+- “Configure Automated Tips & Reminders” is now **Notification Settings**.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.14.1
 
 ### Speedrun timer

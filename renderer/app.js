@@ -1123,6 +1123,7 @@ const Chars = {
       : '<span class="nochar" title="No character seen yet: the game log names it at your first level-up.">No character yet</span>';
     if (this.open) h += `<div class="charlist">${names.map((n) => `<div class="crow ${n === this.active ? 'on' : ''}" data-n="${esc(n)}"><span class="cm">${n === this.active ? '✓ ' : ''}${this.label(n)}</span>${n === this.active ? '' : '<button class="cx" title="Forget this character (deletes its saved progress)">✕</button>'}</div>`).join('')}<div class="crow" id="charNew"><span class="cm">＋ Start a new character</span></div></div>`;
     bar.innerHTML = h;
+    Builds.draw(); // it marks your character's class
     const p = this.pending;
     ask.innerHTML = p?.type === 'name' ? `<div class="charnew"><span>New character in the log: ${this.label(p.name)}. Track it instead of ${esc(this.active)}?</span><button id="charYes">Switch</button><button id="charNo">Stay</button></div>`
       : p?.type === 'new' ? `<div class="charnew"><span>You just entered The Riverbank, the start of the campaign. Is this a new character?</span><button id="charYes">New character</button><button id="charNo">Same one</button></div>` : '';
@@ -1172,7 +1173,7 @@ const Setup = {
     el.classList.toggle('hidden', !show);
     if (!show) { el.innerHTML = ''; return; }
     const done = this.ITEMS.filter((i) => ticked[i.id]).length, all = done === this.ITEMS.length, open = !this.folded(place);
-    const title = `<span class="hd"><b>Recommended Game Settings</b><small>Game settings worth changing for better experience.</small><small class="n">${done} of ${this.ITEMS.length} done</small></span>`;
+    const title = `<span class="hd"><b>Game Settings Recommendations</b><small>Game settings worth changing for better experience.</small><small class="n">${done} of ${this.ITEMS.length} done</small></span>`;
     const path = (steps) => `<span class="path">${['Esc', ...steps].map((s) => `<kbd>${s}</kbd>`).join('<i>›</i>')}</span>`;
     el.innerHTML = `<div class="sh"><button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span>${title}</button>` +
       (place === 'campaign' ? `<button class="${all ? 'primary' : 'skip'}" data-act="close">${all ? 'Done' : 'Skip setup'}</button>` : '') + '</div>' +
@@ -2177,6 +2178,61 @@ const Fight = {
 document.addEventListener('animationstart', (e) => {
   if (e.animationName === 'pulse' || e.animationName === 'herePulse') e.target.getAnimations().forEach((a) => (a.startTime = 0));
 });
+
+// ── guides: build pages by well-known creators, and by class ──────────────
+// Everything here opens in the browser. A page without "https://" is on Mobalytics, relative to MOBA.
+const MOBA = 'https://mobalytics.gg/poe-2/';
+const Builds = {
+  // [name, initials, what to find there, page]
+  CREATORS: [
+    ['P4wnyhof', 'P4', 'Minions & totems', 'profile/p4wnyhof/builds'], // stays first: made the app this one grew from
+    ['Fubgun', 'Fu', 'Bow builds', 'profile/fubgun/builds'],
+    ['GuyThatDies', 'GT', 'Leveling', 'profile/guythatdies/builds'],
+    ['DEADRABB1T', 'DR', 'League starters', 'profile/deadrabb1t/builds'],
+    ['SiahZ', 'SZ', 'Starters & endgame', 'profile/siahz/builds'],
+    ['Allie', 'Al', 'Starter guides', 'profile/allie/builds'],
+    ['Ronarray', 'Ro', 'Starter to endgame', 'profile/ronarray/builds'],
+    ['Path of Evening', 'PE', 'Leveling & endgame', 'profile/pathofevening/builds'],
+    ['Jungroan', 'Ju', 'Off-meta builds', 'profile/jungroan/builds'],
+    ['Scorpius', 'Sc', 'Many classes', 'profile/scorpius/builds'],
+    ['TheFarmerX', 'FX', 'Starters & farming', 'profile/xthefarmerx/builds'],
+    ['Dreamcore', 'Dc', 'Titan & Monk', 'profile/dreamcore/builds'],
+    ['LexD', 'Lx', 'Tanky Warriors', 'profile/lexd/builds'],
+    ['Maxroll', 'Mx', 'Palsteron, Ziz & more', 'https://maxroll.gg/poe2/build-guides'],
+    ['All creators', '＋', 'Everyone else', 'creator-builds'],
+  ],
+  // [class, its ascendancies (the game log may name either), page, icon]
+  CLASSES: [
+    ['Warrior', ['Titan', 'Warbringer', 'Smith of Kitava'], 'builds?ws-ngf1-be4f2cc6-36db-4465-8284-409d7c7fe9cf=tag-class%2Cwarrior', 'M4 8l5-5 6 6-5 5zM12.500 11.500L21 20'],
+    ['Ranger', ['Deadeye', 'Pathfinder'], 'ranger-builds', 'M6 3c9 0 15 6 15 15M6 3l15 15M3 21l11-11M14 15v-5H9'],
+    ['Huntress', ['Amazon', 'Ritualist', 'Spirit Walker'], 'huntress-builds', 'M3 21L14 10M13 5l8-2-2 8-3 1-4-4z'],
+    ['Witch', ['Infernalist', 'Blood Mage', 'Lich', 'Abyssal Lich'], 'witch-builds', 'M5 11a7 7 0 1 1 14 0c0 2-1 3.500-2.500 4.500V20h-9v-4.500C6 14.500 5 13 5 11zM9 11h1M14 11h1M10.500 20v-2.500M13.500 20v-2.500'],
+    ['Sorceress', ['Stormweaver', 'Chronomancer', 'Disciple of Varashta'], 'sorceress-builds', 'M12 3c1 5 6 6 6 11.500a6 6 0 0 1-12 0c0-2.500 1-4 2.500-5 0 2 1 3 2 3 0-3-.500-6 1.500-9.500z'],
+    ['Mercenary', ['Tactician', 'Witchhunter', 'Gemling Legionnaire'], 'mercenary-builds', 'M3 10c4-6 14-6 18 0M3 10h18M12 5.500V21M9 16h6'],
+    ['Monk', ['Invoker', 'Acolyte of Chayula', 'Martial Artist'], 'monk-builds', 'M7 12V7.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v5V7a1.500 1.500 0 0 1 3 0v4V9.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6v-2a1.500 1.500 0 0 1 3 0'],
+    ['Druid', ['Shaman', 'Oracle'], 'druid-builds', 'M8 17c0-2.500 2-5 4-5s4 2.500 4 5c0 1.500-1 2.500-2 2.500s-1-.500-2-.500-1 .500-2 .500-2-1-2-2.500zM5.500 12.500v-1M9 7.500v-2M15 7.500v-2M18.500 12.500v-1'],
+    ['Shadow', ['Assassin', 'Infiltrator'], 'shadow-builds', 'M12 2l3 4v9H9V6zM6 15h12M12 15v7'],
+    ['Duelist', ['Master at Arms', 'Master-at-Arms'], 'duelist-builds', 'M4 4h3l11 11M4 4v3l11 11M20 4h-3L6 15M20 4v3L9 18M5 19l-2 2M19 19l2 2'],
+  ],
+  // the class of the character you are playing, if the game log has named it
+  mine() {
+    const c = (Chars.list[Chars.active]?.cls || '').toLowerCase();
+    return this.CLASSES.find(([name, asc]) => [name, ...asc].some((x) => x.toLowerCase() === c))?.[0];
+  },
+  draw() {
+    const el = $('#tab-guides'), mine = this.mine();
+    const tile = (page, icon, name, sub, cls = '') => `<button class="gtile${cls}" data-go="${page}" title="Open in your browser"><span class="gi" aria-hidden="true">${icon}</span><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
+    el.innerHTML = `
+      <h3>Top Build Creators</h3>
+      <div class="muted small">Their build guides. Opens in your browser.</div>
+      <div class="ggrid">${this.CREATORS.map(([name, initials, sub, page]) => tile(page, initials, name, sub)).join('')}</div>
+      <h3>Builds by Class</h3>
+      <div class="ggrid classes">${this.CLASSES.map(([name, , page, d]) => tile(page, `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`, name, name === mine ? 'Your class' : '', name === mine ? ' mine' : '')).join('')}</div>
+      <div class="row"><button data-go="starter-builds">Starter builds ↗</button><button data-go="tier-list">Tier list ↗</button></div>
+      <div class="muted small">New to a class? Pick a starter build. Builds change with every patch, so check that a guide is for the current one.</div>`;
+    el.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => window.api.open(b.dataset.go.startsWith('https://') ? b.dataset.go : MOBA + b.dataset.go)));
+  },
+};
 
 // compact mode: only the zone, its level and the next step, in a window just tall enough for them
 const Compact = {

@@ -25,6 +25,7 @@
 
   <nav id="tabs">
     <button data-tab="campaign" class="on">Campaign</button>
+    <button data-tab="guides">Guides</button>
     <button data-tab="tips">Tips</button>
     <button data-tab="timer" id="timerTab">Timer</button>
     <button data-tab="regex">Regex</button>
@@ -93,10 +94,13 @@
       <div id="logState" class="muted small"></div>
     </section>
 
+    <!-- GUIDES: filled in by Builds in app.js -->
+    <section id="tab-guides" class="tab"></section>
+
     <!-- SPEEDRUN TIMER -->
     <section id="tab-tips" class="tab">
       <details class="checkcard foldcard" id="basics">
-        <summary><span class="hd"><b>New to PoE2?</b><small>Crafting, damage and other basics</small></span></summary>
+        <summary><span class="hd"><b>Fundamentals</b><small>Crafting, damage and other basics</small></span></summary>
         <ul>
           <li><span class="ic" aria-hidden="true">🔨</span><div class="tx"><b>Craft on your weapon and rings first</b><span>Early orbs add the most damage there. Check what vendors sell before using one.</span></div></li>
           <li><span class="ic" aria-hidden="true">📈</span><div class="tx"><b>“More” damage beats “increased”</b><span>“More” multiplies your total damage. “Increased” bonuses just add together.</span></div></li>
@@ -112,7 +116,7 @@
       </details>
       <div id="setupTips" class="checkcard setup"></div>
       <details class="checkcard foldcard" id="prefs">
-        <summary><span class="hd"><b>Configure Automated Tips &amp; Reminders</b><small>Choose which pop-ups and hints you see</small></span><span class="st" id="prefsCount"></span></summary>
+        <summary><span class="hd"><b>Notification Settings</b><small>Choose which pop-ups and hints you see</small></span><span class="st" id="prefsCount"></span></summary>
         <label class="row"><span class="ic" aria-hidden="true">⭐</span><span class="tx"><b>Warn me about missed buffs</b><span>A pop-up appears if you leave an area without its permanent bonus, like extra Spirit or a skill point.</span></span><input type="checkbox" role="switch" id="warnPerm"></label>
         <label class="row"><span class="ic" aria-hidden="true">📋</span><span class="tx"><b>List what I skipped</b><span>When you leave an area, see the bosses and rewards you didn’t get, so you can go back. Replaces the pop-up above.</span></span><input type="checkbox" role="switch" id="leaveList"></label>
         <label class="row"><span class="ic" aria-hidden="true">🛒</span><span class="tx"><b>Remind me to check vendors</b><span>Every 5 levels, a reminder to look for better gear in town.</span></span><input type="checkbox" role="switch" id="vendorRemind"></label>
@@ -167,9 +171,9 @@
 
     <!-- SETTINGS -->
     <section id="tab-settings" class="tab">
-      <h3>Tips &amp; reminders</h3>
+      <h3>Notifications</h3>
       <div class="muted small">Choose which pop-ups and hints you see.</div>
-      <div class="row"><button id="toPrefs">Configure Automated Tips &amp; Reminders →</button></div>
+      <div class="row"><button id="toPrefs">Notification Settings →</button></div>
       <h3>Game log (Client.txt)</h3>
       <div class="muted small">Used to detect which zone you're in. Usually in <code>…\Path of Exile 2\logs\Client.txt</code>.</div>
       <input id="logPath" placeholder="Path to Client.txt">
