@@ -7,6 +7,7 @@
 - The **Enter The Red Vale** step has a picture of the Waypoint inside.
 - New optional step in The Grelwood: **open the Supplies chest** for Varric’s quest A Call to Arms. It is only suggested from the game log, never ticked on its own.
 - Two optional steps in Clearfell Encampment follow the Supplies chest: **hand the Supplies in to Varric** (next to Una), then **set up a battle plan and attack the Forest Outpost** with the new army feature. Both belong to the Conquerors of Wraeclast league.
+- Two more optional steps for the battle at the **Forest Outpost**: win it (kill enough soldiers, then the rare officer Tormund), then loot the chests and talk to Varric, who asks you to meet him back in Clearfell.
 - Fixed: ticking a “Enter X → take the Waypoint → go back” step while you are in X now moves you to X at once. Before, the card kept showing the zone you had left (for example Gerung in the Grelwood while you were in the Red Vale) until the next zone change.
 - Fixed: the **optional step card** no longer shows the Grelwood’s optional steps while you are away in the Grim Tangle for its Waypoint. They come back once you are back in the Grelwood.
 
