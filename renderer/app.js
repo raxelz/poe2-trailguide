@@ -57,6 +57,9 @@ const Campaign = {
   acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false, buffFold: {},
   async init() {
     this.acts = (await window.api.data('route')) || [];
+    // League steps ("league" in route.json, e.g. "conquerors") are extras for one league. With the switch off they are not part of the
+    // route at all: not listed, not suggested, not counted, so they cannot touch the main questline's progress.
+    if (!store.get('leagueSteps', true)) for (const act of this.acts) for (const z of act.zones || []) z.tasks = (z.tasks || []).filter((t) => !t.league);
     for (const f of store.get('foundZones', [])) this.acts.find((a) => a.id === f.act)?.zones.push(this.foundZone(f));
     this.flat = [];
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
@@ -1984,6 +1987,8 @@ async function initSettings() {
   $('#logPick').onclick = async () => { const p = await window.api.pickLog(); if (p) $('#logPath').value = p; };
   $('#logApply').onclick = async () => showLog(await window.api.startLog($('#logPath').value.trim()));
   $('#opacity').oninput = (e) => { seeThrough(+e.target.value); window.api.setSettings({ opacity: +e.target.value }); };
+  $('#leagueSteps').checked = store.get('leagueSteps', true);
+  $('#leagueSteps').onchange = () => { store.set('leagueSteps', $('#leagueSteps').checked); toast('Reloading the route…', 1500); setTimeout(() => location.reload(), 400); };
   $('#warnPerm').checked = store.get('warnPerm', true);
   $('#warnPerm').onchange = () => store.set('warnPerm', $('#warnPerm').checked);
   $('#leaveList').checked = store.get('leaveList', false);

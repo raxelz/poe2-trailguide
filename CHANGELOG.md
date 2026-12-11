@@ -4,6 +4,10 @@
 
 ### Campaign
 - Pictures on the **Enter Cemetery of the Eternals** step and the **Talk to Lachlann the Lost** step.
+- New optional step in the Cemetery of the Eternals: **summon Varric** in the Mausoleum of the Praetor, who asks you to track something down.
+
+### Conquerors of Wraeclast league
+- The league’s steps (Varric’s quests, the army and its battles) are now kept apart from the main questline. A new switch under **Settings → Notifications**, **Conquerors of Wraeclast league steps**, leaves them out of the route completely, so a player in another league never sees them or has them count towards progress. It is on by default.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).

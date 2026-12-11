@@ -71,6 +71,7 @@
     "tasks": [
      {
       "id": "act1-clearfell-free-varric",
+      "league": "conquerors",
       "log": [{ "who": "Varric", "say": "Ugh. I'm too old for this" }],
       "text": "Free {npc:Varric} from the prison wagon",
       "near": "Right after you arrive, by the first Checkpoint. Kill the guards, then open the wagon. Afterwards he waits by that Checkpoint and gives you the quest A Call to Arms (Gather Supplies), part of the Conquerors of Wraeclast league",
@@ -158,6 +159,7 @@
      },
      {
       "id": "act1-the-grelwood-varric-supplies",
+      "league": "conquerors",
       "log": [{ "who": "Varric", "say": "That's it. Get movin", "maybe": true }],
       "text": "Open the {item:Supplies} chest for {npc:Varric}",
       "near": "By the Checkpoint at the way into The Red Vale. Varric tells you to look for it as soon as you arrive. Opening it updates his quest A Call to Arms: travel back to Clearfell Encampment to hand it in",
@@ -166,6 +168,7 @@
      },
      {
       "id": "act1-the-grelwood-varric-hand-in",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "log": [{ "who": "Varric", "say": "Ah. There ye are", "maybe": true }],
       "text": "Back in town, take the Supplies to {npc:Varric} (only if you opened the chest)",
@@ -175,6 +178,7 @@
      },
      {
       "id": "act1-the-grelwood-varric-battle-plan",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "text": "Set up a battle plan and attack the Forest Outpost on the world map (the army feature)",
       "near": "Varric sends you to it after you hand in the Supplies. Pick your troops for the plan, then press Attack. Part of the Conquerors of Wraeclast league, so it is optional",
@@ -183,6 +187,7 @@
      },
      {
       "id": "act1-the-grelwood-outpost-battle",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "log": [{ "who": "Varric", "say": "Let's meet back in Clearfell", "maybe": true }],
       "text": "Win the battle at the Forest Outpost: kill enough soldiers to move on, then the rare officer {boss:Tormund, Vanguard Officer}",
@@ -192,6 +197,7 @@
      },
      {
       "id": "act1-the-grelwood-outpost-loot",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "text": "Open the chests and loot the rare's drops, then talk to {npc:Varric}: he asks you to meet him back in Clearfell",
       "near": "Drops are random. One player's included an Outpost Key and an Exalted Orb",
@@ -203,6 +209,7 @@
      },
      {
       "id": "act1-the-grelwood-renly-hire",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "text": "After the battle, hire soldiers from {npc:Renly} for your army",
       "near": "Renly opens a recruit window (Disbanded Outpost) once you have won the Forest Outpost. Each soldier costs gold and adds power to your battle plan: an Ezomyte Sharpshooter costs 8 gold for 4 power",
@@ -211,6 +218,7 @@
      },
      {
       "id": "act1-the-grelwood-hamlet-battle",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "text": "Back in town, {npc:Varric} has found more trouble: plan and attack the Corrupted Hamlet",
       "near": "On the world map, the same army feature as before (monster level 7). It asks for more than the Forest Outpost did: 35 Supplies and 80 power against enemy power 158, and the game says \"Not enough Supplies\" until you have them. Hire more soldiers first (see Renly) and gather more Supplies; Supplies chests like the one in The Grelwood are how you get them",
@@ -386,6 +394,15 @@
         "kind": "currency"
        }
       ]
+     },
+     {
+      "id": "act1-cemetery-varric-track",
+      "league": "conquerors",
+      "log": [{ "who": "Varric", "say": "Keep your eyes open", "maybe": true }],
+      "text": "Summon {npc:Varric} in the {loc:Mausoleum of the Praetor}: he asks you to track something down",
+      "near": "Use the Summon Varric spot inside the Mausoleum. What he wants found then shows on your map",
+      "optional": true,
+      "img": { "file": "local-mausoleum-varric.webp", "cap": "The Summon Varric spot inside the Mausoleum of the Praetor", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-cemetery-kill-draven",
