@@ -1111,7 +1111,7 @@ const Chars = {
 
 // ── game setup checklist ──────────────────────────────────────────────────
 // A few game settings worth changing, offered once at the very start of a campaign. They belong to the game rather
-// than to a character, so a closed list stays closed. ⚙ can bring it back.
+// than to a character, so a closed list stays closed. The Tips tab can bring it back.
 const Setup = {
   ITEMS: [
     ['lifebar', 'Show the small life bar above you and enemies', 'Options → UI'],
@@ -1125,7 +1125,7 @@ const Setup = {
     el.onchange = (e) => this.save({ ticked: { ...this.state.ticked, [e.target.dataset.id]: e.target.checked } });
     el.onclick = (e) => {
       if (e.target.closest('a')) { e.preventDefault(); window.api.open('https://www.filterblade.xyz'); }
-      else if (e.target.closest('button')) { this.save({ closed: true, reopened: false }); toast('You can open the checklist again under ⚙', 4000); }
+      else if (e.target.closest('button')) { this.save({ closed: true, reopened: false }); toast('You can open the checklist again in the Tips tab', 4000); }
     };
     $('#setupShow').onclick = () => {
       this.save({ closed: false, reopened: true });

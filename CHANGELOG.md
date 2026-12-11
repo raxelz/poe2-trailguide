@@ -4,7 +4,7 @@
 
 - New Tips tab: switches for the reminders and tips (moved from ⚙), and six things new players should know about crafting, damage bonuses, the skill tree and more.
 - The Campaign settings are grouped in a card like the setup checklist, each with a short explanation.
-- New players get a short "Set up your game" checklist at the start of the campaign: life bars, screen shake, cursor and a loot filter. Open it any time under ⚙ → Campaign.
+- New players get a short "Set up your game" checklist at the start of the campaign: life bars, screen shake, cursor and a loot filter. Open it any time from the Tips tab.
 - Tips for new players: some steps have a one-line tip underneath (gem choices, weapon racks, finding your way, hidden shops). Click it to read more, press "Got it" to hide it, or turn all tips off on the tip or in the Tips tab.
 - The "checklist when I leave an area" setting now says what the checklist includes.
 - Clearer missed-buff setting ("Warn me if I leave an area without collecting its permanent buff"), and the warning now asks "Did you get …?"

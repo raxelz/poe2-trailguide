@@ -54,7 +54,7 @@ Focused on what makes your character stronger.
 - **Guide levels**: the recommended level for each zone from GuyThatDies' "How To: Campaign EXP" guide (Mobalytics), checked against your level. ⚡ marks the guide's great-EXP zones.
 - **Route steps**: the walking directions, folded away by default.
 - **★ Buffs**: the last pill next to the acts lists every permanent buff in the campaign, with totals for what you have ticked off and what is still missing. Click a row to tick it, or its zone name to jump there.
-- **Set up your game**: at the start of a first campaign, a short checklist of game settings worth changing (life bars, screen shake, cursor, loot filter). Close it with **Skip** or **Done**; open it again under ⚙ → Campaign.
+- **Set up your game**: at the start of a first campaign, a short checklist of game settings worth changing (life bars, screen shake, cursor, loot filter). Close it with **Skip** or **Done**; open it again from the Tips tab.
 - **Tips tab**: switches for the reminders and tips below, and six things worth knowing if you are new to PoE2 (crafting, damage bonuses, searching the skill tree, finding your way).
 - **Tips**: some steps have a one-line tip underneath, folded until you click it. **Got it** hides that tip for good, and one you came across on an earlier character doesn't come back. **Turn off all tips** hides them all; turn them back on in the Tips tab.
 - **Vendor reminder**: every 5 levels a card says to check vendors for better items. It goes away when you press **Got it**, or once you have been to town and left. **Don't remind me again** turns it off; you can turn it back on in the Tips tab.
