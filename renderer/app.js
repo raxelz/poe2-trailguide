@@ -1161,6 +1161,11 @@ const Tips = {
   undo: false,  // just turned off on the tip itself: offer to undo for a few seconds
   seen: store.get('tipsSeen', {}), // tip id → the character that came across it, or true once dismissed
   init() {
+    // the cards on the Tips tab stay open or folded as you left them
+    for (const card of $$('#tab-tips details')) {
+      card.open = !store.get('folded.' + card.id, false);
+      card.ontoggle = () => store.set('folded.' + card.id, !card.open);
+    }
     $('#stepTip').onclick = (e) => {
       const act = e.target.closest('button')?.dataset.act;
       if (act === 'fold') this.open = this.open === this.now.id ? null : this.now.id;
