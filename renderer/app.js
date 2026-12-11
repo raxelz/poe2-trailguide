@@ -1223,21 +1223,11 @@ const Tips = {
   undo: false,  // just turned off on the tip itself: offer to undo for a few seconds
   seen: store.get('tipsSeen', {}), // tip id → the character that came across it, or true once dismissed
   init() {
-    // the sections on the Tips and About tabs start closed, then stay as you left them
-    for (const card of $$('#tab-tips > details, #tab-about > details')) {
+    // the sections on the Tips and Settings tabs start closed, then stay as you left them
+    for (const card of $$('#tab-tips > details, #tab-settings > details, #setAbout > details')) {
       card.open = store.get('open.' + card.id, false);
       card.ontoggle = () => store.set('open.' + card.id, card.open);
     }
-    // how many switches are on, shown while that section is closed. Cards elsewhere can flip them, so count on the way in
-    const count = () => { $('#prefsCount').textContent = `${$$('#prefs input:checked').length}/${$$('#prefs input').length} turned on`; };
-    $('#prefs').addEventListener('change', count);
-    $('#tabs [data-tab="tips"]').addEventListener('click', count);
-    count();
-    $('#toPrefs').onclick = () => { // the link in Settings
-      $('#tabs [data-tab="tips"]').click();
-      $('#prefs').open = true;
-      $('#prefs').scrollIntoView();
-    };
     $('#stepTip').onclick = (e) => {
       const act = e.target.closest('button')?.dataset.act;
       if (act === 'fold') this.open = this.open === this.now.id ? null : this.now.id;
@@ -1272,7 +1262,7 @@ const Tips = {
     el.classList.toggle('hidden', !tip && !this.undo);
     el.classList.toggle('off', this.undo);
     el.classList.toggle('open', open);
-    if (this.undo) el.innerHTML = '<span role="status">Tips are off. You can turn them back on in the Tips tab.</span><button data-act="undo">Undo</button>';
+    if (this.undo) el.innerHTML = '<span role="status">Tips are off. You can turn them back on in Settings.</span><button data-act="undo">Undo</button>';
     else if (!tip) el.innerHTML = '';
     else el.innerHTML = `<button class="th" data-act="fold" aria-expanded="${open}"><span>💡</span><span class="tt">${esc(tip.title)}</span><span>${open ? '▴' : '▾'}</span></button>` +
       (open ? `<div class="tbody"><p>${Campaign.markup(tip.text)}</p><div class="ta"><button class="quiet" data-act="off">Turn off all tips</button><button class="primary" data-act="ok">Got it</button></div></div>` : '');
@@ -1281,7 +1271,7 @@ const Tips = {
 
 // ── vendor reminder ───────────────────────────────────────────────────────
 // Vendors get new stock as you level, so every 5 levels a card says to have a look. It stays until you press
-// "Got it", or until you have been to town and left again. It can be turned off on the card or on the Tips tab.
+// "Got it", or until you have been to town and left again. It can be turned off on the card or in Settings.
 const Vendors = {
   tip: null,   // { level, name, inTown }
   undo: null,  // set for a few seconds after turning reminders off on the card: { tip }
@@ -1321,7 +1311,7 @@ const Vendors = {
     const el = $('#vendorTip'), t = this.tip && this.tip.name === Chars.active ? this.tip : null;
     el.classList.toggle('hidden', !t && !this.undo);
     el.classList.toggle('now', !!t?.inTown);
-    if (this.undo) el.innerHTML = '<div class="vt">Vendor reminders are off. You can turn them back on in the Tips tab.</div><div class="vb"><button data-act="undo">Undo</button></div>';
+    if (this.undo) el.innerHTML = '<div class="vt">Vendor reminders are off. You can turn them back on in Settings.</div><div class="vb"><button data-act="undo">Undo</button></div>';
     else if (!t) el.innerHTML = '';
     else {
       const act = Campaign.flat[Campaign.cur]?.act;
@@ -1547,7 +1537,8 @@ const Xp = {
     $('#xpAreaIn').oninput = (e) => { this.manual.area = +e.target.value || null; this.render(); };
     $('#xpPill').onclick = () => {
       if (Compact.on) return; // there are no tabs to open there
-      $('#tabs [data-tab="about"]').click();
+      $('#tabs [data-tab="settings"]').click();
+      $('#setAbout').open = true;
       $('#xpHow').open = true;
       $('#xpHow').scrollIntoView();
     };
