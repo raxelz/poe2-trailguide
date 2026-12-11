@@ -149,6 +149,16 @@ const Campaign = {
     else { this.done[id] = true; delete this.hint[id]; delete this.dismissed[id]; delete this.auto[id]; }
     this.lastInferred = this.done[id] ? this.infer() : 0; // ticking a late step can show earlier ones as probably done
     this.save();
+    this.followSideTrip(id);
+  },
+  // You are in the zone a side trip goes to and tick that trip's step: you are not just passing through for the Waypoint any more,
+  // so the position moves there at once. (Otherwise it stays on the zone you left until the next zone change in the log.)
+  followSideTrip(id) {
+    if (!this.done[id] || !this.inZone) return;
+    const t = this.stepMap[id], z = this.flat[this.cur];
+    if (!t || !z || !z.tasks.includes(t) || this.norm(this.tripTo(t)) !== this.inZone || this.norm(z.name) === this.inZone) return;
+    const zone = this.flat.find((x) => this.norm(x.name) === this.inZone);
+    if (zone) this.onZone(zone.name, true);
   },
   // The log showed you in this zone (a zone that was only passed through still counts as visited).
   visit(zoneName) { for (const id of this.zoneIds[this.norm(zoneName)] || []) this.visited['z:' + id] = true; },
@@ -1015,9 +1025,11 @@ const Campaign = {
     }
     const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
     // already inside the side trip's zone: say what to do there, not how to get there
-    const text = !t.trip && gi === this.cur && t === this.sideTrip(gi) ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
+    const onTrip = !t.trip && gi === this.cur && t === this.sideTrip(gi);
+    const text = onTrip ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
     // beside the next required step, the next optional one in this area (not while stepping through in compact mode)
-    const opt = peek || t.optional || t.trip ? null : this.steps(gi).find((s) => s.optional && !this.done[s.id] && !this.done[s.before]);
+    // (not on a side trip: you are in another zone for a moment, and this zone's optional steps can wait until you are back)
+    const opt = peek || onTrip || t.optional || t.trip ? null : this.steps(gi).find((s) => s.optional && !this.done[s.id] && !this.done[s.before]);
     el.innerHTML = this.nxHtml(t, z, label, text, peek && gi === this.cur) + (opt ? this.nxHtml(opt, z, 'Optional here', opt.text, false, 'opt') : '');
     for (const card of el.querySelectorAll('.nx[data-id]')) {
       const id = card.dataset.id, st = this.stepMap[id];
