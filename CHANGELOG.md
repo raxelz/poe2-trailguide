@@ -4,6 +4,7 @@
 
 ### Campaign
 - The **Enter Grim Tangle** step in The Grelwood has pictures of the way in and of the Waypoint inside.
+- New optional step in The Grelwood: **open the Supplies chest** for Varric’s quest A Call to Arms. It is only suggested from the game log, never ticked on its own.
 - Fixed: the **optional step card** no longer shows the Grelwood’s optional steps while you are away in the Grim Tangle for its Waypoint. They come back once you are back in the Grelwood.
 
 ### Credits

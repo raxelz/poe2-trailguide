@@ -147,6 +147,14 @@
       "text": "Find/talk {npc:Una}, take Waypoint"
      },
      {
+      "id": "act1-the-grelwood-varric-supplies",
+      "log": [{ "who": "Varric", "say": "That's it. Get movin", "maybe": true }],
+      "text": "Open the {item:Supplies} chest for {npc:Varric}",
+      "near": "Varric tells you to look for it as soon as you arrive. Opening it updates his quest A Call to Arms: Return to Varric",
+      "optional": true,
+      "img": { "file": "local-grelwood-supplies.webp", "cap": "The Supplies chest in The Grelwood", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act1-the-grelwood-enter-grim-tangle",
       "tip": {"title":"Follow the mushrooms","text":"They get thicker as you get close to the {loc:Grim Tangle}. The way in is a hole in the ground."},
       "text": "Enter {loc:Grim Tangle} → take the Waypoint → go back to {loc:The Grelwood}",
