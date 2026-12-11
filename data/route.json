@@ -294,6 +294,23 @@
       ]
      },
      {
+      "id": "act1-cemetery-forgotten-riches",
+      "worth": true,
+      "why": "A support gem and some gold",
+      "text": "{item:Forgotten Riches} hidden cache in {loc:Mausoleum of the Praetor}",
+      "optional": true,
+      "rewards": [
+       {
+        "text": "Support Gem Lv1",
+        "kind": "gem"
+       },
+       {
+        "text": "Gold",
+        "kind": "currency"
+       }
+      ]
+     },
+     {
       "id": "act1-cemetery-kill-draven",
       "log": [{ "who": "Lachlann the Lost", "say": "At last! It's open!" }],
       "text": "{loc:Mausoleum of the Praetor} → {boss:Draven} → Key Piece, teleport back",
@@ -316,23 +333,6 @@
        "cap": "Draven, the Eternal Praetor",
        "page": "Draven, the Eternal Praetor"
       }
-     },
-     {
-      "id": "act1-cemetery-forgotten-riches",
-      "worth": true,
-      "why": "A support gem and some gold",
-      "text": "{item:Forgotten Riches} hidden cache in {loc:Mausoleum of the Praetor}",
-      "optional": true,
-      "rewards": [
-       {
-        "text": "Support Gem Lv1",
-        "kind": "gem"
-       },
-       {
-        "text": "Gold",
-        "kind": "currency"
-       }
-      ]
      },
      {
       "id": "act1-cemetery-kill-asinia",
@@ -1336,23 +1336,6 @@
       ]
      },
      {
-      "id": "act2-deshar-letter-delivery",
-      "at": "ardura-caravan",
-      "text": "Deliver {npc:Lihl Lima}'s letter to {npc:Shambrin} in town",
-      "needs": ["act2-deshar-fallen-dekhara"],
-      "log": [
-       {
-        "recv": "2 Passive Skill Points",
-        "zone": "The Ardura Caravan"
-       },
-       {
-        "recv": "2 Weapon Set Passive Skill Points",
-        "zone": "The Ardura Caravan"
-       }
-      ],
-      "required": true
-     },
-     {
       "id": "act2-deshar-kill-vultures",
       "worth": false,
       "why": "Only for a harder trial run, which you do not need",
@@ -1384,6 +1367,23 @@
         "kind": "currency"
        }
       ]
+     },
+     {
+      "id": "act2-deshar-letter-delivery",
+      "at": "ardura-caravan",
+      "text": "Deliver {npc:Lihl Lima}'s letter to {npc:Shambrin} in town",
+      "needs": ["act2-deshar-fallen-dekhara"],
+      "log": [
+       {
+        "recv": "2 Passive Skill Points",
+        "zone": "The Ardura Caravan"
+       },
+       {
+        "recv": "2 Weapon Set Passive Skill Points",
+        "zone": "The Ardura Caravan"
+       }
+      ],
+      "required": true
      },
      {
       "id": "act2-deshar-enter-path",
@@ -2810,6 +2810,19 @@
       }
      },
      {
+      "id": "act4-singing-egg-cave",
+      "worth": true,
+      "why": "A support gem, by a checkpoint",
+      "text": "{loc:Egg Cave} at a checkpoint (guarded by a rare Brine Maiden)",
+      "rewards": [
+       {
+        "text": "Support Gem",
+        "kind": "gem"
+       }
+      ],
+      "optional": true
+     },
+     {
       "id": "act4-singing-caverns-kill-diamora",
       "text": "Kill {boss:Diamora, Song of Death}",
       "required": true,
@@ -2829,19 +2842,6 @@
      {
       "id": "act4-singing-caverns-return-town",
       "text": "Talk to {npc:Hooded One}, teleport to town"
-     },
-     {
-      "id": "act4-singing-egg-cave",
-      "worth": true,
-      "why": "A support gem, by a checkpoint",
-      "text": "{loc:Egg Cave} at a checkpoint (guarded by a rare Brine Maiden)",
-      "rewards": [
-       {
-        "text": "Support Gem",
-        "kind": "gem"
-       }
-      ],
-      "optional": true
      }
     ],
     "notes": []
@@ -3441,6 +3441,19 @@
     "level": "51",
     "tasks": [
      {
+      "id": "act4-ngakanu-mad-butcher",
+      "worth": true,
+      "why": "A spirit gem, right at the start of the area",
+      "text": "{boss:Harano, the Meat Carver} (Mad Butcher) at the start of the area",
+      "rewards": [
+       {
+        "text": "Spirit Gem Lv13",
+        "kind": "gem"
+       }
+      ],
+      "optional": true
+     },
+     {
       "id": "act4-ngakanu-navigate-maze",
       "text": "Navigate maze → {loc:Heart of the Tribe}"
      },
@@ -3453,19 +3466,6 @@
      {
       "id": "act4-ngakanu-tp-rhodri",
       "text": "Teleport to town → {npc:Rhodri} → sail to final"
-     },
-     {
-      "id": "act4-ngakanu-mad-butcher",
-      "worth": true,
-      "why": "A spirit gem, right at the start of the area",
-      "text": "{boss:Harano, the Meat Carver} (Mad Butcher) at the start of the area",
-      "rewards": [
-       {
-        "text": "Spirit Gem Lv13",
-        "kind": "gem"
-       }
-      ],
-      "optional": true
      }
     ],
     "notes": []

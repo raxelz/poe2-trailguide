@@ -892,12 +892,12 @@ const Campaign = {
     // moved by hand (hotkey, arrows) away from where the game last saw you: offer the way back instead of "you are here"
     const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
     $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? '<span class="here">YOU ARE HERE</span>' : `<a href="#" id="backCur" class="setcur" title="Back to the zone you are in">↩ back to ${esc(this.flat[this.cur].name)}</a><a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>`}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
-    const best = (t) => Math.min(...t.rewards.map((r) => this.KIND_ORDER[r.kind] ?? 9));
-    const power = z.tasks.filter((t) => this.isPower(t)).sort((a, b) => best(a) - best(b));
-    const route = z.tasks.filter((t) => !this.isPower(t)).concat(this.errands(gi));
+    // one list, in the order to do things: the zone's steps and a town's errands (those first, if you have come back)
+    const errands = this.errands(gi), cameBack = (z.tags || []).includes('town') && this.maxReach() > gi;
+    const route = cameBack ? errands.concat(z.tasks) : z.tasks.concat(errands);
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
-        ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
+        ${t.optional || t.rewards?.length ? `<span class="rw">${t.optional ? '<span class="opttag" title="You can skip this one">Optional</span>' : ''}${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
         <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? `<span class="hand" title="The app can't detect this step. Click it once you have done it.">${TICK_ICON}tick it yourself</span>` : ''}</span>
         ${this.worthHtml(t)}
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
@@ -905,10 +905,6 @@ const Campaign = {
         ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
       </li>`;
-    // a zone with no power-ups shows no section for them at all
-    $('#powerHead').classList.toggle('hidden', !power.length);
-    $('#tasks').classList.toggle('hidden', !power.length);
-    $('#tasks').innerHTML = power.map(li).join('');
     // the route always ends with where to go next: its own last step if that names the next zone, otherwise an extra row
     const to = this.onwardFrom(gi), nx = this.flat[to], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
     const later = this.acts[z.act + 1];
@@ -918,17 +914,17 @@ const Campaign = {
         : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
     $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
     $('#zoneNotes').innerHTML = (z.travel ? [{ type: 'tip', text: '🧭 ' + z.travel }] : []).concat(z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
-    $('#routeN').textContent = route.length ? `(${route.length})` : '';
     const tip = Guide.get(z.name)?.note; // the guide's level is under the zone name; its advice goes here
     $('#zoneGuide').innerHTML = tip ? `<div class="guide"><div class="gn">${esc(tip)}</div></div>` : '';
     const box = $('#routeBox');
     box.classList.toggle('hidden', !route.length && !onward && !(z.notes || []).length);
-    box.open = store.get('routeSteps', true) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
-    // opening or closing it in a finished zone is just a peek and does not change your usual setting
-    box.ontoggle = () => { if (this.nextTask(gi)) store.set('routeSteps', box.open); else this.peekRoute = box.open ? z.id : null; };
+    box.open = store.get('stepsOpen', true) || route.some((t) => this.hint[t.id] && !this.done[t.id]); // open it if a step in there looks done
+    box.ontoggle = () => store.set('stepsOpen', box.open);
     this.drawNext(gi);
-    $$('#zonePic .pic, #tasks .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
-    $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.onclick = (e) => {
+    $$('#zonePic .pic, #route .pic').forEach((p) => (p.onclick = (e) => { e.stopPropagation(); openLightbox(p); }));
+    StepCard.hide(); // the step it belonged to has been redrawn
+    $$('#route li[data-id]').forEach((el) => { el.onmouseenter = () => StepCard.wait(el); el.onmouseleave = el.onmousedown = () => StepCard.hide(); });
+    $$('#route li[data-id]').forEach((el) => (el.onclick = (e) => {
       if (e.target.closest('a, .pic')) return;
       const id = el.dataset.id; this.tap(id); this.refreshPill(el, id);
       el.classList.toggle('done', !!this.done[id]); el.classList.remove('hint'); el.querySelector('.seen')?.remove(); this.drawMap(); $('#actSum').innerHTML = this.actSummary(z.act);
@@ -936,7 +932,7 @@ const Campaign = {
       const zs = $('#nowTitle .zst'); if (zs) zs.outerHTML = this.statusHtml(gi);
       this.drawNext(gi);
     }));
-    $$('#tasks li[data-id], #route li[data-id]').forEach((el) => (el.oncontextmenu = (e) => {
+    $$('#route li[data-id]').forEach((el) => (el.oncontextmenu = (e) => {
       const id = el.dataset.id;
       if (el.classList.contains('hint')) { e.preventDefault(); this.dismissHint(id); } // a suggestion: dismiss it
       else if (this.stepMap[id]?.count) { e.preventDefault(); this.untap(id); this.refreshPill(el, id); this.drawNext(gi); } // a counted step: one less
@@ -980,16 +976,16 @@ const Campaign = {
     const leaving = /^(enter|exit to|teleport to|travel to|sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
     return errands.concat(own.filter((t) => !this.done[t.id] && !leaving.test(t.text)));
   },
-  // Once everything in a zone is ticked its step lists fold away; "Power-ups here" and "Route steps" open them again.
-  foldDone(gi) {
-    const z = this.flat[gi], done = z.tasks.length > 0 && !this.nextTask(gi), open = !done || this.peekPower === z.id;
-    const power = z.tasks.some((t) => this.isPower(t)), head = $('#powerHead');
-    head.classList.toggle('hidden', !power);
-    head.classList.toggle('fold', done);
-    head.textContent = done ? `${open ? '▾' : '▸'} Power-ups here ✓` : 'Power-ups here';
-    head.onclick = done ? () => { this.peekPower = open ? null : z.id; this.foldDone(gi); } : null;
-    $('#tasks').classList.toggle('hidden', !power || !open);
-    if (done) $('#routeBox').open = this.peekRoute === z.id;
+  // Marks, in the list of steps, the one you are on and how far you have got
+  markSteps(gi) {
+    const z = this.flat[gi], items = $$('#route li[data-id]'), next = this.nextTask(gi);
+    items.forEach((el) => {
+      el.classList.toggle('done', !!this.done[el.dataset.id]);
+      el.classList.toggle('now', el.dataset.id === next?.id && !this.done[el.dataset.id]);
+    });
+    const finished = z.tasks.length > 0 && !next;
+    $('#routeN').textContent = !items.length ? '' : finished ? '✓ all done' : `${items.filter((el) => this.done[el.dataset.id]).length} of ${items.length} done`;
+    $('#routeBox').classList.toggle('finished', finished);
   },
   // Compact mode, on hovering the step: its picture, how to spot it, and tips (a boss also gets the zone's warnings)
   moreHtml(t, z) {
@@ -1006,8 +1002,8 @@ const Campaign = {
   drawNext(gi) {
     const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
     Fight.draw(); // ticking the boss closes its card
-    this.foldDone(gi);
-    const peek = Compact.on && this.peek?.gi === gi ? this.peek : null;
+    this.markSteps(gi);
+    const peek =Compact.on && this.peek?.gi === gi ? this.peek : null;
     const t = peek ? this.stepMap[peek.id] : this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
     Tips.show(gi, t);
     Setup.draw();
@@ -1018,8 +1014,14 @@ const Campaign = {
       return;
     }
     const done = !!this.done[t.id], hinted = !done && !!this.hint[t.id];
+    // how the step gets ticked: a sentence in compact mode, a few words beside the label in the full window
+    const [icon, brief, full] = {
+      tick: ['⚡ ', 'Ticks itself', 'Ticks itself from the game log'],
+      suggest: ['⚡ ', 'Click when done', 'The game log may suggest it. If not, click once you have done it'],
+      manual: [TICK_ICON, 'Tick it yourself', "Can't be detected automatically: click here once you have done it"],
+    }[this.detection(t.id)];
     const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
-      : { tick: '⚡ Ticks itself from the game log', suggest: '⚡ The game log may suggest it. If not, click once you have done it', manual: `${TICK_ICON}Can't be detected automatically: click here once you have done it` }[this.detection(t.id)];
+      : `<span class="long">${icon}${full}</span><span class="brief" title="${full}">${icon}${brief}</span>`;
     const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
     const more = this.moreHtml(t, z);
     // already inside the side trip's zone: say what to do there, not how to get there
@@ -1333,6 +1335,30 @@ function openLightbox(p) {
 }
 $('#lightbox').onclick = () => $('#lightbox').classList.add('hidden');
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#lightbox').classList.add('hidden'); });
+
+// A finished step is folded to one line. Resting the pointer on it brings up a card with all its details, over the list
+// so that nothing moves.
+const StepCard = {
+  timer: 0,
+  wait(li) {
+    this.hide();
+    if (li.classList.contains('done') && li.querySelector('.rw, .pic, .tn, .worth')) this.timer = setTimeout(() => this.show(li), 350);
+  },
+  show(li) {
+    if (!li.isConnected || !li.classList.contains('done')) return;
+    const card = $('#stepCard'), auto = li.classList.contains('auto');
+    li.removeAttribute('title'); // the card says this, and the two would overlap
+    card.innerHTML = li.innerHTML + `<span class="how">✓ ${auto ? 'Ticked from the game log' : 'Done'} · click the step to untick it</span>`;
+    card.classList.remove('hidden');
+    // under the step, or above it when there is no room below
+    const r = li.getBoundingClientRect(), under = r.bottom + 2, fits = under + card.offsetHeight <= innerHeight - 8;
+    card.style.left = `${r.left + 31}px`;
+    card.style.width = `${r.width - 31}px`;
+    card.style.top = `${fits ? under : Math.max(8, r.top - card.offsetHeight - 2)}px`;
+  },
+  hide() { clearTimeout(this.timer); $('#stepCard').classList.add('hidden'); },
+};
+document.addEventListener('scroll', () => StepCard.hide(), true);
 
 // ═════════════════════════════════════════════════════════════════════════
 // SPEEDRUN TIMER — splits per act, driven by the area IDs in the game log (G1_… = Act 1, G2_… = Act 2, …)

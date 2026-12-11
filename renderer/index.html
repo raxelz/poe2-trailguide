@@ -50,8 +50,8 @@
       <!-- map and zone details: one above the other, side by side in a wide window -->
       <div class="split">
       <div class="split-map">
+      <div id="actSum"></div>
       <div class="mapwrap"><svg id="map" xmlns="http://www.w3.org/2000/svg"></svg></div>
-      <div class="mapfoot">
       <details id="mapLegend"><summary>ⓘ Map legend</summary>
         <div class="lgrid">
           <span><b class="lstar">★</b>permanent buff</span>
@@ -68,8 +68,6 @@
         </div>
         <div class="ltip">Click a zone to preview it.</div>
       </details>
-      <div id="actSum"></div>
-      </div>
       </div>
       <div class="split-zone">
       <div class="nowbar">
@@ -82,9 +80,7 @@
       <div id="nextStep"></div>
       <div id="stepTip" class="hidden"></div>
       <div id="zoneGuide"></div>
-      <h4 class="phead" id="powerHead">Power-ups here</h4>
-      <ol id="tasks"></ol>
-      <details id="routeBox"><summary>Route steps <span id="routeN" class="muted"></span></summary>
+      <details id="routeBox"><summary>Steps here <span id="routeN" class="muted"></span></summary>
         <div id="zoneNotes"></div>
         <ol id="route"></ol>
       </details>
@@ -262,6 +258,7 @@
     <div class="muted small" id="updHow"></div>
   </div>
   <div id="toast" class="hidden"></div>
+  <div id="stepCard" class="hidden" role="tooltip"></div>
   <div id="lightbox" class="hidden"><img alt=""><div class="cap"></div></div>
 </div>
 <script src="app.js"></script>
