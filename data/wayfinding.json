@@ -11,10 +11,10 @@
       ["The way on", "There's only one path. The boss waits at the end, with {loc:Clearfell Encampment} just behind."]
     ],
     "clearfell": [
-      ["To {loc:The Grelwood}", "Usually near the top of the map, often top right. Look for orange firelight, and follow the outside edge on that side."],
+      ["To {loc:The Grelwood}", "Usually near the top of the map, often top right. Follow the outside edge on that side. The entrance is lit by fire, so look for an orange glow."],
       ["{boss:Beira of the Rotten Pack}", "Toward the top of the map. Listen for singing."],
       ["{loc:Mud Burrow}", "Usually on the right side."],
-      ["{loc:Mysterious Campsite}", "Also lit by orange firelight, often across from the {loc:Mud Burrow}."]
+      ["{loc:Mysterious Campsite}", "A small camp with tents. Its campfire glows orange in the dark, and the chest there holds a free skill gem. Often across from the {loc:Mud Burrow}."]
     ],
     "the-grelwood": [
       ["Tree of Souls", "Follow the glowing roots in the ground."],
