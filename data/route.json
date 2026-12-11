@@ -334,7 +334,8 @@
      },
      {
       "id": "act1-grim-tangle-enter-cemetery",
-      "text": "Enter {loc:Cemetery of the Eternals}"
+      "text": "Enter {loc:Cemetery of the Eternals}",
+      "img": { "file": "local-cemetery-entrance.webp", "cap": "The way into the Cemetery of the Eternals, next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -353,7 +354,8 @@
     "tasks": [
      {
       "id": "act1-cemetery-talk-lachlann",
-      "text": "Talk to {npc:Lachlann the Lost}"
+      "text": "Talk to {npc:Lachlann the Lost}",
+      "img": { "file": "local-cemetery-lachlann.webp", "cap": "Lachlann the Lost, on the paving just inside the Cemetery", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-cemetery-sarcophagus",

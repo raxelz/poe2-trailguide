@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.6
+
+### Campaign
+- Pictures on the **Enter Cemetery of the Eternals** step and the **Talk to Lachlann the Lost** step.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.5
 
 ### Campaign
