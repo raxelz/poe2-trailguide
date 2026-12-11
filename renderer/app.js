@@ -1121,6 +1121,8 @@ const Setup = {
   ],
   PLACES: { campaign: '#setupCard', tips: '#setupTips' },
   state: store.get('setup', {}), // { ticked: { id: true }, closed, folded: { campaign, tips } }
+  // open on the Campaign tab, closed on the Tips tab, until you click the title
+  folded(place) { return this.state.folded?.[place] ?? place === 'tips'; },
   init() {
     for (const [place, sel] of Object.entries(this.PLACES)) {
       const el = $(sel);
@@ -1128,7 +1130,7 @@ const Setup = {
       el.onclick = (e) => {
         if (e.target.closest('a')) { e.preventDefault(); window.api.open('https://www.filterblade.xyz'); return; }
         const act = e.target.closest('button')?.dataset.act;
-        if (act === 'fold') this.save({ folded: { ...this.state.folded, [place]: !this.state.folded?.[place] } });
+        if (act === 'fold') this.save({ folded: { ...this.state.folded, [place]: !this.folded(place) } });
         else if (act === 'close') { this.save({ closed: true }); toast('You can find this checklist in the Tips tab', 4000); }
       };
     }
@@ -1140,12 +1142,13 @@ const Setup = {
     this.fill('tips', true);
   },
   fill(place, show) {
-    const el = $(this.PLACES[place]), { ticked = {}, folded = {} } = this.state;
+    const el = $(this.PLACES[place]), { ticked = {} } = this.state;
     el.classList.toggle('hidden', !show);
     if (!show) { el.innerHTML = ''; return; }
-    const done = this.ITEMS.filter((i) => ticked[i.id]).length, all = done === this.ITEMS.length, open = !folded[place];
+    const done = this.ITEMS.filter((i) => ticked[i.id]).length, all = done === this.ITEMS.length, open = !this.folded(place);
+    const title = place === 'tips' ? '<span class="hd"><b>Set up your game</b><small>Four game settings worth changing</small></span>' : '<b>Set up your game</b>';
     const path = (steps) => `<span class="path">${['Esc', ...steps].map((s) => `<kbd>${s}</kbd>`).join('<i>›</i>')}</span>`;
-    el.innerHTML = `<div class="sh"><button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span><b>Set up your game</b><span class="n">${done} of ${this.ITEMS.length} done</span></button>` +
+    el.innerHTML = `<div class="sh"><button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span>${title}<span class="n">${done} of ${this.ITEMS.length} done</span></button>` +
       (place === 'campaign' ? `<button class="${all ? 'primary' : 'skip'}" data-act="close">${all ? 'Done' : 'Skip setup'}</button>` : '') + '</div>' +
       (open ? this.ITEMS.map((i) => `<label class="row"><input type="checkbox" data-id="${i.id}"${ticked[i.id] ? ' checked' : ''}><span><span class="what">${i.what}</span>` +
         `${i.first ? `<span class="how">${i.first}</span>` : ''}${path(i.path)}<span class="how">${i.then}</span></span></label>`).join('') : '');
@@ -1161,11 +1164,16 @@ const Tips = {
   undo: false,  // just turned off on the tip itself: offer to undo for a few seconds
   seen: store.get('tipsSeen', {}), // tip id → the character that came across it, or true once dismissed
   init() {
-    // the cards on the Tips tab stay open or folded as you left them
+    // the sections on the Tips tab start closed, then stay as you left them
     for (const card of $$('#tab-tips details')) {
-      card.open = !store.get('folded.' + card.id, false);
-      card.ontoggle = () => store.set('folded.' + card.id, !card.open);
+      card.open = store.get('open.' + card.id, false);
+      card.ontoggle = () => store.set('open.' + card.id, card.open);
     }
+    // how many switches are on, shown while that section is closed. Cards elsewhere can flip them, so count on the way in
+    const count = () => { $('#prefsCount').textContent = $$('#prefs input:checked').length + ' on'; };
+    $('#prefs').addEventListener('change', count);
+    $('#tabs [data-tab="tips"]').addEventListener('click', count);
+    count();
     $('#stepTip').onclick = (e) => {
       const act = e.target.closest('button')?.dataset.act;
       if (act === 'fold') this.open = this.open === this.now.id ? null : this.now.id;
