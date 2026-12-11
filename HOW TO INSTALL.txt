@@ -24,8 +24,9 @@ Useful hotkeys (change them in the gear tab > Hotkeys):
   Ctrl+Shift+E      Economy tracker
 
 To remove it: delete the folder. Settings are in %APPDATA%\P4wny PoE2 Companion.
-To update: download the new zip, extract it, delete the old folder.
-Your settings, personal bests and hotkeys carry over.
+To update: when the gold arrow button appears at the top, click it and press
+"Update now". The app restarts on the new version.
+Your settings, progress, personal bests and hotkeys carry over.
 
 Latest version, source code and changelog:
 https://github.com/raxelz/p4wny-poe2-companion

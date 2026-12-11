@@ -1904,7 +1904,12 @@ const Update = {
     window.api.updateGet().then((u) => this.set(u));
     $('#btnUpd').onclick = () => this.open();
     $('#updX').onclick = () => $('#updBox').classList.add('hidden');
-    $('#updDl').onclick = () => { window.api.updateDownload(); toast('Download started in your browser'); $('#updBox').classList.add('hidden'); };
+    $('#updDl').onclick = () => this.get();
+    window.api.onUpdateProgress((p) => { $('#updDl').textContent = `Updating… ${Math.round(p * 100)}%`; });
+    // the first start after an update says so, once the other start-up messages have had their turn
+    const was = store.get('version', null);
+    if (was && was !== S.version) setTimeout(() => toast('✓ Updated to version ' + S.version, 5000), 4000);
+    store.set('version', S.version);
     $('#updPage').onclick = () => window.api.updatePage();
     $('#updSkip').onclick = () => { if (this.info) window.api.updateSkip(this.info.version); $('#updBox').classList.add('hidden'); $('#btnUpd').classList.add('hidden'); };
     $('#verInfo').textContent = 'Version ' + (S.version || '');
@@ -1926,9 +1931,24 @@ const Update = {
   open() {
     const u = this.info; if (!u) return;
     $('#updTitle').textContent = `Version ${u.version} is available`;
-    $('#updSub').textContent = `You have ${u.current}` + (u.size ? ` · download ${Math.round(u.size / 1048576)} MB` : '');
-    $('#updNotes').textContent = (u.notes || '').replace(/\*\*/g, '').replace(/`/g, '').trim() || u.name || '';
+    $('#updSub').textContent = `You have ${u.current}` + (u.size ? ` · download ${Math.max(1, Math.round(u.size / 1048576))} MB` : '');
+    // the notes are written in Markdown: drop its symbols
+    $('#updNotes').textContent = (u.notes || '').replace(/\*\*|`/g, '').replace(/^#+ /gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim() || u.name || '';
+    $('#updDl').disabled = false;
+    $('#updDl').textContent = u.patch ? '⬆ Update now' : '⬇ Download';
+    $('#updHow').textContent = u.patch ? 'The app restarts by itself. Your settings and progress stay as they are.'
+      : 'After downloading: extract the zip, then delete the old folder. Your settings, hotkeys and personal bests carry over.';
     $('#updBox').classList.remove('hidden');
+  },
+  // update in place if this release allows it, otherwise download it in the browser
+  async get() {
+    if (!this.info?.patch) { window.api.updateDownload(); toast('Download started in your browser'); $('#updBox').classList.add('hidden'); return; }
+    $('#updDl').disabled = true; $('#updDl').textContent = 'Updating…';
+    const r = await window.api.updateInstall();
+    if (r.ok) { $('#updDl').textContent = 'Restarting…'; return; }
+    this.info = { ...this.info, patch: null, size: 0 };
+    this.open();
+    toast(`The app couldn't update itself (${r.error}). Use Download instead.`, 7000);
   }
 };
 

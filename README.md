@@ -14,7 +14,7 @@ A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and re
 
 Nothing gets installed: to remove it, delete the folder. Your settings live in `%APPDATA%\P4wny PoE2 Companion`.
 
-**Updating:** the companion tells you when a new version is out (gold ⬆ button at the top). Download the new zip, extract it, and delete the old folder. Your settings, personal bests and hotkeys carry over.
+**Updating:** the companion tells you when a new version is out (gold ⬆ button at the top). Press **Update now** and it restarts on the new version. Your settings, progress, personal bests and hotkeys carry over. Now and then a version needs the whole app again; the button then says **Download**: extract the new zip and delete the old folder.
 
 ## Price check
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The companion presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:

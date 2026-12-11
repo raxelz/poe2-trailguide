@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+
+### Updates
+- The app now updates itself: press **Update now** and it restarts on the new version, with your progress and settings as they were.
+- Updates are a few MB instead of the whole app.
+
 ## 0.12.0
 
 ### Help for new players

@@ -516,6 +516,9 @@ async function ninjaGet(rel) {
 // ── update check: latest GitHub release vs. this version (startup + every 6 h) ──
 const REPO = 'raxelz/p4wny-poe2-companion';
 let update = null;
+const updater = require('./updater.js');
+// only the downloaded app updates itself in place; run from source, updating is up to git
+const OWN_FILES = () => (app.isPackaged && path.resolve(__dirname) === path.join(process.resourcesPath, 'app') ? __dirname : null);
 const verNum = (v) => String(v || '').replace(/^v/i, '').split(/[.-]/).slice(0, 3).map((n) => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
 async function checkUpdate(manual) {
@@ -524,7 +527,9 @@ async function checkUpdate(manual) {
     if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
     const d = await r.json();
     const asset = (d.assets || []).find((a) => /win64\.zip$/i.test(a.name)) || (d.assets || [])[0];
-    const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: asset ? asset.size : 0, current: APP_VERSION };
+    const small = OWN_FILES() && (d.assets || []).find((a) => a.name === updater.patchName(process.versions.electron));
+    const patch = small ? { url: small.browser_download_url, digest: small.digest || '' } : null;
+    const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: (small || asset)?.size || 0, patch, current: APP_VERSION };
     update = newer(info.version, APP_VERSION) ? info : null;
     if (win && !win.isDestroyed()) win.webContents.send('update', update ? { ...update, skipped: settings.skipVersion === update.version && !manual } : null);
     if (tray && update) tray.setToolTip(`P4wny PoE2 Companion — update ${update.version} available`);
@@ -534,6 +539,20 @@ async function checkUpdate(manual) {
 ipcMain.handle('update:check', () => checkUpdate(true));
 ipcMain.handle('update:get', () => (update ? { ...update, skipped: settings.skipVersion === update.version } : null));
 ipcMain.handle('update:download', () => { if (update) shell.openExternal(update.download); });
+let installing = false;
+ipcMain.handle('update:install', async () => {
+  if (!update?.patch || installing) return { ok: false, error: 'nothing to install' };
+  installing = true;
+  try {
+    await updater.install({ appDir: OWN_FILES(), url: update.patch.url, digest: update.patch.digest, version: update.version, fetch: (u) => net.fetch(u),
+      progress: (p) => win && !win.isDestroyed() && win.webContents.send('update-progress', p) });
+    setTimeout(() => { app.relaunch(); app.quit(); }, 300); // after the page has had its answer
+    return { ok: true };
+  } catch (e) {
+    console.error('Update failed:', e);
+    return { ok: false, error: String(e.message || e) };
+  } finally { installing = false; }
+});
 ipcMain.handle('update:page', () => shell.openExternal(update ? update.page : `https://github.com/${REPO}/releases/latest`));
 ipcMain.handle('update:skip', (_e, v) => { settings.skipVersion = String(v || ''); saveSettings(); });
 app.whenReady().then(() => { setTimeout(() => checkUpdate(false), 8000); setInterval(() => checkUpdate(false), 6 * 3600e3); });
@@ -660,7 +679,7 @@ function watchSource() {
       clearTimeout(timer); timer = setTimeout(apply, 500); // several files saved together = one reload
     });
   };
-  watch(__dirname, /^(main|preload|pricecheck)\.js$/, true);
+  watch(__dirname, /^(main|preload|pricecheck|updater)\.js$/, true);
   watch(path.join(__dirname, 'renderer'), /\.(js|css|html)$/, false);
   watch(path.join(__dirname, 'data'), /\.json$/, false);
 }
@@ -673,6 +692,7 @@ else {
     protocol.handle('p4icon', serveIcon);
     protocol.handle('p4data', serveData);
     pruneIconCache();
+    if (OWN_FILES()) updater.tidy(OWN_FILES());
     settings = loadSettings();
     priceCheck = require('./pricecheck.js')({ app, getSettings: () => settings, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
       toast: (m) => win && !win.isDestroyed() && win.webContents.send('toast', m) });
