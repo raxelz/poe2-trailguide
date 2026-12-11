@@ -66,6 +66,7 @@ const Campaign = {
     this.done = p.done || {};
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
+    this.snoozed = p.snoozed || {}; // optional steps you asked not to be shown for now (not done, not dismissed)
     this.auto = p.auto || {};
     // "log" entries in route.json: { who, say } = a spoken line, { recv, zone? } = a "You have received …" line (in that zone),
     // { area } = the game creating an area whose internal name starts like that (the inside of a trial); with `whole`, is exactly that
@@ -141,7 +142,7 @@ const Campaign = {
     $('#nextZone').onclick = () => this.step(+1);
     this.render();
   },
-  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }); },
+  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }); },
   // tick / untick a step; ticking it also ends the "potentially done" pulse
   // Unticking is a decision too: a step you untick is never ticked or suggested by the log again.
   toggleDone(id) {
@@ -450,6 +451,10 @@ const Campaign = {
     this.reach = Math.min(this.reach, seen);
   },
   // "no, that wasn't it": remove the suggestion for good (the scan won't suggest it again)
+  // Snooze: an optional step you do not want in your face (not now, maybe never). It is not ticked, it stays in the list of steps
+  // (dimmed, with a way to wake it) and it only stops being offered as the next / optional step.
+  snooze(id) { this.snoozed[id] = true; this.save(); this.render(); toast('Snoozed. It is still in the list of steps, with a Wake button.', 3500); },
+  wake(id) { delete this.snoozed[id]; this.save(); this.render(); },
   dismissHint(id) { delete this.hint[id]; this.dismissed[id] = Date.now(); this.save(); this.render(); },
   norm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); },
   // Acts the route has no steps for yet (route.json "learn": how their areas' internal names start) fill themselves in
@@ -906,8 +911,8 @@ const Campaign = {
     const errands = this.errands(gi), cameBack = (z.tags || []).includes('town') && this.maxReach() > gi;
     const route = cameBack ? errands.concat(z.tasks) : z.tasks.concat(errands);
     const li = (t) => `
-      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
-        ${t.optional || t.rewards?.length ? `<span class="rw">${t.optional ? '<span class="opttag" title="You can skip this one">Optional</span>' : ''}${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
+      <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${t.optional && this.snoozed[t.id] && !this.done[t.id] ? 'snoozed' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
+        ${t.optional || t.rewards?.length ? `<span class="rw">${t.optional ? '<span class="opttag" title="You can skip this one">Optional</span>' : ''}${t.optional && !this.done[t.id] ? (this.snoozed[t.id] ? '<button class="snz wake" title="Offer this step again">Snoozed · Wake</button>' : '<button class="snz" title="Not now: stop offering this optional step. It stays here, and you can wake it.">Snooze</button>') : ''}${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
         <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? `<span class="hand" title="The app can't detect this step. Click it once you have done it.">${TICK_ICON}tick it yourself</span>` : ''}</span>
         ${this.worthHtml(t)}
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
@@ -935,6 +940,8 @@ const Campaign = {
     StepCard.hide(); // the step it belonged to has been redrawn
     $$('#route li[data-id]').forEach((el) => { el.onmouseenter = () => StepCard.wait(el); el.onmouseleave = el.onmousedown = () => StepCard.hide(); });
     $$('#route li[data-id]').forEach((el) => (el.onclick = (e) => {
+      const zz = e.target.closest('.snz');
+      if (zz) { e.stopPropagation(); const sid = el.dataset.id; if (this.snoozed[sid]) this.wake(sid); else this.snooze(sid); return; }
       if (e.target.closest('a, .pic')) return;
       const id = el.dataset.id; this.tap(id); this.refreshPill(el, id);
       el.classList.toggle('done', !!this.done[id]); el.classList.remove('hint'); el.querySelector('.seen')?.remove(); this.drawMap(); $('#actSum').innerHTML = this.actSummary(z.act);
@@ -974,7 +981,7 @@ const Campaign = {
   nextTask(gi) {
     const trip = gi === this.cur && this.sideTrip(gi);
     if (trip) return trip;
-    const open = this.steps(gi).filter((t) => !this.done[t.id] && !this.done[t.before]);
+    const open = this.steps(gi).filter((t) => !this.done[t.id] && !this.done[t.before] && !this.snoozed[t.id]);
     return open.find((t) => !t.optional || t.before) || open.find((t) => t.worth) || open[0] || null;
   },
   // A stop's steps in the order to do them, with a town's errands. Back in a town you have been beyond, how far you have
@@ -1020,7 +1027,10 @@ const Campaign = {
     Wayfinding.draw();
     if (!t) {
       const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
-      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}</div>` : '';
+      const sleeping = this.steps(gi).filter((s) => this.snoozed[s.id] && !this.done[s.id]);
+      const zzz = sleeping.length ? `<span class="nxi" style="display:inline"> · ${sleeping.length} snoozed optional step${sleeping.length > 1 ? 's' : ''} (<a href="#" class="nxwake">wake</a>)</span>` : '';
+      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}${zzz}</div>` : '';
+      const wk = el.querySelector('.nxwake'); if (wk) wk.onclick = (e) => { e.preventDefault(); sleeping.forEach((x) => delete this.snoozed[x.id]); this.save(); this.render(); };
       return;
     }
     const label = peek ? `Step ${peek.n} of ${peek.of}` : gi === this.cur ? 'Next step' : 'Still to do here';
@@ -1029,12 +1039,13 @@ const Campaign = {
     const text = onTrip ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
     // beside the next required step, the next optional one in this area (not while stepping through in compact mode)
     // (not on a side trip: you are in another zone for a moment, and this zone's optional steps can wait until you are back)
-    const opt = peek || onTrip || t.optional || t.trip ? null : this.steps(gi).find((s) => s.optional && !this.done[s.id] && !this.done[s.before]);
+    const opt = peek || onTrip || t.optional || t.trip ? null : this.steps(gi).find((s) => s.optional && !this.done[s.id] && !this.done[s.before] && !this.snoozed[s.id]);
     el.innerHTML = this.nxHtml(t, z, label, text, peek && gi === this.cur) + (opt ? this.nxHtml(opt, z, 'Optional here', opt.text, false, 'opt') : '');
     for (const card of el.querySelectorAll('.nx[data-id]')) {
       const id = card.dataset.id, st = this.stepMap[id];
+      const zz = card.querySelector('.snz'); if (zz) zz.onclick = (e) => { e.stopPropagation(); this.snooze(id); };
       card.onclick = (e) => {
-        if (e.target.closest('.more')) return;
+        if (e.target.closest('.more, .snz')) return;
         const scrolled = Compact.on && this.peek, was = !!this.done[id];
         this.tap(id); this.drawBuffs(); this.render();
         if (scrolled && !was && this.done[id]) this.moveOn(scrolled);
@@ -1059,7 +1070,7 @@ const Campaign = {
       : `<span class="long">${icon}${full}</span><span class="brief" title="${full}">${icon}${brief}</span>`;
     const more = this.moreHtml(t, z);
     return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
-      <span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}</span>
+      <span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">Snooze</button>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(text)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
@@ -1068,16 +1079,16 @@ const Campaign = {
     </div>`;
   },
   // one character's progress, as stored (see Chars)
-  snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, auto: this.auto }; },
+  snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }; },
   load(p) {
     p = p || {};
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = p.reach || 0; this.counts = p.counts || {};
-    this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.auto = p.auto || {};
+    this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.snoozed = p.snoozed || {}; this.auto = p.auto || {};
     this.visited = {}; this.points = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
     this.dropDerivedHints(); this.infer(); this.save(); this.render();
   },
-  reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.snoozed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
 
 // ═════════════════════════════════════════════════════════════════════════

@@ -4,6 +4,7 @@
 
 ### Campaign
 - New optional step in Clearfell Encampment: after winning the Forest Outpost, **hire soldiers from Renly** for your army.
+- **Snooze optional steps.** Every optional step has a **Snooze** button, in the full window and in compact mode. A snoozed step is not ticked and stays in the list (dimmed, with a **Wake** button), but it stops being offered as your next step. It is remembered for that character.
 - The **Find Una** step in The Grelwood has a picture.
 - Another optional step there: **plan and attack the Corrupted Hamlet**, the next battle Varric finds for you.
 
