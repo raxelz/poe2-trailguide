@@ -71,6 +71,7 @@
     "tasks": [
      {
       "id": "act1-clearfell-free-varric",
+      "league": "conquerors",
       "log": [{ "who": "Varric", "say": "Ugh. I'm too old for this" }],
       "text": "Free {npc:Varric} from the prison wagon",
       "near": "Right after you arrive, by the first Checkpoint. Kill the guards, then open the wagon. Afterwards he waits by that Checkpoint and gives you the quest A Call to Arms (Gather Supplies), part of the Conquerors of Wraeclast league",
@@ -158,6 +159,7 @@
      },
      {
       "id": "act1-the-grelwood-varric-supplies",
+      "league": "conquerors",
       "log": [{ "who": "Varric", "say": "That's it. Get movin", "maybe": true }],
       "text": "Open the {item:Supplies} chest for {npc:Varric}",
       "near": "By the Checkpoint at the way into The Red Vale. Varric tells you to look for it as soon as you arrive. Opening it updates his quest A Call to Arms: travel back to Clearfell Encampment to hand it in",
@@ -166,6 +168,7 @@
      },
      {
       "id": "act1-the-grelwood-varric-hand-in",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "log": [{ "who": "Varric", "say": "Ah. There ye are", "maybe": true }],
       "text": "Back in town, take the Supplies to {npc:Varric} (only if you opened the chest)",
@@ -175,6 +178,7 @@
      },
      {
       "id": "act1-the-grelwood-varric-battle-plan",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "text": "Set up a battle plan and attack the Forest Outpost on the world map (the army feature)",
       "near": "Varric sends you to it after you hand in the Supplies. Pick your troops for the plan, then press Attack. Part of the Conquerors of Wraeclast league, so it is optional",
@@ -183,6 +187,7 @@
      },
      {
       "id": "act1-the-grelwood-outpost-battle",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "log": [{ "who": "Varric", "say": "Let's meet back in Clearfell", "maybe": true }],
       "text": "Win the battle at the Forest Outpost: kill enough soldiers to move on, then the rare officer {boss:Tormund, Vanguard Officer}",
@@ -192,6 +197,7 @@
      },
      {
       "id": "act1-the-grelwood-outpost-loot",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "text": "Open the chests and loot the rare's drops, then talk to {npc:Varric}: he asks you to meet him back in Clearfell",
       "near": "Drops are random. One player's included an Outpost Key and an Exalted Orb",
@@ -203,6 +209,7 @@
      },
      {
       "id": "act1-the-grelwood-renly-hire",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "text": "After the battle, hire soldiers from {npc:Renly} for your army",
       "near": "Renly opens a recruit window (Disbanded Outpost) once you have won the Forest Outpost. Each soldier costs gold and adds power to your battle plan: an Ezomyte Sharpshooter costs 8 gold for 4 power",
@@ -211,6 +218,7 @@
      },
      {
       "id": "act1-the-grelwood-hamlet-battle",
+      "league": "conquerors",
       "at": "clearfell-encampment",
       "text": "Back in town, {npc:Varric} has found more trouble: plan and attack the Corrupted Hamlet",
       "near": "On the world map, the same army feature as before (monster level 7). It asks for more than the Forest Outpost did: 35 Supplies and 80 power against enemy power 158, and the game says \"Not enough Supplies\" until you have them. Hire more soldiers first (see Renly) and gather more Supplies; Supplies chests like the one in The Grelwood are how you get them",
@@ -334,7 +342,8 @@
      },
      {
       "id": "act1-grim-tangle-enter-cemetery",
-      "text": "Enter {loc:Cemetery of the Eternals}"
+      "text": "Enter {loc:Cemetery of the Eternals}",
+      "img": { "file": "local-cemetery-entrance.webp", "cap": "The way into the Cemetery of the Eternals, next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -343,6 +352,7 @@
     "id": "cemetery-of-the-eternals",
     "needs": ["z:grim-tangle"],
     "name": "Cemetery of the Eternals",
+    "also": ["Mausoleum of the Praetor", "Tomb of the Consort"],
     "level": "6-9",
     "notes": [
      {
@@ -353,7 +363,8 @@
     "tasks": [
      {
       "id": "act1-cemetery-talk-lachlann",
-      "text": "Talk to {npc:Lachlann the Lost}"
+      "text": "Talk to {npc:Lachlann the Lost}",
+      "img": { "file": "local-cemetery-lachlann.webp", "cap": "Lachlann the Lost, on the paving just inside the Cemetery", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-cemetery-sarcophagus",
@@ -384,6 +395,23 @@
         "kind": "currency"
        }
       ]
+     },
+     {
+      "id": "act1-cemetery-varric-track",
+      "league": "conquerors",
+      "log": [{ "who": "Map", "say": "The Eternal Blood Basin has been revealed" }],
+      "text": "Summon {npc:Varric} in the {loc:Mausoleum of the Praetor}: he sends you to the Eternal Blood Basin",
+      "near": "Use the Summon Varric spot inside the Mausoleum. The Eternal Blood Basin then shows on your map. This step ticks itself when it does",
+      "optional": true,
+      "img": { "file": "local-mausoleum-varric.webp", "cap": "The Summon Varric spot inside the Mausoleum of the Praetor", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act1-cemetery-blood-basin",
+      "league": "conquerors",
+      "text": "Go to the {item:Eternal Blood Basin} marked on your map, in the {loc:Mausoleum of the Praetor}",
+      "near": "It is a stone basin ringed with red candles. This is what Varric asked you to track down. Something spawns to fight when you get there",
+      "optional": true,
+      "img": { "file": "local-mausoleum-blood-basin.webp", "cap": "The Eternal Blood Basin", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-cemetery-kill-draven",
@@ -421,11 +449,14 @@
         "kind": "item"
        }
       ],
-      "img": {
-       "file": "Asinia,_the_Praetor's_Consort.jpg",
-       "cap": "Asinia, the Praetor's Consort",
-       "page": "Asinia, the Praetor's Consort"
-      }
+      "img": [
+       { "file": "local-cemetery-consort-tomb.webp", "cap": "The Tomb of the Consort entrance, beside a Checkpoint", "credit": "in-game screenshot" },
+       {
+        "file": "Asinia,_the_Praetor's_Consort.jpg",
+        "cap": "Asinia, the Praetor's Consort",
+        "page": "Asinia, the Praetor's Consort"
+       }
+      ]
      },
      {
       "id": "act1-cemetery-kill-lachlann",
@@ -444,11 +475,14 @@
         "kind": "gem"
        }
       ],
-      "img": {
-       "file": "Lachlann_of_Endless_Lament.jpg",
-       "cap": "Lachlann of Endless Lament",
-       "page": "Lachlann of Endless Lament"
-      }
+      "img": [
+       { "file": "local-cemetery-memorial-gate.webp", "cap": "The Memorial Gate, with Lachlann the Lost and a Checkpoint beside it", "credit": "in-game screenshot" },
+       {
+        "file": "Lachlann_of_Endless_Lament.jpg",
+        "cap": "Lachlann of Endless Lament",
+        "page": "Lachlann of Endless Lament"
+       }
+      ]
      },
      {
       "id": "act1-cemetery-enter-hunting-grounds",

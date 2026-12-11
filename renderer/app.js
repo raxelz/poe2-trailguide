@@ -54,10 +54,17 @@ const showOn = (sel, name, label = '') => { const b = $(sel); if (b.dataset.show
 const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
 
 const Campaign = {
-  acts: [], flat: [], cur: 0, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false, buffFold: {},
+  acts: [], flat: [], cur: 0, alias: {}, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, stepMap: {}, showBuffs: false, buffFold: {},
   async init() {
     this.acts = (await window.api.data('route')) || [];
+    // League steps ("league" in route.json, e.g. "conquerors") are extras for one league. With the switch off they are not part of the
+    // route at all: not listed, not suggested, not counted, so they cannot touch the main questline's progress.
+    if (!store.get('leagueSteps', true)) for (const act of this.acts) for (const z of act.zones || []) z.tasks = (z.tasks || []).filter((t) => !t.league);
     for (const f of store.get('foundZones', [])) this.acts.find((a) => a.id === f.act)?.zones.push(this.foundZone(f));
+    // "also" in route.json: other areas that are part of a zone (the tombs inside the Cemetery of the Eternals). The game logs them
+    // as zones of their own; here they count as the zone they belong to, so being in one is being in the other.
+    this.alias = {};
+    for (const act of this.acts) for (const z of act.zones || []) for (const o of z.also || []) this.alias[this.rawNorm(o)] = this.rawNorm(z.name);
     this.flat = [];
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
@@ -456,7 +463,9 @@ const Campaign = {
   snooze(id) { this.snoozed[id] = true; this.save(); this.render(); toast('Snoozed. It is still in the list of steps, with a Wake button.', 3500); },
   wake(id) { delete this.snoozed[id]; this.save(); this.render(); },
   dismissHint(id) { delete this.hint[id]; this.dismissed[id] = Date.now(); this.save(); this.render(); },
-  norm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); },
+  rawNorm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); },
+  // a zone's name as the route knows it: an area listed under "also" in route.json is the zone it belongs to
+  norm(n) { const r = this.rawNorm(n); return this.alias[r] || r; },
   // Acts the route has no steps for yet (route.json "learn": how their areas' internal names start) fill themselves in
   // from the game log. The log creates an area, then names it: that first name belongs to it.
   foundZone(f) {
@@ -1984,6 +1993,8 @@ async function initSettings() {
   $('#logPick').onclick = async () => { const p = await window.api.pickLog(); if (p) $('#logPath').value = p; };
   $('#logApply').onclick = async () => showLog(await window.api.startLog($('#logPath').value.trim()));
   $('#opacity').oninput = (e) => { seeThrough(+e.target.value); window.api.setSettings({ opacity: +e.target.value }); };
+  $('#leagueSteps').checked = store.get('leagueSteps', true);
+  $('#leagueSteps').onchange = () => { store.set('leagueSteps', $('#leagueSteps').checked); toast('Reloading the route…', 1500); setTimeout(() => location.reload(), 400); };
   $('#warnPerm').checked = store.get('warnPerm', true);
   $('#warnPerm').onchange = () => store.set('warnPerm', $('#warnPerm').checked);
   $('#leaveList').checked = store.get('leaveList', false);
