@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.15.0
+
+### Build guides
+- A new **Guides** tab with links to build guides from well-known creators.
+- Builds for each class, with your character’s class highlighted.
+- Shortcuts to starter builds and the tier list.
+
+### Tips and settings
+- **⚙ Settings** is grouped into sections you can open and close.
+- The switches for pop-ups and hints have moved from the Tips tab to Settings, under **Notifications**.
+- **About** is now the last section in Settings, instead of its own tab.
+- “poe.ninja” is now **Price Data Source**.
+- “New to PoE2?” is now **Fundamentals**.
+- “Recommended Game Settings” is now **Game Settings Recommendations**.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.14.1
 
 ### Speedrun timer

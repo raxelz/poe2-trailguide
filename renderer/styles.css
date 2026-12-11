@@ -173,7 +173,7 @@ details.foldcard[open] > summary::before { content: '▾'; }
 /* their rows: an icon, a title and a line about it */
 #basics ul, #wayBody ul { list-style: none; margin: 0; padding: 0; }
 #basics li, #wayBody li, #prefs label.row { display: flex; gap: 11px; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
-#basics li:first-child { margin-top: 5px; } #prefs summary + label.row { margin-top: 5px; }
+#basics li:first-child { margin-top: 5px; } #prefs { margin-top: 5px; }
 #basics .tx a { text-decoration: underline; font-weight: 600; }
 /* finding your way around: the area you are in, then tricks for any area, then every area by act */
 #wayBody .wayhere { margin-top: 7px; padding: 8px 10px; background: #2a2012; border: 1px solid var(--gold); border-radius: 8px; }
@@ -190,12 +190,13 @@ details.foldcard[open] > summary::before { content: '▾'; }
 .wayarea summary em { padding: 0 6px; background: var(--gold); border-radius: 3px; color: #1a1208; font-size: 10px; font-style: normal; text-transform: uppercase; }
 .wayarea dl { padding: 0 0 10px 20px; } .wayarea dt:first-child { margin-top: 0; }
 #wayBody p { margin: 6px 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.45; }
-details.foldcard .ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #2f2514; font-size: 16px; }
-details.foldcard .tx { flex: 1; min-width: 0; }
-details.foldcard .tx b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.35; }
-details.foldcard .tx span { display: block; margin-top: 2px; color: #c2b8a4; font-size: 12.5px; line-height: 1.45; }
-/* on / off switches */
-#prefs label.row { align-items: center; }
+:is(details.foldcard, #prefs) .ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #2f2514; font-size: 16px; }
+:is(details.foldcard, #prefs) .tx { flex: 1; min-width: 0; }
+:is(details.foldcard, #prefs) .tx b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+:is(details.foldcard, #prefs) .tx span { display: block; margin-top: 2px; color: #c2b8a4; font-size: 12.5px; line-height: 1.45; }
+/* Settings: folding sections, and the notification switches */
+#tab-settings > details[open] { padding-bottom: 8px; } #tab-settings > details[open] > summary { margin-bottom: 4px; }
+#prefs label.row { align-items: center; cursor: pointer; }
 #prefs label.row > input[type=checkbox] { appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; padding: 0; background: #3a342a; border: 1px solid #6a604e; border-radius: 99px; cursor: pointer; }
 #prefs input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #b8ad98; transition: left .12s; }
 #prefs label.row > input:checked { background: #a47a26; border-color: var(--gold2); }
@@ -348,6 +349,17 @@ body.compact #setCur { display: none; } /* in the small window, just the way bac
 .leavebox .lbtns { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
 .blist .zl { color: var(--muted); font-size: 11px; margin-left: 4px; text-decoration: none; }
 
+/* guides: grids of links to build pages */
+#tab-guides .ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; margin: 7px 0 10px; }
+#tab-guides .ggrid.classes { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); margin-bottom: 4px; }
+.gtile { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 9px 4px 7px; text-align: center; border-radius: 8px; }
+.gtile:hover { background: #3a2c16; border-color: var(--gold2); }
+.gtile .gi { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 2px; border-radius: 50%; border: 2px solid var(--gold); background: #2b2318; color: var(--gold2); font-size: 15px; font-weight: 800; }
+.gtile svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.gtile b { max-width: 100%; font-size: 12px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.gtile small { color: var(--muted); font-size: 10.5px; line-height: 1.25; }
+.gtile.mine { border-color: var(--gold2); background: #3a2c16; } .gtile.mine .gi { background: var(--gold); color: #1a1208; } .gtile.mine small { color: var(--gold2); font-weight: 700; }
+
 /* regex */
 .seg { display: flex; gap: 4px; margin-bottom: 8px; } .seg button { flex: 1; } .seg button.on { background: #5a4120; border-color: var(--gold); }
 .rxout { position: sticky; top: -8px; z-index: 2; background: var(--panel); padding: 4px 0 8px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
@@ -484,7 +496,7 @@ body.collapsed #bubble.pinned { cursor: pointer; }
 #route .tn { grid-column: 2; font-size: 11px; color: var(--muted); }
 #tasks .tn, #route .tn { white-space: pre-line; }
 
-/* how EXP is calculated (About tab) */
+/* how EXP is calculated (Settings → About) */
 .xpcard { display: flex; gap: 14px; align-items: center; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: rgba(0,0,0,.25); margin-bottom: 8px; }
 .xpbig { text-align: center; min-width: 92px; } .xpbig span { display: block; font-size: 34px; font-weight: 800; line-height: 1; } .xpbig small { color: var(--muted); font-size: 10.5px; }
 .xpmeta { flex: 1; display: grid; gap: 3px; font-size: 12.5px; }
@@ -512,7 +524,8 @@ body:not(.compact) #lvPill { display: none; }
 #xpTip p { margin: 3px 0 0; } #xpTip p:not([class]) { color: var(--muted); }
 body.compact #xpTip { top: 30px; padding: 4px 9px; line-height: 1.25; } body.compact #xpTip p:not([class]) { display: none; } body.compact #xpTip dl { margin: 2px 0; }
 
-/* About tab */
+/* the About section in Settings */
+#setAbout > summary + .checkcard { margin-top: 4px; } #setAbout > .checkcard:last-child { margin-bottom: 4px; }
 .about p { margin: 6px 0; } .about ul { margin: 6px 0; padding-left: 16px; } .about li { margin: 3px 0; }
 .about a { text-decoration: underline; }
 #xpHow[open] { padding-bottom: 10px; } #xpHow .xpcard { margin-top: 6px; }

@@ -25,11 +25,11 @@
 
   <nav id="tabs">
     <button data-tab="campaign" class="on">Campaign</button>
+    <button data-tab="guides">Guides</button>
     <button data-tab="tips">Tips</button>
     <button data-tab="timer" id="timerTab">Timer</button>
     <button data-tab="regex">Regex</button>
     <button data-tab="prices">Prices</button>
-    <button data-tab="about">About</button>
     <button data-tab="settings" title="Settings">⚙</button>
   </nav>
 
@@ -93,10 +93,13 @@
       <div id="logState" class="muted small"></div>
     </section>
 
+    <!-- GUIDES: filled in by Builds in app.js -->
+    <section id="tab-guides" class="tab"></section>
+
     <!-- SPEEDRUN TIMER -->
     <section id="tab-tips" class="tab">
       <details class="checkcard foldcard" id="basics">
-        <summary><span class="hd"><b>New to PoE2?</b><small>Crafting, damage and other basics</small></span></summary>
+        <summary><span class="hd"><b>Fundamentals</b><small>Crafting, damage and other basics</small></span></summary>
         <ul>
           <li><span class="ic" aria-hidden="true">🔨</span><div class="tx"><b>Craft on your weapon and rings first</b><span>Early orbs add the most damage there. Check what vendors sell before using one.</span></div></li>
           <li><span class="ic" aria-hidden="true">📈</span><div class="tx"><b>“More” damage beats “increased”</b><span>“More” multiplies your total damage. “Increased” bonuses just add together.</span></div></li>
@@ -111,13 +114,6 @@
         <div id="wayBody"></div>
       </details>
       <div id="setupTips" class="checkcard setup"></div>
-      <details class="checkcard foldcard" id="prefs">
-        <summary><span class="hd"><b>Configure Automated Tips &amp; Reminders</b><small>Choose which pop-ups and hints you see</small></span><span class="st" id="prefsCount"></span></summary>
-        <label class="row"><span class="ic" aria-hidden="true">⭐</span><span class="tx"><b>Warn me about missed buffs</b><span>A pop-up appears if you leave an area without its permanent bonus, like extra Spirit or a skill point.</span></span><input type="checkbox" role="switch" id="warnPerm"></label>
-        <label class="row"><span class="ic" aria-hidden="true">📋</span><span class="tx"><b>List what I skipped</b><span>When you leave an area, see the bosses and rewards you didn’t get, so you can go back. Replaces the pop-up above.</span></span><input type="checkbox" role="switch" id="leaveList"></label>
-        <label class="row"><span class="ic" aria-hidden="true">🛒</span><span class="tx"><b>Remind me to check vendors</b><span>Every 5 levels, a reminder to look for better gear in town.</span></span><input type="checkbox" role="switch" id="vendorRemind"></label>
-        <label class="row"><span class="ic" aria-hidden="true">💡</span><span class="tx"><b>Show beginner tips</b><span>A short hint under some steps, such as where to find a better weapon.</span></span><input type="checkbox" role="switch" id="showTips"></label>
-      </details>
     </section>
 
     <section id="tab-timer" class="tab">
@@ -167,34 +163,48 @@
 
     <!-- SETTINGS -->
     <section id="tab-settings" class="tab">
-      <h3>Tips &amp; reminders</h3>
-      <div class="muted small">Choose which pop-ups and hints you see.</div>
-      <div class="row"><button id="toPrefs">Configure Automated Tips &amp; Reminders →</button></div>
-      <h3>Game log (Client.txt)</h3>
-      <div class="muted small">Used to detect which zone you're in. Usually in <code>…\Path of Exile 2\logs\Client.txt</code>.</div>
-      <input id="logPath" placeholder="Path to Client.txt">
-      <div class="row"><button id="logAuto">Auto-detect</button><button id="logPick">Browse…</button><button id="logApply" class="primary">Use</button></div>
-      <h3>Overlay</h3>
-      <label class="row">Opacity <input id="opacity" type="range" min="0.4" max="1" step="0.02"></label>
-      <label class="row"><input type="checkbox" id="sCompact"> Show the timer in compact mode</label>
-      <h3>Hotkeys</h3>
-      <div class="muted small">Click a box, then press the key or combination (e.g. F6 or Ctrl+Shift+P). Backspace clears it. Works while the game has focus.</div>
-      <div id="hkList"></div>
-      <div class="row"><span class="muted small">Saved as soon as you press a combination. ✓ = active, ✗ = taken by another program.</span><button id="hkDefaults">Defaults</button></div>
-      <div class="muted small">Tip: run PoE2 in <b>Windowed Fullscreen</b> so the overlay can sit on top.</div>
-      <h3>Campaign</h3>
-      <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button></div>
-      <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
-      <h3>poe.ninja</h3>
-      <input id="ninjaBase" placeholder="API base URL">
-      <div class="muted small">Leave as default, or point at your own proxy if you distribute the app widely.</div>
-      <div class="row"><button id="saveSettings" class="primary">Save</button></div>
-    </section>
-
-    <!-- ABOUT -->
-    <section id="tab-about" class="tab">
+      <details class="checkcard foldcard" id="setNotify">
+        <summary><span class="hd"><b>Notifications</b><small>Choose which pop-ups and hints you see</small></span></summary>
+        <div id="prefs">
+          <label class="row"><span class="ic" aria-hidden="true">⭐</span><span class="tx"><b>Warn me about missed buffs</b><span>A pop-up appears if you leave an area without its permanent bonus, like extra Spirit or a skill point.</span></span><input type="checkbox" role="switch" id="warnPerm"></label>
+          <label class="row"><span class="ic" aria-hidden="true">📋</span><span class="tx"><b>List what I skipped</b><span>When you leave an area, see the bosses and rewards you didn’t get, so you can go back. Replaces the pop-up above.</span></span><input type="checkbox" role="switch" id="leaveList"></label>
+          <label class="row"><span class="ic" aria-hidden="true">🛒</span><span class="tx"><b>Remind me to check vendors</b><span>Every 5 levels, a reminder to look for better gear in town.</span></span><input type="checkbox" role="switch" id="vendorRemind"></label>
+          <label class="row"><span class="ic" aria-hidden="true">💡</span><span class="tx"><b>Show beginner tips</b><span>A short hint under some steps, such as where to find a better weapon.</span></span><input type="checkbox" role="switch" id="showTips"></label>
+        </div>
+      </details>
+      <details class="checkcard foldcard" id="setLog">
+        <summary><span class="hd"><b>Game log (Client.txt)</b><small>How the app knows which zone you’re in</small></span></summary>
+        <div class="muted small">Usually in <code>…\Path of Exile 2\logs\Client.txt</code>.</div>
+        <input id="logPath" placeholder="Path to Client.txt">
+        <div class="row"><button id="logAuto">Auto-detect</button><button id="logPick">Browse…</button><button id="logApply" class="primary">Use</button></div>
+      </details>
+      <details class="checkcard foldcard" id="setOverlay">
+        <summary><span class="hd"><b>Overlay</b><small>Opacity and the compact mode timer</small></span></summary>
+        <label class="row">Opacity <input id="opacity" type="range" min="0.4" max="1" step="0.02"></label>
+        <label class="row"><input type="checkbox" id="sCompact"> Show the timer in compact mode</label>
+        <div class="muted small">Tip: run PoE2 in <b>Windowed Fullscreen</b> so the overlay can sit on top.</div>
+      </details>
+      <details class="checkcard foldcard" id="setKeys">
+        <summary><span class="hd"><b>Hotkeys</b><small>Keys that work while you play</small></span></summary>
+        <div class="muted small">Click a box, then press the key or combination (e.g. F6 or Ctrl+Shift+P). Backspace clears it. Works while the game has focus.</div>
+        <div id="hkList"></div>
+        <div class="row"><span class="muted small">Saved as soon as you press a combination. ✓ = active, ✗ = taken by another program.</span><button id="hkDefaults">Defaults</button></div>
+      </details>
+      <details class="checkcard foldcard" id="setCampaign">
+        <summary><span class="hd"><b>Campaign</b><small>Reset your progress, or open the data folder</small></span></summary>
+        <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button></div>
+        <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
+      </details>
+      <details class="checkcard foldcard" id="setNinja">
+        <summary><span class="hd"><b>Price Data Source</b><small>Where prices come from: poe.ninja</small></span></summary>
+        <input id="ninjaBase" placeholder="API base URL">
+        <div class="muted small">Leave as default, or point at your own proxy if you distribute the app widely.</div>
+        <div class="row"><button id="saveSettings" class="primary">Save</button></div>
+      </details>
+      <details class="checkcard foldcard about" id="setAbout">
+        <summary><span class="hd"><b>About</b><small>Updates, how EXP is calculated, and credits</small></span><span class="st" id="ver"></span></summary>
       <div class="checkcard about">
-        <div class="sh"><b><img class="logo" src="icon.svg" alt=""> PoE2 Trailguide</b><span class="muted" id="ver"></span></div>
+        <div class="sh"><b><img class="logo" src="icon.svg" alt=""> PoE2 Trailguide</b></div>
         <p>A small overlay that guides you through the Path of Exile 2 campaign: what to do next, what not to miss, and how to find your way.</p>
         <p>It reads the game’s log file to follow along, so many steps tick themselves. It also has a speedrun timer, a search builder for vendors and relics, and price checks.</p>
         <button id="updCheck">Check for updates</button>
@@ -239,6 +249,7 @@
         <p>Free to use and to change for yourself, but not to redistribute. <a href="#" data-url="https://github.com/raxelz/poe2-trailguide/blob/main/LICENSE">License</a> · <a href="#" data-url="https://github.com/raxelz/poe2-trailguide">Source code</a></p>
         <p class="muted">Not affiliated with Grinding Gear Games.</p>
       </div>
+      </details>
     </section>
   </main>
 
