@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.16.1
+
+### Characters
+- A **new character is picked up straight away**. The game log names a character when it levels up, dies or gets a reward, and the app now uses all three. Before, a first death in The Riverbank went unnoticed.
+- If you start the app after beginning a new character, it asks whether to start tracking them, as it already did when it was running.
+- A new character no longer shows the previous one’s level.
+
+### Smaller downloads
+- The screenshots on route steps are smaller (about 40% less), and look the same in the app.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.0
 
 ### Guides

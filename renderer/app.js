@@ -1081,10 +1081,11 @@ const Chars = {
   onLevel(d) {
     if (!d || !d.name) return;
     const n = d.name;
+    if (!d.level && n === this.latest && this.list[n]) return; // already known
     if (this.ignored.includes(n) && n !== this.active) return; // someone else's level-up (a party member): not ours, never ask about it again
     this.latest = n;
     const known = !!this.list[n];
-    const c = (this.list[n] ||= {}); c.cls = d.cls || c.cls; c.level = d.level; c.seen = Date.now(); delete c.temp;
+    const c = (this.list[n] ||= {}); c.cls = d.cls || c.cls; if (d.level) c.level = d.level; c.seen = Date.now(); delete c.temp; // a death or a reward names the character but has no level
     if (!this.active) { this.active = n; }
     else if (n !== this.active && !known && this.list[this.active]?.temp) { // the placeholder made at The Riverbank now has its real name
       const old = this.active; delete this.list[old]; this.active = n; // its progress is the live one, nothing stored under the old name
@@ -1096,8 +1097,15 @@ const Chars = {
   // The Riverbank is where every character starts; nobody comes back to it
   onZone(name, catchup) {
     if (catchup || !this.active || (this.pending && this.pending.type === 'new')) return;
-    if (Campaign.norm(name) !== 'riverbank' || Campaign.cur === 0) return;
+    if (Campaign.norm(name) !== 'riverbank' || Campaign.maxReach() === 0) return;
     this.pending = { type: 'new' }; this.draw();
+  },
+  // At startup the log may end with a campaign that has only just begun (no level-up yet), so the app was not running when
+  // The Riverbank was entered. If a different character's campaign is under way here, ask the same question as for a live start.
+  onFreshLog() {
+    const c = this.list[this.active];
+    if (this.active && !c?.temp && Campaign.maxReach() > 0) { this.pending = { type: 'new' }; this.draw(); }
+    else Xp.forgetLevel(); // an unnamed new character: the stored level is from the one before
   },
   newName() { let i = 1; while (this.list['New character' + (i > 1 ? ' ' + i : '')]) i++; return 'New character' + (i > 1 ? ' ' + i : ''); },
   switchTo(name, fresh) {
@@ -1112,7 +1120,7 @@ const Chars = {
     if (!fresh && name === this.latest) window.api.logScan().then((ev) => Campaign.replay(ev)).catch(() => {});
     toast('Now tracking ' + name);
   },
-  newCharacter() { const n = this.newName(); this.list[n] = { temp: true, seen: Date.now() }; this.switchTo(n, true); },
+  newCharacter() { const n = this.newName(); this.list[n] = { temp: true, seen: Date.now() }; this.switchTo(n, true); Xp.forgetLevel(); },
   stay() { const p = this.pending; this.pending = null; if (p && p.type === 'name') { this.ignored.push(p.name); delete this.list[p.name]; this.latest = this.active; } this.persist(); this.draw(); },
   forget(name) { if (name === this.active) return; delete this.list[name]; delete this.progress[name]; if (!this.ignored.includes(name)) this.ignored.push(name); this.persist(); this.draw(); },
   label(n) { const c = this.list[n] || {}; return `<b>${esc(n)}</b>${c.cls ? `<span class="ccls"> · ${esc(c.cls)}</span>` : ''}${c.level ? ' · Lv ' + c.level : ''}`; },
@@ -1582,6 +1590,8 @@ const Xp = {
     this.render();
   },
   onLevel(d) { this.char = { name: d.name, level: d.level }; store.set('xp.char', this.char); this.manual.char = null; this.render(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); },
+  // a new character has no level until its first level-up; the old one's would be wrong
+  forgetLevel() { this.char = null; store.set('xp.char', null); this.manual.char = null; this.render(); },
   onArea(d) { this.area = { level: d.level, id: d.id, name: '' }; this.manual.area = null; this.pendingName = true; store.set('xp.area', this.area); this.render(); },
   onZoneName(n, quiet) { if (this.area && this.pendingName) { this.area.name = n; this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); } },
   // short warning when you walk into an area that costs XP
@@ -2359,11 +2369,15 @@ const Compact = {
   if (cu?.status) showLog(cu.status);
   if (cu) {
     if (cu.level) { Xp.onLevel(cu.level); Chars.onLevel(cu.level); }
+    else if (cu.name) { Chars.onLevel({ name: cu.name }); if (Xp.char?.name !== cu.name) Xp.forgetLevel(); }
+    else if (cu.fresh) Chars.onFreshLog(); // the log ends at the start of a campaign, with nobody named yet
     if (cu.area) { Xp.onArea(cu.area); Trial.onArea(cu.area); }
     if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); Trial.onZone(cu.zone.zone); }
   }
   // in the background: look through the log of the current campaign run for steps that look done
   window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
+  window.api.onNamed((d) => Chars.onLevel({ name: d.name })); // a death names the character as well
+  window.api.onReward((d) => { if (d.who) Chars.onLevel({ name: d.who }); });
   window.api.onLevel((d) => { Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));

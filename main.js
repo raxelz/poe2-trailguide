@@ -331,6 +331,7 @@ const REWARD_RE = /\[INFO Client \d+\] : (?:(.+?) has|You have) received (.+?)\.
 // lines that name a character: level-ups, deaths, personal rewards
 const NAME_RE = /\[INFO Client \d+\] : (.+?) (?:\([^)\r\n]+\) is now level \d+|has been slain|has received )[^\r\n]*/;
 // ": Collected a Gold Key" (Trial of the Sekhemas)
+const SLAIN_RE = /\[INFO Client \d+\] : (.+?) has been slain/;
 const KEY_RE = /\[INFO Client \d+\] : Collected an? (\w+) Key\b/;
 // ": Requires a Silver Key to open": using a key logs nothing, but trying a chest without one does
 const NO_KEY_RE = /\[INFO Client \d+\] : Requires an? (\w+) Key to open/;
@@ -389,6 +390,8 @@ function parseLines(text, send) {
     if (m) { send('crystals', { left: +m[1] }); continue; }
     m = line.match(LEVEL_RE);
     if (m) { send('level', { name: m[1], cls: m[2], level: +m[3] }); continue; }
+    m = line.match(SLAIN_RE);
+    if (m) { send('named', { name: m[1], time: line.slice(0, 19) }); continue; }
     m = line.match(REWARD_RE);
     if (m) { send('reward', { who: m[1] || null, text: m[2], time: line.slice(0, 19) }); continue; }
     m = line.match(REVEAL_RE);
@@ -451,24 +454,46 @@ function startTail(p) {
   // catch-up: newest zone, area level and character level. Read the log backwards in 4 MB steps
   // (up to 256 MB) until a level-up line is found, so the level is known even after long sessions.
   try {
-    let lastZone = null, lastLevel = null, lastArea = null;
+    let lastZone = null, lastLevel = null, lastArea = null, name = null, fresh = false, done = false;
     const CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024, fd = fs.openSync(p, 'r');
+    const ms = (t) => Date.parse(String(t).replace(/\//g, '-').replace(' ', 'T'));
     try {
-      for (let end = st.size; end > 0 && st.size - end < MAX && !lastLevel; end -= CH) {
+      for (let end = st.size; end > 0 && st.size - end < MAX && !done; end -= CH) {
         const start = Math.max(0, end - CH), buf = Buffer.alloc(end - start);
         fs.readSync(fd, buf, 0, buf.length, start);
         let text = buf.toString('utf8');
         if (start > 0) text = text.slice(text.indexOf('\n') + 1); // first line may be cut off; the previous step overlaps it
-        let z = null, a = null, l = null;
-        parseLines(text, (t, d) => { if (t === 'zone') z = d; else if (t === 'area') a = d; else if (t === 'level') l = d; });
-        if (!lastZone) lastZone = z; if (!lastArea) lastArea = a; if (!lastLevel) lastLevel = l;
+        let z = null, a = null; const ev = [];
+        parseLines(text, (t, d) => {
+          if (t === 'zone') z = d;
+          else if (t === 'area') { a = d; if (d.id === 'G1_1') ev.push({ k: 'start', time: d.time }); }
+          else if (t === 'level') ev.push({ k: 'level', name: d.name, d });
+          else if (t === 'named') ev.push({ k: 'named', name: d.name, slain: true, time: d.time });
+          else if (t === 'reward' && d.who) ev.push({ k: 'named', name: d.who });
+        });
+        if (!lastZone) lastZone = z; if (!lastArea) lastArea = a;
+        // Who is playing? The newest line that names somebody (a level-up, a death, a reward). The level comes from the newest
+        // level-up of that same name. The campaign's first area (G1_1) newer than all of these, with nobody named after it, is a
+        // character that has not been named yet (the level-ups further back are somebody else's) - unless it is just the
+        // respawn after a death in The Riverbank.
+        for (let i = ev.length - 1; i >= 0 && !done; i--) {
+          const e = ev[i];
+          if (e.k === 'start') {
+            const prev = ev[i - 1];
+            if (prev && prev.slain && ms(e.time) - ms(prev.time) <= 30000) continue;
+            if (!name) fresh = true;
+            done = true;
+          } else if (!name) { name = e.name; if (e.k === 'level') { lastLevel = e.d; done = true; } }
+          else if (e.name !== name) done = true;
+          else if (e.k === 'level') { lastLevel = e.d; done = true; }
+        }
         if (start === 0) break;
         end += 4096; // small overlap so a line split across steps is still seen whole
       }
     } finally { fs.closeSync(fd); }
     // remembered so the window can ask for it once it's ready (it may still be loading right now)
-    catchup = { level: lastLevel, area: lastArea && { ...lastArea, catchup: true }, zone: lastZone && { ...lastZone, catchup: true } };
-    if (lastLevel) win.webContents.send('level', lastLevel);
+    catchup = { level: lastLevel, name, fresh, area: lastArea && { ...lastArea, catchup: true }, zone: lastZone && { ...lastZone, catchup: true } };
+    if (lastLevel) win.webContents.send('level', lastLevel); else if (name) win.webContents.send('named', { name });
     if (lastArea) win.webContents.send('area', catchup.area);
     if (lastZone) win.webContents.send('zone', catchup.zone);
   } catch (e) { console.error(e); }
