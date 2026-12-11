@@ -1153,7 +1153,7 @@ const Vendors = {
     else {
       const act = Campaign.flat[Campaign.cur]?.act;
       const town = Campaign.flat.find((z) => z.act === act && (z.tags || []).includes('town'))?.name || 'town';
-      el.innerHTML = `<div class="vt"><b>Level ${t.level}: check the vendors${t.inTown ? ' now' : ''}</b><span>Look for a better weapon or flask${t.inTown ? '' : ` in ${esc(town)}`}.</span></div>
+      el.innerHTML = `<div class="vt"><b>Level ${t.level}: Check vendors for better items</b><span>${t.inTown ? "You're in town now." : `Next time you're in ${esc(town)}.`} Weapons and flasks matter most.</span></div>
         <div class="vb"><button class="quiet" data-act="off">Don't remind me again</button><button class="primary" data-act="ok">Got it</button></div>`;
     }
   }
