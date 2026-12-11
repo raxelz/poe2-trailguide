@@ -140,6 +140,19 @@ body.compact #actEmpty { display: none; }
 /* a finished step, seen while scrolling through them in compact mode */
 #nextStep .nx.ticked { background: #1d261b; border-color: #4e7a4c; } #nextStep .nx.ticked .nxt { color: var(--muted); text-decoration: line-through; } #nextStep .nx.ticked .nxh { color: var(--green); }
 #nextStep .nxback { color: var(--npc); }
+/* advice for newer players under the next step: one quiet line until clicked */
+#stepTip { margin: -4px 0 8px; border: 1px solid transparent; border-radius: 6px; font-size: 12px; line-height: 1.4; }
+#stepTip.open, #stepTip.off { background: var(--panel); border-color: var(--line); }
+#stepTip .th { display: flex; align-items: center; gap: 6px; width: 100%; padding: 3px 8px; background: none; border: none; text-align: left; color: var(--muted); }
+#stepTip .th:hover, #stepTip.open .th { color: var(--text); }
+#stepTip .tt { flex: 1; }
+#stepTip .tbody { padding: 0 8px 7px 29px; } #stepTip p { margin: 0 0 6px; }
+#stepTip .ta { display: flex; gap: 12px; justify-content: flex-end; align-items: center; }
+#stepTip .ta button { padding: 2px 10px; }
+#stepTip .ta .quiet { background: none; border-color: transparent; color: var(--muted); padding: 2px 4px; text-decoration: underline; }
+#stepTip .ta .quiet:hover { color: var(--text); }
+#stepTip.off { display: flex; align-items: center; gap: 8px; padding: 6px 8px; } #stepTip.off span { flex: 1; }
+body.compact #stepTip { margin: 4px 0 0; }
 /* every 5 levels: go and see what the vendors have */
 #vendorTip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 7px 10px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 8px; font-size: 12px; line-height: 1.35; }
 #vendorTip.now { background: #2a2012; border-color: var(--gold); }

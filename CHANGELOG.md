@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Tips for new players: some steps have a one-line tip underneath (gem choices, weapon racks, finding your way, hidden shops). Click it to read more, press "Got it" to hide it, or turn all tips off on the tip or under ⚙ → Campaign.
 - The "checklist when I leave an area" setting now says what the checklist includes.
 - Clearer missed-buff setting ("Warn me if I leave an area without collecting its permanent buff"), and the warning now asks "Did you get …?"
 - Settings checkboxes sit on the left with their text right after them, instead of pushing the text to the right.

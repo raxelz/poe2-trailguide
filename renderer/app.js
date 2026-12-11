@@ -984,6 +984,7 @@ const Campaign = {
     this.foldDone(gi);
     const peek = Compact.on && this.peek?.gi === gi ? this.peek : null;
     const t = peek ? this.stepMap[peek.id] : this.nextTask(gi), nx = this.flat[this.onwardFrom(gi)];
+    Tips.show(gi, t);
     if (!t) {
       const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}</div>` : '';
@@ -1058,6 +1059,7 @@ const Chars = {
     if (!this.active) { this.active = n; }
     else if (n !== this.active && !known && this.list[this.active]?.temp) { // the placeholder made at The Riverbank now has its real name
       const old = this.active; delete this.list[old]; this.active = n; // its progress is the live one, nothing stored under the old name
+      Tips.rename(old, n);
       toast('Tracking ' + n);
     } else if (n !== this.active) this.pending = { type: 'name', name: n };
     this.persist(); this.draw();
@@ -1103,6 +1105,56 @@ const Chars = {
     const y = $('#charYes'); if (y) y.onclick = () => (p.type === 'name' ? this.switchTo(p.name) : this.newCharacter());
     const no = $('#charNo'); if (no) no.onclick = () => (p.type === 'name' ? this.stay() : (this.pending = null, this.draw()));
     Vendors.draw(); // a reminder belongs to the character that levelled up
+  }
+};
+
+// ── tips ──────────────────────────────────────────────────────────────────
+// One line of advice under the next step, from `tip` on that step or else on the zone. It stays folded until clicked.
+// "Got it" hides that tip for good, and a tip one character has already come across is not shown to the next.
+const Tips = {
+  now: null,    // { id, title, text } of the tip on screen
+  open: null,   // id of the unfolded one
+  undo: false,  // just turned off on the tip itself: offer to undo for a few seconds
+  seen: store.get('tipsSeen', {}), // tip id → the character that came across it, or true once dismissed
+  init() {
+    $('#stepTip').onclick = (e) => {
+      const act = e.target.closest('button')?.dataset.act;
+      if (act === 'fold') this.open = this.open === this.now.id ? null : this.now.id;
+      else if (act === 'ok') this.mark(this.now.id, true);
+      else if (act === 'off') { this.enable(false); this.undo = true; this.timer = setTimeout(() => { this.undo = false; this.draw(); }, 8000); }
+      else if (act === 'undo') this.enable(true);
+      else return;
+      this.draw();
+    };
+    $('#showTips').checked = this.enabled();
+    $('#showTips').onchange = (e) => { this.enable(e.target.checked); this.draw(); };
+    Campaign.render();
+  },
+  enabled() { return store.get('tipsOn', true); },
+  enable(on) { clearTimeout(this.timer); this.undo = false; store.set('tipsOn', on); $('#showTips').checked = on; },
+  mark(id, who) { this.seen[id] = who; store.set('tipsSeen', this.seen); },
+  // a new character is only known by a placeholder until its first level-up
+  rename(from, to) { for (const id in this.seen) if (this.seen[id] === from) this.seen[id] = to; store.set('tipsSeen', this.seen); },
+  // called with the zone and step on the next-step card
+  show(gi, t) {
+    const z = Campaign.flat[gi], from = t?.tip ? t : z;
+    this.now = t && !Campaign.done[t.id] && from.tip ? { id: from.id, ...from.tip } : null;
+    this.here = gi === Campaign.cur && !(Compact.on && Campaign.peek);
+    this.draw();
+  },
+  draw() {
+    const el = $('#stepTip'), who = Chars.active, seen = this.now && this.seen[this.now.id];
+    const tip = this.now && this.enabled() && seen !== true && (!seen || seen === who) ? this.now : null;
+    // only counts when you are really there, not when looking ahead on the map
+    if (tip && this.here && who && !seen && !Chars.pending) this.mark(tip.id, who);
+    const open = !!tip && this.open === tip.id;
+    el.classList.toggle('hidden', !tip && !this.undo);
+    el.classList.toggle('off', this.undo);
+    el.classList.toggle('open', open);
+    if (this.undo) el.innerHTML = '<span role="status">Tips are off. You can turn them back on under ⚙.</span><button data-act="undo">Undo</button>';
+    else if (!tip) el.innerHTML = '';
+    else el.innerHTML = `<button class="th" data-act="fold" aria-expanded="${open}"><span>💡</span><span class="tt">${esc(tip.title)}</span><span>${open ? '▴' : '▾'}</span></button>` +
+      (open ? `<div class="tbody"><p>${Campaign.markup(tip.text)}</p><div class="ta"><button class="quiet" data-act="off">Turn off all tips</button><button class="primary" data-act="ok">Got it</button></div></div>` : '');
   }
 };
 
@@ -2089,6 +2141,7 @@ const Compact = {
   Hub.init();
   Chars.init();
   Vendors.init();
+  Tips.init();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });

@@ -64,6 +64,7 @@
    },
    {
     "id": "clearfell",
+    "tip": {"title":"Elemental skill? Pick Frost Bomb next","text":"Frost Bomb lowers enemies' fire, cold and lightning resistance, so your elemental skill hits much harder."},
     "needs": ["z:clearfell-encampment"],
     "name": "Clearfell",
     "level": "2-3",
@@ -139,6 +140,7 @@
      },
      {
       "id": "act1-the-grelwood-enter-grim-tangle",
+      "tip": {"title":"Follow the mushrooms","text":"They get thicker as you get close to the {loc:Grim Tangle}. The way in is a hole in the ground."},
       "text": "Enter {loc:Grim Tangle} → take the Waypoint → go back to {loc:The Grelwood}"
      },
      {
@@ -193,6 +195,7 @@
    },
    {
     "id": "the-red-vale",
+    "tip": {"title":"Check the weapon racks here","text":"They often hold a better weapon than the one you're using."},
     "needs": ["z:the-grelwood"],
     "name": "The Red Vale",
     "level": "5-6",
@@ -385,6 +388,7 @@
      },
      {
       "id": "act1-cemetery-return-town",
+      "tip": {"title":"Don't like a skill? Reset its gem","text":"For some gold, {npc:The Hooded One} turns a skill or support gem back into an uncut one, so you can pick again."},
       "text": "Teleport to town — talk to {npc:Finn}, {npc:Una}, {npc:The Hooded One}"
      }
     ]
@@ -575,6 +579,7 @@
    },
    {
     "id": "ogham-village",
+    "tip": {"title":"Lost? Follow the road","text":"It leads you to what you need to do here."},
     "needs": ["z:ogham-farmlands"],
     "name": "Ogham Village",
     "level": "12-13",
@@ -1467,6 +1472,7 @@
    },
    {
     "id": "trial-of-sekhemas",
+    "tip": {"title":"Your Ascendancy choice isn't final","text":"Pick what sounds fun. You can switch later by completing a trial again."},
     "travel": "Open the map at any waypoint and click the gold spike. It unlocks once you beat {boss:Balbala}, take the {item:Djinn Barya} and return to town",
     "name": "Trial of the Sekhemas",
     "level": "28",
@@ -1824,6 +1830,7 @@
      },
      {
       "id": "act3-infested-barrens-field-vendor",
+      "tip": {"title":"Sebastian sells gear too","text":"After you help out, check the shop at the camp for an upgrade."},
       "worth": true,
       "why": "Marks the Chimeral Wetlands on your map, and there are free rare boots",
       "text": "{b:Troubled Camp}: help {npc:Sebastian Carroway} fight, then ask the way",
@@ -2709,6 +2716,7 @@
      },
      {
       "id": "act4-kingsmarch-talk-makoru",
+      "tip": {"title":"Visit Arastas and Ngakanu for gear","text":"In {loc:Arastas}, {npc:Servitor Marius} sells caster gear. In {loc:Ngakanu}, {npc:Ruhaki} sells melee weapons."},
       "text": "Talk to {npc:Makoru} on ship, choose destination"
      }
     ]
