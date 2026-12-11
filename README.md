@@ -50,6 +50,7 @@ Click **◉** in the top bar and the overlay shrinks to the app's icon at its **
 ## Campaign tab
 Focused on what makes your character stronger.
 - **Buffs in act** (above the map): every permanent buff in the act (skill points, Spirit, life, resistances, ascendancies and so on).
+- **Optional steps** are marked "Optional". Press **Snooze** on one (in the full window or in compact mode) to stop being offered it without ticking it: it stays in the list of steps, dimmed, with a **Wake** button, and is remembered for that character.
 - **Map**: ★ = permanent buff in that zone, ◆ = a free gem or item, gold pulse = you are here. **Inside a circle you see how many pickups you have done: gold = recommended (e.g. 2/3), purple below it = optional (e.g. 1/2). When everything in a zone is done, the circle becomes a green ✓.** A grey circle is a zone you have moved past; a small amber **!** on it means a permanent buff there is not ticked (the game log only tells the app where you went, not what you picked up). The zone header says the same in words, e.g. "Passed: 1 of 3 pickups ticked off".
 - **Steps here**: everything to do in the zone as one numbered path, in order, ending with where to go next. The step you're on is highlighted, finished ones are ticked off and shrink to one line (point at one and its details pop up), and what a step gives you (a buff, gem, item or unlock) shows above it. Click a step to tick it off.
 - **Pictures** of the event itself (the boss, chest or shrine that gives the reward). Click to enlarge. Pictures: poe2wiki.net, CC BY-NC 3.0.
