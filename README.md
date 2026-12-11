@@ -10,7 +10,7 @@ A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and re
 3. Open the folder and double-click **PoE2 Trailguide.exe**.
 4. Windows may show a blue **"Windows protected your PC"** window because the app isn't code-signed. Click **More info → Run anyway**. You only have to do this once.
 5. In PoE2, set **Options → Graphics → Display mode** to **Windowed Fullscreen**, so the overlay can stay on top of the game.
-6. The app finds your PoE2 log file (Client.txt) by itself on drives C–H. If the Campaign or XP tab says it can't find it, open ⚙ and click **Auto-detect** or **Browse** (it's in `Path of Exile 2\logs\Client.txt`).
+6. The app finds your PoE2 log file (Client.txt) by itself on drives C–H. If the Campaign tab says it can't find it, open ⚙ and click **Auto-detect** or **Browse** (it's in `Path of Exile 2\logs\Client.txt`).
 
 Nothing gets installed: to remove it, delete the folder. Your settings live in `%APPDATA%\PoE2 Trailguide`. If you used P4wny PoE2 Companion before, your settings and progress are copied over the first time you start.
 
@@ -41,11 +41,11 @@ All hotkeys can be changed under ⚙ → Hotkeys: click a box and press the key;
 
 The tray icon (gold diamond) also has Show/Hide, Collapse to icon, Economy tracker, Click-through and Quit.
 
-## Collapse to orb
-Click **◉** in the top bar and the overlay shrinks to a small Divine Orb at its **top-left corner**. The orb shows a gold diamond until the picture has been saved once.
-- **Click** the orb to open the overlay again. It opens with its top-left corner at the orb.
-- **Drag** the orb to move it anywhere.
-- **Right-click** the orb and choose **📌 Pin orb here**. A pinned orb can't be dragged by accident, and collapsing always sends it back to that spot. Right-click again to unpin. The tray menu has the same option.
+## Collapse to icon
+Click **◉** in the top bar and the overlay shrinks to the app's icon at its **top-left corner**.
+- **Click** the icon to open the overlay again. It opens with its top-left corner at the icon.
+- **Drag** the icon to move it anywhere.
+- **Right-click** the icon and choose **📌 Pin icon here**. A pinned icon can't be dragged by accident, and collapsing always sends it back to that spot. Right-click again to unpin. The tray menu has the same option.
 
 ## Campaign tab
 Focused on what makes your character stronger.
@@ -56,8 +56,8 @@ Focused on what makes your character stronger.
 - **Guide levels**: the recommended level for each zone from GuyThatDies' "How To: Campaign EXP" guide (Mobalytics), checked against your level. ⚡ marks the guide's great-EXP zones.
 - **Route steps**: the walking directions, folded away by default.
 - **★ Buffs**: the last pill next to the acts lists every permanent buff in the campaign, with totals for what you have ticked off and what is still missing. Click a row to tick it, or its zone name to jump there.
-- **Set up your game**: a short checklist of game settings worth changing (life bars, screen shake, cursor, loot filter), with the menu path for each. It shows on the Campaign tab during Act I until you press **Skip setup** or **Done**, and is always on the Tips tab. Click its title to fold it.
-- **Tips tab**: four sections. **New to PoE2?** (six things worth knowing: crafting, damage bonuses, searching the skill tree, finding your way), **Finding your way around**, the **game setup checklist**, and **Configure Automated Tips & Reminders**, with on/off switches for the pop-ups and hints below. Click a title to open it; it stays as you left it.
+- **Recommended Game Settings**: a short checklist of game settings worth changing (life bars, screen shake, cursor, loot filter), with the menu path for each. It shows on the Campaign tab during Act I until you press **Skip setup** or **Done**, and is always on the Tips tab. Click its title to fold it.
+- **Tips tab**: four sections. **New to PoE2?** (six things worth knowing: crafting, damage bonuses, searching the skill tree, finding your way), **Finding your way around**, **Recommended Game Settings**, and **Configure Automated Tips & Reminders**, with on/off switches for the pop-ups and hints below. Click a title to open it; it stays as you left it.
 - **Finding your way around**: landmarks that lead to exits and bosses, such as trails, roads and glowing roots. The area you're in is shown first, then tricks that work anywhere, then every area by act. Gathered from community guides ([Odealo](https://odealo.com/articles/path-of-exile-2-campaign-guide-act-1-walkthrough), [Maxroll](https://maxroll.gg/poe2/getting-started/path-of-exile-2-campaign-guide), [Definitive Guide](https://www.definitivguide.com/docs/PoE2/Act%203/Jungle%20Ruins)); the text is in `data/wayfinding.json`.
 - **Tips**: some steps have a one-line tip underneath, folded until you click it. **Got it** hides that tip for good, and one you came across on an earlier character doesn't come back. **Turn off all tips** hides them all; turn them back on in the Tips tab.
 - **Vendor reminder**: every 5 levels a card says to check vendors for better items. It goes away when you press **Got it**, or once you have been to town and left. **Don't remind me again** turns it off; you can turn it back on in the Tips tab.
@@ -71,11 +71,13 @@ League and seasonal content is left out on purpose.
 - **Splits table**: time per act, total, and difference to your personal best (green = ahead, red = behind, gold = best-ever act).
 - **Start / pause / resume**: Ctrl+Shift+P by default (starts a run if none is going). Paused time doesn't count. Optional hotkeys for stop, split and reset can be set under ⚙ → Hotkeys; F-keys work on their own.
 - **Hundredths**: the clock runs with hundredths of a second.
-- **Mini timer**: collapse (◉) while on the timer tab and the overlay shrinks into a small timer (or from any tab while a run is going) instead of the Divine Orb, with ▶/⏸ (start, pause, resume) and ⏹ (stop) buttons. Drag it, click to open, right-click to pin.
+- **Mini timer**: collapse (◉) while on the timer tab and the overlay shrinks into a small timer (or from any tab while a run is going) instead of the icon, with ▶/⏸ (start, pause, resume) and ⏹ (stop) buttons. Drag it, click to open, right-click to pin.
 
-## XP tab
+## XP
+A badge in the top bar, such as **XP 100%**, shows how much XP the area you're in gives you. Hover it to see the calculation; click it, or open **About → How EXP is calculated**, for everything.
+
 Reads your character level (last level-up, searched up to 256 MB back in the log) and the level of every area you enter from the game log, so nothing needs to be typed. It shows instantly:
-- your XP multiplier for the current area (green = full, amber = small penalty, red = big penalty), also as a pill in the top bar
+- your XP multiplier for the current area (green = full, amber = small penalty, red = big penalty)
 - the area-level range that gives you full XP (±3 + level÷16), using the PoE2 formula ((L+5)/(L+5+d^2.5))^1.3 from poe2wiki.net and GuyThatDies' guide (valid up to level 65)
 - the guide's recommended level for the zone you're in
 - a bar chart of XP % for the area levels around you

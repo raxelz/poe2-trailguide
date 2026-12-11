@@ -206,7 +206,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     const b = S.pcBounds || { x, y, width: w, height: h };
     pcWin = new BrowserWindow({
       ...b, minWidth: 340, minHeight: 300, frame: false, transparent: false, backgroundColor: '#15120e', alwaysOnTop: true, skipTaskbar: true,
-      resizable: true, show: false, title: 'Price check — PoE2 Trailguide',
+      resizable: true, show: false, title: 'Price check — PoE2 Trailguide', icon: path.join(rendererDir, 'icon.ico'),
       webPreferences: { preload, contextIsolation: true, nodeIntegration: false, sandbox: true }
     });
     pcWin.setAlwaysOnTop(true, 'screen-saver');
@@ -228,7 +228,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     if (getSettings().tradeInApp !== true) { if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); shell.openExternal(url); return; }
     if (siteWin && !siteWin.isDestroyed()) { siteWin.loadURL(url); siteWin.show(); siteWin.focus(); return; }
     const b = getSettings().tradeBounds || { width: 1200, height: 860 };
-    siteWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, title: 'PoE2 Trade — PoE2 Trailguide', backgroundColor: '#101014', webPreferences: { partition: PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    siteWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, title: 'PoE2 Trade — PoE2 Trailguide', icon: path.join(rendererDir, 'icon.ico'), backgroundColor: '#101014', webPreferences: { partition: PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false } });
     siteWin.webContents.setUserAgent(app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ (?:poe2-trailguide|PoE2 ?Trailguide)\/\S+/gi, ''));
     siteWin.webContents.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
     const pinItem = { label: '📌 Keep on top', type: 'checkbox', checked: false, click: (m) => siteWin.setAlwaysOnTop(m.checked, m.checked ? 'screen-saver' : undefined) };
@@ -277,7 +277,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     if (getSettings().ninjaInApp === false) { shell.openExternal(url); return; }
     if (ninjaWin && !ninjaWin.isDestroyed()) { ninjaWin.loadURL(url); ninjaWin.webContents.once('did-finish-load', go); ninjaWin.show(); ninjaWin.focus(); watchCf(); return; }
     const b = getSettings().ninjaBounds || { width: 1150, height: 860 };
-    ninjaWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, alwaysOnTop: true, title: 'poe.ninja builds — PoE2 Trailguide', backgroundColor: '#101014', webPreferences: { partition: 'persist:poeninja', sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    ninjaWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, alwaysOnTop: true, title: 'poe.ninja builds — PoE2 Trailguide', icon: path.join(rendererDir, 'icon.ico'), backgroundColor: '#101014', webPreferences: { partition: 'persist:poeninja', sandbox: true, contextIsolation: true, nodeIntegration: false } });
     ninjaWin.setAlwaysOnTop(true, 'screen-saver');
     ninjaWin.webContents.setUserAgent(app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ (?:poe2-trailguide|PoE2 ?Trailguide)\/\S+/gi, ''));
     ninjaWin.webContents.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false));

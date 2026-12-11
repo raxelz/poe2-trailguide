@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.14.0
+
+### A new icon
+- The app has its own compass icon: in the taskbar, the system tray, the top corner and the collapsed view.
+
+### XP and level
+- Hover the XP badge to see how it’s worked out.
+- Compact mode shows your level next to it.
+
+### Easier to find things
+- A new **About** tab: what the app does, credits, checking for updates, and **How EXP is calculated** (which replaces the XP tab).
+- Settings is now the last tab, with a link to **Configure Automated Tips & Reminders**.
+- “Set up your game” is now **Recommended Game Settings**.
+
+### Fixes
+- The glow around the collapsed icon is no longer cut off.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.13.1
 
 ### New license

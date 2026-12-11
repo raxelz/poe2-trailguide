@@ -13,7 +13,7 @@ PoE2 Trailguide - how to install
    "Windowed Fullscreen", so the overlay can stay on top of the game.
 
 5. The app finds your PoE2 log file (Client.txt) by itself. If the
-   Campaign or XP tab says it can't find it, open the gear tab and click
+   Campaign tab says it can't find it, open the gear tab and click
    "Auto-detect" or "Browse" (Path of Exile 2\logs\Client.txt).
 
 Useful hotkeys (change them in the gear tab > Hotkeys):

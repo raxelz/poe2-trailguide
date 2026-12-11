@@ -25,7 +25,6 @@ function iconHtml(u, name, cls = '') {
 document.addEventListener('error', (e) => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
   const pic = img.closest('.pic'); if (pic) { pic.remove(); return; } // a step picture whose file is not there: no box at all
-  if (img.closest('#bubble')) { setBubbleIcon(''); return; } // keep the stored URL: it may work next time we're online
   const ph = document.createElement('span'); ph.className = 'ph ' + (img.className || ''); ph.textContent = initials(img.dataset.name); img.replaceWith(ph);
 }, true);
 function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), ms); }
@@ -1147,9 +1146,9 @@ const Setup = {
     el.classList.toggle('hidden', !show);
     if (!show) { el.innerHTML = ''; return; }
     const done = this.ITEMS.filter((i) => ticked[i.id]).length, all = done === this.ITEMS.length, open = !this.folded(place);
-    const title = place === 'tips' ? '<span class="hd"><b>Set up your game</b><small>Four game settings worth changing</small></span>' : '<b>Set up your game</b>';
+    const title = `<span class="hd"><b>Recommended Game Settings</b><small>Game settings worth changing for better experience.</small><small class="n">${done} of ${this.ITEMS.length} done</small></span>`;
     const path = (steps) => `<span class="path">${['Esc', ...steps].map((s) => `<kbd>${s}</kbd>`).join('<i>›</i>')}</span>`;
-    el.innerHTML = `<div class="sh"><button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span>${title}<span class="n">${done} of ${this.ITEMS.length} done</span></button>` +
+    el.innerHTML = `<div class="sh"><button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span>${title}</button>` +
       (place === 'campaign' ? `<button class="${all ? 'primary' : 'skip'}" data-act="close">${all ? 'Done' : 'Skip setup'}</button>` : '') + '</div>' +
       (open ? this.ITEMS.map((i) => `<label class="row"><input type="checkbox" data-id="${i.id}"${ticked[i.id] ? ' checked' : ''}><span><span class="what">${i.what}</span>` +
         `${i.first ? `<span class="how">${i.first}</span>` : ''}${path(i.path)}<span class="how">${i.then}</span></span></label>`).join('') : '');
@@ -1197,8 +1196,8 @@ const Tips = {
   undo: false,  // just turned off on the tip itself: offer to undo for a few seconds
   seen: store.get('tipsSeen', {}), // tip id → the character that came across it, or true once dismissed
   init() {
-    // the sections on the Tips tab start closed, then stay as you left them
-    for (const card of $$('#tab-tips > details')) {
+    // the sections on the Tips and About tabs start closed, then stay as you left them
+    for (const card of $$('#tab-tips > details, #tab-about > details')) {
       card.open = store.get('open.' + card.id, false);
       card.ontoggle = () => store.set('open.' + card.id, card.open);
     }
@@ -1207,6 +1206,11 @@ const Tips = {
     $('#prefs').addEventListener('change', count);
     $('#tabs [data-tab="tips"]').addEventListener('click', count);
     count();
+    $('#toPrefs').onclick = () => { // the link in Settings
+      $('#tabs [data-tab="tips"]').click();
+      $('#prefs').open = true;
+      $('#prefs').scrollIntoView();
+    };
     $('#stepTip').onclick = (e) => {
       const act = e.target.closest('button')?.dataset.act;
       if (act === 'fold') this.open = this.open === this.now.id ? null : this.now.id;
@@ -1494,6 +1498,12 @@ const Xp = {
   init() {
     $('#xpLvlIn').oninput = (e) => { this.manual.char = +e.target.value || null; this.render(); };
     $('#xpAreaIn').oninput = (e) => { this.manual.area = +e.target.value || null; this.render(); };
+    $('#xpPill').onclick = () => {
+      if (Compact.on) return; // there are no tabs to open there
+      $('#tabs [data-tab="about"]').click();
+      $('#xpHow').open = true;
+      $('#xpHow').scrollIntoView();
+    };
     this.render();
   },
   onLevel(d) { this.char = { name: d.name, level: d.level }; store.set('xp.char', this.char); this.manual.char = null; this.render(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); },
@@ -1520,6 +1530,9 @@ const Xp = {
     if (document.activeElement !== $('#xpAreaIn')) $('#xpAreaIn').value = A || '';
     $('#xpChar').textContent = L ? `${this.char?.name && !this.manual.char ? this.char.name + ' · ' : ''}Lv ${L}` : 'unknown — level up once or type it below';
     $('#xpArea').textContent = A ? `${this.area?.name && !this.manual.area ? this.area.name + ' · ' : ''}Lv ${A}` : 'enter an area';
+    // your level, next to the XP badge in compact mode (the full window has it by your character's name)
+    $('#lvPill').textContent = 'Lv ' + this.char?.level;
+    $('#lvPill').classList.toggle('hidden', !this.char?.level);
     const pill = $('#xpPill');
     if (!L || !A) { $('#xpPct').textContent = '—'; $('#xpCard').className = 'xpcard'; $('#xpVerdict').textContent = ''; pill.classList.add('hidden'); this.renderTables(L); return; }
     const m = this.mult(L, A), c = this.color(m), s = this.safe(L), diff = A - L;
@@ -1529,8 +1542,16 @@ const Xp = {
       ? (diff > 0 ? `${diff} above you — full XP, good spot` : diff < 0 ? `${-diff} below you — still full XP (${s + diff >= 1 ? s + diff + ' more and it drops' : 'at the edge'})` : 'same level — full XP')
       : (diff > 0 ? `${diff - s} level${diff - s > 1 ? 's' : ''} too high — survive it or level a bit first` : `${-diff - s} level${-diff - s > 1 ? 's' : ''} too low — move on to a higher area`));
     pill.textContent = 'XP ' + Math.round(m * 100) + '%'; pill.className = 'pill xp ' + c;
-    $('#xpTab').classList.toggle('alert', m < 0.999);
+    this.renderTip(L, A, m);
     this.renderTables(L, A);
+  },
+  // the sum behind the badge, shown while the mouse is over it
+  renderTip(L, A, m) {
+    const s = this.safe(L), out = Math.abs(A - L) - s;
+    $('#xpTip').innerHTML = `<b class="${this.color(m)}">${Math.round(m * 100)}% XP in this area</b>
+      <dl><dt>Your level</dt><dd>${L}</dd><dt>Area level</dt><dd>${A}</dd><dt>Full XP</dt><dd>areas ${Math.max(1, L - s)}–${Math.min(100, L + s)}</dd></dl>
+      <p>That’s your level ±${s}: 3, plus 1 for every 16 levels.</p>
+      ${out > 0 ? `<p class="${this.color(m)}">This area is ${out} level${out > 1 ? 's' : ''} too ${A > L ? 'high' : 'low'}.${L > 65 ? ' The % is a rough estimate above level 65.' : ''}</p>` : ''}`;
   },
   renderRule(L) {
     const bands = [[1, 15], [16, 31], [32, 47], [48, 63], [64, 79], [80, 95], [96, 100]];
@@ -1702,8 +1723,6 @@ const Prices = {
     // poe.ninja lists item names/icons in d.items (and the reference currencies in core.items)
     const d = r.data, core = d.core || {}, all = [...(core.items || []), ...(d.items || [])], names = new Map(all.map((i) => [i.id, i]));
     for (const it of all) if (it.image) this.icons.set(it.id, it.image);
-    const dv = all.find((i) => i.id === 'divine' || /^divine orb$/i.test(i.name || ''));
-    if (dv?.image && store.get('divineIcon', '') !== iconUrl(dv.image)) { store.set('divineIcon', iconUrl(dv.image)); setBubbleIcon(iconUrl(dv.image)); }
     if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; }
     return { at: r.at, rows: (d.lines || []).map((l) => {
       const ci = names.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};
@@ -1912,7 +1931,6 @@ const Update = {
     store.set('version', S.version);
     $('#updPage').onclick = () => window.api.updatePage();
     $('#updSkip').onclick = () => { if (this.info) window.api.updateSkip(this.info.version); $('#updBox').classList.add('hidden'); $('#btnUpd').classList.add('hidden'); };
-    $('#verInfo').textContent = 'Version ' + (S.version || '');
     $('#updCheck').onclick = async () => {
       $('#updCheck').disabled = true; const r = await window.api.updateCheck(); $('#updCheck').disabled = false;
       if (!r.ok) toast('Could not check for updates: ' + r.error, 4000);
@@ -1968,23 +1986,7 @@ window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);
 $('#btnHide').onclick = () => window.api.minimize(); // the hotkey (Ctrl+Shift+Space) and the tray icon still show/hide it without the taskbar
 // timer view when a run is going (running or paused) from any tab, or when collapsing from the timer tab
-$('#btnMin').onclick = () => { const timer = !!(Timer.run && Timer.run.end == null) || $('#tab-timer').classList.contains('on'); if (!timer) ensureDivineIcon(); window.api.collapse(true, timer ? 'timer' : 'orb'); };
-// collapsed icon = the game's Divine Orb picture (loaded from the image server, remembered); gold diamond as fallback
-function setBubbleIcon(url) {
-  const b = $('#bubble span'); if (!b) return;
-  b.innerHTML = url ? `<img src="${esc(iconUrl(url))}" alt="Divine Orb" draggable="false">` : '◆';
-  $('#bubble').classList.toggle('orb', !!url);
-}
-let divineFetching = false;
-async function ensureDivineIcon() {
-  if (store.get('divineIcon', '') || divineFetching) return;
-  divineFetching = true;
-  try {
-    let league = S.league;
-    if (!league) { const r = await window.api.ninja('/leagues'); const d = r.ok ? r.data : []; const l = (Array.isArray(d) ? d : d.leagues || [])[0]; league = l?.id || l?.name || 'Standard'; }
-    await Prices.fetchType('ex', 'Currency', league); // also fills the price cache
-  } catch {} finally { divineFetching = false; }
-}
+$('#btnMin').onclick = () => { const timer = !!(Timer.run && Timer.run.end == null) || $('#tab-timer').classList.contains('on'); window.api.collapse(true, timer ? 'timer' : 'orb'); };
 // The orb: click = open the overlay; press and move = drag (unless pinned); right-click = menu (pin/unpin).
 const bubble = $('#bubble');
 let orbPress = null, orbPinned = false;
@@ -2221,7 +2223,5 @@ const Compact = {
   Compact.init();
   window.api.onCollapsed(applyCollapsed);
   window.api.onOrbPinned((on) => { orbPinned = on; $$('.mini').forEach((m) => m.classList.toggle('pinned', on)); bubble.title = on ? 'Click to open · right-click to unpin' : 'Click to open · drag to move · right-click to pin'; });
-  setBubbleIcon(store.get('divineIcon', ''));
   applyCollapsed(await window.api.isCollapsed()); // in case we started collapsed
-  setTimeout(ensureDivineIcon, 4000); // fetch once in the background, after startup
 })();

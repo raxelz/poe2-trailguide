@@ -73,6 +73,7 @@ const path = require('path');
   }
 })();
 
+const ICON = path.join(__dirname, 'renderer', 'icon.ico');
 const APP_VERSION = require('./package.json').version;
 const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
 const DEFAULTS = {
@@ -90,8 +91,8 @@ process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(req
 let win, ecoWin, tray, settings, clickThrough = false, collapsed = false, priceCheck = null;
 
 // ── collapse to a small draggable icon ────────────────────────────────────
-// collapsed form: the Divine Orb, or a small speedrun timer when collapsed from the Timer tab
-const MINI = { orb: { w: 56, h: 56 }, timer: { w: 318, h: 76 } };
+// collapsed form: the app icon, or a small speedrun timer when collapsed from the Timer tab
+const MINI = { orb: { w: 68, h: 68 }, timer: { w: 318, h: 76 } };
 let collapseKind = 'orb';
 const mini = () => MINI[collapseKind] || MINI.orb;
 const ORB_BOUNDS = (x, y) => ({ x: Math.round(x), y: Math.round(y), width: mini().w, height: mini().h });
@@ -173,7 +174,7 @@ function setOrbPinned(on) {
 function orbMenu() {
   Menu.buildFromTemplate([
     { label: 'Open overlay', click: () => setCollapsed(false) },
-    { label: settings.orbPin ? 'Unpin orb (allow moving)' : '📌 Pin orb here', click: () => setOrbPinned(!settings.orbPin) },
+    { label: settings.orbPin ? 'Unpin icon (allow moving)' : '📌 Pin icon here', click: () => setOrbPinned(!settings.orbPin) },
     { type: 'separator' },
     { label: 'Hide  (' + settings.hotkeys.toggle + ')', click: () => win.hide() },
     { label: 'Quit', click: () => app.quit() }
@@ -208,7 +209,7 @@ function openEconomy() {
   const b = settings.ecoBounds || { width: 1180, height: 780 };
   ecoWin = new BrowserWindow({
     width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 760, minHeight: 480,
-    title: 'PoE2 Economy — PoE2 Trailguide', backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
+    title: 'PoE2 Economy — PoE2 Trailguide', icon: ICON, backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   ecoWin.loadFile(path.join(__dirname, 'renderer', 'economy.html'));
@@ -240,7 +241,7 @@ function createWindow() {
     frame: false, transparent: true, resizable: true,
     alwaysOnTop: true, skipTaskbar: false, show: false,
     backgroundColor: '#00000000',
-    title: 'PoE2 Trailguide',
+    title: 'PoE2 Trailguide', icon: ICON,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.setAlwaysOnTop(true, 'screen-saver'); // stay above borderless-fullscreen games
@@ -306,22 +307,13 @@ function registerHotkeys() {
   reg(h.prev, () => win.webContents.send('route-step', -1));
   return fails;
 }
-function trayIcon() {
-  // 16x16 gold diamond, generated so the app ships without binary assets
-  const size = 16, buf = Buffer.alloc(size * size * 4);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const i = (y * size + x) * 4, d = Math.abs(x - 7.5) + Math.abs(y - 7.5);
-    if (d < 7.5) { buf[i] = 40; buf[i + 1] = 170; buf[i + 2] = 230; buf[i + 3] = 255; } // BGRA: gold
-  }
-  return nativeImage.createFromBitmap(buf, { width: size, height: size });
-}
 function buildTray() {
-  if (!tray) { tray = new Tray(trayIcon()); tray.setToolTip('PoE2 Trailguide'); tray.on('click', toggleWindow); }
+  if (!tray) { tray = new Tray(ICON); tray.setToolTip('PoE2 Trailguide'); tray.on('click', toggleWindow); }
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Show / Hide  (' + settings.hotkeys.toggle + ')', click: toggleWindow },
-    { label: collapsed ? 'Expand overlay' : 'Collapse to orb', click: () => setCollapsed(!collapsed) },
+    { label: collapsed ? 'Expand overlay' : 'Collapse to icon', click: () => setCollapsed(!collapsed) },
     { label: 'Compact mode  (' + settings.hotkeys.compact + ')', type: 'checkbox', checked: compact, click: () => setCompact(!compact) },
-    { label: 'Pin orb in place', type: 'checkbox', checked: !!settings.orbPin, enabled: collapsed || !!settings.orbPin, click: () => setOrbPinned(!settings.orbPin) },
+    { label: 'Pin icon in place', type: 'checkbox', checked: !!settings.orbPin, enabled: collapsed || !!settings.orbPin, click: () => setOrbPinned(!settings.orbPin) },
     { label: 'Economy tracker  (' + settings.hotkeys.economy + ')', click: openEconomy },
     { label: 'Click-through', type: 'checkbox', checked: clickThrough, click: () => setClickThrough(!clickThrough) },
     { type: 'separator' },
