@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.12.0
 
+- Updates now come from this fork's releases, not the original app's.
 - Removed the P4wny tab, the Twitch and YouTube links and the new-video line. P4wnyhof, who created the app, is credited under ⚙ → Credits and in the README.
 - Tips tab: new "Finding your way around" section with landmarks for every area (roads, trails, glowing roots, which side the exit is on). The area you're in comes first, and "Lost? Follow one wall" links to it.
 - Tips tab: three sections that start closed, with "New to PoE2?" first and a line under each title saying what is inside.

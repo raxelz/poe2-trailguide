@@ -5,7 +5,7 @@
 A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and relic regex builder, and a poe.ninja price lookup.
 
 ## How to install
-1. Go to **[Releases](https://github.com/P4wnyhof/p4wny-poe2-companion/releases/latest)** and download **P4wny-PoE2-Companion-win64.zip** (under *Assets*).
+1. Go to **[Releases](https://github.com/raxelz/p4wny-poe2-companion/releases/latest)** and download **P4wny-PoE2-Companion-win64.zip** (under *Assets*).
 2. Right-click the zip → **Extract All…** and put the folder anywhere, e.g. your Desktop or `C:\Games`. Don't run it from inside the zip.
 3. Open the folder and double-click **P4wny PoE2 Companion.exe**.
 4. Windows may show a blue **"Windows protected your PC"** window because the app isn't code-signed. Click **More info → Run anyway**. You only have to do this once.
@@ -102,5 +102,12 @@ Under ⚙ → **Open data folder**, put an edited `route.json`, `wayfinding.json
 
 ## Develop
 `npm install` then `npm start`. The project is plain JS with no build step. `main.js` is the overlay, hotkeys, Client.txt and poe.ninja code. `renderer/` is the UI. `data/` is the route and regex data.
+
+## Publish a new version
+1. Set the new number in `package.json` (`npm version 0.13.0 --no-git-tag-version`).
+2. In `CHANGELOG.md`, put the changes under a `## 0.13.0` heading. They become the release notes.
+3. Commit, then `git tag v0.13.0` and push both the commit and the tag.
+
+GitHub then builds the zip and publishes the release (see `.github/workflows/release.yml`), and the app tells everyone running an older version. To build the zip on your own PC instead: `npm run package` puts it in `dist/`.
 
 Not affiliated with Grinding Gear Games. Uses only the game log and public web data; no memory reading or input automation.

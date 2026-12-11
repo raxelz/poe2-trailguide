@@ -514,7 +514,7 @@ async function ninjaGet(rel) {
 
 // ── IPC ───────────────────────────────────────────────────────────────────
 // ── update check: latest GitHub release vs. this version (startup + every 6 h) ──
-const REPO = 'P4wnyhof/p4wny-poe2-companion';
+const REPO = 'raxelz/p4wny-poe2-companion';
 let update = null;
 const verNum = (v) => String(v || '').replace(/^v/i, '').split(/[.-]/).slice(0, 3).map((n) => parseInt(n, 10) || 0);
 const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };

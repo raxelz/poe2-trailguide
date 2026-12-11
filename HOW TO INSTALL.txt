@@ -28,5 +28,7 @@ To update: download the new zip, extract it, delete the old folder.
 Your settings, personal bests and hotkeys carry over.
 
 Latest version, source code and changelog:
+https://github.com/raxelz/p4wny-poe2-companion
+
+Based on P4wny PoE2 Companion, created by P4wnyhof:
 https://github.com/P4wnyhof/p4wny-poe2-companion
-Videos and builds: https://www.youtube.com/@P4wnyhof
