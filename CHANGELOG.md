@@ -2,14 +2,14 @@
 
 ## Unreleased
 
-- New Basics tab with six things new players should know: crafting, damage bonuses, the skill tree and more. Turning off tips hides it.
+- New Tips tab: switches for the reminders and tips (moved from ⚙), and six things new players should know about crafting, damage bonuses, the skill tree and more.
 - The Campaign settings are grouped in a card like the setup checklist, each with a short explanation.
 - New players get a short "Set up your game" checklist at the start of the campaign: life bars, screen shake, cursor and a loot filter. Open it any time under ⚙ → Campaign.
-- Tips for new players: some steps have a one-line tip underneath (gem choices, weapon racks, finding your way, hidden shops). Click it to read more, press "Got it" to hide it, or turn all tips off on the tip or under ⚙ → Campaign.
+- Tips for new players: some steps have a one-line tip underneath (gem choices, weapon racks, finding your way, hidden shops). Click it to read more, press "Got it" to hide it, or turn all tips off on the tip or in the Tips tab.
 - The "checklist when I leave an area" setting now says what the checklist includes.
 - Clearer missed-buff setting ("Warn me if I leave an area without collecting its permanent buff"), and the warning now asks "Did you get …?"
 - Settings checkboxes sit on the left with their text right after them, instead of pushing the text to the right.
-- Every 5 levels a reminder says to check vendors for better items. Press "Got it", or turn the reminders off on the card or under ⚙ → Campaign.
+- Every 5 levels a reminder says to check vendors for better items. Press "Got it", or turn the reminders off on the card or in the Tips tab.
 - The in-game screenshots on route steps are now part of the app (as WebP), so everyone sees them.
 - "Teleport back to town" no longer pulses just because you visited town after stepping into that zone for its Waypoint.
 - Molten Vault: "(1st char)" is spelled out as "skip if you already have the Reforging Bench".

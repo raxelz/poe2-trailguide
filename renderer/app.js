@@ -1183,7 +1183,6 @@ const Tips = {
     this.draw();
   },
   draw() {
-    $('#basicsTab').classList.toggle('hidden', !this.enabled());
     const el = $('#stepTip'), who = Chars.active, seen = this.now && this.seen[this.now.id];
     const tip = this.now && this.enabled() && seen !== true && (!seen || seen === who) ? this.now : null;
     // only counts when you are really there, not when looking ahead on the map
@@ -1192,7 +1191,7 @@ const Tips = {
     el.classList.toggle('hidden', !tip && !this.undo);
     el.classList.toggle('off', this.undo);
     el.classList.toggle('open', open);
-    if (this.undo) el.innerHTML = '<span role="status">Tips are off. You can turn them back on under ⚙.</span><button data-act="undo">Undo</button>';
+    if (this.undo) el.innerHTML = '<span role="status">Tips are off. You can turn them back on in the Tips tab.</span><button data-act="undo">Undo</button>';
     else if (!tip) el.innerHTML = '';
     else el.innerHTML = `<button class="th" data-act="fold" aria-expanded="${open}"><span>💡</span><span class="tt">${esc(tip.title)}</span><span>${open ? '▴' : '▾'}</span></button>` +
       (open ? `<div class="tbody"><p>${Campaign.markup(tip.text)}</p><div class="ta"><button class="quiet" data-act="off">Turn off all tips</button><button class="primary" data-act="ok">Got it</button></div></div>` : '');
@@ -1201,7 +1200,7 @@ const Tips = {
 
 // ── vendor reminder ───────────────────────────────────────────────────────
 // Vendors get new stock as you level, so every 5 levels a card says to have a look. It stays until you press
-// "Got it", or until you have been to town and left again. It can be turned off on the card or under ⚙.
+// "Got it", or until you have been to town and left again. It can be turned off on the card or on the Tips tab.
 const Vendors = {
   tip: null,   // { level, name, inTown }
   undo: null,  // set for a few seconds after turning reminders off on the card: { tip }
@@ -1241,7 +1240,7 @@ const Vendors = {
     const el = $('#vendorTip'), t = this.tip && this.tip.name === Chars.active ? this.tip : null;
     el.classList.toggle('hidden', !t && !this.undo);
     el.classList.toggle('now', !!t?.inTown);
-    if (this.undo) el.innerHTML = '<div class="vt">Vendor reminders are off. You can turn them back on under ⚙.</div><div class="vb"><button data-act="undo">Undo</button></div>';
+    if (this.undo) el.innerHTML = '<div class="vt">Vendor reminders are off. You can turn them back on in the Tips tab.</div><div class="vb"><button data-act="undo">Undo</button></div>';
     else if (!t) el.innerHTML = '';
     else {
       const act = Campaign.flat[Campaign.cur]?.act;
