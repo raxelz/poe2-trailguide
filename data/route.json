@@ -209,6 +209,14 @@
       "img": { "file": "local-renly-hire-soldiers.webp", "cap": "Renly's recruit window: an Ezomyte Sharpshooter, 4 power for 8 gold", "credit": "in-game screenshot" }
      },
      {
+      "id": "act1-the-grelwood-hamlet-battle",
+      "at": "clearfell-encampment",
+      "text": "Back in town, {npc:Varric} has found more trouble: plan and attack the Corrupted Hamlet",
+      "near": "On the world map, the same army feature as before (monster level 7). It asks for more than the Forest Outpost did: 35 supplies and 80 power against enemy power 158. Hire more soldiers first (see Renly) and gather more supplies",
+      "optional": true,
+      "img": { "file": "local-army-corrupted-hamlet.webp", "cap": "The Corrupted Hamlet: the required supplies and power are red until your army is big enough", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act1-the-grelwood-enter-red-vale",
       "text": "Enter {loc:The Red Vale} → take the Waypoint → go back to {loc:The Grelwood}",
       "img": { "file": "local-red-vale-waypoint.webp", "cap": "Inside The Red Vale: the Waypoint, with a Checkpoint beside it", "credit": "in-game screenshot" }

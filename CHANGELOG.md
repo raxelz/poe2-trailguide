@@ -4,6 +4,7 @@
 
 ### Campaign
 - New optional step in Clearfell Encampment: after winning the Forest Outpost, **hire soldiers from Renly** for your army.
+- Another optional step there: **plan and attack the Corrupted Hamlet**, the next battle Varric finds for you.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
