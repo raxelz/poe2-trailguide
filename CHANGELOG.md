@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.1
+
+### New license
+- From this version on, PoE2 Trailguide is free to use and to change for your own personal use, but not to redistribute. See LICENSE in the app folder.
+- The code that comes from P4wny PoE2 Companion stays under the MIT License.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.13.0
 
 ### A new name

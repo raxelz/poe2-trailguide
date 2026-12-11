@@ -528,7 +528,7 @@ async function ninjaGet(rel) {
 
 // ── IPC ───────────────────────────────────────────────────────────────────
 // ── update check: latest GitHub release vs. this version (startup + every 6 h) ──
-const REPO = 'raxelz/p4wny-poe2-companion';
+const REPO = 'raxelz/poe2-trailguide';
 let update = null;
 const updater = require('./updater.js');
 // only the downloaded app updates itself in place; run from source, updating is up to git

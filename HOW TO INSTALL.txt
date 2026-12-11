@@ -29,7 +29,7 @@ To update: when the gold arrow button appears at the top, click it and press
 Your settings, progress, personal bests and hotkeys carry over.
 
 Latest version, source code and changelog:
-https://github.com/raxelz/p4wny-poe2-companion
+https://github.com/raxelz/poe2-trailguide
 
 Based on P4wny PoE2 Companion, created by P4wnyhof:
 https://github.com/P4wnyhof/p4wny-poe2-companion

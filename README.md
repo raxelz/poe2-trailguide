@@ -5,7 +5,7 @@
 A lightweight Path of Exile 2 overlay with a campaign route map, a vendor and relic regex builder, and a poe.ninja price lookup.
 
 ## How to install
-1. Go to **[Releases](https://github.com/raxelz/p4wny-poe2-companion/releases/latest)** and download **PoE2-Trailguide-win64.zip** (under *Assets*).
+1. Go to **[Releases](https://github.com/raxelz/poe2-trailguide/releases/latest)** and download **PoE2-Trailguide-win64.zip** (under *Assets*).
 2. Right-click the zip → **Extract All…** and put the folder anywhere, e.g. your Desktop or `C:\Games`. Don't run it from inside the zip.
 3. Open the folder and double-click **PoE2 Trailguide.exe**.
 4. Windows may show a blue **"Windows protected your PC"** window because the app isn't code-signed. Click **More info → Run anyway**. You only have to do this once.
