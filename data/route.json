@@ -149,7 +149,8 @@
      {
       "id": "act1-the-grelwood-enter-grim-tangle",
       "tip": {"title":"Follow the mushrooms","text":"They get thicker as you get close to the {loc:Grim Tangle}. The way in is a hole in the ground."},
-      "text": "Enter {loc:Grim Tangle} → take the Waypoint → go back to {loc:The Grelwood}"
+      "text": "Enter {loc:Grim Tangle} → take the Waypoint → go back to {loc:The Grelwood}",
+      "img": { "file": "local-grelwood-grim-tangle-entrance.webp", "cap": "The way into the Grim Tangle, next to a Checkpoint", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-the-grelwood-enter-red-vale",
