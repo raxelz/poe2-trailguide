@@ -340,9 +340,10 @@ const NO_KEY_RE = /\[INFO Client \d+\] : Requires an? (\w+) Key to open/;
 const ASCEND_RE = /\[INFO Client \d+\] Successfully (allocated|unallocated) passive skill id: (Ascendancy\w+)/;
 // ": 3 Death Crystals remaining" (the trial's Escape rooms)
 const CRYSTAL_RE = /\[INFO Client \d+\] : (\d+) Death Crystals? remaining/;
-// ": The entrance to the Temple of Chaos has been revealed." (a logbook or a character marked it on your map). Passed on
-// as a line spoken by "Map", so route.json can listen for it like any other.
-const REVEAL_RE = /\[INFO Client \d+\] : (The entrance to .+ has been revealed)\./;
+// ": The entrance to the Temple of Chaos has been revealed." (a logbook or a character marked it on your map) or
+// ": The Eternal Blood Basin has been revealed." (Varric). Passed on as a line spoken by "Map", so route.json can
+// listen for it like any other.
+const REVEAL_RE = /\[INFO Client \d+\] : (The .+ has been revealed)\./;
 // engine / system lines that look the same ("Enumerated adapter: …", "Tile hash: …")
 const SAY_NOISE_RE = /^(Enumerated|Tile hash|Doodad hash|Successfully|Connecting|Tried|Unable|Got|Wiping|Found|Attempting|Online)\b/;
 let tail = null, catchup = null, logStatus = null;

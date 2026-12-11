@@ -398,11 +398,19 @@
      {
       "id": "act1-cemetery-varric-track",
       "league": "conquerors",
-      "log": [{ "who": "Varric", "say": "Keep your eyes open", "maybe": true }],
-      "text": "Summon {npc:Varric} in the {loc:Mausoleum of the Praetor}: he asks you to track something down",
-      "near": "Use the Summon Varric spot inside the Mausoleum. What he wants found then shows on your map",
+      "log": [{ "who": "Map", "say": "The Eternal Blood Basin has been revealed" }],
+      "text": "Summon {npc:Varric} in the {loc:Mausoleum of the Praetor}: he sends you to the Eternal Blood Basin",
+      "near": "Use the Summon Varric spot inside the Mausoleum. The Eternal Blood Basin then shows on your map. This step ticks itself when it does",
       "optional": true,
       "img": { "file": "local-mausoleum-varric.webp", "cap": "The Summon Varric spot inside the Mausoleum of the Praetor", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act1-cemetery-blood-basin",
+      "league": "conquerors",
+      "text": "Go to the {item:Eternal Blood Basin} marked on your map, in the {loc:Mausoleum of the Praetor}",
+      "near": "It is a stone basin ringed with red candles. This is what Varric asked you to track down. Something spawns to fight when you get there",
+      "optional": true,
+      "img": { "file": "local-mausoleum-blood-basin.webp", "cap": "The Eternal Blood Basin", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-cemetery-kill-draven",
