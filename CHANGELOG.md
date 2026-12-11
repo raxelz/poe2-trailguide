@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Setup checklist: step-by-step menu directions (screen shake and cursor are under Options → Interface), and the FilterBlade link now looks like a link.
 - The "New to PoE2?" tips are easier to scan, with an icon for each and shorter wording.
 - New Tips tab: switches for the reminders and tips (moved from ⚙), and six things new players should know about crafting, damage bonuses, the skill tree and more.
 - The Campaign settings are grouped in a card like the setup checklist, each with a short explanation.

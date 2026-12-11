@@ -1114,10 +1114,10 @@ const Chars = {
 // than to a character, so a closed list stays closed. The Tips tab can bring it back.
 const Setup = {
   ITEMS: [
-    ['lifebar', 'Show the small life bar above you and enemies', 'Options → UI'],
-    ['shake', 'Turn off screen shake', 'Options → Game'],
-    ['cursor', 'Make your cursor bigger and brighter', 'Options → Mouse'],
-    ['filter', 'Add a loot filter so good drops stand out', 'Make one on <a href="#">FilterBlade</a>, then pick it under Options → Game'],
+    ['lifebar', 'Show the small life bar above you and enemies', 'Press Esc → Options → Interface tab → under Gameplay, turn on the mini life bar for you and for enemies'],
+    ['shake', 'Turn off screen shake', 'Press Esc → Options → Interface tab → under Visual Sensitivity, untick Screen Shake'],
+    ['cursor', 'Make your cursor bigger and brighter', 'Press Esc → Options → Interface tab → under Cursor, pick a bright colour and a bigger size'],
+    ['filter', 'Add a loot filter so good drops stand out', 'First make one on <a href="#">filterblade.xyz ↗</a> and save it to Path of Exile 2. Then in game press Esc → Options → Game tab → Item Filter, and choose it'],
   ],
   state: store.get('setup', {}), // { ticked: { id: true }, closed, reopened }
   init() {
