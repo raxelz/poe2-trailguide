@@ -525,7 +525,7 @@ const Campaign = {
     const missed = quiet || !store.get('warnPerm', true) || store.get('leaveList', false) ? [] : this.permList().filter((p) => p.gi >= from && p.gi < this.cur && !this.done[p.t.id]);
     if (missed.length) {
       const names = missed.slice(0, 2).map((p) => `${p.main[0].text} (${p.z.name})`).join(', ') + (missed.length > 2 ? ` +${missed.length - 2} more` : '');
-      toast(`▶ ${this.flat[this.cur].name}  ·  ⚠ not ticked off: ${names}`, 7000);
+      toast(`▶ ${this.flat[this.cur].name}  ·  ⚠ Did you get ${names}?`, 7000);
     } else toast('▶ ' + this.flat[this.cur].name);
   },
   // ‹ › and their hotkeys look at the zone before or after. Where you are only changes with the game log, or when you
