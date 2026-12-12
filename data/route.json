@@ -1004,6 +1004,12 @@
         "kind": "gem"
        }
       ],
+      "notesAfter": [
+       {
+        "type": "tip",
+        "text": "Her charge is the main danger: get to her side or behind her and circle until it ends. Her attacks are fire (flames and grenades), so {b:Fire resistance} helps"
+       }
+      ],
       "img": {
        "file": "Rudja,_the_Dread_Engineer.jpg",
        "cap": "Rudja, the Dread Engineer",
