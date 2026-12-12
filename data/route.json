@@ -1097,7 +1097,8 @@
      },
      {
       "id": "act2-traitors-passage-enter-halani",
-      "text": "Enter {loc:The Halani Gates}"
+      "text": "Enter {loc:The Halani Gates}",
+      "img": { "file": "local-traitors-passage-halani-gates.webp", "cap": "The stairs up to The Halani Gates, next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ]
    },
