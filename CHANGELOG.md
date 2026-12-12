@@ -9,6 +9,9 @@
 ### Fixes
 - Going back into the **Mausoleum of the Praetor** or the **Tomb of the Consort** (for example by Portal after a trip to Clearfell Encampment) no longer leaves the guide showing Clearfell Encampment. They now count as part of the Cemetery of the Eternals.
 
+### Compact mode
+- **Smaller step cards.** The next-step card and the optional card now use the same short layout as the full window: the label, the rewards and how it gets ticked share the first line, and an optional step's rewards sit beside its "Worth it" note. The zone's level advice joins the zone's line. A typical screen is about 40% shorter. Hovering a step still opens its picture and tips.
+
 ### Conquerors of Wraeclast league
 - The league’s steps (Varric’s quests, the army and its battles) are now kept apart from the main questline. A new switch under **Settings → Notifications**, **Conquerors of Wraeclast league steps**, leaves them out of the route completely, so a player in another league never sees them or has them count towards progress. It is on by default.
 
