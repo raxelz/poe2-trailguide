@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.17
+
+### Campaign
+- **Red Vale**: after The Rust King, the last step now says to take the Waypoint to The Grelwood and free The Hooded One by interacting with the runes on the tree. It used to say "Teleport back to town".
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.16
 
 ### Compact mode
