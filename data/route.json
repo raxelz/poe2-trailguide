@@ -852,6 +852,7 @@
       "needs": ["act1-ogham-manor-kill-geonor"],
       "text": "Talk to {npc:The Hooded One} → \"Follow the Beast's Trail\"",
       "required": true,
+      "img": { "file": "local-hooded-one-follow-beast.webp", "cap": "The Hooded One in Clearfell Encampment: pick Follow the Beast's trail", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "success",
