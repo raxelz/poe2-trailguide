@@ -1020,7 +1020,8 @@
       "id": "act2-mawdun-mine-talk-risu",
       "log": [{ "who": "Risu, Faridun Defector", "say": "Winds praise you!" }],
       "text": "Talk to {npc:Risu} in cage",
-      "note": "Freeing Risu enables route shortcut"
+      "note": "Freeing Risu enables route shortcut",
+      "img": { "file": "local-mawdun-mine-risu-cage.webp", "cap": "Risu's cage in Mawdun Mine, next to a gong", "credit": "in-game screenshot" }
      },
      {
       "id": "act2-mawdun-mine-tp-town",
