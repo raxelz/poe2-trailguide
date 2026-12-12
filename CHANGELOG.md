@@ -4,6 +4,7 @@
 
 ### Campaign
 - **The Molten Vault**: new optional step for the Frost Cores. Pick one up, use it on a Stone Altar to clear a Molten Flow that blocks the path, then open the Gold Chest behind it. Includes pictures and a "finding your way" hint.
+- **Utzaal**: new optional steps for the Golden Idol found inside a house, and for exchanging it with Oswald in town afterwards, with a picture.
 - **The Molten Vault**: the Mektul step now says to pull the lever to open the Arena first, with pictures of the lever and the Arena.
 
 ### Credits

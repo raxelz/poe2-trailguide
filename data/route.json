@@ -2813,6 +2813,13 @@
       "text": "Follow paved road"
      },
      {
+      "id": "act3-utzaal-golden-idol",
+      "text": "Pick up the {item:Golden Idol} (found inside a house)",
+      "optional": true,
+      "near": "A quest item you can exchange with {npc:Oswald} in town. It sits in a room with a Chest",
+      "img": { "file": "local-utzaal-golden-idol.webp", "cap": "The Golden Idol on the floor of a house in Utzaal (green name)", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act3-utzaal-farm-heart",
       "worth": true,
       "why": "You need it later, in Aggorat, for 2 skill points",
@@ -2852,6 +2859,14 @@
      {
       "id": "act3-utzaal-enter-aggorat",
       "text": "Enter {loc:Aggorat}"
+     },
+     {
+      "id": "act3-utzaal-exchange-idol",
+      "at": "ziggurat-encampment-2",
+      "needs": ["act3-utzaal-golden-idol"],
+      "optional": true,
+      "text": "Exchange the {item:Golden Idol} with {npc:Oswald} in town",
+      "near": "Oswald is in the Ziggurat Encampment"
      }
     ]
    },
