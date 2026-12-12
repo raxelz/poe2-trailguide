@@ -1112,6 +1112,7 @@
       "log": [{ "who": "Sekhema Asala", "say": "Hold them back while I open the gate!" }, { "who": "Sekhema Asala", "say": "Advance with me!" }],
       "text": "Summon {npc:Asala} to open gates",
       "required": true,
+      "img": { "file": "local-halani-gates-summon-asala.webp", "cap": "Stand at the glowing \"Summon Asala\" spot to call her", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "tip",
