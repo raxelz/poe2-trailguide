@@ -4,6 +4,7 @@
 
 ### Campaign
 - **Pictures for "Stairs up, search checkpoint area"** in The Halani Gates: the Stairs you take up after Jamanra, and the Checkpoint at the top.
+- **Back to the caravan after Jamanra**: after the Checkpoint in The Halani Gates, the guide now sends you back to The Ardura Caravan to talk to Zarka (Asala says the sandstorm is sorcery) and then to use the Desert Map to travel to Mastodon Badlands.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
