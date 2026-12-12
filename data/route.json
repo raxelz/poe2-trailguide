@@ -1198,6 +1198,7 @@
      {
       "id": "act2-mastodon-badlands-enter-bone-pits",
       "text": "Enter {loc:The Bone Pits}",
+      "img": { "file": "local-mastodon-badlands-bone-pits.webp", "cap": "The entrance to The Bone Pits, an archway of giant bones", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "tip",

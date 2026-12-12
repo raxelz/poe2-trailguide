@@ -838,11 +838,21 @@ const Campaign = {
   },
   // compact mode's top line: how many of this act's permanent buffs you have, e.g. "★ 3/7" (the full window shows them under the map)
   buffPill(ai) {
-    const ps = this.permList().filter((p) => p.z.act === ai), n = ps.filter((p) => this.done[p.t.id]).length, el = $('#buffPill');
+    const all = this.permList(), ps = all.filter((p) => p.z.act === ai), got = (p) => !!this.done[p.t.id], n = ps.filter(got).length, el = $('#buffPill');
+    // passed on the way (the guide has moved beyond that zone) and not ticked: the player may have missed it
+    const gone = (p) => !got(p) && !this.hint[p.t.id] && p.gi !== this.cur && p.gi <= this.maxReach();
+    const missed = ps.filter(gone), before = all.filter((p) => p.z.act < ai && gone(p)).length;
     el.classList.toggle('hidden', !ps.length);
     el.classList.toggle('full', !!ps.length && n === ps.length);
+    el.classList.toggle('warn', missed.length > 0);
     el.textContent = `★ ${n}/${ps.length}`;
-    el.title = `Permanent buffs collected in ${this.acts[ai]?.label || 'this act'}: ${n} of ${ps.length}`;
+    const label = esc(this.acts[ai]?.label || 'this act');
+    $('#buffTip').innerHTML = `<b>★ Permanent buffs in ${label}</b>
+      <p>Rewards you keep for good (passive points, Spirit, resistances). ${n} of ${ps.length} collected in this act.</p>
+      ${missed.length
+        ? `<p class="warn">⚠ You may have missed:</p><ul>${missed.map((p) => `<li>${p.main.map((r) => this.markup(r.text)).join(', ')} <span class="zn">${esc(p.z.name)}</span></li>`).join('')}</ul>`
+        : '<p class="good">✓ Nothing missed so far</p>'}
+      ${before ? `<p class="warn">Plus ${before} missed in earlier acts (see the ★ Buffs tab).</p>` : ''}`;
   },
   // act header: total of all permanent buffs in the act
   actSummary(ai) {
