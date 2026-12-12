@@ -2826,6 +2826,7 @@
       "text": "Kill {boss:Viper Napuatzi}",
       "required": true,
       "boss": true,
+      "img": { "file": "local-utzaal-viper-napuatzi.webp", "cap": "Before the fight with Viper Napuatzi", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "warning",
