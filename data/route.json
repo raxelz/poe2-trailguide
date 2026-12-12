@@ -2095,11 +2095,11 @@
      },
      {
       "id": "act3-infested-barrens-chimeral-wp",
-      "text": "Enter {loc:Chimeral Wetlands} → take the Waypoint → go back to {loc:Infested Barrens}"
+      "text": "Enter {loc:Chimeral Wetlands} and take its Waypoint"
      },
      {
       "id": "act3-infested-barrens-tp-venom-crypts",
-      "text": "Teleport to {loc:Jungle Ruins}, then enter {loc:The Venom Crypts}",
+      "text": "Teleport to {loc:Jungle Ruins}, then enter {loc:The Venom Crypts} (for the permanent buff from {npc:Servi})",
       "near": "The entrance is near the Jungle Ruins waypoint. If you haven't found it yet, search around there"
      }
     ],
