@@ -937,7 +937,8 @@
      {
       "id": "act2-ardura-caravan-desert-map",
       "needs": ["act2-ardura-caravan-talk-hooded-one"],
-      "text": "Use {item:Desert Map} → travel to {loc:Halani Gates}"
+      "text": "Use {item:Desert Map} → travel to {loc:Halani Gates}",
+      "img": { "file": "local-ardura-caravan-desert-map.webp", "cap": "The Desert Map, the table with the map on it in The Ardura Caravan", "credit": "in-game screenshot" }
      },
      {
       "id": "act2-ardura-caravan-halani-gates",
