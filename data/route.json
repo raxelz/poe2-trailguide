@@ -2820,6 +2820,13 @@
       "img": { "file": "local-utzaal-golden-idol.webp", "cap": "The Golden Idol on the floor of a house in Utzaal (green name)", "credit": "in-game screenshot" }
      },
      {
+      "id": "act3-utzaal-ultimatum-statue",
+      "text": "Press the pedestal in front of a statue to get an {item:Inscribed Ultimatum}",
+      "optional": true,
+      "near": "Look for a statue on a stone pedestal out in the open. Pressing it drops the item next to it",
+      "img": { "file": "local-utzaal-ultimatum-statue.webp", "cap": "The pedestal in front of a statue: press it and the Inscribed Ultimatum drops", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act3-utzaal-farm-heart",
       "worth": true,
       "why": "You need it later, in Aggorat, for 2 skill points",
