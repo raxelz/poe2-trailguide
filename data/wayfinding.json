@@ -95,6 +95,7 @@
       ["To {loc:Buried Shrines}", "The exit is on the far side from the entrance. The area has two halves joined by a bridge, so find the bridge first."]
     ],
     "buried-shrines": [
+      ["Choose Offering", "In a statue room right next to the Checkpoint by the entrance, in the first or second room. Look for three golden urns around the seated statues, one for each offering. You can only take one, so pick the resistance you are short of. Lightning is a good choice before Jamanra, Fire before Azarian.", ["act2-buried-shrines-offering"]],
       ["Which wall to follow", "Look at the first room. If it leans right, follow the smooth wall. If it leans left, follow the jagged one."],
       ["To {loc:The Heart of Keth}", "Always along the top right edge."]
     ],
