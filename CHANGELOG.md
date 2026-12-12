@@ -4,6 +4,8 @@
 
 ### Campaign
 - **Picture of the golden beam to click** on the Summon Alva step in the Jungle Ruins.
+- **No more trip back to town after summoning Alva** in the Jungle Ruins. That step came from the original guide data and no guide we checked lists it; she stays where you summoned her.
+- **Finding your way** hints for the Summon Alva beam and Gwendolyn's camp in the Jungle Ruins.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).

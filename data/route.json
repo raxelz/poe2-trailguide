@@ -1986,17 +1986,9 @@
     "tasks": [
      {
       "id": "act3-jungle-ruins-talk-alva",
-      "text": "Talk to {npc:Alva}: click the golden beam that says {b:Summon Alva}",
-      "near": "A beam of golden light near the waypoint, by a stone altar",
+      "text": "Talk to {npc:Alva}: click the golden beam that says {b:Summon Alva}, then talk to her",
+      "near": "A beam of golden light near the waypoint, by a stone altar. She stays here, so there is no need to go back to town yet",
       "img": { "file": "local-jungle-ruins-summon-alva.webp", "cap": "Click the golden beam: Summon Alva", "credit": "in-game screenshot" },
-      "required": true
-     },
-     {
-      "id": "act3-jungle-ruins-ask-alva-cores",
-      "at": "ziggurat-encampment",
-      "needs": ["act3-jungle-ruins-talk-alva"],
-      "text": "Go back to town and ask {npc:Alva} about the cores",
-      "near": "Take the waypoint to Ziggurat Encampment, then come back to the Jungle Ruins",
       "required": true
      },
      {

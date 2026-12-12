@@ -126,6 +126,8 @@
       ["The hanging tree", "A dead tree in the sandy part, about halfway.", ["act3-sandswept-marsh-hanging-corpse"]]
     ],
     "jungle-ruins": [
+      ["Summon {npc:Alva}", "A beam of golden light beside a stone altar, close to the Waypoint.", ["act3-jungle-ruins-talk-alva"]],
+      ["Gwendolyn's camp", "Called the Troubled Camp. Tents with several chests; help fight off the attackers first.", ["act3-jungle-ruins-field-vendor"]],
       ["To {loc:Infested Barrens}", "Help at an explorer camp and the way is revealed on your minimap. Otherwise head away from where you came in."],
       ["To {loc:The Venom Crypts}", "Follow the way the snakes are slithering. The entrance is right beside a Waypoint."]
     ],
