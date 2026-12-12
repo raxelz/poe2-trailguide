@@ -3,7 +3,7 @@
 ## 0.16.8
 
 ### Campaign
-- **Picture for "Stairs up, search checkpoint area"** in The Halani Gates, showing the Stairs you take up after Jamanra.
+- **Pictures for "Stairs up, search checkpoint area"** in The Halani Gates: the Stairs you take up after Jamanra, and the Checkpoint at the top.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).

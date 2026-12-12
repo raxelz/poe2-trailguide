@@ -1141,7 +1141,10 @@
       "id": "act2-halani-gates-checkpoint",
       "log": [{ "who": "Sekhema Asala", "say": "Quickly! He conjures the very sands against us!" }, { "who": "Sekhema Asala", "say": "This is no natural sandstorm!" }],
       "text": "Stairs up, search checkpoint area",
-      "img": { "file": "local-halani-gates-stairs.webp", "cap": "Follow Jamanra up the Stairs", "credit": "in-game screenshot" }
+      "img": [
+       { "file": "local-halani-gates-stairs.webp", "cap": "Follow Jamanra up the Stairs", "credit": "in-game screenshot" },
+       { "file": "local-halani-gates-checkpoint.webp", "cap": "The Checkpoint at the top, in the sandstorm", "credit": "in-game screenshot" }
+      ]
      }
     ],
     "notes": []
