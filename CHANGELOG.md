@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.16
+
+### Compact mode
+- **Fixed the compact window growing wider and wider** on some computers (seen with Windows display scaling such as 125% or 150%). It now keeps the width you chose and only changes its height to fit.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.15
 
 ### Campaign
