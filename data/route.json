@@ -2017,7 +2017,8 @@
      },
      {
       "id": "act3-jungle-ruins-jungle-grave",
-      "text": "Jungle Grave → {npc:Servi} gives Rare Belt",
+      "text": "Find the {loc:Jungle Grave} and summon {npc:Servi} there. She gives you a free {item:Rare Belt}",
+      "near": "It is not marked: explore the jungle until you find a grave, then summon Servi there. The belt is an unidentified rare, a Linen or Rawhide Belt",
       "required": true,
       "rewards": [
        {
