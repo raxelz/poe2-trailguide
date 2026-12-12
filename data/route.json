@@ -2250,7 +2250,8 @@
      },
      {
       "id": "act3-chimeral-enter-machinarium",
-      "text": "Enter {loc:Jiquani's Machinarium} behind boss"
+      "text": "Enter {loc:Jiquani's Machinarium} behind boss",
+      "img": { "file": "local-chimeral-machinarium-entrance.webp", "cap": "The way into Jiquani's Machinarium", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
