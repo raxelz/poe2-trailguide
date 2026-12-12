@@ -937,24 +937,16 @@
      {
       "id": "act2-ardura-caravan-desert-map",
       "needs": ["act2-ardura-caravan-talk-hooded-one"],
-      "text": "Use {item:Desert Map} → travel to {loc:Halani Gates}",
+      "text": "Use {item:Desert Map} → travel to {loc:Mawdun Quarry}",
+      "near": "The map table in the middle of the caravan. The Halani Gates are shut at this point, so go to the Quarry first",
       "img": { "file": "local-ardura-caravan-desert-map.webp", "cap": "The Desert Map, the table with the map on it in The Ardura Caravan", "credit": "in-game screenshot" }
-     },
-     {
-      "id": "act2-ardura-caravan-halani-gates",
-      "needs": ["act2-ardura-caravan-talk-hooded-one", "act2-ardura-caravan-desert-map"],
-      "text": "Enter {loc:Halani Gates} → talk to {npc:Sekhema Asala}"
-     },
-     {
-      "id": "act2-ardura-caravan-mawdun-quarry",
-      "text": "Travel to {loc:Mawdun Quarry}"
      }
     ],
     "notes": []
    },
    {
     "id": "mawdun-quarry",
-    "needs": ["act2-ardura-caravan-talk-hooded-one", "act2-ardura-caravan-desert-map", "act2-ardura-caravan-halani-gates"],
+    "needs": ["act2-ardura-caravan-talk-hooded-one", "act2-ardura-caravan-desert-map"],
     "name": "Mawdun Quarry",
     "level": "15",
     "tasks": [
