@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.11
+
+### Campaign
+- **Talk to Zarka after the Heart of Keth**: once you have the Essence of Water, the guide now sends you back to The Ardura Caravan to talk to Zarka, who asks for it and pays you. Includes a picture of Zarka with his quest marker.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.10
 
 ### Finding your way
