@@ -893,7 +893,8 @@
      },
      {
       "id": "act2-vastiri-outskirts-talk-zarka",
-      "text": "Talk to {npc:Zarka}"
+      "text": "Talk to {npc:Zarka}",
+      "img": { "file": "local-vastiri-outskirts-zarka.webp", "cap": "Zarka, in the camp at the start of the Vastiri Outskirts", "credit": "in-game screenshot" }
      },
      {
       "id": "act2-vastiri-outskirts-enter-ardura",
