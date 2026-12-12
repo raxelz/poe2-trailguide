@@ -9,9 +9,11 @@
 - **Infested Barrens**: the hint for finding the way to Chimeral Wetlands now matches the area (sand turning green; Sebastian points the way), plus a picture of the entrance.
 - **Chimeral Wetlands**: new optional step for the Ritual Altar event, with a picture.
 - **Chimeral Wetlands**: the Temple of Chaos hint now says that reading the Lost Temple Logbook in the Ravaged Camp marks it on your map.
+- **Finding your way** hints for the Summon Alva beam and Gwendolyn's camp in the Jungle Ruins.
+
+### Map and ticking
 - **Map circles**: a zone gets its ✓ once every step that is not optional is ticked, not only when its pickups are. Before, Infested Barrens showed a ✓ after the rare boots even though steps were still open.
 - **Side trips done early**: if you cleared the Venom Crypts before the Chimeral Wetlands, entering the Chimeral Wetlands now ticks its Venom Crypts steps for you.
-- **Finding your way** hints for the Summon Alva beam and Gwendolyn's camp in the Jungle Ruins.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
