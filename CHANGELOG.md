@@ -8,6 +8,7 @@
 - **Clearer Jungle Grave step**: it now says to find the grave and summon Servi there for a free Rare Belt, instead of "Jungle Grave → Servi gives Rare Belt". It is now marked optional, since it is a side quest.
 - **Infested Barrens**: the hint for finding the way to Chimeral Wetlands now matches the area (sand turning green; Sebastian points the way), plus a picture of the entrance.
 - **Chimeral Wetlands**: pictures of the Temple of Chaos and Jiquani's Machinarium entrances.
+- **Jiquani's Sanctum**: picture of Zicoatl and three fight tips on the Kill Zicoatl step (dodge when he flashes red, get out of the red triangle, stay between the lightning beam lines).
 - **Chimeral Wetlands**: new optional step for the Ritual Altar event, with a picture.
 - **Chimeral Wetlands**: the Temple of Chaos hint now says that reading the Lost Temple Logbook in the Ravaged Camp marks it on your map.
 - **Finding your way** hints for the Summon Alva beam and Gwendolyn's camp in the Jungle Ruins.

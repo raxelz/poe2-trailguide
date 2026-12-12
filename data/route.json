@@ -2414,7 +2414,13 @@
       "needs": ["act3-sanctum-large-core"],
       "text": "Kill {boss:Zicoatl}",
       "required": true,
-      "boss": true
+      "boss": true,
+      "img": { "file": "local-sanctum-zicoatl.webp", "cap": "Zicoatl, Warden of the Core", "credit": "in-game screenshot" },
+      "notesAfter": [
+       { "type": "tip", "text": "Most of his attacks flash red and make a sound first: that is your cue to Dodge Roll. Most come from the front or sides, so fighting from behind him is safer" },
+       { "type": "warning", "text": "A big red triangle appears on the floor: that is his most dangerous slam, so get out of it before it lands" },
+       { "type": "tip", "text": "Glowing lines across the floor are lightning beams that go off after a short delay: stand in the open gaps between them" }
+      ]
      },
      {
       "id": "act3-sanctum-loot-core",
