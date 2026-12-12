@@ -1324,7 +1324,7 @@
      {
       "id": "act2-lost-city-ninth-treasure",
       "worth": false,
-      "why": "An extra fight with no set reward",
+      "why": "An extra fight. Guides say it drops a jewel, so only if you have time",
       "text": "Kill {boss:Ninth Treasure of Keth}",
       "optional": true,
       "boss": true
