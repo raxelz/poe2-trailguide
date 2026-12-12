@@ -103,9 +103,9 @@ function clampToScreen(x, y, w, h) {
 }
 // ── compact mode: a small window with just the zone and the next step ──────
 // It remembers its own position and width; its height follows what it shows (reported by the renderer).
-let compact = false, compactH = 180;
+let compact = false, compactH = 180, compactW = 360, applying = false;
 function compactBounds() {
-  const c = settings.compactBounds || settings.bounds, width = settings.compactBounds?.width || 360;
+  const c = settings.compactBounds || settings.bounds, width = compactW = settings.compactBounds?.width || 360;
   return { ...clampToScreen(c.x, c.y, width, compactH), width, height: compactH };
 }
 function fullBounds() {
@@ -114,10 +114,13 @@ function fullBounds() {
 }
 // resize, then set the limits for the form the overlay is in (compact can be made wider, but not taller than its content)
 function setOverlayBounds(b) {
-  win.setMinimumSize(100, 50); win.setMaximumSize(10000, 10000);
-  win.setBounds(b);
-  win.setMinimumSize(compact ? 280 : 320, compact ? compactH : 220);
-  if (compact) win.setMaximumSize(10000, compactH);
+  applying = true; // the window's own resize events below are not the user dragging an edge
+  try {
+    win.setMinimumSize(100, 50); win.setMaximumSize(10000, 10000);
+    win.setBounds(b);
+    win.setMinimumSize(compact ? 280 : 320, compact ? compactH : 220);
+    if (compact) win.setMaximumSize(10000, compactH);
+  } finally { applying = false; }
 }
 function setCompact(on) {
   if (!win || win.isDestroyed()) return;
@@ -135,7 +138,10 @@ function fitCompact(h) {
   const room = screen.getDisplayMatching(win.getBounds()).workAreaSize.height; // tall enough for the setup checklist
   compactH = Math.round(Math.min(Math.max(h, 80), 900, room));
   const b = win.getBounds();
-  if (b.height !== compactH) setOverlayBounds({ x: b.x, y: b.y, width: b.width, height: compactH });
+  // Only the height follows the content. The width is the one you chose (compactW), never read back from the window: on
+  // screens with fractional scaling (125%, 150%) the window can come back a pixel off, and feeding that in again made it
+  // grow a little with every fit. A pixel of difference is not worth another resize.
+  if (Math.abs(b.height - compactH) > 1) setOverlayBounds({ x: b.x, y: b.y, width: compactW, height: compactH });
 }
 function setCollapsed(on, kind) {
   if (!win || win.isDestroyed() || on === collapsed) return;
@@ -256,6 +262,7 @@ function createWindow() {
     }, 400);
   };
   win.on('moved', remember); win.on('resized', remember);
+  win.on('resize', () => { if (compact && !collapsed && !applying && !win.isMinimized()) compactW = win.getBounds().width; }); // you dragged an edge
   win.on('restore', () => win.setAlwaysOnTop(true, 'screen-saver')); // back on top of the game after a minimise
   win.on('resize', () => { if (collapsed && !win.isMinimized()) { const b = win.getBounds(); if (b.width !== mini().w || b.height !== mini().h) win.setBounds(ORB_BOUNDS(b.x, b.y)); } });
   win.webContents.once('did-finish-load', () => { if (settings.compact) setCompact(true); if (settings.collapsed) setCollapsed(true, settings.collapseKind); sendOrbState(); });
