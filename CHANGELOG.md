@@ -9,6 +9,9 @@
 ### Fixes
 - Going back into the **Mausoleum of the Praetor** or the **Tomb of the Consort** (for example by Portal after a trip to Clearfell Encampment) no longer leaves the guide showing Clearfell Encampment. They now count as part of the Cemetery of the Eternals.
 
+### Finding your way
+- **Landmarks on the steps.** The tips from **Guides → Finding your way around** now also show on the step they belong to: hover a step in compact mode (or look at it in the list of steps) and you see, for example, where to look for the boss, the entrance or the item, marked with a 🧭. Zone-wide advice ("The way through") sits on the zone's first step, and "The boss" on the boss step. All 99 landmark lines are on a step.
+
 ### Conquerors of Wraeclast league
 - The league’s steps (Varric’s quests, the army and its battles) are now kept apart from the main questline. A new switch under **Settings → Notifications**, **Conquerors of Wraeclast league steps**, leaves them out of the route completely, so a player in another league never sees them or has them count towards progress. It is on by default.
 
