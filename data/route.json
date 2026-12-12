@@ -1075,6 +1075,10 @@
        {
         "type": "tip",
         "text": "Don't skip this: it leads to your first Ascendancy. Return to town afterwards to unlock the {loc:Trial of the Sekhemas}."
+       },
+       {
+        "type": "tip",
+        "text": "Her poison gas is the main danger: keep moving in a circle round the arena until it clears. Her attacks are fire, so {b:Fire resistance} helps"
        }
       ]
      },

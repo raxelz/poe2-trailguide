@@ -13,6 +13,7 @@
 - Two new optional steps in the Cemetery of the Eternals: **summon Varric** in the Mausoleum of the Praetor (ticks itself when the Eternal Blood Basin shows on your map), then **go to the Eternal Blood Basin**, with a picture.
 
 ### Fixes
+- **Traitor's Passage:** landmarks for finding the way now also show on the first step (the Ancient Seal door), and the Balbala step has a tip for her poison gas.
 - **Back in the caravan after Mawdun Mine:** the guide sent you straight on to Traitor's Passage. It now first asks you to talk to **Sekhema Asala and Risu** in The Ardura Caravan, then to **use the Desert Map to travel to Traitor's Passage** (with a picture).
 - **The Ardura Caravan:** the steps said to enter the Halani Gates first. They are shut at that point, so the route now goes straight from the Desert Map to **Mawdun Quarry**, and the Halani Gates step is gone from the caravan (the route reaches them later, as before).
 - Going back into the **Mausoleum of the Praetor** or the **Tomb of the Consort** (for example by Portal after a trip to Clearfell Encampment) no longer leaves the guide showing Clearfell Encampment. They now count as part of the Cemetery of the Eternals.

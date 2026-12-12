@@ -70,8 +70,9 @@
       ["{boss:Rudja}", "Follow the rails. At a split, take the way where the rails carry on. The boss is at the far end, usually toward the top, in the Munitions Bunker."]
     ],
     "traitors-passage": [
-      ["To {loc:The Halani Gates}", "Look for a staircase with statues on both sides. Opening the {item:Ancient Seal} door gives you a shortcut: follow the torches."],
-      ["{boss:Balbala}", "Yellow paper seals on the cave walls mark the way."]
+      ["The {item:Ancient Seal} door", "About halfway in, past the first checkpoint, you reach a sealed door and a large pillar to interact with. Balbala waits beyond it.", ["act2-traitors-passage-runic-seals"]],
+      ["To {loc:The Halani Gates}", "Look for a staircase with statues on both sides. Opening the {item:Ancient Seal} door gives you a shortcut: follow the torches.", ["act2-traitors-passage-runic-seals", "act2-traitors-passage-enter-halani"]],
+      ["{boss:Balbala}", "Yellow paper seals on the cave walls mark the way.", ["act2-traitors-passage-runic-seals", "act2-traitors-passage-kill-balbala"]]
     ],
     "the-halani-gates": [
       ["The way through", "Keep going the way the first bridge points, away from where you came in."]
