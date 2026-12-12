@@ -1260,9 +1260,24 @@
     ],
     "tasks": [
      {
+      "id": "act2-keth-torbik",
+      "log": [{ "who": "Torbik", "say": "I could use your assistance", "maybe": true }],
+      "text": "Merchant {npc:Torbik}, in a wagon somewhere in the area",
+      "near": "He calls out when you get close. Talk to him to trade: a chance to look for gear or to sell. Nothing in the campaign needs him",
+      "optional": true,
+      "why": "A travelling merchant. Handy for a gear check, safe to skip",
+      "img": { "file": "local-keth-torbik.webp", "cap": "Torbik and his wagon in Keth", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-keth-kabala-relic",
       "text": "Kill snakes until {item:Kabala Clan Relic} drops",
       "required": true,
+      "notesAfter": [
+       {
+        "type": "tip",
+        "text": "Pick it up as soon as it drops, it is easy to die and lose it. If it is gone, leave and come back to a fresh {loc:Keth} and kill snakes again. Players also report it dropping in {loc:The Lost City}. It is a random drop and some people needed many tries"
+       }
+      ],
       "rewards": [
        {
         "text": "Kabala Clan Relic",
@@ -1295,7 +1310,8 @@
      },
      {
       "id": "act2-keth-enter-lost-city",
-      "text": "Enter {loc:The Lost City}"
+      "text": "Enter {loc:The Lost City}",
+      "img": { "file": "local-keth-lost-city-entrance.webp", "cap": "The entrance to The Lost City, among the broken ruins", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -1308,10 +1324,11 @@
      {
       "id": "act2-lost-city-ninth-treasure",
       "worth": false,
-      "why": "An extra fight with no set reward",
+      "why": "An extra fight. Guides say it drops a jewel, so only if you have time",
       "text": "Kill {boss:Ninth Treasure of Keth}",
       "optional": true,
-      "boss": true
+      "boss": true,
+      "img": { "file": "local-lost-city-ninth-treasure.webp", "cap": "The Ninth Treasure of Keth, a giant beetle covered in jewels, with a Checkpoint close by", "credit": "in-game screenshot" }
      },
      {
       "id": "act2-lost-city-golden-tomb",
@@ -1333,7 +1350,8 @@
      },
      {
       "id": "act2-lost-city-enter-buried-shrines",
-      "text": "Enter {loc:Buried Shrines}"
+      "text": "Enter {loc:Buried Shrines}",
+      "img": { "file": "local-lost-city-buried-shrines.webp", "cap": "The entrance to Buried Shrines, with a Checkpoint next to it", "credit": "in-game screenshot" }
      }
     ],
     "notes": []

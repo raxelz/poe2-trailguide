@@ -86,9 +86,12 @@
       ["The boss", "Walk under the giant skull to the pit full of bones, go around it, and carry on to the far end."]
     ],
     "keth": [
+      ["{item:Kabala Clan Relic}", "Snakes are all over the area, so kill them as you move through. The relic is a rare drop, so do not go back for it. If you leave without it, the snakes in {loc:The Lost City} may drop it too.", ["act2-keth-kabala-relic"]],
+      ["The boss", "Kabala waits in the Venom Pit, usually around the middle of the area. Look for a raised wall with a V-shaped sandy roof next to the arena."],
       ["To {loc:The Lost City}", "Usually in the opposite corner from where you came in. Sand turning into paved ruins means you're getting closer."]
     ],
     "the-lost-city": [
+      ["{boss:Ninth Treasure of Keth}", "A giant beetle with jewels on its shell. Guides place it in the Galleria, a side area of The Lost City, but where it is changes each time you enter, so do not spend long looking. Stay on the move, because its swarm of small beetles can pin you in a corner."],
       ["To {loc:Buried Shrines}", "The exit is on the far side from the entrance. The area has two halves joined by a bridge, so find the bridge first."]
     ],
     "buried-shrines": [
