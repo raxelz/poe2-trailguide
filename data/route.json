@@ -1426,6 +1426,14 @@
        "cap": "Halani, the Water Goddess",
        "page": "The Heart of Keth"
       }
+     },
+     {
+      "id": "act2-heart-of-keth-caravan-zarka",
+      "at": "ardura-caravan",
+      "needs": ["act2-heart-of-keth-water-goddess"],
+      "text": "Talk to {npc:Zarka}: he asks for the {item:Essence of Water} and pays you for it",
+      "near": "Back in the caravan, Zarka has a quest marker over him. One guide says the payment is 400 Gold and an Uncut Support Gem, but the guides do not agree, so check what you get",
+      "img": { "file": "local-ardura-caravan-zarka.webp", "cap": "Zarka in the caravan, with the golden quest marker over him", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
