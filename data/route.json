@@ -2912,7 +2912,8 @@
      },
      {
       "id": "act3-aggorat-enter-black-chambers",
-      "text": "Enter {loc:The Black Chambers} (top left of map)"
+      "text": "Enter {loc:The Black Chambers} (top left of map)",
+      "img": { "file": "local-aggorat-black-chambers-entrance.webp", "cap": "The way into The Black Chambers", "credit": "in-game screenshot" }
      }
     ]
    },
