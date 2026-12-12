@@ -927,6 +927,14 @@
       "text": "Talk to {npc:Hooded One} + {npc:Sekhema Asala} (×2)"
      },
      {
+      "id": "act2-ardura-caravan-talk-varric",
+      "league": "conquerors",
+      "text": "Talk to {npc:Varric}: it moves the Conquerors of Wraeclast questline along",
+      "near": "He has set up in the caravan, under an awning. Talking to him is what progresses the league questline. Nothing here needs it, so skip it if you do not play the league",
+      "optional": true,
+      "img": { "file": "local-ardura-caravan-varric.webp", "cap": "Varric, under the awning in The Ardura Caravan", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-ardura-caravan-desert-map",
       "needs": ["act2-ardura-caravan-talk-hooded-one"],
       "text": "Use {item:Desert Map} → travel to {loc:Halani Gates}"
