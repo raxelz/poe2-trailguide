@@ -1349,7 +1349,8 @@
      },
      {
       "id": "act2-lost-city-enter-buried-shrines",
-      "text": "Enter {loc:Buried Shrines}"
+      "text": "Enter {loc:Buried Shrines}",
+      "img": { "file": "local-lost-city-buried-shrines.webp", "cap": "The entrance to Buried Shrines, with a Checkpoint next to it", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
