@@ -140,7 +140,7 @@
     ],
     "chimeral-wetlands": [
       ["Where to look", "Walk around the outside edge."],
-      ["{loc:Temple of Chaos}", "Look for a big stone building with a staircase."],
+      ["{loc:Temple of Chaos}", "Look for a big stone building with a staircase. Reading the {item:Lost Temple Logbook} in the {b:Ravaged Camp} marks its location on your map."],
       ["To {loc:Jiquani's Machinarium}", "Deep in the area, behind the boss."]
     ],
     "jiquanis-machinarium": [

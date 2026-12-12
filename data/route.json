@@ -2126,6 +2126,7 @@
      },
      {
       "id": "act3-venom-crypts-loot-venom",
+"log": [{ "reached": "chimeral-wetlands" }],
       "text": "Find the corpse in the {loc:Den of the Serpent Priestess}, loot {item:Corpse-snake Venom}",
       "near": "Look for this group of stone coffins",
       "img": { "file": "local-venom-crypts-corpse.webp", "cap": "Den of the Serpent Priestess", "credit": "in-game screenshot" },
@@ -2133,6 +2134,7 @@
      },
      {
       "id": "act3-venom-crypts-tp-town",
+"log": [{ "reached": "chimeral-wetlands" }],
       "text": "Teleport back to town"
      }
     ],
@@ -2217,6 +2219,12 @@
        { "file": "NoxiousBehemoth.jpg", "cap": "The Noxious Behemoth", "page": "The Noxious Behemoth" },
        { "file": "local-chimeral-bloom-drop.webp", "cap": "Its drops after the kill", "credit": "in-game screenshot" }
       ]
+     },
+     {
+      "id": "act3-chimeral-ritual-altar",
+      "text": "{loc:Ritual Altar}: interact to begin the Ritual, an optional event",
+      "optional": true,
+      "img": { "file": "local-chimeral-ritual-altar.webp", "cap": "Ritual Altar: interact to begin the Ritual", "credit": "in-game screenshot" }
      },
      {
       "id": "act3-chimeral-enter-temple",
