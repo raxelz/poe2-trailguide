@@ -2644,6 +2644,13 @@
     ],
     "tasks": [
      {
+      "id": "act3-molten-vault-frost-core",
+      "text": "Pick up a {item:Frost Core} → use it on a {item:Stone Altar} to clear a Molten Flow blocking the path → open the Golden Chest behind it",
+      "optional": true,
+      "near": "You may find two Frost Cores while exploring. Each one clears one Molten Flow. The chest holds extra loot, such as an Uncut Support Gem",
+      "img": { "file": "local-molten-vault-golden-chest.webp", "cap": "Loot from a Golden Chest behind a Molten Flow", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act3-molten-vault-kill-mektul",
       "text": "Kill {boss:Mektul, the Forgemaster} (skip if you already have the Reforging Bench)",
       "required": true,
