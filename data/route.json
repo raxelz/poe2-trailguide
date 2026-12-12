@@ -897,6 +897,15 @@
       "img": { "file": "local-vastiri-outskirts-zarka.webp", "cap": "Zarka, in the camp at the start of the Vastiri Outskirts", "credit": "in-game screenshot" }
      },
      {
+      "id": "act2-vastiri-outskirts-camp-chest",
+      "text": "Camp with a {item:Checkpoint} and a gold chest: open the chest",
+      "near": "A tent with a gold chest, beside a Checkpoint, on the red sand. Opening it drops several items and gold",
+      "optional": true,
+      "worth": true,
+      "why": "Gear and a few small extras (in the picture: an Orb of Augmentation and an Uncut Support Gem)",
+      "img": { "file": "local-vastiri-outskirts-camp-chest.webp", "cap": "The camp, with the loot that dropped from its gold chest", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-vastiri-outskirts-enter-ardura",
       "text": "Enter {loc:The Ardura Caravan}"
      }
