@@ -5,7 +5,8 @@
 ### Campaign
 - **Pictures for "Stairs up, search checkpoint area"** in The Halani Gates: the Stairs you take up after Jamanra, and the Checkpoint at the top.
 - **Back to the caravan after Jamanra**: after the Checkpoint in The Halani Gates, the guide now sends you back to The Ardura Caravan to talk to Zarka (Asala says the sandstorm is sorcery) and then to use the Desert Map to travel to Mastodon Badlands.
-n### Compact mode
+
+### Compact mode
 - **Buffs of this act at the top**: a small "★ 3/7" next to your level shows how many of the act's permanent buffs you have. Hover it for the act name. It turns green when you have them all.
 
 ### Credits
