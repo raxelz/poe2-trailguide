@@ -836,8 +836,17 @@ const Campaign = {
       return { text: s === 'part' ? `+${e.got}/${e.v}${pct} ${label}` : `+${e.v}${pct} ${label}`, state: s };
     }).concat([...other].map(([text, e]) => ({ text, state: state(e.got, e.n) })));
   },
+  // compact mode's top line: how many of this act's permanent buffs you have, e.g. "★ 3/7" (the full window shows them under the map)
+  buffPill(ai) {
+    const ps = this.permList().filter((p) => p.z.act === ai), n = ps.filter((p) => this.done[p.t.id]).length, el = $('#buffPill');
+    el.classList.toggle('hidden', !ps.length);
+    el.classList.toggle('full', !!ps.length && n === ps.length);
+    el.textContent = `★ ${n}/${ps.length}`;
+    el.title = `Permanent buffs collected in ${this.acts[ai]?.label || 'this act'}: ${n} of ${ps.length}`;
+  },
   // act header: total of all permanent buffs in the act
   actSummary(ai) {
+    this.buffPill(ai);
     const chips = this.permChips(this.acts[ai].zones.flatMap((z) => z.tasks.flatMap((t) => this.mainPerms(t).map((r) => ({ ...r, done: !!this.done[t.id] })))));
     // when each buff was crossed off, to play that once (what was already obtained when first shown does not animate)
     const seen = (this.permGot ||= {}), first = !seen[ai], got = (seen[ai] ||= {});
