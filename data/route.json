@@ -2095,7 +2095,8 @@
      },
      {
       "id": "act3-infested-barrens-chimeral-wp",
-      "text": "Enter {loc:Chimeral Wetlands} → take the Waypoint → go back to {loc:Infested Barrens}"
+      "text": "Enter {loc:Chimeral Wetlands} → take the Waypoint → go back to {loc:Infested Barrens}",
+      "img": { "file": "local-infested-barrens-chimeral-exit.webp", "cap": "The way into Chimeral Wetlands, with a checkpoint beside it", "credit": "in-game screenshot" }
      },
      {
       "id": "act3-infested-barrens-tp-venom-crypts",

@@ -6,6 +6,7 @@
 - **Picture of the golden beam to click** on the Summon Alva step in the Jungle Ruins.
 - **No more trip back to town after summoning Alva** in the Jungle Ruins. That step came from the original guide data and no guide we checked lists it; she stays where you summoned her.
 - **Clearer Jungle Grave step**: it now says to find the grave and summon Servi there for a free Rare Belt, instead of "Jungle Grave → Servi gives Rare Belt". It is now marked optional, since it is a side quest.
+- **Infested Barrens**: the hint for finding the way to Chimeral Wetlands now matches the area (sand turning green; Sebastian points the way), plus a picture of the entrance.
 - **Finding your way** hints for the Summon Alva beam and Gwendolyn's camp in the Jungle Ruins.
 
 ### Credits

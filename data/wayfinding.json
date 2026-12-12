@@ -132,7 +132,7 @@
       ["To {loc:The Venom Crypts}", "Follow the way the snakes are slithering. The entrance is right beside a Waypoint."]
     ],
     "infested-barrens": [
-      ["To {loc:Chimeral Wetlands}", "Go on until the jungle turns into bare ground with insect nests. Follow the edge of that part to a wide opening."]
+      ["To {loc:Chimeral Wetlands}", "Keep going until the sand turns green, and carry on. If you find Sebastian at the Troubled Camp, he points you toward it. The way in has a checkpoint beside it."]
     ],
     "venom-crypts": [
       ["The body you need", "Follow the wall you came in by. If both ways dead-end, try the opposite wall. More and more enemies means you're close.", ["act3-venom-crypts-loot-venom"]],
