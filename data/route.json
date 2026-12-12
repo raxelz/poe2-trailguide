@@ -1260,6 +1260,15 @@
     ],
     "tasks": [
      {
+      "id": "act2-keth-torbik",
+      "log": [{ "who": "Torbik", "say": "I could use your assistance", "maybe": true }],
+      "text": "Merchant {npc:Torbik}, in a wagon somewhere in the area",
+      "near": "He calls out when you get close. Talk to him to trade: a chance to look for gear or to sell. Nothing in the campaign needs him",
+      "optional": true,
+      "why": "A travelling merchant. Handy for a gear check, safe to skip",
+      "img": { "file": "local-keth-torbik.webp", "cap": "Torbik and his wagon in Keth", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-keth-kabala-relic",
       "text": "Kill snakes until {item:Kabala Clan Relic} drops",
       "required": true,
