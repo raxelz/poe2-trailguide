@@ -1394,7 +1394,8 @@
      {
       "id": "act2-buried-shrines-enter-heart",
       "log": [{ "who": "Azarian, the Forsaken Son", "say": "You left a child to die." }],
-      "text": "Enter {loc:The Heart of Keth}"
+      "text": "Enter {loc:The Heart of Keth}",
+      "img": { "file": "local-buried-shrines-heart-of-keth.webp", "cap": "The entrance to The Heart of Keth, an archway in the far wall", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
