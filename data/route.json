@@ -2658,7 +2658,7 @@
      },
      {
       "id": "act3-molten-vault-kill-mektul",
-      "text": "Kill {boss:Mektul, the Forgemaster} (skip if you already have the Reforging Bench)",
+      "text": "Pull the lever to open the {loc:Arena}, then kill {boss:Mektul, the Forgemaster} (skip if you already have the Reforging Bench)",
       "required": true,
       "boss": true,
       "rewards": [
@@ -2673,11 +2673,11 @@
         "text": "Return {item:Hammer of Kamasa} to {npc:Oswald} in town to unlock the bench. All your characters in a league share it, so you only need to do this once."
        }
       ],
-      "img": {
-       "file": "Mektul,_the_Forgemaster.jpg",
-       "cap": "Mektul, the Forgemaster",
-       "page": "Mektul, the Forgemaster"
-      }
+      "img": [
+       { "file": "local-molten-vault-lever.webp", "cap": "Pull this lever to open the way into the Arena", "credit": "in-game screenshot" },
+       { "file": "local-molten-vault-arena.webp", "cap": "The Arena where you fight Mektul", "credit": "in-game screenshot" },
+       { "file": "Mektul,_the_Forgemaster.jpg", "cap": "Mektul, the Forgemaster", "page": "Mektul, the Forgemaster" }
+      ]
      },
      {
       "id": "act3-molten-vault-tp-town",
