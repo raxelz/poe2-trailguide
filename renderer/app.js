@@ -77,13 +77,15 @@ const Campaign = {
     this.auto = p.auto || {};
     // "log" entries in route.json: { who, say } = a spoken line, { recv, zone? } = a "You have received …" line (in that zone),
     // { area } = the game creating an area whose internal name starts like that (the inside of a trial); with `whole`, is exactly that
-    const logs = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, act: z.act, zone: this.norm(z.name), name: this.plain(t.text), l }))));
+    // { reached: "zone id" } = you entering that zone after having been in this step's own zone (a side trip you did out of order)
+    const logs = this.flat.flatMap((z) => z.tasks.flatMap((t) => (t.log || []).map((l) => ({ id: t.id, zid: z.id, act: z.act, zone: this.norm(z.name), name: this.plain(t.text), l }))));
     // { who, inc: true }: every time that character speaks in this zone counts one towards a counted step (11 s apart at least)
     this.incIdx = logs.filter((e) => e.l.inc).map((e) => ({ id: e.id, act: e.act, zone: e.zone, name: e.name, who: this.sayNorm(e.l.who) })); this.incTimes = {};
     this.sayIdx = logs.filter((e) => e.l.say).map((e) => ({ id: e.id, act: e.act, name: e.name, who: this.sayNorm(e.l.who), say: this.sayNorm(e.l.say), sure: !e.l.maybe })); // "maybe": a line that is not proof, only suggest the step
     this.recvIdx = logs.filter((e) => e.l.recv).map((e) => ({ id: e.id, act: e.act, name: e.name, key: this.recvKey(e.l.recv), zone: e.l.zone ? this.norm(e.l.zone) : '' }));
     // { passive } = you allocating a passive skill whose internal name starts like that ("Ascendancy…")
     this.areaIdx = logs.filter((e) => e.l.area || e.l.passive).map((e) => ({ id: e.id, name: e.name, area: e.l.area || e.l.passive, whole: !!e.l.whole }));
+    this.reachIdx = logs.filter((e) => e.l.reached).map((e) => ({ id: e.id, name: e.name, from: e.zid, to: this.norm(this.flat.find((x) => x.id === e.l.reached)?.name || e.l.reached) }));
     // { points: 3 } = you holding that many Ascendancy points
     this.pointIdx = logs.filter((e) => e.l.points).map((e) => ({ id: e.id, name: e.name, points: e.l.points }));
     // steps that are plainly something the log records, found from their wording:
@@ -291,12 +293,15 @@ const Campaign = {
     return this.enterIdx.filter((h) => h.zone === c.zone && (!c.acts.size || c.acts.has(h.act)) &&!this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.ownZoneReached(h.from)) // only after you were in the step's own zone
       && this.didFirst(h));
   },
+  // steps whose zone you visited before entering the one named in their "reached" log entry
+  matchReached(zoneName) { return this.reachIdx.filter((h) => h.to === this.norm(zoneName) && this.visited['z:' + h.from] && !this.done[h.id] && !this.dismissed[h.id]); },
   didFirst(h) { return !h.after || h.after.every((id) => this.done[id] || this.hint[id]); },
   onEnter(zoneName) {
     const hits = this.matchEnter(zoneName);
     this.visit(zoneName);
     hits.forEach((h) => (h.exact ? this.autoTick(h.id) : (this.hint[h.id] = true)));
-    if (!this.infer() && !hits.length) return;
+    const reached = this.matchReached(zoneName); reached.forEach((h) => this.autoTick(h.id));
+    if (!this.infer() && !hits.length && !reached.length) return;
     this.save(); this.render();
   },
   matchArea(areaId) { return this.areaIdx.filter((h) => (h.whole ? String(areaId) === h.area : String(areaId).startsWith(h.area)) && !this.done[h.id] && !this.dismissed[h.id]); },
@@ -396,7 +401,7 @@ const Campaign = {
       if (e.t === 'key' || e.t === 'nokey') continue; // the trial card's business (Trial.fromLog)
       if (e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))) spot = -1;
       if (e.t === 'say') { const gi = this.cueZone(e.d.who, e.d.text, e.zone || ''); if (gi >= 0) spot = gi; }
-      if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } }
+      if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } for (const h of this.matchReached(e.d.zone)) { this.autoTick(h.id); ticked++; } }
       else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || '', e.d.time); if (hit) { this.autoTick(hit.id); ticked++; } }
       else {
         hinted += this.incSay(e.d.who, e.d.time, e.zone || '');
@@ -684,7 +689,7 @@ const Campaign = {
   },
   refreshAfterLeave() { this.render(); this.drawLeave(); },
   // What we actually know about a zone. Only YOUR ticks (or a suggestion you confirm) count as picked up:
-  //   done   = every pickup here (steps that give a gem, buff, item…) is ticked
+  //   done   = every step here that is not optional is ticked
   //   missed = you have moved past it, but a permanent buff here is not ticked
   //   passed = you have moved past it; nothing is confirmed (the game log only tells us where you went)
   //   cur / ahead = you are here / not visited yet
@@ -697,8 +702,8 @@ const Campaign = {
     // recommended = pickups not marked optional in the route data; optional = the rest
     const count = (list) => ({ d: list.filter((t) => this.done[t.id]).length, n: list.length });
     const rec = count(power.filter((t) => !t.optional)), opt = count(power.filter((t) => t.optional));
-    // a zone with pickups is complete when they are all ticked; one without any is complete when all its steps are ticked
-    const complete = power.length ? ticked === power.length : z.tasks.length > 0 && z.tasks.every((t) => this.done[t.id]);
+    // a zone is complete when every step that is not optional is ticked (one with only optional steps: when all of them are)
+    const must = z.tasks.filter((t) => !t.optional), complete = must.length ? must.every((t) => this.done[t.id]) : z.tasks.length > 0 && z.tasks.every((t) => this.done[t.id]);
     const state = gi === this.cur ? 'cur' : complete ? 'done' : gi <= this.maxReach() ? (permLeft.length ? 'missed' : 'passed') : 'ahead';
     return { state, complete, n: power.length, ticked, permLeft, rec, opt };
   },
@@ -1014,7 +1019,7 @@ const Campaign = {
   // 'manual' (the log has nothing for it, so only you can tick it).
   detection(id) {
     const is = (list, ok = () => true) => (list || []).some((x) => x.id === id && ok(x));
-    if (is(this.areaIdx) || is(this.pointIdx) || is(this.recvIdx) || is(this.sayIdx, (x) => x.sure) || is(this.enterIdx, (x) => x.exact)) return 'tick';
+    if (is(this.areaIdx) || is(this.pointIdx) || is(this.reachIdx) || is(this.recvIdx) || is(this.sayIdx, (x) => x.sure) || is(this.enterIdx, (x) => x.exact)) return 'tick';
     if (is(this.sayIdx) || is(this.enterIdx) || is(this.talkIdx) || is(this.incIdx) || this.stepMap[id]?.trip) return 'suggest';
     return 'manual';
   },

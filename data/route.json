@@ -1986,16 +1986,9 @@
     "tasks": [
      {
       "id": "act3-jungle-ruins-talk-alva",
-      "text": "Talk to {npc:Alva}: click the golden beam that says {b:Summon Alva}",
-      "near": "A beam of golden light near the waypoint, by a stone altar",
-      "required": true
-     },
-     {
-      "id": "act3-jungle-ruins-ask-alva-cores",
-      "at": "ziggurat-encampment",
-      "needs": ["act3-jungle-ruins-talk-alva"],
-      "text": "Go back to town and ask {npc:Alva} about the cores",
-      "near": "Take the waypoint to Ziggurat Encampment, then come back to the Jungle Ruins",
+      "text": "Talk to {npc:Alva}: click the golden beam that says {b:Summon Alva}, then talk to her",
+      "near": "A beam of golden light near the waypoint, by a stone altar. She stays here, so there is no need to go back to town yet",
+      "img": { "file": "local-jungle-ruins-summon-alva.webp", "cap": "Click the golden beam: Summon Alva", "credit": "in-game screenshot" },
       "required": true
      },
      {
@@ -2020,22 +2013,6 @@
        "file": "Mighty_Silverfist.jpg",
        "cap": "Mighty Silverfist",
        "page": "Mighty Silverfist"
-      }
-     },
-     {
-      "id": "act3-jungle-ruins-jungle-grave",
-      "text": "Jungle Grave → {npc:Servi} gives Rare Belt",
-      "required": true,
-      "rewards": [
-       {
-        "text": "Rare Belt (choice)",
-        "kind": "item"
-       }
-      ],
-      "img": {
-       "file": "Servi_portrait.jpg",
-       "cap": "Servi",
-       "page": "Servi"
       }
      },
      {
@@ -2099,7 +2076,8 @@
      },
      {
       "id": "act3-infested-barrens-chimeral-wp",
-      "text": "Enter {loc:Chimeral Wetlands} → take the Waypoint → go back to {loc:Infested Barrens}"
+      "text": "Enter {loc:Chimeral Wetlands} → take the Waypoint → go back to {loc:Infested Barrens}",
+      "img": { "file": "local-infested-barrens-chimeral-exit.webp", "cap": "The way into Chimeral Wetlands, with a checkpoint beside it", "credit": "in-game screenshot" }
      },
      {
       "id": "act3-infested-barrens-tp-venom-crypts",
@@ -2129,6 +2107,7 @@
      },
      {
       "id": "act3-venom-crypts-loot-venom",
+"log": [{ "reached": "chimeral-wetlands" }],
       "text": "Find the corpse in the {loc:Den of the Serpent Priestess}, loot {item:Corpse-snake Venom}",
       "near": "Look for this group of stone coffins",
       "img": { "file": "local-venom-crypts-corpse.webp", "cap": "Den of the Serpent Priestess", "credit": "in-game screenshot" },
@@ -2136,6 +2115,7 @@
      },
      {
       "id": "act3-venom-crypts-tp-town",
+"log": [{ "reached": "chimeral-wetlands" }],
       "text": "Teleport back to town"
      }
     ],
@@ -2222,8 +2202,15 @@
       ]
      },
      {
+      "id": "act3-chimeral-ritual-altar",
+      "text": "{loc:Ritual Altar}: interact to begin the Ritual, an optional event",
+      "optional": true,
+      "img": { "file": "local-chimeral-ritual-altar.webp", "cap": "Ritual Altar: interact to begin the Ritual", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act3-chimeral-enter-temple",
-      "text": "Enter {loc:Temple of Chaos} → take the Waypoint → go back to {loc:Chimeral Wetlands}"
+      "text": "Enter {loc:Temple of Chaos} → take the Waypoint → go back to {loc:Chimeral Wetlands}",
+      "img": { "file": "local-chimeral-temple-of-chaos-entrance.webp", "cap": "The way into the Temple of Chaos", "credit": "in-game screenshot" }
      },
      {
       "id": "act3-chimeral-kill-xyclucian",
@@ -2244,7 +2231,8 @@
      },
      {
       "id": "act3-chimeral-enter-machinarium",
-      "text": "Enter {loc:Jiquani's Machinarium} behind boss"
+      "text": "Enter {loc:Jiquani's Machinarium} behind boss",
+      "img": { "file": "local-chimeral-machinarium-entrance.webp", "cap": "The way into Jiquani's Machinarium", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -2407,7 +2395,13 @@
       "needs": ["act3-sanctum-large-core"],
       "text": "Kill {boss:Zicoatl}",
       "required": true,
-      "boss": true
+      "boss": true,
+      "img": { "file": "local-sanctum-zicoatl.webp", "cap": "Zicoatl, Warden of the Core", "credit": "in-game screenshot" },
+      "notesAfter": [
+       { "type": "tip", "text": "Most of his attacks flash red and make a sound first: that is your cue to Dodge Roll. Most come from the front or sides, so fighting from behind him is safer" },
+       { "type": "warning", "text": "A big red triangle appears on the floor: that is his most dangerous slam, so get out of it before it lands" },
+       { "type": "tip", "text": "Glowing lines across the floor are lightning beams that go off after a short delay: stand in the open gaps between them" }
+      ]
      },
      {
       "id": "act3-sanctum-loot-core",
@@ -2736,6 +2730,15 @@
      {
       "id": "act3-apex-tp-town",
       "text": "Teleport back to town"
+     },
+     {
+      "id": "act3-apex-talk-alva",
+      "at": "ziggurat-encampment-2",
+      "needs": ["act3-apex-kill-queen-of-filth"],
+      "text": "Talk to {npc:Alva} with the {item:Temple Door Idol} to open the way into {loc:Temple of Kopec}",
+      "near": "She is at the bottom of the long stairs in town, where you spoke to her before",
+      "required": true,
+      "img": { "file": "local-ziggurat-alva-idol.webp", "cap": "Alva in town: talk to her with the idol", "credit": "in-game screenshot" }
      }
     ]
    },

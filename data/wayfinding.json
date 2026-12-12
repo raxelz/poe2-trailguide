@@ -126,11 +126,13 @@
       ["The hanging tree", "A dead tree in the sandy part, about halfway.", ["act3-sandswept-marsh-hanging-corpse"]]
     ],
     "jungle-ruins": [
+      ["Summon {npc:Alva}", "A beam of golden light beside a stone altar, close to the Waypoint.", ["act3-jungle-ruins-talk-alva"]],
+      ["Gwendolyn's camp", "Called the Troubled Camp. Tents with several chests; help fight off the attackers first.", ["act3-jungle-ruins-field-vendor"]],
       ["To {loc:Infested Barrens}", "Help at an explorer camp and the way is revealed on your minimap. Otherwise head away from where you came in."],
       ["To {loc:The Venom Crypts}", "Follow the way the snakes are slithering. The entrance is right beside a Waypoint."]
     ],
     "infested-barrens": [
-      ["To {loc:Chimeral Wetlands}", "Go on until the jungle turns into bare ground with insect nests. Follow the edge of that part to a wide opening."]
+      ["To {loc:Chimeral Wetlands}", "Keep going until the sand turns green, and carry on. If you find Sebastian at the Troubled Camp, he points you toward it. The way in has a checkpoint beside it."]
     ],
     "venom-crypts": [
       ["The body you need", "Follow the wall you came in by. If both ways dead-end, try the opposite wall. More and more enemies means you're close.", ["act3-venom-crypts-loot-venom"]],
@@ -138,7 +140,7 @@
     ],
     "chimeral-wetlands": [
       ["Where to look", "Walk around the outside edge."],
-      ["{loc:Temple of Chaos}", "Look for a big stone building with a staircase."],
+      ["{loc:Temple of Chaos}", "Look for a big stone building with a staircase. Reading the {item:Lost Temple Logbook} in the {b:Ravaged Camp} marks its location on your map."],
       ["To {loc:Jiquani's Machinarium}", "Deep in the area, behind the boss."]
     ],
     "jiquanis-machinarium": [
