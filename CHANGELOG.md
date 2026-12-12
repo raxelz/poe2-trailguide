@@ -3,11 +3,24 @@
 ## 0.16.6
 
 ### Campaign
-- Pictures on the **Enter Cemetery of the Eternals** step, the **Talk to Lachlann the Lost** step, the **Tomb of the Consort** step, the **Open the Memorial Gate** step, the **Exit to Hunting Grounds** step, the **Enter Freythorn** step, the **Enter Ogham Farmlands** step, the **Enter Ogham Village** step, the **Enter The Manor Ramparts** step, the **Enter Ogham Manor** step and the **Geonor** boss fight (the lift down, the arena and the fight).
+- Pictures on the **Enter Cemetery of the Eternals** step, the **Talk to Lachlann the Lost** step, the **Tomb of the Consort** step, the **Open the Memorial Gate** step, the **Exit to Hunting Grounds** step, the **Enter Freythorn** step, the **Enter Ogham Farmlands** step, the **Enter Ogham Village** step, the **Enter The Manor Ramparts** step, the **Enter Ogham Manor** step, the **Geonor** boss fight (the lift down, the arena and the fight) and the **Talk to The Hooded One** step that takes you to Act II, the **Talk to Zarka** step, the **Rathbreaker** boss step in the Vastiri Outskirts and the **Use the Desert Map** step in The Ardura Caravan.
+- A picture of the **Enter Mawdun Mine** entrance in Mawdun Quarry.
+- A fight tip on the **Kill Rudja** step: how to dodge her charge, and that her attacks are fire.
+- New optional step in Mawdun Mine: **summon Varric** at the mine entrance (a Conquerors of Wraeclast league step), with a picture.
+- New optional step in Mawdun Quarry: the rare monster **Rashida, the Beast Driver**, on the way to the mines, with a picture.
+- New optional step in The Ardura Caravan: **talk to Varric** to move the Conquerors of Wraeclast questline along. It only shows with the league steps switched on, and has a picture.
+- New optional step in the Vastiri Outskirts: a **camp with a Checkpoint and a gold chest**, with a picture.
 - Two new optional steps in the Cemetery of the Eternals: **summon Varric** in the Mausoleum of the Praetor (ticks itself when the Eternal Blood Basin shows on your map), then **go to the Eternal Blood Basin**, with a picture.
 
 ### Fixes
+- **The Ardura Caravan:** the steps said to enter the Halani Gates first. They are shut at that point, so the route now goes straight from the Desert Map to **Mawdun Quarry**, and the Halani Gates step is gone from the caravan (the route reaches them later, as before).
 - Going back into the **Mausoleum of the Praetor** or the **Tomb of the Consort** (for example by Portal after a trip to Clearfell Encampment) no longer leaves the guide showing Clearfell Encampment. They now count as part of the Cemetery of the Eternals.
+
+### Finding your way
+- **Landmarks on the steps.** The tips from **Guides → Finding your way around** now also show on the step they belong to: hover a step in compact mode (or look at it in the list of steps) and you see, for example, where to look for the boss, the entrance or the item, marked with a 🧭. Zone-wide advice ("The way through") sits on the zone's first step, and "The boss" on the boss step. All 99 landmark lines are on a step.
+
+### Compact mode
+- **Smaller step cards.** The next-step card and the optional card now use the same short layout as the full window: the label, the rewards and how it gets ticked share the first line, and an optional step's rewards sit beside its "Worth it" note. The zone's level advice joins the zone's line. A typical screen is about 40% shorter. Hovering a step still opens its picture and tips.
 
 ### Conquerors of Wraeclast league
 - The league’s steps (Varric’s quests, the army and its battles) are now kept apart from the main questline. A new switch under **Settings → Notifications**, **Conquerors of Wraeclast league steps**, leaves them out of the route completely, so a player in another league never sees them or has them count towards progress. It is on by default.

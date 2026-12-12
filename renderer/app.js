@@ -927,6 +927,7 @@ const Campaign = {
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
         ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
+        ${Wayfinding.ways(t, z).map((w) => `<span class="tn">🧭 ${w}</span>`).join('')}
         ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
       </li>`;
     // the route always ends with where to go next: its own last step if that names the next zone, otherwise an extra row
@@ -1019,6 +1020,7 @@ const Campaign = {
     const tips = [
       ...(z.travel && z.tasks[0]?.id === t.id ? [`🧭 ${this.markup(z.travel)}`] : []),
       ...(t.near ? [`👀 ${this.markup(t.near)}`] : []),
+      ...Wayfinding.ways(t, z).map((w) => `🧭 ${w}`),
       ...(t.notesAfter || []).map((n) => `💡 ${this.markup(n.text)}`),
       ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text)}`) : []),
     ].map((x) => `<span class="tn">${x}</span>`).join('');
@@ -1246,6 +1248,21 @@ const Wayfinding = {
     $('#toWayfinding').onclick = (e) => { e.preventDefault(); Tips.section('wayfinding'); $('#tipTabs').scrollIntoView({ block: 'start' }); };
     $('#wayBody').onclick = (e) => { const b = e.target.closest('button[data-a]'); if (b) { this.act = +b.dataset.a; this.draw(true); } };
     this.draw();
+    Campaign.render(); // the steps can now show their landmarks
+  },
+  // The landmarks that belong to a step, as lines of text: the ones that name what the step names ({boss:}, {loc:}, {npc:}, {item:}),
+  // the ones the data lists for it by step id, and the zone-wide ones ("The way through") on the zone's first step. "The boss" goes on the boss step.
+  ways(t, z) {
+    const lines = this.data?.areas?.[z?.id];
+    if (!lines || !z.tasks.includes(t)) return [];
+    const names = (x) => [...String(x).matchAll(/\{(?:loc|boss|npc|item):([^}]+)\}/g)].map((m) => m[1].toLowerCase().replace(/^the /, '').split(',')[0].trim());
+    const mine = names(t.text), bosses = z.tasks.filter((x) => x.boss && !x.optional), lead = z.tasks.find((x) => !x.optional) || z.tasks[0];
+    return lines.filter(([what, , ids]) => {
+      if (ids) return ids.includes(t.id);
+      const keys = names(what);
+      if (keys.length) return keys.some((k) => mine.includes(k));
+      return /^the boss$/i.test(what) && bosses.length ? bosses.includes(t) : lead === t;
+    }).map(([what, how]) => Campaign.markup(what) + ': ' + Campaign.markup(how));
   },
   // redrawn only when you change area, so the ones you opened stay open
   draw(force) {

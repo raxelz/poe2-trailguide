@@ -852,6 +852,7 @@
       "needs": ["act1-ogham-manor-kill-geonor"],
       "text": "Talk to {npc:The Hooded One} → \"Follow the Beast's Trail\"",
       "required": true,
+      "img": { "file": "local-hooded-one-follow-beast.webp", "cap": "The Hooded One in Clearfell Encampment: pick Follow the Beast's trail", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "success",
@@ -884,7 +885,8 @@
       "id": "act2-vastiri-outskirts-kill-rathbreaker",
       "text": "Kill {boss:Rathbreaker}",
       "required": true,
-      "boss": true
+      "boss": true,
+      "img": { "file": "local-vastiri-outskirts-rathbreaker.webp", "cap": "Rathbreaker, the white-maned one, with two of his warriors", "credit": "in-game screenshot" }
      },
      {
       "id": "act2-vastiri-outskirts-tp-start",
@@ -892,7 +894,17 @@
      },
      {
       "id": "act2-vastiri-outskirts-talk-zarka",
-      "text": "Talk to {npc:Zarka}"
+      "text": "Talk to {npc:Zarka}",
+      "img": { "file": "local-vastiri-outskirts-zarka.webp", "cap": "Zarka, in the camp at the start of the Vastiri Outskirts", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act2-vastiri-outskirts-camp-chest",
+      "text": "Camp with a {item:Checkpoint} and a gold chest: open the chest",
+      "near": "A tent with a gold chest, beside a Checkpoint, on the red sand. Opening it drops several items and gold",
+      "optional": true,
+      "worth": true,
+      "why": "Gear and a few small extras (in the picture: an Orb of Augmentation and an Uncut Support Gem)",
+      "img": { "file": "local-vastiri-outskirts-camp-chest.webp", "cap": "The camp, with the loot that dropped from its gold chest", "credit": "in-game screenshot" }
      },
      {
       "id": "act2-vastiri-outskirts-enter-ardura",
@@ -915,25 +927,26 @@
       "text": "Talk to {npc:Hooded One} + {npc:Sekhema Asala} (×2)"
      },
      {
+      "id": "act2-ardura-caravan-talk-varric",
+      "league": "conquerors",
+      "text": "Talk to {npc:Varric}: it moves the Conquerors of Wraeclast questline along",
+      "near": "He has set up in the caravan, under an awning. Talking to him is what progresses the league questline. Nothing here needs it, so skip it if you do not play the league",
+      "optional": true,
+      "img": { "file": "local-ardura-caravan-varric.webp", "cap": "Varric, under the awning in The Ardura Caravan", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-ardura-caravan-desert-map",
       "needs": ["act2-ardura-caravan-talk-hooded-one"],
-      "text": "Use {item:Desert Map} → travel to {loc:Halani Gates}"
-     },
-     {
-      "id": "act2-ardura-caravan-halani-gates",
-      "needs": ["act2-ardura-caravan-talk-hooded-one", "act2-ardura-caravan-desert-map"],
-      "text": "Enter {loc:Halani Gates} → talk to {npc:Sekhema Asala}"
-     },
-     {
-      "id": "act2-ardura-caravan-mawdun-quarry",
-      "text": "Travel to {loc:Mawdun Quarry}"
+      "text": "Use {item:Desert Map} → travel to {loc:Mawdun Quarry}",
+      "near": "The map table in the middle of the caravan. The Halani Gates are shut at this point, so go to the Quarry first",
+      "img": { "file": "local-ardura-caravan-desert-map.webp", "cap": "The Desert Map, the table with the map on it in The Ardura Caravan", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
    },
    {
     "id": "mawdun-quarry",
-    "needs": ["act2-ardura-caravan-talk-hooded-one", "act2-ardura-caravan-desert-map", "act2-ardura-caravan-halani-gates"],
+    "needs": ["act2-ardura-caravan-talk-hooded-one", "act2-ardura-caravan-desert-map"],
     "name": "Mawdun Quarry",
     "level": "15",
     "tasks": [
@@ -951,8 +964,16 @@
       ]
      },
      {
+      "id": "act2-mawdun-quarry-rashida",
+      "text": "Rare monster {boss:Rashida, the Beast Driver} on the way to the mines",
+      "near": "She shouts as you get close. A rare monster hits harder than the ones around it, so fight it with room to move",
+      "optional": true,
+      "img": { "file": "local-mawdun-quarry-rashida.webp", "cap": "Rashida, the Beast Driver, a rare monster in Mawdun Quarry", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-mawdun-quarry-enter-mine",
-      "text": "Enter {loc:Mawdun Mine} (follow checkpoints)"
+      "text": "Enter {loc:Mawdun Mine} (follow checkpoints)",
+      "img": { "file": "local-mawdun-quarry-mine-entrance.webp", "cap": "The entrance to Mawdun Mine: a lift platform next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -963,6 +984,15 @@
     "level": "16",
     "tasks": [
      {
+      "id": "act2-mawdun-mine-summon-varric",
+      "league": "conquerors",
+      "log": [{ "who": "Varric", "say": "Look at the size o' this place", "maybe": true }],
+      "text": "Summon {npc:Varric} at the entrance of {loc:Mawdun Mine}",
+      "near": "The Summon Varric spot is at the start of the mine, by the Waypoint and a Checkpoint",
+      "optional": true,
+      "img": { "file": "local-mawdun-mine-varric.webp", "cap": "The Summon Varric spot at the entrance of Mawdun Mine, between the Waypoint and a Checkpoint", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-mawdun-mine-kill-rudja",
       "log": [{ "who": "Risu, Faridun Defector", "say": "Quickly, break the lock!" }],
       "text": "Kill {boss:Rudja}",
@@ -972,6 +1002,12 @@
        {
         "text": "Skill Gem Lv6",
         "kind": "gem"
+       }
+      ],
+      "notesAfter": [
+       {
+        "type": "tip",
+        "text": "Her charge is the main danger: get to her side or behind her and circle until it ends. Her attacks are fire (flames and grenades), so {b:Fire resistance} helps"
        }
       ],
       "img": {
