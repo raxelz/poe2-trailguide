@@ -67,7 +67,7 @@
       ["Dead ends", "A bridge into a small closed-off corner goes nowhere. Head back."]
     ],
     "mawdun-mine": [
-      ["{boss:Rudja}", "Follow the rails. At a split, take the way where the rails carry on. The boss is at the far end, usually toward the top."]
+      ["{boss:Rudja}", "Follow the rails. At a split, take the way where the rails carry on. The boss is at the far end, usually toward the top, in the Munitions Bunker."]
     ],
     "traitors-passage": [
       ["To {loc:The Halani Gates}", "Look for a staircase with statues on both sides. Opening the {item:Ancient Seal} door gives you a shortcut: follow the torches."],
