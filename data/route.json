@@ -972,7 +972,8 @@
      },
      {
       "id": "act2-mawdun-quarry-enter-mine",
-      "text": "Enter {loc:Mawdun Mine} (follow checkpoints)"
+      "text": "Enter {loc:Mawdun Mine} (follow checkpoints)",
+      "img": { "file": "local-mawdun-quarry-mine-entrance.webp", "cap": "The entrance to Mawdun Mine: a lift platform next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
