@@ -1988,6 +1988,7 @@
       "id": "act3-jungle-ruins-talk-alva",
       "text": "Talk to {npc:Alva}: click the golden beam that says {b:Summon Alva}",
       "near": "A beam of golden light near the waypoint, by a stone altar",
+      "img": { "file": "local-jungle-ruins-summon-alva.webp", "cap": "Click the golden beam: Summon Alva", "credit": "in-game screenshot" },
       "required": true
      },
      {

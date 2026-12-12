@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.14
+
+### Campaign
+- **Picture of the golden beam to click** on the Summon Alva step in the Jungle Ruins.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.13
 
 ### Campaign
