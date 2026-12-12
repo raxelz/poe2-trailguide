@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.7
+
+### Campaign
+- **Getting to Jamanra** in The Halani Gates: the Jamanra step now shows where to find him (the far end, past the gate Asala opens) and has fight tips: keep out of the tornadoes and the sandstorm, expect him to flee at around a third of his health, and bring Lightning resistance.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.6
 
 ### Campaign
