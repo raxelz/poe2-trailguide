@@ -551,7 +551,7 @@ const Campaign = {
     this.reach = Math.max(this.reach, this.cur);
     if (auto && !quiet && this.cur > from) this.openLeave(from, this.cur);
     this.view = this.flat[this.cur].act;
-    this.sel = null; this.peek = null;
+    this.sel = null; this.peek = null; this.optPeek = null;
     if (auto) this.real = this.cur; // where the game log says you are; you can move away from it by hand
     this.save(); this.render();
     if (!auto) return;
@@ -568,7 +568,7 @@ const Campaign = {
     if (!Xp.logOk) { this.go(this.cur + d); return; }
     this.look(Math.max(0, Math.min(this.flat.length - 1, (this.sel ?? this.cur) + d)));
   },
-  look(gi) { this.sel = gi === this.cur ? null : gi; this.peek = null; this.view = this.flat[gi].act; this.showBuffs = false; this.render(); },
+  look(gi) { this.sel = gi === this.cur ? null : gi; this.peek = null; this.optPeek = null; this.view = this.flat[gi].act; this.showBuffs = false; this.render(); },
   // Compact mode: the mouse wheel goes through the route one step at a time, across zones. `peek` is the step being
   // looked at; it is empty while the card shows your real next step.
   scrollStep(d) {
@@ -585,8 +585,29 @@ const Campaign = {
   },
   // Every step in the route's order, which is the order you play them. A town errand stays with the zone it follows
   // from (kill the boss, teleport to town, talk to Servi), so scrolling never shows an older errand in between.
+  // The optional steps have their own card, with their own wheel (scrollOpt), so this wheel only goes through the main steps
+  // (and a zone's next step even when only optional ones are left there).
   stepList() {
-    return this.flat.flatMap((z, gi) => z.tasks.map((t) => ({ gi, id: t.id })));
+    const next = new Set(this.flat.map((_, gi) => this.nextTask(gi)?.id));
+    return this.flat.flatMap((z, gi) => z.tasks.filter((t) => !t.optional || next.has(t.id)).map((t) => ({ gi, id: t.id })));
+  },
+  // The optional steps of the zone being shown, in the order of the route (the ones you snoozed are left out)
+  optList(gi) { return this.steps(gi).filter((s) => s.optional && !this.snoozed[s.id]); },
+  // The optional step the card shows: the one you scrolled to, else the first one still to do
+  optShown(gi, list) {
+    const mine = this.optPeek?.gi === gi && list.find((s) => s.id === this.optPeek.id);
+    return mine || list.find((s) => !this.done[s.id] && !this.done[s.before]);
+  },
+  // The wheel over the optional card: through this zone's optional steps, one at a time. It stops at the ends (the main
+  // card's wheel is the one that moves on to another zone).
+  scrollOpt(d) {
+    const gi = this.sel ?? this.cur, list = this.optList(gi);
+    if (list.length < 2) return;
+    const now = this.optShown(gi, list), i = now ? list.findIndex((s) => s.id === now.id) : -1;
+    const to = list[Math.max(0, Math.min(list.length - 1, (i < 0 ? 0 : i) + d))];
+    if (to.id === now?.id) return;
+    this.optPeek = { gi, id: to.id };
+    this.render();
   },
   showStep(list, s) {
     if (s.id === this.nextTask(this.cur)?.id) return this.look(this.cur); // back at your next step
@@ -1069,15 +1090,19 @@ const Campaign = {
     const text = onTrip ? `Take the Waypoint, then go back to {loc:${z.name}}` : t.text;
     // beside the next required step, the next optional one in this area (not while stepping through in compact mode)
     // (not on a side trip: you are in another zone for a moment, and this zone's optional steps can wait until you are back)
-    const opt = peek || onTrip || t.optional || t.trip ? null : this.steps(gi).find((s) => s.optional && !this.done[s.id] && !this.done[s.before] && !this.snoozed[s.id]);
-    el.innerHTML = this.nxHtml(t, z, label, text, peek && gi === this.cur) + (opt ? this.nxHtml(opt, z, 'Optional here', opt.text, false, 'opt') : '');
+    const optAll = onTrip || t.optional || t.trip ? [] : this.optList(gi), opt = this.optShown(gi, optAll);
+    // with more than one, the card says which it is: the wheel over it goes through them
+    const optLabel = optAll.length > 1 && opt ? `Optional here · ${optAll.findIndex((s) => s.id === opt.id) + 1} of ${optAll.length}` : 'Optional here';
+    el.innerHTML = this.nxHtml(t, z, label, text, peek && gi === this.cur) + (opt ? this.nxHtml(opt, z, optLabel, opt.text, false, 'opt') : '');
     for (const card of el.querySelectorAll('.nx[data-id]')) {
       const id = card.dataset.id, st = this.stepMap[id];
       const zz = card.querySelector('.snz'); if (zz) zz.onclick = (e) => { e.stopPropagation(); this.snooze(id); };
       card.onclick = (e) => {
         if (e.target.closest('.more, .snz')) return;
-        const scrolled = Compact.on && this.peek, was = !!this.done[id];
-        this.tap(id); this.drawBuffs(); this.render();
+        const scrolled = Compact.on && this.peek?.id === id ? this.peek : null, was = !!this.done[id]; // only the card of the step you scrolled to
+        this.tap(id); this.drawBuffs();
+        if (this.optPeek?.id === id && this.done[id]) this.optPeek = null; // ticked: the optional card goes on to the next one to do
+        this.render();
         if (scrolled && !was && this.done[id]) this.moveOn(scrolled);
       };
       card.oncontextmenu = (e) => {
@@ -2383,7 +2408,9 @@ const Compact = {
       e.preventDefault();
       turned += e.deltaY;
       if (Math.abs(turned) < 40 || Date.now() - last < 90) return; // one step per notch, also on a touchpad
-      Campaign.scrollStep(Math.sign(turned)); turned = 0; last = Date.now();
+      // over the optional card: its own steps. Anywhere else: the main steps, on to the next zone when they run out
+      if (e.target.closest?.('#nextStep .nx.opt')) Campaign.scrollOpt(Math.sign(turned)); else Campaign.scrollStep(Math.sign(turned));
+      turned = 0; last = Date.now();
     }, { passive: false });
   },
   set(on) {
