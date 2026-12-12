@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.10
+
+### Finding your way
+- **Buried Shrines**: the Choose Offering step now says where to find it (a statue room next to the Checkpoint by the entrance, with three golden urns), and that you can only take one, so pick the resistance you are short of.
+- **Picture of the entrance to The Heart of Keth**, on the Enter The Heart of Keth step in Buried Shrines.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.9
 
 ### Finding your way
