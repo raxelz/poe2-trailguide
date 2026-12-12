@@ -2647,8 +2647,9 @@
       "id": "act3-molten-vault-frost-core",
       "text": "Pick up a {item:Frost Core} → use it on a {item:Stone Altar} to clear a Molten Flow blocking the path → open the Golden Chest behind it",
       "optional": true,
-      "near": "You may find two Frost Cores while exploring. Each one clears one Molten Flow. The chest holds extra loot, such as an Uncut Support Gem",
+      "near": "You may find two Frost Cores while exploring; they show up as a green item with a green beam. Each one clears one Molten Flow. The chest holds extra loot, such as an Uncut Support Gem",
       "img": [
+       { "file": "local-molten-vault-frost-core.webp", "cap": "A Frost Core on the ground (green name, green beam of light)", "credit": "in-game screenshot" },
        { "file": "local-molten-vault-stone-altar.webp", "cap": "The Stone Altar at the edge of the lava: use the Frost Core on it to open the path", "credit": "in-game screenshot" },
        { "file": "local-molten-vault-golden-chest.webp", "cap": "Loot from a Golden Chest behind a Molten Flow", "credit": "in-game screenshot" }
       ]
