@@ -1501,6 +1501,21 @@
     "level": "25-26",
     "tasks": [
      {
+      "id": "act2-titan-grotto-titans-sword",
+      "worth": true,
+      "why": "A free random Rune",
+      "text": "Click the {item:Titan's Sword} stuck in the fallen Titan",
+      "near": "A huge sword stands up out of the Titan's body, next to a Checkpoint. Guides say clicking it gives a random Rune",
+      "optional": true,
+      "rewards": [
+       {
+        "text": "Random Rune",
+        "kind": "item"
+       }
+      ],
+      "img": { "file": "local-titan-grotto-titans-sword.webp", "cap": "The Titan's Sword in The Titan Grotto, next to a Checkpoint", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-titan-grotto-kill-zalmarath",
       "text": "Kill {boss:Zalmarath, the Colossus}",
       "required": true,

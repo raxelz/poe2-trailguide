@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.12
+
+### Campaign
+- **Titan's Sword** in The Titan Grotto: a new optional step with a picture for the huge sword in the fallen Titan, next to a Checkpoint. Guides say clicking it gives a random Rune.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.11
 
 ### Campaign
