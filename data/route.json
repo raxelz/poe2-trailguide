@@ -984,6 +984,15 @@
     "level": "16",
     "tasks": [
      {
+      "id": "act2-mawdun-mine-summon-varric",
+      "league": "conquerors",
+      "log": [{ "who": "Varric", "say": "Look at the size o' this place", "maybe": true }],
+      "text": "Summon {npc:Varric} at the entrance of {loc:Mawdun Mine}",
+      "near": "The Summon Varric spot is at the start of the mine, by the Waypoint and a Checkpoint",
+      "optional": true,
+      "img": { "file": "local-mawdun-mine-varric.webp", "cap": "The Summon Varric spot at the entrance of Mawdun Mine, between the Waypoint and a Checkpoint", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-mawdun-mine-kill-rudja",
       "log": [{ "who": "Risu, Faridun Defector", "say": "Quickly, break the lock!" }],
       "text": "Kill {boss:Rudja}",
