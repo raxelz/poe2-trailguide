@@ -5,6 +5,9 @@
 ### Campaign
 - **Picture on the Kill Viper Napuatzi step** in Utzaal.
 
+### Compact mode
+- **Fixed the compact window growing wider and wider** on some computers (seen with Windows display scaling such as 125% or 150%). It now keeps the width you chose and only changes its height to fit.
+
 ### Game setup list
 - **Fixed the menu paths**: life bar is Esc > Options > UI > Gameplay, screen shake is Esc > Options > Game > Feedback, cursor is Esc > Options > UI > Mouse, and the loot filter is Esc > Options > Game > Guidance.
 
