@@ -168,7 +168,7 @@
     ],
     "molten-vault": [
       ["The way through", "Follow the flowing molten gold. Check the side rooms at dead ends."],
-      ["{item:Frost Core}", "Optional. Look for a Stone Altar near a Molten Flow that blocks the way. Use a Frost Core on it to open the path to a Golden Chest."]
+      ["{item:Frost Core}", "Optional. Look for a Stone Altar near a Molten Flow that blocks the way. Use a Frost Core on it to open the path to a Gold Chest."]
     ],
     "apex-of-filth": [
       ["{boss:The Queen of Filth}", "Go through the narrow gap with a checkpoint, then check the far corners."]

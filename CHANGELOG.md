@@ -3,7 +3,7 @@
 ## 0.16.18
 
 ### Campaign
-- **The Molten Vault**: new optional step for the Frost Cores. Pick one up, use it on a Stone Altar to clear a Molten Flow that blocks the path, then open the Golden Chest behind it. Includes a picture of the chest loot and a "finding your way" hint.
+- **The Molten Vault**: new optional step for the Frost Cores. Pick one up, use it on a Stone Altar to clear a Molten Flow that blocks the path, then open the Gold Chest behind it. Includes a picture of the chest loot and a "finding your way" hint.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
