@@ -684,7 +684,8 @@
      },
      {
       "id": "act1-ogham-farmlands-enter-village",
-      "text": "Enter {loc:Ogham Village}"
+      "text": "Enter {loc:Ogham Village}",
+      "img": { "file": "local-farmlands-village-entrance.webp", "cap": "The entrance to Ogham Village, a wooden gate next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
