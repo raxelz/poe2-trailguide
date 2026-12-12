@@ -86,6 +86,8 @@
       ["The boss", "Walk under the giant skull to the pit full of bones, go around it, and carry on to the far end."]
     ],
     "keth": [
+      ["{item:Kabala Clan Relic}", "Snakes are all over the area, so kill them as you move through. The relic is a rare drop, so do not go back for it. If you leave without it, the snakes in {loc:The Lost City} may drop it too.", ["act2-keth-kabala-relic"]],
+      ["The boss", "Kabala waits in the Venom Pit, usually around the middle of the area. Look for a raised wall with a V-shaped sandy roof next to the arena."],
       ["To {loc:The Lost City}", "Usually in the opposite corner from where you came in. Sand turning into paved ruins means you're getting closer."]
     ],
     "the-lost-city": [

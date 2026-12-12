@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.9
+
+### Finding your way
+- **Keth**: the Kabala Clan Relic step now says to kill snakes as you move through, that the relic is a rare drop (and may also drop from snakes in The Lost City), and the Kabala step says where her Venom Pit usually is.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.8
 
 ### Campaign
