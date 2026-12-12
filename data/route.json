@@ -1020,11 +1020,26 @@
       "id": "act2-mawdun-mine-talk-risu",
       "log": [{ "who": "Risu, Faridun Defector", "say": "Winds praise you!" }],
       "text": "Talk to {npc:Risu} in cage",
-      "note": "Freeing Risu enables route shortcut"
+      "note": "Freeing Risu enables route shortcut",
+      "img": { "file": "local-mawdun-mine-risu-cage.webp", "cap": "Risu's cage in Mawdun Mine, next to a gong", "credit": "in-game screenshot" }
      },
      {
       "id": "act2-mawdun-mine-tp-town",
       "text": "Teleport back to town"
+     },
+     {
+      "id": "act2-mawdun-mine-caravan-talk",
+      "at": "ardura-caravan",
+      "log": [{ "who": "Risu", "say": "Choose, or do not", "maybe": true }],
+      "text": "Talk to {npc:Sekhema Asala} and {npc:Risu} in the caravan before you move on",
+      "near": "Risu, the one you freed from the cage, is now in the caravan. Talk to both of them. Only then head for Traitor's Passage"
+     },
+     {
+      "id": "act2-mawdun-mine-caravan-passage",
+      "at": "ardura-caravan",
+      "text": "Use the {item:Desert Map} → travel to {loc:Traitor's Passage}",
+      "near": "Open the map table in the caravan. The quest The Trail of Corruption shows the way: click the marker for Traitor's Passage",
+      "img": { "file": "local-caravan-desert-map-traitors-passage.webp", "cap": "The marker for Traitor's Passage on the Desert Map", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -1060,6 +1075,10 @@
        {
         "type": "tip",
         "text": "Don't skip this: it leads to your first Ascendancy. Return to town afterwards to unlock the {loc:Trial of the Sekhemas}."
+       },
+       {
+        "type": "tip",
+        "text": "Her poison gas is the main danger: keep moving in a circle round the arena until it clears. Her attacks are fire, so {b:Fire resistance} helps"
        }
       ]
      },
@@ -1078,7 +1097,8 @@
      },
      {
       "id": "act2-traitors-passage-enter-halani",
-      "text": "Enter {loc:The Halani Gates}"
+      "text": "Enter {loc:The Halani Gates}",
+      "img": { "file": "local-traitors-passage-halani-gates.webp", "cap": "The stairs up to The Halani Gates, next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ]
    },

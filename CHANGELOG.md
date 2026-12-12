@@ -4,7 +4,8 @@
 
 ### Campaign
 - Pictures on the **Enter Cemetery of the Eternals** step, the **Talk to Lachlann the Lost** step, the **Tomb of the Consort** step, the **Open the Memorial Gate** step, the **Exit to Hunting Grounds** step, the **Enter Freythorn** step, the **Enter Ogham Farmlands** step, the **Enter Ogham Village** step, the **Enter The Manor Ramparts** step, the **Enter Ogham Manor** step, the **Geonor** boss fight (the lift down, the arena and the fight) and the **Talk to The Hooded One** step that takes you to Act II, the **Talk to Zarka** step, the **Rathbreaker** boss step in the Vastiri Outskirts and the **Use the Desert Map** step in The Ardura Caravan.
-- A picture of the **Enter Mawdun Mine** entrance in Mawdun Quarry.
+- Pictures of the **Enter Mawdun Mine** entrance in Mawdun Quarry and of **Risu's cage** in Mawdun Mine.
+- A picture of the **Enter The Halani Gates** step in Traitor's Passage.
 - A fight tip on the **Kill Rudja** step: how to dodge her charge, and that her attacks are fire.
 - New optional step in Mawdun Mine: **summon Varric** at the mine entrance (a Conquerors of Wraeclast league step), with a picture.
 - New optional step in Mawdun Quarry: the rare monster **Rashida, the Beast Driver**, on the way to the mines, with a picture.
@@ -13,6 +14,8 @@
 - Two new optional steps in the Cemetery of the Eternals: **summon Varric** in the Mausoleum of the Praetor (ticks itself when the Eternal Blood Basin shows on your map), then **go to the Eternal Blood Basin**, with a picture.
 
 ### Fixes
+- **Traitor's Passage:** landmarks for finding the way now also show on the first step (the Ancient Seal door), and the Balbala step has a tip for her poison gas.
+- **Back in the caravan after Mawdun Mine:** the guide sent you straight on to Traitor's Passage. It now first asks you to talk to **Sekhema Asala and Risu** in The Ardura Caravan, then to **use the Desert Map to travel to Traitor's Passage** (with a picture).
 - **The Ardura Caravan:** the steps said to enter the Halani Gates first. They are shut at that point, so the route now goes straight from the Desert Map to **Mawdun Quarry**, and the Halani Gates step is gone from the caravan (the route reaches them later, as before).
 - Going back into the **Mausoleum of the Praetor** or the **Tomb of the Consort** (for example by Portal after a trip to Clearfell Encampment) no longer leaves the guide showing Clearfell Encampment. They now count as part of the Cemetery of the Eternals.
 
