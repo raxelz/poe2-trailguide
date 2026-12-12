@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.16.15
+
+### Campaign
+- **Picture on the Kill Viper Napuatzi step** in Utzaal.
+
+### Game setup list
+- **Fixed the menu paths**: life bar is Esc > Options > UI > Gameplay, screen shake is Esc > Options > Game > Feedback, cursor is Esc > Options > UI > Mouse, and the loot filter is Esc > Options > Game > Guidance.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.14
 
 ### Campaign

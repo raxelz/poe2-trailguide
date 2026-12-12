@@ -1242,10 +1242,10 @@ const Chars = {
 // Guides tab, under Tips. They are settings of the game, so the ticks are shared by all characters.
 const Setup = {
   ITEMS: [
-    { id: 'lifebar', what: 'Show the small life bar above you and enemies', path: ['Options', 'Interface', 'Gameplay'], then: 'Turn on the mini life bar for you and for enemies.' },
-    { id: 'shake', what: 'Turn off screen shake', path: ['Options', 'Interface', 'Visual Sensitivity'], then: 'Untick Screen Shake.' },
-    { id: 'cursor', what: 'Make your cursor bigger and brighter', path: ['Options', 'Interface', 'Cursor'], then: 'Pick a bright colour and a bigger size.' },
-    { id: 'filter', what: 'Add a loot filter so good drops stand out', first: 'Make one on <a href="#">filterblade.xyz ↗</a> and save it to Path of Exile 2. Then in the game:', path: ['Options', 'Game', 'Item Filter'], then: 'Choose the filter you saved.' },
+    { id: 'lifebar', what: 'Show the small life bar above you and enemies', path: ['Options', 'UI', 'Gameplay'], then: 'Turn on the mini life bar for you and for enemies.' },
+    { id: 'shake', what: 'Turn off screen shake', path: ['Options', 'Game', 'Feedback'], then: 'Untick Screen Shake.' },
+    { id: 'cursor', what: 'Make your cursor bigger and brighter', path: ['Options', 'UI', 'Mouse'], then: 'Pick a bright colour and a bigger size.' },
+    { id: 'filter', what: 'Add a loot filter so good drops stand out', first: 'Make one on <a href="#">filterblade.xyz ↗</a> and save it to Path of Exile 2. Then in the game:', path: ['Options', 'Game', 'Guidance'], then: 'Choose the filter you saved.' },
   ],
   PLACES: { campaign: '#setupCard', tips: '#setupTips' },
   state: store.get('setup', {}), // { ticked: { id: true }, closed, folded: { campaign, tips } }
