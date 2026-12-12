@@ -1327,7 +1327,8 @@
       "why": "An extra fight. Guides say it drops a jewel, so only if you have time",
       "text": "Kill {boss:Ninth Treasure of Keth}",
       "optional": true,
-      "boss": true
+      "boss": true,
+      "img": { "file": "local-lost-city-ninth-treasure.webp", "cap": "The Ninth Treasure of Keth, a giant beetle covered in jewels, with a Checkpoint close by", "credit": "in-game screenshot" }
      },
      {
       "id": "act2-lost-city-golden-tomb",
