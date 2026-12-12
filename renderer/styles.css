@@ -156,9 +156,7 @@ body.compact #actEmpty { display: none; }
 .snz { font: inherit; font-size: 10.5px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 0 8px; border-radius: 999px; background: none; border: 1px solid var(--line); color: var(--muted); cursor: pointer; line-height: 1.5; }
 .snz:hover { color: var(--text); border-color: var(--gold2); }
 #nextStep .nxl .snz { margin-left: 8px; vertical-align: 1px; }
-/* compact: the label row is a line of its own, so the button can sit at its right end, where it is easy to find */
-body.compact #nextStep .nxl { display: flex; align-items: center; align-self: stretch; }
-body.compact #nextStep .nxl .snz { margin-left: auto; padding: 1px 10px; font-size: 11px; color: var(--text); border-color: var(--gold2); }
+body.compact #nextStep .nxl .snz { padding: 1px 10px; font-size: 11px; color: var(--text); border-color: var(--gold2); }
 #route li .rw .snz { margin-left: 2px; }
 #route li.snoozed:not(.done) { opacity: .5; } #route li.snoozed .snz.wake { color: var(--gold2); border-color: var(--gold2); }
 /* the next optional step in the area, under the next required one: quieter, so the required one still leads */
@@ -170,13 +168,13 @@ body.compact #nextStep .nx.opt .long { display: none; } body.compact #nextStep .
 body:not(.compact) #nextStep .nx.opt .nxt { font-size: 12.5px; }
 /* the full window keeps the card short: the label, the reward and how it gets ticked share the first line */
 #nextStep .brief { display: none; }
-body:not(.compact) #nextStep .long { display: none; } body:not(.compact) #nextStep .brief { display: inline; }
-body:not(.compact) #nextStep .nx:not(.alldone) { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 7px; margin: 3px 0 7px; padding: 4px 9px 5px; }
-body:not(.compact) #nextStep .nxh:has(.brief) { order: 1; margin-left: auto; }
-body:not(.compact) #nextStep :is(.nxt, .worth, .nxh:not(:has(.brief))) { order: 2; flex-basis: 100%; }
+#nextStep .long { display: none; } #nextStep .brief { display: inline; }
+#nextStep .nx:not(.alldone) { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 7px; margin: 3px 0 7px; padding: 4px 9px 5px; }
+#nextStep .nxh:has(.brief) { order: 1; margin-left: auto; }
+#nextStep :is(.nxt, .worth, .nxh:not(:has(.brief))) { order: 2; flex-basis: 100%; }
 body:not(.compact) #nextStep .nxt { font-size: 14px; line-height: 1.3; }
-body:not(.compact) #nextStep .worth { margin-top: 0; }
-body:not(.compact) #nextStep .rw span { font-size: 10.5px; padding: 0 6px; }
+#nextStep .worth { margin-top: 0; }
+#nextStep .rw span { font-size: 10.5px; padding: 0 6px; }
 /* advice for newer players under the next step: one quiet line until clicked */
 #stepTip { margin: -4px 0 8px; border: 1px solid transparent; border-radius: 6px; font-size: 12px; line-height: 1.4; }
 #stepTip.open, #stepTip.off { background: var(--panel); border-color: var(--line); }
@@ -461,7 +459,13 @@ body:not(.compact) #compactTimer { display: none; }
 #compactTimer .mt-btns #ctHide:hover { color: var(--text); border-color: #6b5530; }
 #compactTimer.done .mt-act { background: var(--green); } #compactTimer.done #ctTime { color: var(--text); }
 #compactTimer.paused .mt-act { background: #6b6358; color: #fff; } #compactTimer.paused #ctTime { color: var(--muted); animation: blink 1.2s infinite; }
-body.compact #nextStep .nx { margin: 6px 0 0; }
+body.compact #nextStep .nx { margin: 4px 0 0; }
+body.compact #nextStep .nx:hover .more { flex-basis: 100%; order: 4; }
+/* the optional card: the label and how it gets ticked on the first line, then the step, then its rewards and why it is worth it side by side */
+body.compact #nextStep .nx.opt :is(.rw, .worth) { order: 3; flex-basis: auto; }
+/* the zone's level advice shares the zone's line */
+body.compact #nowTitle .here { margin-right: 8px; }
+body.compact #nowTitle .zlv { display: inline-block; margin-left: 0; font-size: 11.5px; white-space: nowrap; }
 /* notices are one thin line at the bottom, so they do not hide the step */
 body.compact #toast { bottom: 3px; width: max-content; max-width: calc(100% - 24px); padding: 1px 8px; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 body.collapsed { background: transparent; }
