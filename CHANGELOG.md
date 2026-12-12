@@ -8,6 +8,7 @@
 - **Removed the Jungle Grave step** in the Jungle Ruins. The Servi belt choice happens at the Ravaged Corpse in the Matlan Waterways, which the guide already had, so it was listed twice.
 - **Infested Barrens**: the hint for finding the way to Chimeral Wetlands now matches the area (sand turning green; Sebastian points the way), plus a picture of the entrance.
 - **Chimeral Wetlands**: pictures of the Temple of Chaos and Jiquani's Machinarium entrances.
+- **Apex of Filth**: new step in town telling you what to do with the Temple Door Idol from the Queen of Filth: take it to Alva to open the way into the Temple of Kopec.
 - **Jiquani's Sanctum**: picture of Zicoatl and three fight tips on the Kill Zicoatl step (dodge when he flashes red, get out of the red triangle, stay between the lightning beam lines).
 - **Chimeral Wetlands**: new optional step for the Ritual Altar event, with a picture.
 - **Chimeral Wetlands**: the Temple of Chaos hint now says that reading the Lost Temple Logbook in the Ravaged Camp marks it on your map.

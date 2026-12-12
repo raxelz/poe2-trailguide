@@ -2730,6 +2730,15 @@
      {
       "id": "act3-apex-tp-town",
       "text": "Teleport back to town"
+     },
+     {
+      "id": "act3-apex-talk-alva",
+      "at": "ziggurat-encampment-2",
+      "needs": ["act3-apex-kill-queen-of-filth"],
+      "text": "Talk to {npc:Alva} with the {item:Temple Door Idol} to open the way into {loc:Temple of Kopec}",
+      "near": "She is at the bottom of the long stairs in town, where you spoke to her before",
+      "required": true,
+      "img": { "file": "local-ziggurat-alva-idol.webp", "cap": "Alva in town: talk to her with the idol", "credit": "in-game screenshot" }
      }
     ]
    },
