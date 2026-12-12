@@ -3,7 +3,7 @@
 ## 0.16.6
 
 ### Campaign
-- Pictures on the **Enter Cemetery of the Eternals** step, the **Talk to Lachlann the Lost** step, the **Tomb of the Consort** step, the **Open the Memorial Gate** step, the **Exit to Hunting Grounds** step, the **Enter Freythorn** step, the **Enter Ogham Farmlands** step, the **Enter Ogham Village** step, the **Enter The Manor Ramparts** step and the **Enter Ogham Manor** step.
+- Pictures on the **Enter Cemetery of the Eternals** step, the **Talk to Lachlann the Lost** step, the **Tomb of the Consort** step, the **Open the Memorial Gate** step, the **Exit to Hunting Grounds** step, the **Enter Freythorn** step, the **Enter Ogham Farmlands** step, the **Enter Ogham Village** step, the **Enter The Manor Ramparts** step, the **Enter Ogham Manor** step and the **Geonor** boss fight (the lift down, the arena and the fight).
 - Two new optional steps in the Cemetery of the Eternals: **summon Varric** in the Mausoleum of the Praetor (ticks itself when the Eternal Blood Basin shows on your map), then **go to the Eternal Blood Basin**, with a picture.
 
 ### Fixes

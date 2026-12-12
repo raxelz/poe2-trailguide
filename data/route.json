@@ -836,6 +836,11 @@
         "type": "warning",
         "text": "Phase 2: dodge roll under his sword. Frost bomb at start of Phase 2 chills him"
        }
+      ],
+      "img": [
+       { "file": "local-ogham-manor-geonor-lift.webp", "cap": "The lift down to Geonor", "credit": "in-game screenshot" },
+       { "file": "local-ogham-manor-geonor-arena.webp", "cap": "The room below, with the cage of red tentacles", "credit": "in-game screenshot" },
+       { "file": "local-ogham-manor-geonor-fight.webp", "cap": "Geonor, the Putrid Wolf, in his arena (Kill the Mad Wolf)", "credit": "in-game screenshot" }
       ]
      },
      {
