@@ -575,6 +575,15 @@ span.bad { color: var(--red); }
 #bar button.pill.xp { -webkit-app-region: no-drag; border: none; line-height: 1.5; cursor: pointer; }
 body.compact #bar button.pill.xp { cursor: default; }
 body:not(.compact) #lvPill { display: none; }
+body:not(.compact) #buffPill { display: none; }
+#buffPill { -webkit-app-region: no-drag; margin-left: 4px; background: transparent; border: 1px solid rgba(200, 170, 110, 0.45); color: var(--text); font-weight: 600; cursor: default; }
+#buffPill.full { border-color: #3d6b45; color: #9fe29c; }
+#buffPill.warn { border-color: var(--gold2); color: var(--gold2); }
+#buffTip { display: none; position: fixed; z-index: 60; left: 8px; top: 34px; width: 250px; max-width: calc(100% - 16px); padding: 8px 11px; background: #1e1912; border: 1px solid var(--gold2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: normal; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
+#buffPill:not(.hidden):hover + #buffTip, #buffPill:not(.hidden):focus-visible + #buffTip { display: block; }
+#buffTip b { font-size: 13px; } #buffTip p { margin: 4px 0 0; color: var(--text); } #buffTip p b { font-size: 12.5px; color: #fff; } #buffTip p.good { color: var(--green); } #buffTip p.warn { color: var(--gold2); }
+#buffTip ul { margin: 3px 0 0; padding-left: 16px; } #buffTip li { margin: 1px 0; } #buffTip .zn { color: #c4b8a0; } #buffTip .zn::before { content: "· "; }
+body.compact #buffTip { top: 30px; }
 #xpTip { display: none; position: fixed; z-index: 60; left: 8px; top: 34px; width: 232px; max-width: calc(100% - 16px); padding: 8px 11px; background: #1e1912; border: 1px solid var(--gold2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: normal; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
 #xpPill:not(.hidden):hover + #xpTip, #xpPill:not(.hidden):focus-visible + #xpTip { display: block; }
 #xpTip b { font-size: 13px; } #xpTip .good { color: var(--green); } #xpTip .warn { color: var(--gold2); } #xpTip .bad { color: var(--red); }

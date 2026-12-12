@@ -1140,7 +1140,29 @@
      {
       "id": "act2-halani-gates-checkpoint",
       "log": [{ "who": "Sekhema Asala", "say": "Quickly! He conjures the very sands against us!" }, { "who": "Sekhema Asala", "say": "This is no natural sandstorm!" }],
-      "text": "Stairs up, search checkpoint area"
+      "text": "Stairs up, search checkpoint area",
+      "img": [
+       { "file": "local-halani-gates-stairs.webp", "cap": "Follow Jamanra up the Stairs", "credit": "in-game screenshot" },
+       { "file": "local-halani-gates-checkpoint.webp", "cap": "The Checkpoint at the top, in the sandstorm", "credit": "in-game screenshot" }
+      ]
+     },
+     {
+      "id": "act2-halani-gates-caravan-zarka",
+      "at": "ardura-caravan",
+      "text": "Talk to {npc:Zarka} in the caravan",
+      "near": "Asala says the sandstorm is sorcery and sends you back to the caravan to ask Zarka for help. Teleport back to town, then talk to Zarka before you head for Mastodon Badlands",
+      "rewards": [
+       {
+        "text": "Uncut Skill Gem Lv7",
+        "kind": "gem"
+       }
+      ]
+     },
+     {
+      "id": "act2-halani-gates-caravan-mastodon",
+      "at": "ardura-caravan",
+      "text": "Use the {item:Desert Map} → travel to {loc:Mastodon Badlands}",
+      "near": "Open the map table in the caravan and click the marker for Mastodon Badlands"
      }
     ],
     "notes": []
@@ -1176,6 +1198,7 @@
      {
       "id": "act2-mastodon-badlands-enter-bone-pits",
       "text": "Enter {loc:The Bone Pits}",
+      "img": { "file": "local-mastodon-badlands-bone-pits.webp", "cap": "The entrance to The Bone Pits, an archway of giant bones", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "tip",

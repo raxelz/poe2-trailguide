@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.16.8
+
+### Campaign
+- **Pictures for "Stairs up, search checkpoint area"** in The Halani Gates: the Stairs you take up after Jamanra, and the Checkpoint at the top.
+- **Picture of the entrance to The Bone Pits** in Mastodon Badlands.
+- **Back to the caravan after Jamanra**: after the Checkpoint in The Halani Gates, the guide now sends you back to The Ardura Caravan to talk to Zarka (Asala says the sandstorm is sorcery) and then to use the Desert Map to travel to Mastodon Badlands.
+
+### Compact mode
+- **Buffs of this act at the top**: a small "★ 3/7" next to your level shows how many of the act's permanent buffs you have. Hover it for what it means and for a list of any you passed without ticking, with the zone each one was in. It turns green when you have them all and gold when you may have missed one.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.7
 
 ### Campaign
