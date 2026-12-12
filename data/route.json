@@ -964,6 +964,13 @@
       ]
      },
      {
+      "id": "act2-mawdun-quarry-rashida",
+      "text": "Rare monster {boss:Rashida, the Beast Driver} on the way to the mines",
+      "near": "She shouts as you get close. A rare monster hits harder than the ones around it, so fight it with room to move",
+      "optional": true,
+      "img": { "file": "local-mawdun-quarry-rashida.webp", "cap": "Rashida, the Beast Driver, a rare monster in Mawdun Quarry", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act2-mawdun-quarry-enter-mine",
       "text": "Enter {loc:Mawdun Mine} (follow checkpoints)"
      }
