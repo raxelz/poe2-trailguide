@@ -2651,6 +2651,7 @@
       "img": [
        { "file": "local-molten-vault-frost-core.webp", "cap": "A Frost Core on the ground (green name, green beam of light)", "credit": "in-game screenshot" },
        { "file": "local-molten-vault-stone-altar.webp", "cap": "The Stone Altar at the edge of the lava: use the Frost Core on it to open the path", "credit": "in-game screenshot" },
+       { "file": "local-molten-vault-stone-altar-2.webp", "cap": "Another Stone Altar at the lava's edge, for another Molten Flow", "credit": "in-game screenshot" },
        { "file": "local-molten-vault-golden-chest.webp", "cap": "Loot from a Golden Chest behind a Molten Flow", "credit": "in-game screenshot" }
       ]
      },
