@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.13
+
+### Campaign
+- **Picture of the entrance to Path of Mourning** on the Enter Path of Mourning step in Deshar.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.12
 
 ### Campaign

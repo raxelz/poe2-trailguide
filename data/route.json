@@ -1639,7 +1639,8 @@
      },
      {
       "id": "act2-deshar-enter-path",
-      "text": "Enter {loc:Path of Mourning}"
+      "text": "Enter {loc:Path of Mourning}",
+      "img": { "file": "local-deshar-path-of-mourning.webp", "cap": "The entrance to Path of Mourning, an archway next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
