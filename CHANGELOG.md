@@ -4,6 +4,8 @@
 
 ### Campaign
 - **Picture of the entrance to Path of Mourning** on the Enter Path of Mourning step in Deshar.
+n### Compact mode
+- **Scroll the optional steps too**: the optional card now has its own mouse wheel. Scroll over it to go through the area's optional steps (it says "2 of 3" when there is more than one); it stops at the ends. Scroll anywhere else to go through the main steps, which moves on to the next area when they run out, as before. Both cards stay on screen while you scroll.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
