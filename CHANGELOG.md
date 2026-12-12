@@ -4,7 +4,8 @@
 
 ### Campaign
 - **The Molten Vault**: new optional step for the Frost Cores. Pick one up, use it on a Stone Altar to clear a Molten Flow that blocks the path, then open the Gold Chest behind it. Includes pictures and a "finding your way" hint.
-- **Utzaal**: new optional steps for the Golden Idol found inside a house, and for exchanging it with Oswald in town afterwards, with a picture.
+- **Utzaal**: removed the "Find & energise 6 Ancient Beacons" and "Open portal to Vaal Ruins" steps. The beacons are not in Utzaal or Aggorat, and nothing we found backs up the portal step.
+- **Utzaal and Aggorat**: new optional steps for the idols (Golden Idol in a house in Utzaal, Exceptional and Elegant Idols in Aggorat), and for exchanging them with Oswald in town afterwards, with pictures.
 - **Utzaal**: new optional step for the statue pedestal that drops an Inscribed Ultimatum when pressed, with a picture.
 - **The Molten Vault**: the Mektul step now says to pull the lever to open the Arena first, with pictures of the lever and the Arena.
 

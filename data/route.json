@@ -2840,16 +2840,6 @@
       ]
      },
      {
-      "id": "act3-utzaal-ancient-beacons",
-      "count": 6,
-      "text": "Find & energise 6 {item:Ancient Beacons} across {loc:Utzaal} & {loc:Aggorat} → loot {item:Energised Crystals}",
-      "required": true
-     },
-     {
-      "id": "act3-utzaal-open-portal",
-      "text": "Open portal to {loc:Vaal Ruins}"
-     },
-     {
       "id": "act3-utzaal-kill-viper-napuatzi",
       "log": [{"who":"Viper Napuatzi","say":"A voice... calls to me","maybe":true},{"who":"Viper Napuatzi","say":"A vast hand... reaches out","maybe":true},{"who":"Viper Napuatzi","say":"My war... is not over","maybe":true},{"who":"Viper Napuatzi","say":"No... I'm not ready","maybe":true},{"who":"Viper Napuatzi","say":"Do not let them... leave alive","maybe":true}],
       "text": "Kill {boss:Viper Napuatzi}",
@@ -2870,9 +2860,8 @@
      {
       "id": "act3-utzaal-exchange-idol",
       "at": "ziggurat-encampment-2",
-      "needs": ["act3-utzaal-golden-idol"],
       "optional": true,
-      "text": "Exchange the {item:Golden Idol} with {npc:Oswald} in town",
+      "text": "Exchange any idols you found ({item:Golden Idol}, {item:Exceptional Idol}, {item:Elegant Idol}) with {npc:Oswald} in town",
       "near": "Oswald is in the Ziggurat Encampment"
      }
     ]
@@ -2910,6 +2899,16 @@
        "cap": "The Sacrificial Altar",
        "page": "Aggorat"
       }
+     },
+     {
+      "id": "act3-aggorat-idols",
+      "text": "Pick up any idols you see (green names, like {item:Exceptional Idol} and {item:Elegant Idol})",
+      "optional": true,
+      "near": "Quest items you can exchange with {npc:Oswald} in town",
+      "img": [
+       { "file": "local-aggorat-exceptional-idol.webp", "cap": "An Exceptional Idol in Aggorat", "credit": "in-game screenshot" },
+       { "file": "local-aggorat-elegant-idol.webp", "cap": "An Elegant Idol in Aggorat", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act3-aggorat-enter-black-chambers",
