@@ -885,7 +885,8 @@
       "id": "act2-vastiri-outskirts-kill-rathbreaker",
       "text": "Kill {boss:Rathbreaker}",
       "required": true,
-      "boss": true
+      "boss": true,
+      "img": { "file": "local-vastiri-outskirts-rathbreaker.webp", "cap": "Rathbreaker, the white-maned one, with two of his warriors", "credit": "in-game screenshot" }
      },
      {
       "id": "act2-vastiri-outskirts-tp-start",
