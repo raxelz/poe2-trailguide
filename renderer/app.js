@@ -848,7 +848,7 @@ const Campaign = {
     el.textContent = `★ ${n}/${ps.length}`;
     const label = esc(this.acts[ai]?.label || 'this act');
     $('#buffTip').innerHTML = `<b>★ Permanent buffs in ${label}</b>
-      <p>Rewards you keep for good (passive points, Spirit, resistances). ${n} of ${ps.length} collected in this act.</p>
+      <p>Rewards you keep for good (passive points, Spirit, resistances). <b>${n} of ${ps.length}</b> collected in this act.</p>
       ${missed.length
         ? `<p class="warn">⚠ You may have missed:</p><ul>${missed.map((p) => `<li>${p.main.map((r) => this.markup(r.text)).join(', ')} <span class="zn">${esc(p.z.name)}</span></li>`).join('')}</ul>`
         : '<p class="good">✓ Nothing missed so far</p>'}
