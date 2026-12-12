@@ -1112,6 +1112,7 @@
       "log": [{ "who": "Sekhema Asala", "say": "Hold them back while I open the gate!" }, { "who": "Sekhema Asala", "say": "Advance with me!" }],
       "text": "Summon {npc:Asala} to open gates",
       "required": true,
+      "img": { "file": "local-halani-gates-summon-asala.webp", "cap": "Stand at the glowing \"Summon Asala\" spot to call her", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "tip",
@@ -1124,7 +1125,17 @@
       "log": [{ "who": "Jamanra, the Risen King", "say": "We will finish this, but not today." }],
       "text": "Kill {boss:Jamanra} (first encounter)",
       "required": true,
-      "boss": true
+      "boss": true,
+      "notesAfter": [
+       {
+        "type": "tip",
+        "text": "He is the Risen King here. Keep out of the tornadoes and the sandstorm. He flees at around a third of his health, which ends this first fight"
+       },
+       {
+        "type": "tip",
+        "text": "Many of his attacks are lightning, so {b:Lightning resistance} helps"
+       }
+      ]
      },
      {
       "id": "act2-halani-gates-checkpoint",

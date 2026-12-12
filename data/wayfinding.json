@@ -75,7 +75,8 @@
       ["{boss:Balbala}", "Yellow paper seals on the cave walls mark the way.", ["act2-traitors-passage-runic-seals", "act2-traitors-passage-kill-balbala"]]
     ],
     "the-halani-gates": [
-      ["The way through", "Keep going the way the first bridge points, away from where you came in."]
+      ["The way through", "Keep going the way the first bridge points, away from where you came in."],
+      ["{boss:Jamanra}", "At the far end of the area, past the gate Asala opens for you. Stay close to her on the way."]
     ],
     "mastodon-badlands": [
       ["To {loc:The Bone Pits}", "Follow the cracks in the ground. They also lead to the {loc:Lightless Passage}."],
