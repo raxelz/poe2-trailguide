@@ -2228,7 +2228,8 @@
      },
      {
       "id": "act3-chimeral-enter-temple",
-      "text": "Enter {loc:Temple of Chaos} → take the Waypoint → go back to {loc:Chimeral Wetlands}"
+      "text": "Enter {loc:Temple of Chaos} → take the Waypoint → go back to {loc:Chimeral Wetlands}",
+      "img": { "file": "local-chimeral-temple-of-chaos-entrance.webp", "cap": "The way into the Temple of Chaos", "credit": "in-game screenshot" }
      },
      {
       "id": "act3-chimeral-kill-xyclucian",
