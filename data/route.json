@@ -684,7 +684,8 @@
      },
      {
       "id": "act1-ogham-farmlands-enter-village",
-      "text": "Enter {loc:Ogham Village}"
+      "text": "Enter {loc:Ogham Village}",
+      "img": { "file": "local-farmlands-village-entrance.webp", "cap": "The entrance to Ogham Village, a wooden gate next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -747,7 +748,8 @@
      },
      {
       "id": "act1-ogham-village-enter-ramparts",
-      "text": "Enter {loc:The Manor Ramparts}"
+      "text": "Enter {loc:The Manor Ramparts}",
+      "img": { "file": "local-village-ramparts-entrance.webp", "cap": "The way up to The Manor Ramparts", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
