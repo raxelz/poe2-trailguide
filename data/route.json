@@ -548,11 +548,13 @@
      },
      {
       "id": "act1-hunting-grounds-enter-freythorn",
-      "text": "Enter {loc:Freythorn} → take the Waypoint → go back to {loc:Hunting Grounds}"
+      "text": "Enter {loc:Freythorn} → take the Waypoint → go back to {loc:Hunting Grounds}",
+      "img": { "file": "local-hunting-grounds-freythorn.webp", "cap": "The entrance to Freythorn, next to a Notice of Amnesty", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-hunting-grounds-enter-farmlands",
-      "text": "Enter {loc:Ogham Farmlands} → take the Waypoint → go back to {loc:Hunting Grounds}"
+      "text": "Enter {loc:Ogham Farmlands} → take the Waypoint → go back to {loc:Hunting Grounds}",
+      "img": { "file": "local-hunting-grounds-farmlands.webp", "cap": "The entrance to Ogham Farmlands, a stone arch next to a Checkpoint", "credit": "in-game screenshot" }
      },
      {
       "id": "act1-hunting-grounds-ritual",
