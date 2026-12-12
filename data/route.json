@@ -1026,6 +1026,20 @@
      {
       "id": "act2-mawdun-mine-tp-town",
       "text": "Teleport back to town"
+     },
+     {
+      "id": "act2-mawdun-mine-caravan-talk",
+      "at": "ardura-caravan",
+      "log": [{ "who": "Risu", "say": "Choose, or do not", "maybe": true }],
+      "text": "Talk to {npc:Sekhema Asala} and {npc:Risu} in the caravan before you move on",
+      "near": "Risu, the one you freed from the cage, is now in the caravan. Talk to both of them. Only then head for Traitor's Passage"
+     },
+     {
+      "id": "act2-mawdun-mine-caravan-passage",
+      "at": "ardura-caravan",
+      "text": "Use the {item:Desert Map} → travel to {loc:Traitor's Passage}",
+      "near": "Open the map table in the caravan. The quest The Trail of Corruption shows the way: click the marker for Traitor's Passage",
+      "img": { "file": "local-caravan-desert-map-traitors-passage.webp", "cap": "The marker for Traitor's Passage on the Desert Map", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
