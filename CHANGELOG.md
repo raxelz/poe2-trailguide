@@ -5,6 +5,7 @@
 ### Finding your way
 - **Keth**: the Kabala Clan Relic step now says to kill snakes as you move through, that the relic is a rare drop (and may also drop from snakes in The Lost City), and the Kabala step says where her Venom Pit usually is.
 - **Torbik the merchant** in Keth, with a picture: an optional step for the travelling merchant in a wagon, in case you want to look at his stock.
+- **Picture of the entrance to The Lost City**, and a tip on the relic step for when you die before picking it up: leave and come back to a fresh Keth, or look in The Lost City.
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).

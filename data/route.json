@@ -1272,6 +1272,12 @@
       "id": "act2-keth-kabala-relic",
       "text": "Kill snakes until {item:Kabala Clan Relic} drops",
       "required": true,
+      "notesAfter": [
+       {
+        "type": "tip",
+        "text": "Pick it up as soon as it drops, it is easy to die and lose it. If it is gone, leave and come back to a fresh {loc:Keth} and kill snakes again. Players also report it dropping in {loc:The Lost City}. It is a random drop and some people needed many tries"
+       }
+      ],
       "rewards": [
        {
         "text": "Kabala Clan Relic",
@@ -1304,7 +1310,8 @@
      },
      {
       "id": "act2-keth-enter-lost-city",
-      "text": "Enter {loc:The Lost City}"
+      "text": "Enter {loc:The Lost City}",
+      "img": { "file": "local-keth-lost-city-entrance.webp", "cap": "The entrance to The Lost City, among the broken ruins", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
