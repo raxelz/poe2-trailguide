@@ -1090,11 +1090,11 @@ const Campaign = {
   moreHtml(t, z) {
     const pics = [].concat(t.img || []).map((i) => this.picHtml(i)).join('');
     const tips = [
-      ...(z.travel && z.tasks[0]?.id === t.id ? [`🧭 ${this.markup(z.travel)}`] : []),
-      ...(t.near ? [`👀 ${this.markup(t.near)}`] : []),
+      ...(z.travel && z.tasks[0]?.id === t.id ? [`🧭 ${this.markup(z.travel, z.act)}`] : []),
+      ...(t.near ? [`👀 ${this.markup(t.near, z.act)}`] : []),
       ...Wayfinding.ways(t, z).map((w) => `🧭 ${w}`),
-      ...(t.notesAfter || []).map((n) => `💡 ${this.markup(n.text)}`),
-      ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text)}`) : []),
+      ...(t.notesAfter || []).map((n) => `💡 ${this.markup(n.text, z.act)}`),
+      ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text, z.act)}`) : []),
     ].map((x) => `<span class="tn">${x}</span>`).join('');
     return pics || tips ? { hint: pics ? '📷 hover to see it' : '💡 hover for tips', html: `<span class="more">${tips}${pics}</span>` } : null;
   },
@@ -1109,12 +1109,12 @@ const Campaign = {
     Setup.draw();
     Wayfinding.draw();
     if (!t) {
-      const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
+      const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel, nx.act)}</span></span>` : '';
       const sleeping = this.steps(gi).filter((s) => this.snoozed[s.id] && !this.done[s.id]);
       const zzz = sleeping.length ? `<span class="nxi" style="display:inline"> · ${sleeping.length} snoozed optional step${sleeping.length > 1 ? 's' : ''} (<a href="#" class="nxwake">wake</a>)</span>` : '';
       // say how to get there (sail, Desert Map, Waypoint), not just where
       const how = this.howTo(nx, z);
-      const go = how ? this.markup(how) : nx ? `head to <b>${esc(nx.name)}</b>` : '';
+      const go = how ? this.markup(how, z.act) : nx ? `head to <b>${esc(nx.name)}</b>` : '';
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${go ? ` · ${go}` : ''}${way}${zzz}</div>` : '';
       const wk = el.querySelector('.nxwake'); if (wk) wk.onclick = (e) => { e.preventDefault(); sleeping.forEach((x) => delete this.snoozed[x.id]); this.save(); this.render(); };
       return;
@@ -1161,8 +1161,8 @@ const Campaign = {
     const more = this.moreHtml(t, z);
     return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
       <span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
-      <span class="nxt">${this.pillHtml(t)}${this.markup(text)}</span>
-      ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
+      <span class="nxt">${this.pillHtml(t)}${this.markup(text, z.act)}</span>
+      ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
       <span class="nxh">${how}${more ? `<span class="nxi"> · ${more.hint}</span>` : ''}</span>
       ${more ? more.html : ''}
