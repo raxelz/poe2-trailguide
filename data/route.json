@@ -3653,11 +3653,7 @@
         "kind": "item"
        }
       ],
-      "img": {
-       "file": "Dead_Man's_Chest_screenshot.jpg",
-       "cap": "The Dead Man's Chest",
-       "page": "Kedge Bay"
-      }
+      "img": { "file": "local-kedge-bay-dead-mans-chest.webp", "cap": "The Dead Man's Chest, next to a checkpoint", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kedge-bay-enter-journeys-end",
