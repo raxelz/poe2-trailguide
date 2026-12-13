@@ -1462,8 +1462,13 @@ const Vendors = {
     this.timer = setTimeout(() => { this.undo = null; this.draw(); }, 8000);
     this.set(null);
   },
+  // Each level is only ever announced once per character. The game log says "is now level 45" again every time the app
+  // starts (it reads the last level line to catch up), and that used to bring the card back after "Got it".
   onLevel(d) {
     if (!this.enabled() || d.level % 5 || d.name !== Chars.active || !Chars.live()) return;
+    const seen = store.get('vendorSeen', {});
+    if (seen[d.name] >= d.level) return;
+    seen[d.name] = d.level; store.set('vendorSeen', seen);
     this.set({ level: d.level, name: d.name, inTown: false });
   },
   // reaching town makes it "now"; leaving town again means it has done its job
