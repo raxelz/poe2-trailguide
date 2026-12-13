@@ -3128,6 +3128,7 @@
       ],
       "near": "Click the Beckoning Clam to wake it: a pack of monsters spawns. Kill them all and the clam opens. Click it again and it drops the Humming Pearl",
       "img": [
+       { "file": "local-singing-clam.webp", "cap": "The Beckoning Clam", "credit": "in-game screenshot" },
        { "file": "local-singing-clam-open.webp", "cap": "The Beckoning Clam, open once the monsters are dead", "credit": "in-game screenshot" },
        { "file": "local-singing-humming-pearl.webp", "cap": "The Humming Pearl it drops", "credit": "in-game screenshot" },
        { "file": "local-singing-rog-amulet.webp", "cap": "Rog's reward: a Pearlescent Amulet with +7% to all Elemental Resistances", "credit": "in-game screenshot" },
