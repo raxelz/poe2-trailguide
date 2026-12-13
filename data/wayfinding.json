@@ -192,7 +192,8 @@
     ],
     "singing-caverns": [
       ["The boss", "Follow the singing to find her. The cave wraps around a lake. Follow either wall to the side across from the entrance."],
-      ["The fight", "Her song and gaze can petrify you. A Thawing Charm helps.", ["act4-singing-caverns-kill-diamora"]]
+      ["The fight", "Most of her attacks are cold, so cold resistance helps (they also chill you). A Thawing Charm is suggested in case you get frozen. Stay near the arena entrance to dodge her leaps.", ["act4-singing-caverns-kill-diamora"]],
+      ["Her song", "Below 60% life she sings a wide beam that slowly turns you to stone. Step out of it, and watch for the small monsters it spawns.", ["act4-singing-caverns-kill-diamora"]]
     ],
     "shrike-island": [
       ["The way up", "Follow the main path around its bends. Short side paths only lead to loot."],
