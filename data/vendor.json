@@ -226,7 +226,7 @@
         },
         {
           "label": "Staff",
-          "re": "staff"
+          "re": "[^r]staff"
         },
         {
           "label": "Quarterstaff",
@@ -282,7 +282,7 @@
         },
         {
           "label": "Shield / Buckler",
-          "re": "shield$|buckler"
+          "re": "[^y] shield$|buckler"
         },
         {
           "label": "Talisman",
