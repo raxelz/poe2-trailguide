@@ -3567,6 +3567,7 @@
       "id": "act4-halls-trial-ngakanu",
       "count": 3,
       "text": "Trial of Ngakanu (3 tests in clover-leaf), loot {item:Blank Tattoos}",
+      "img": { "file": "local-halls-blank-tattoo-tawhoa.webp", "cap": "The first tattoo: a Blank Tattoo of Tawhoa on the ground by the pillar", "credit": "in-game screenshot" },
       "required": true,
       "rewards": [
        {

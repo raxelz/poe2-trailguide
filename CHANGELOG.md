@@ -4,6 +4,7 @@
 
 ### Campaign
 - **Eye of Hinekora:** the first step, talking to Matiki, now says he is by the well inside the Eye of Hinekora (not in Kingsmarch), with a picture, the Navali step at the altar has a picture of where she stands, and the way into the Halls of the Dead has a picture
+- **Halls of the Dead:** a picture of the first Blank Tattoo (Tawhoa) on the Trial of Ngakanu step
 - **Isle of Kin:** pictures for the Flayed Sailor step (the Torn Map Piece that drops by the boat) and for the way into Volcanic Warrens
 - **Volcanic Warrens:** pictures of Krutog, Lord of Kin, and of the cage to click afterwards, steps to go back to the ship, talk to Matiki and then to Makoru to sail to Eye of Hinekora (instead of teleporting to Kingsmarch), plus fight tips on his step: what damage he deals and how to dodge his attacks, including the change at 80% life (from two boss guides)
 
