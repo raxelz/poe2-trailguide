@@ -191,7 +191,8 @@
       ["To {loc:Singing Caverns}", "Follow the coast and see which way it bends. It doesn't always lead straight across: some islands curve back round."]
     ],
     "singing-caverns": [
-      ["The boss", "The cave wraps around a lake. Follow either wall to the side across from the entrance."]
+      ["The boss", "Follow the singing to find her. The cave wraps around a lake. Follow either wall to the side across from the entrance."],
+      ["The fight", "Her song and gaze can petrify you. A Thawing Charm helps.", ["act4-singing-caverns-kill-diamora"]]
     ],
     "shrike-island": [
       ["The way up", "Follow the main path around its bends. Short side paths only lead to loot."],
