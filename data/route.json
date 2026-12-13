@@ -3018,8 +3018,8 @@
      },
      {
       "id": "act4-kingsmarch-talk-rog",
-      "text": "Follow {npc:Rog} into the house and talk to him",
-      "near": "He is the one who arranges your boat charter"
+      "text": "Follow {npc:Rog} into the house to receive the {item:boat charter}",
+      "img": { "file": "local-kingsmarch-rog-reward.webp", "cap": "Rog gives you the reward (the boat charter)", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kingsmarch-talk-makoru",
