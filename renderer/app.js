@@ -866,7 +866,7 @@ const Campaign = {
       return { text: s === 'part' ? `+${e.got}/${e.v}${pct} ${label}` : `+${e.v}${pct} ${label}`, state: s };
     }).concat([...other].map(([text, e]) => ({ text, state: state(e.got, e.n) })));
   },
-  // compact mode's top line: how many of this act's permanent buffs you have, e.g. an up arrow and "3/7" (the full window shows them under the map)
+  // compact mode's top line: how many of this act's permanent buffs you have, e.g. the up chevrons and "3/7" (the full window shows them under the map)
   buffPill(ai) {
     const all = this.permList(), ps = all.filter((p) => p.z.act === ai), got = (p) => !!this.done[p.t.id], n = ps.filter(got).length, el = $('#buffPill');
     // passed on the way (the guide has moved beyond that zone) and not ticked: the player may have missed it
@@ -1759,7 +1759,7 @@ const Xp = {
     $('#xpChar').textContent = L ? `${this.char?.name && !this.manual.char ? this.char.name + ' · ' : ''}Lv ${L}` : 'unknown — level up once or type it below';
     $('#xpArea').textContent = A ? `${this.area?.name && !this.manual.area ? this.area.name + ' · ' : ''}Lv ${A}` : 'enter an area';
     // your level, next to the XP badge in compact mode (the full window has it by your character's name)
-    $('#lvPill').textContent = 'Lv ' + this.char?.level;
+    $('#lvPill').innerHTML = `${LV_ICON}<span>${esc(this.char?.level)}</span>`;
     $('#lvTip').innerHTML = `<b>Your level: ${esc(this.char?.level)}</b><p class="go">Click to open your characters.</p>`;
     $('#lvPill').classList.toggle('hidden', !this.char?.level);
     const pill = $('#xpPill');
@@ -1770,7 +1770,7 @@ const Xp = {
     $('#xpVerdict').textContent = (L > 65 ? '(rough estimate above level 65) ' : '') + (m >= 0.999
       ? (diff > 0 ? `${diff} above you — full XP, good spot` : diff < 0 ? `${-diff} below you — still full XP (${s + diff >= 1 ? s + diff + ' more and it drops' : 'at the edge'})` : 'same level — full XP')
       : (diff > 0 ? `${diff - s} level${diff - s > 1 ? 's' : ''} too high — survive it or level a bit first` : `${-diff - s} level${-diff - s > 1 ? 's' : ''} too low — move on to a higher area`));
-    pill.textContent = 'XP ' + Math.round(m * 100) + '%'; pill.className = 'pill xp ' + c;
+    pill.innerHTML = `${XP_ICON}<span>${Math.round(m * 100)}%</span>`; pill.className = 'pill xp ' + c;
     this.renderTip(L, A, m);
     this.renderTables(L, A);
   },
@@ -1812,8 +1812,11 @@ const Xp = {
 // REGEX BUILDER
 // ═════════════════════════════════════════════════════════════════════════
 // the copy button: two overlapping sheets (the usual "copy" sign) with an R on the front one
-// the buff badge: an arrow pointing up, the usual sign of a stat going up
-const BUFF_ICON = '<svg class="bi" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11 6.4H7.7V11.2H4.3V6.4H1Z" fill="currentColor"/></svg>';
+// the buff badge: two chevrons pointing up, the "rank up" / stat-up sign from games
+const BUFF_ICON = '<svg class="bi" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z" fill="currentColor"/></svg>';
+// level: a shield, the badge a level sits in; XP: a sparkle, the glow of experience
+const LV_ICON = '<svg class="bi" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 10.6 2.3v3.6c0 2.5-1.8 4.2-4.6 5.3C3.2 10.1 1.4 8.4 1.4 5.9V2.3Z" fill="currentColor"/></svg>';
+const XP_ICON = '<svg class="bi" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 .6 6.1 4 9.4 5 6.1 6.1 5 9.4 3.9 6.1.6 5 3.9 4Z" fill="currentColor"/><path d="M9.4 6.8l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6Z" fill="currentColor"/></svg>';
 const RX_ICON = '<svg width="19" height="16.8" viewBox="0 0 17 15" aria-hidden="true"><rect x="1" y="1" width="9" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><rect x="5.5" y="3.5" width="10.5" height="10.5" rx="1.6" fill="#2a2012" stroke="currentColor" stroke-width="1.4"/><text x="10.75" y="12" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Consolas, monospace" fill="currentColor">R</text></svg>';
 const Regex = {
   mode: 'vendor', vendor: null, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),
