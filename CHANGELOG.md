@@ -4,7 +4,6 @@
 
 ### Prices
 - **Item pictures show up again** in the Prices tab and the price check. poe.ninja moved its pictures to a new address (assets.poe.ninja), which the app did not allow, so every item showed two letters instead of its picture.
-
 - **Weapon price checks no longer find nothing by default.** A weapon with "increased Critical Hit Chance" searched the wrong version of that stat, so the trade site found no listings at all, and the added damage lines were searched on top of the weapon's DPS (which already counts them). Now when the trade list has two stats with the same name, both are searched ("any of these"), and the DPS covers the added damage. A test sword that used to find 0 listings now finds 266.
 
 ### Credits
