@@ -3285,7 +3285,8 @@
      {
       "id": "act4-prison-kill-mobs-key",
       "text": "Kill mobs until {item:Chapel Key} drops",
-      "required": true
+      "required": true,
+      "img": { "file": "local-prison-chapel-key.webp", "cap": "The Chapel Key on the ground after a kill", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-prison-kill-forael",

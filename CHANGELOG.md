@@ -3,6 +3,7 @@
 ## 0.16.21
 
 ### Campaign
+- **Abandoned Prison**: the "Kill mobs until Chapel Key drops" step now has a picture of the key.
 - **Shrike Island**: after the island, a new step in Kingsmarch says to talk to Makoru on the ship and sail to the Abandoned Prison. It ticks itself when you arrive there.
 
 ### Credits
