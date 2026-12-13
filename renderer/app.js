@@ -1094,7 +1094,10 @@ const Campaign = {
       const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
       const sleeping = this.steps(gi).filter((s) => this.snoozed[s.id] && !this.done[s.id]);
       const zzz = sleeping.length ? `<span class="nxi" style="display:inline"> · ${sleeping.length} snoozed optional step${sleeping.length > 1 ? 's' : ''} (<a href="#" class="nxwake">wake</a>)</span>` : '';
-      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${nx ? ` · head to <b>${esc(nx.name)}</b>` : ''}${way}${zzz}</div>` : '';
+      // in a town, a zone you sail to says who to talk to ("talk to Makoru on the ship and sail to X"), not just its name
+      const sail = nx && (z.tags || []).includes('town') ? this.flat.flatMap((x) => x.tasks).find((x) => !x.optional && x.text.startsWith('Talk to ') && x.text.endsWith('sail to {loc:' + nx.name + '}')) : null;
+      const go = sail ? this.markup(sail.text.replace(/^Talk/, 'talk')) : nx ? `head to <b>${esc(nx.name)}</b>` : '';
+      el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${go ? ` · ${go}` : ''}${way}${zzz}</div>` : '';
       const wk = el.querySelector('.nxwake'); if (wk) wk.onclick = (e) => { e.preventDefault(); sleeping.forEach((x) => delete this.snoozed[x.id]); this.save(); this.render(); };
       return;
     }
