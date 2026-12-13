@@ -2,6 +2,9 @@
 
 ## 0.16.18
 
+### Compact mode
+- **One-click copy for your regex.** Once you've picked something in the Regex tab, a clipboard button (📋) appears in the compact window's top bar. Click it to copy the search text, then paste it into the in-game search. The icon shows a ✔ for a moment to confirm, and hovering it shows what will be copied.
+
 ### Campaign
 - **The Molten Vault**: new optional step for the Frost Cores. Pick one up, use it on a Stone Altar to clear a Molten Flow that blocks the path, then open the Gold Chest behind it. Includes pictures and a "finding your way" hint.
 - **Utzaal**: removed the "Find & energise 6 Ancient Beacons" and "Open portal to Vaal Ruins" steps. The beacons are not in Utzaal or Aggorat, and nothing we found backs up the portal step.

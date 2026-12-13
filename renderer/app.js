@@ -1783,7 +1783,11 @@ const Regex = {
       $('#rxVendor').classList.toggle('hidden', this.mode !== 'vendor'); $('#rxRelic').classList.toggle('hidden', this.mode !== 'relic');
       this.update();
     }));
-    $('#rxCopy').onclick = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
+    const copy = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
+    $('#rxCopy').onclick = copy;
+    $('#btnRx').onclick = async () => { // the same thing, one click away in compact mode; the icon says it worked
+      const b = $('#btnRx'); await copy(); b.textContent = '✔'; clearTimeout(this.rxTick); this.rxTick = setTimeout(() => (b.textContent = '📋'), 1200);
+    };
     $('#rxClear').onclick = () => { this.sel[this.mode] = {}; this.renderLists(); this.update(); };
     this.renderLists(); this.update();
   },
@@ -1866,6 +1870,14 @@ const Regex = {
     const s = this.build();
     $('#rxString').textContent = s || 'Pick options below…';
     const l = $('#rxLen'); l.textContent = s ? `${s.length} / 250 characters` : ''; l.classList.toggle('over', s.length > 250);
+    this.syncButton();
+  },
+  // compact mode: a copy button in the header, only while something is picked
+  syncButton() {
+    if (!this.vendor) return;
+    const s = this.build(), b = $('#btnRx');
+    b.classList.toggle('hidden', !(Compact.on && s));
+    b.title = s ? `Copy: ${s}` : 'Copy the regex you picked in the Regex tab';
   }
 };
 
@@ -2429,6 +2441,7 @@ const Compact = {
     Campaign.peek = null; this.floor = 0;
     if (on) { Campaign.sel = null; Campaign.showBuffs = false; Campaign.view = Campaign.flat[Campaign.cur]?.act || 0; $('main').scrollTop = 0; }
     Campaign.render();
+    Regex.syncButton();
     this.fit(); sendHotRect();
   },
   // tell the window how tall it needs to be
