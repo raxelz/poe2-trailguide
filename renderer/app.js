@@ -1852,10 +1852,9 @@ const Regex = {
     const active = this.activePreset();
     let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
     const inPreset = new Set(active ? this.presetKeys(active) : []);
-    const clash = this.narrowClash();
     V.groups.forEach((g, gi) => {
-      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4><div class="chips">` +
-        g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div>' + (g.and && clash ? '<div class="muted small" style="margin-top:4px">Resistances and movement speed never appear on weapons, so every item of these types is highlighted, plus the items with your mods. Without them, only these types with your picked mods are highlighted.</div>' : '') + '</div>';
+      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4>${g.note ? `<div class="muted small" style="margin:-2px 0 5px">${esc(g.note)}</div>` : ''}<div class="chips">` +
+        g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
     });
     h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
     h += `<div class="grp"><h4>Exclude</h4><input id="rxExcl" placeholder="e.g. quiver  → adds a !quiver filter" value="${esc(sv.excl || '')}"></div>`;
@@ -1904,26 +1903,28 @@ const Regex = {
     if (!cur) return null;
     return Object.keys(this.vendor.presets || {}).find((n) => this.presetKeys(n).sort().join(',') === cur) || null;
   },
-  // Weapon types narrow the search (only items of those types that also have your mods). Resistances and movement speed
-  // never appear on weapons, so when one of those is picked as well, narrowing would hide them: it is left off then.
-  narrowClash() {
-    const V = this.vendor, sv = this.sel.vendor;
-    const picked = (pred) => V.groups.some((g, gi) => pred(g) && g.options.some((_, oi) => sv[gi + ':' + oi]));
-    return picked((g) => g.and) && picked((g) => g.gear);
-  },
-  narrowing() { return !this.narrowClash(); },
   build() {
     if (this.mode === 'vendor') {
-      const V = this.vendor, sv = this.sel.vendor, parts = [], must = [], narrow = this.narrowing();
+      // Mods are "any of". The item types group ("types": true) works on top of that: with mods picked, picking some weapon
+      // types hides the weapons you did not pick (a "!" term), while armour and jewellery with the mods still show.
+      // With no mods picked, the types are simply highlighted.
+      const V = this.vendor, sv = this.sel.vendor, parts = [], types = [];
       Object.keys(sv).forEach((k) => {
         if (!sv[k] || !/^\d+:\d+$/.test(k)) return;
         const [gi, oi] = k.split(':').map(Number), g = V.groups[gi], o = g?.options[oi];
-        if (o) (g.and && narrow ? must : parts).push(o.re); // a group marked "and" (weapon types) narrows the search; the rest is "any of"
+        if (o) (g.types ? types : parts).push(o);
       });
-      if (sv.custom) parts.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
-      const uniq = [...new Set(parts)];
-      const need = [...new Set(must)];
-      let s = [need.length ? `"${need.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : ''].filter(Boolean).join(' ');
+      const mods = parts.map((o) => o.re);
+      if (sv.custom) mods.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
+      const pickedWeapons = types.filter((o) => o.weapon);
+      let hide = [];
+      if (mods.length && pickedWeapons.length) {
+        const tg = V.groups.find((g) => g.types);
+        hide = tg.options.filter((o) => o.weapon && !types.includes(o)).map((o) => o.re);
+        mods.push(...types.filter((o) => !o.weapon).map((o) => o.re)); // a picked focus, quiver ... is highlighted along with the mods
+      } else mods.push(...types.map((o) => o.re));
+      const uniq = [...new Set(mods)];
+      let s = [hide.length ? `"!${hide.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : ''].filter(Boolean).join(' ');
       const ex = (sv.excl || '').split('|').map((x) => x.trim()).filter(Boolean);
       if (ex.length) s = `"!${ex.join('|')}"` + (s ? ' ' + s : '');
       return s;
