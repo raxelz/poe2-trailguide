@@ -3022,6 +3022,16 @@
       "img": { "file": "local-kingsmarch-rog-reward.webp", "cap": "Rog gives you the reward (the boat charter)", "credit": "in-game screenshot" }
      },
      {
+      "id": "act4-kingsmarch-talk-tujen",
+      "worth": true,
+      "why": "Its reward includes 2 Weapon Set Passive Skill Points",
+      "text": "Talk to {npc:Tujen} and accept his quest",
+      "optional": true,
+      "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }],
+      "near": "He offers a quest whose reward is gold, a skill gem and a Book of Specialisation",
+      "img": { "file": "local-kingsmarch-tujen.webp", "cap": "Tujen's quest offer: the Book of Specialisation (2 Weapon Set Passive Skill Points) is among the rewards", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-kingsmarch-talk-makoru",
       "tip": {"title":"Visit Arastas and Ngakanu for gear","text":"In {loc:Arastas}, {npc:Servitor Marius} sells caster gear. In {loc:Ngakanu}, {npc:Ruhaki} sells melee weapons."},
       "text": "Talk to {npc:Makoru} on ship, choose destination"

@@ -15,6 +15,7 @@
 - **The Black Chambers**: new last step, "Talk to Alva and choose Travel to Kingsmarch", with a picture. It ticks itself when you arrive in Kingsmarch.
 - **Kingsmarch**: the "Talk to Doryani" step now says it is at the start of Act IV, with a picture.
 - **Kingsmarch**: now two steps: "Talk to Alva" (with a picture), then "Follow Rog into the house to receive the boat charter" (with a picture).
+- **Kingsmarch**: new optional step to talk to Tujen and accept his quest. Its rewards include a Book of Specialisation (2 Weapon Set Passive Skill Points), with a picture.
 - **The Black Chambers**: the "Talk to Doryani" step in town now says he is next to the portal gate, with a picture.
 - **Aggorat**: the "Enter The Black Chambers" step now has a picture of the entrance.
 - **The Molten Vault**: the Mektul step now says to pull the lever to open the Arena first, with pictures of the lever and the Arena.
