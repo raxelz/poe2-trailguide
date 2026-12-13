@@ -3164,7 +3164,7 @@
      },
      {
       "id": "act4-singing-caverns-return-town",
-      "text": "Talk to {npc:Hooded One}, teleport to town"
+      "text": "Talk to {npc:Hooded One} (he appears once Diamora is dead), teleport to town"
      }
     ],
     "notes": []
