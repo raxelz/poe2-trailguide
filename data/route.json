@@ -3628,7 +3628,7 @@
       "id": "act4-trial-ancestors-sail-kedge",
       "at": "kingsmarch",
       "log": [{ "reached": "kedge-bay" }],
-      "text": "Teleport, sail to {loc:Kedge Bay}"
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Kedge Bay}"
      }
     ],
     "notes": []
