@@ -3546,11 +3546,10 @@
         "kind": "perm"
        }
       ],
-      "img": {
-       "file": "Navali_portrait.jpg",
-       "cap": "Navali",
-       "page": "Navali"
-      }
+      "img": [
+       { "file": "local-eye-of-hinekora-navali.webp", "cap": "Navali, next to the altar", "credit": "in-game screenshot" },
+       { "file": "Navali_portrait.jpg", "cap": "Navali", "page": "Navali" }
+      ]
      },
      {
       "id": "act4-eye-of-hinekora-enter-halls",
