@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.21
+
+### Campaign
+- **Shrike Island**: after the island, a new step in Kingsmarch says to talk to Makoru on the ship and sail to the Abandoned Prison. It ticks itself when you arrive there.
+
+### Credits
+Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
+
 ## 0.16.20
 
 ### Campaign

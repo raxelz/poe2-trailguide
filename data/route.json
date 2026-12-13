@@ -3264,6 +3264,12 @@
       "id": "act4-shrike-return-town",
       "text": "Talk to {npc:Hooded One} and {npc:Doryani} (they appear once the Scourge is dead), teleport to town, then sail to the next island",
       "img": { "file": "local-shrike-hooded-one.webp", "cap": "The Hooded One waits by the loot after the fight", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-shrike-sail-prison",
+      "at": "kingsmarch",
+      "log": [{ "reached": "abandoned-prison" }],
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Abandoned Prison}"
      }
     ],
     "notes": []
