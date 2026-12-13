@@ -1854,8 +1854,8 @@ const Regex = {
     const inPreset = new Set(active ? this.presetKeys(active) : []);
     const clash = this.narrowClash(), narrow = this.narrowing();
     V.groups.forEach((g, gi) => {
-      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4><div class="chips">` + (g.and ? `<span class="chip ${narrow ? 'on' : ''}" data-narrow title="On: only items of these types that also have one of the mods you picked. Off: these types are highlighted too, along with the mods (any of).">Only these types</span>` : '') +
-        g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div>' + (g.and && clash && sv.narrow !== false ? '<div class="muted small" style="margin-top:4px">Resistances and movement speed never appear on weapons, so "Only these types" is off for now: every item of these types is highlighted, plus the items with your mods.</div>' : '') + '</div>';
+      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4>` + (g.and ? `<label class="narrow" title="Ticked: only items of the types you pick that also have one of the mods you picked. Unticked: these types are highlighted too, along with the mods."><input type="checkbox" data-narrow ${narrow ? 'checked' : ''} ${clash ? 'disabled' : ''}> Only show these types, with my picked mods</label>` : '') + '<div class="chips">' +
+        g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div>' + (g.and && clash && sv.narrow !== false ? '<div class="muted small" style="margin-top:4px">Resistances and movement speed never appear on weapons, so the box above is unticked for now: every item of these types is highlighted, plus the items with your mods.</div>' : '') + '</div>';
     });
     h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
     h += `<div class="grp"><h4>Exclude</h4><input id="rxExcl" placeholder="e.g. quiver  → adds a !quiver filter" value="${esc(sv.excl || '')}"></div>`;
@@ -1884,7 +1884,7 @@ const Regex = {
       sv[k] = !sv[k]; if (!sv[k]) delete sv[k];
       this.renderLists(); this.update();
     }));
-    $$('#rxVendor [data-narrow]').forEach((c) => (c.onclick = () => { sv.narrow = sv.narrow === false; this.renderLists(); this.update(); })); // on by default; stored as false when switched off
+    $$('#rxVendor [data-narrow]').forEach((c) => (c.onchange = () => { sv.narrow = c.checked; this.renderLists(); this.update(); })); // ticked by default; stored as false when unticked
     $('#rxCustom').oninput = (e) => { sv.custom = e.target.value; this.update(); };
     $('#rxExcl').oninput = (e) => { sv.excl = e.target.value; this.update(); };
     $$('#rxRelic .chip').forEach((c) => (c.onclick = () => { const i = c.dataset.r; sr[i] = !sr[i]; if (!sr[i]) delete sr[i]; c.classList.toggle('on', !!sr[i]); this.update(); }));
