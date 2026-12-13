@@ -3553,7 +3553,8 @@
      },
      {
       "id": "act4-eye-of-hinekora-enter-halls",
-      "text": "Enter {loc:Halls of the Dead}"
+      "text": "Enter {loc:Halls of the Dead}",
+      "img": { "file": "local-eye-of-hinekora-halls-entrance.webp", "cap": "The entrance to the Halls of the Dead, seen with the map overlay open", "credit": "in-game screenshot" }
      }
     ]
    },
