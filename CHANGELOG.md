@@ -5,7 +5,7 @@
 ### Campaign
 - **Abandoned Prison**: the "Kill mobs until Chapel Key drops" step now has a picture of the key.
 - **Abandoned Prison**: the Chapel (Chapel Key, Forael and the Goddess of Justice) is now optional, as nothing we found says you need it to go on to Solitary Confinement. The Goddess gives a choice of +30% Life or Mana Recovery from Flasks, which replaces "Flask choice". The Chapel door is somewhere in the prison and its place changes each time, so there is a hint saying so.
-- **Abandoned Prison**: new optional step for the rare monster Veron, Eternal Vivisector, and a picture for entering Solitary Confinement.
+- **Abandoned Prison**: new optional step for the rare monster Veron, Eternal Vivisector, a picture for entering Solitary Confinement, and a picture of the Goddess of Justice and her two choices.
 - **Shrike Island**: after the island, a new step in Kingsmarch says to talk to Makoru on the ship and sail to the Abandoned Prison. It ticks itself when you arrive there.
 
 ### Credits

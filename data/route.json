@@ -3299,6 +3299,7 @@
       "worth": true,
       "why": "A choice of +30% Life or Mana Recovery from Flasks",
       "near": "The Chapel door is somewhere in the prison, and the layout changes each time you enter, so it can take some exploring",
+      "img": { "file": "local-prison-goddess-of-justice.webp", "cap": "The Goddess of Justice in the Chapel: pick 30% increased Mana Recovery from Flasks or 30% increased Life Recovery from Flasks", "credit": "in-game screenshot" },
       "boss": true,
       "rewards": [
        {
