@@ -1853,7 +1853,7 @@ const Regex = {
     let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
     const inPreset = new Set(active ? this.presetKeys(active) : []);
     V.groups.forEach((g, gi) => {
-      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4><div class="chips">` +
+      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : g.and ? ' <span class="muted">(only these, with the mods you picked)</span>' : ''}</h4><div class="chips">` +
         g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
     });
     h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
@@ -1905,14 +1905,16 @@ const Regex = {
   },
   build() {
     if (this.mode === 'vendor') {
-      const V = this.vendor, sv = this.sel.vendor, parts = [];
+      const V = this.vendor, sv = this.sel.vendor, parts = [], must = [];
       Object.keys(sv).forEach((k) => {
         if (!sv[k] || k === 'custom' || k === 'excl') return;
-        const [gi, oi] = k.split(':').map(Number); const o = V.groups[gi]?.options[oi]; if (o) parts.push(o.re);
+        const [gi, oi] = k.split(':').map(Number), g = V.groups[gi], o = g?.options[oi];
+        if (o) (g.and ? must : parts).push(o.re); // a group marked "and" (weapon types) narrows the search; the rest is "any of"
       });
       if (sv.custom) parts.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
       const uniq = [...new Set(parts)];
-      let s = uniq.length ? `"${uniq.join('|')}"` : '';
+      const need = [...new Set(must)];
+      let s = [need.length ? `"${need.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : ''].filter(Boolean).join(' ');
       const ex = (sv.excl || '').split('|').map((x) => x.trim()).filter(Boolean);
       if (ex.length) s = `"!${ex.join('|')}"` + (s ? ' ' + s : '');
       return s;

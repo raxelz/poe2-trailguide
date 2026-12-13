@@ -11,6 +11,9 @@
 ### Buffs
 - **One icon for permanent buffs everywhere.** The two up chevrons from the compact-mode buff badge now replace the star on the Buffs button, the map markers, the map legend and the "Warn me about missed buffs" setting, and in the hover texts that mention the Buffs tab.
 
+### Regex
+- **Weapon types now narrow the search.** Picking, for example, Wand and Staff together with the Spell and Projectile skill levels used to match every wand and staff, because all the picks were "any of". The weapon types are now a separate filter: you only see wands or staffs that also have one of the mods you picked (the in-game search needs both). The Act presets are unchanged.
+
 ### Vendor reminder
 - **"Check vendors" no longer comes back.** After you pressed "Got it" (or "Don't remind me again"), the card for a level like 45 showed up again every time the app was started, because the game log repeats your last level-up. Each level is now announced once per character.
 
