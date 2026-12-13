@@ -3,8 +3,9 @@
 ## 0.16.22
 
 ### Campaign
+- **Eye of Hinekora:** the first step, talking to Matiki, now says he is by the well inside the Eye of Hinekora (not in Kingsmarch), with a picture
 - **Isle of Kin:** pictures for the Flayed Sailor step (the Torn Map Piece that drops by the boat) and for the way into Volcanic Warrens
-- **Volcanic Warrens:** pictures of Krutog, Lord of Kin, and of the cage to click afterwards, steps to go back to the ship, talk to Matiki and then to Makoru to sail to Eye of Hinekora (instead of teleporting to Kingsmarch), and the "Talk to Matiki in town, click well" step at Eye of Hinekora is gone, since you talk to him on the ship, plus fight tips on his step: what damage he deals and how to dodge his attacks, including the change at 80% life (from two boss guides)
+- **Volcanic Warrens:** pictures of Krutog, Lord of Kin, and of the cage to click afterwards, steps to go back to the ship, talk to Matiki and then to Makoru to sail to Eye of Hinekora (instead of teleporting to Kingsmarch), plus fight tips on his step: what damage he deals and how to dodge his attacks, including the change at 80% life (from two boss guides)
 
 ### Prices
 - **Item pictures show up again** in the Prices tab and the price check. poe.ninja moved its pictures to a new address (assets.poe.ninja), which the app did not allow, so every item showed two letters instead of its picture.

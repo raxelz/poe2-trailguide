@@ -3509,6 +3509,11 @@
     ],
     "tasks": [
      {
+      "id": "act4-eye-of-hinekora-talk-matiki",
+      "text": "Talk to {npc:Matiki} by the well, click well",
+      "img": { "file": "local-eye-of-hinekora-matiki.webp", "cap": "Matiki, next to the well, just inside the Eye of Hinekora", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-eye-of-hinekora-waterfall-chest",
       "worth": true,
       "why": "A skill gem and a spirit gem",
