@@ -3470,6 +3470,7 @@
      {
       "id": "act4-volcanic-warrens-kill-krutog",
       "text": "Kill {boss:Krutog, Lord of Kin}",
+      "img": { "file": "local-volcanic-warrens-krutog.webp", "cap": "Krutog, Lord of Kin", "credit": "in-game screenshot" },
       "required": true,
       "boss": true
      },
