@@ -1786,7 +1786,7 @@ const Regex = {
     const copy = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
     $('#rxCopy').onclick = copy;
     $('#btnRx').onclick = async () => { // the same thing, one click away in compact mode; the icon says it worked
-      const b = $('#btnRx'); await copy(); b.textContent = '✔'; clearTimeout(this.rxTick); this.rxTick = setTimeout(() => (b.textContent = '📋'), 1200);
+      const b = $('#btnRx'); await copy(); b.textContent = '✔'; clearTimeout(this.rxTick); this.rxTick = setTimeout(() => (b.textContent = 'R'), 1200);
     };
     $('#rxClear').onclick = () => { this.sel[this.mode] = {}; this.renderLists(); this.update(); };
     this.renderLists(); this.update();
@@ -1877,7 +1877,7 @@ const Regex = {
     if (!this.vendor) return;
     const s = this.build(), b = $('#btnRx');
     b.classList.toggle('hidden', !(Compact.on && s));
-    b.title = s ? `Copy: ${s}` : 'Copy the regex you picked in the Regex tab';
+    b.title = s ? `Copy Regex: ${s}` : 'Copy Regex';
   }
 };
 

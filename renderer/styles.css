@@ -42,6 +42,7 @@ section input { margin: 4px 0; }
 #bar .brand { flex: none; white-space: nowrap; font-weight: 600; letter-spacing: .02em; } .gem { color: var(--gold); }
 .logo { width: 20px; height: 20px; vertical-align: -5px; }
 #bar .ctrl { -webkit-app-region: no-drag; display: flex; gap: 4px; } #bar .ctrl button { padding: 1px 8px; }
+#btnRx { font-weight: 800; color: var(--gold2); font-family: Consolas, "Cascadia Mono", monospace; }
 #btnCT.on { background: color-mix(in srgb, #5a4120 var(--chosen), transparent); border-color: var(--gold); }
 .pill { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #3a2c16; color: var(--gold2); margin-left: 6px; font-weight: 500; }
 
