@@ -3656,8 +3656,16 @@
       "img": { "file": "local-kedge-bay-dead-mans-chest.webp", "cap": "The Dead Man's Chest, next to a checkpoint", "credit": "in-game screenshot" }
      },
      {
+      "id": "act4-kedge-bay-tidal-city-rare",
+      "optional": true,
+      "text": "Kill the rare monster in {loc:Tidal City}",
+      "near": "The part of the map marked Tidal City. A big butcher-looking brute with a rotting minion next to it. Seen by a player; its name and what it drops are not confirmed",
+      "img": { "file": "local-kedge-bay-tidal-city-rare.webp", "cap": "The rare monster in Tidal City, with its minion", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-kedge-bay-enter-journeys-end",
-      "text": "Enter {loc:Journey's End}"
+      "text": "Enter {loc:Journey's End}",
+      "img": { "file": "local-kedge-bay-journeys-end-entrance.webp", "cap": "The entrance to Journey's End", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
