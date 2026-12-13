@@ -1788,6 +1788,11 @@ const Regex = {
     const copy = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
     $('#rxCopy').onclick = copy;
     $('#btnRx').innerHTML = RX_ICON;
+    $('#rxTip').onclick = async (e) => { // "Custom regex": the Regex tab, in the full window
+      if (!e.target.closest('.rxgo')) return;
+      if (Compact.on) await window.api.compact(false);
+      $('#tabs [data-tab="regex"]').click();
+    };
     $('#btnRx').onclick = async () => { // the same thing, one click away in compact mode; the icon says it worked
       const b = $('#btnRx'); await copy(); b.textContent = '✔'; clearTimeout(this.rxTick); this.rxTick = setTimeout(() => (b.innerHTML = RX_ICON), 1200);
     };
@@ -1881,7 +1886,7 @@ const Regex = {
     const s = this.build(), b = $('#btnRx');
     b.classList.toggle('hidden', !(Compact.on && s));
     sendHotRect();
-    $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click to copy, then paste it into the in-game search.</p>`;
+    $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click the button to copy it, then paste it into the in-game search.</p><button class="rxgo" type="button">Custom regex</button>`;
   }
 };
 
