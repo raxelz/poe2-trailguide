@@ -4,6 +4,7 @@
 
 ### Campaign
 - **Kingsmarch**: after the hideout, there is now a step to talk to Makoru on the ship and sail to Shrike Island. It ticks itself when you arrive there. Before, the guide just said "head to Shrike Island" with nothing to do for it.
+- **Shrike Island**: the last step now says to talk to both the Hooded One and Doryani, who appear once the Scourge is dead, with a picture.
 - **Shrike Island**: tips for the fight with Scourge of the Skies: its hits are physical, listen for the slam warning sound, the rain of blood follows you, and small plaguelings chase you.
 
 ### Vendor reminder

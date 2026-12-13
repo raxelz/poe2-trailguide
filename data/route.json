@@ -3253,7 +3253,8 @@
      },
      {
       "id": "act4-shrike-return-town",
-      "text": "Talk to {npc:Hooded One}, teleport, sail next"
+      "text": "Talk to {npc:Hooded One} and {npc:Doryani} (they appear once the Scourge is dead), teleport to town, then sail to the next island",
+      "img": { "file": "local-shrike-hooded-one.webp", "cap": "The Hooded One waits by the loot after the fight", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
