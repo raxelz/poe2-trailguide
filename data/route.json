@@ -3583,6 +3583,7 @@
      {
       "id": "act4-halls-kill-yama",
       "text": "Fight {boss:Yama the White} (low life pool — easy stun)",
+      "img": { "file": "local-halls-yama-the-white.webp", "cap": "Yama the White, in the fog of his arena", "credit": "in-game screenshot" },
       "required": true,
       "boss": true
      },
