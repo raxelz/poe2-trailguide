@@ -3008,7 +3008,8 @@
     "tasks": [
      {
       "id": "act4-kingsmarch-talk-doryani",
-      "text": "Talk to {npc:Doryani}"
+      "text": "Talk to {npc:Doryani} at the start of Act IV",
+      "img": { "file": "local-kingsmarch-doryani.webp", "cap": "Doryani, next to you when you arrive in Kingsmarch", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kingsmarch-talk-alva-rog",
