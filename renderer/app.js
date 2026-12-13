@@ -1877,6 +1877,7 @@ const Regex = {
     if (!this.vendor) return;
     const s = this.build(), b = $('#btnRx');
     b.classList.toggle('hidden', !(Compact.on && s));
+    sendHotRect();
     $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click to copy, then paste it into the in-game search.</p>`;
   }
 };
@@ -2189,8 +2190,9 @@ function showLog(st) {
 let ct = false;
 // Hot zone: tell the main process where the header buttons are, so they stay clickable in click-through mode.
 function sendHotRect() {
-  const r = $('#bar .ctrl').getBoundingClientRect(), pad = 6;
-  window.api.setHotRect({ x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 });
+  const pad = 6, rs = [$('#bar .ctrl'), $('#btnRx')].filter((e) => !e.classList.contains('hidden')).map((e) => e.getBoundingClientRect()); // the copy-regex button too, while it shows
+  const x0 = Math.min(...rs.map((r) => r.left)), y0 = Math.min(...rs.map((r) => r.top)), x1 = Math.max(...rs.map((r) => r.right)), y1 = Math.max(...rs.map((r) => r.bottom));
+  window.api.setHotRect({ x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 });
 }
 window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);

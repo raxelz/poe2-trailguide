@@ -686,7 +686,7 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 .updnotes { max-height: 180px; overflow: auto; white-space: pre-wrap; background: #120f0b; border: 1px solid #3a2f20; border-radius: 6px; padding: 6px 8px; color: var(--txt); }
 
 /* compact mode: the copy-regex button sits with the game pills (level, XP, buffs), its tooltip looks like theirs */
-#btnRx { border: 0; font-weight: 800; font-family: Consolas, "Cascadia Mono", monospace; cursor: pointer; }
+#btnRx { -webkit-app-region: no-drag; border: 0; font-weight: 800; font-family: Consolas, "Cascadia Mono", monospace; cursor: pointer; }
 #btnRx:hover { background: #5a4220; }
 #rxTip { display: none; position: fixed; z-index: 60; left: 8px; top: 34px; width: 232px; max-width: calc(100% - 16px); padding: 8px 11px; background: #1e1912; border: 1px solid var(--gold2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: normal; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
 #btnRx:not(.hidden):hover + #rxTip, #btnRx:not(.hidden):focus-visible + #rxTip { display: block; }
