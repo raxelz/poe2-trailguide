@@ -3013,7 +3013,8 @@
      },
      {
       "id": "act4-kingsmarch-talk-alva-rog",
-      "text": "Continue to town, talk to {npc:Alva} (with {npc:Rog})"
+      "text": "Continue to town, talk to {npc:Alva} (with {npc:Rog})",
+      "img": { "file": "local-kingsmarch-alva-rog.webp", "cap": "Alva, with Rog standing next to her", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kingsmarch-talk-rog",
