@@ -3509,11 +3509,6 @@
     ],
     "tasks": [
      {
-      "id": "act4-eye-of-hinekora-talk-matiki",
-      "at": "kingsmarch",
-      "text": "Talk to {npc:Matiki} in town, click well"
-     },
-     {
       "id": "act4-eye-of-hinekora-waterfall-chest",
       "worth": true,
       "why": "A skill gem and a spirit gem",
