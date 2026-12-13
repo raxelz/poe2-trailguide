@@ -3,6 +3,7 @@
 ## 0.16.22
 
 ### Campaign
+- **No more being sent back to a zone you already finished.** After you finished a zone and went back to town, the card could keep saying "head to" that zone, because the last "Teleport back to town" step was never ticked (the game log cannot prove it). It happened in Act 2 (for example Mawdun Mine) and in Acts 1 and 3; the app now points you on to the next zone instead
 - **Eye of Hinekora:** the first step, talking to Matiki, now says he is by the well inside the Eye of Hinekora (not in Kingsmarch), with a picture, the Navali step at the altar has a picture of where she stands, and the way into the Halls of the Dead has a picture
 - **Halls of the Dead:** pictures of the three Blank Tattoos (Tawhoa, Tasalio and Ngamahu) on the Trial of Ngakanu step, and a picture of Yama the White, and a hint and a picture for the way on to Trial of Ancestors (keep going forward, behind Yama's arena)
 - **Trial of the Ancestors:** the first step is now "Talk to Hinekora and Navali, then click Navali a second time to claim the permanent buff", with a picture. The separate "Choose tattoo" step is gone, since the choice is made there; its rewards moved onto this step, and it now ticks itself when the log shows the 2 skill points. The last step there, sailing to Kedge Bay, is now a town errand, so once you have finished the Trial the app points you on to Kedge Bay instead of back into the Trial (which you cannot re-enter)

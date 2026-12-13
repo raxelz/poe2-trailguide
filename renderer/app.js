@@ -641,9 +641,13 @@ const Campaign = {
     // Running ahead for a waypoint can leave stops behind that still come first: a zone you have never been in, or a
     // return to town (the log cannot tell it from your first visit, so only its ticks count).
     const again = (z, i) => this.flat.slice(0, i).some((x) => this.norm(x.name) === this.norm(z.name));
-    const skipped = this.flat.findIndex((z, i) => i > gi && i < far && !z.unlogged && (!this.visited['z:' + z.id] || again(z, i)) && z.tasks.some((t) => !t.optional && !t.at && !this.done[t.id]));
+    // "Teleport back to town" is only ever suggested from the log, never proven: being in town already means you left, so it
+    // must not keep sending you back to the zone you finished
+    const leave = new Set(this.enterIdx.filter((h) => h.after).map((h) => h.id));
+    const left = (t) => !t.optional && !t.at && !this.done[t.id] && !leave.has(t.id);
+    const skipped = this.flat.findIndex((z, i) => i > gi && i < far && !z.unlogged && (!this.visited['z:' + z.id] || again(z, i)) && z.tasks.some(left));
     if (skipped >= 0) return skipped;
-    const unfinished = !this.zoneStatus(far).complete && this.flat[far].tasks.some((t) => !t.optional && !t.at && !this.done[t.id]);
+    const unfinished = !this.zoneStatus(far).complete && this.flat[far].tasks.some(left);
     return unfinished ? far : far + 1;
   },
   // Errands: steps that follow from a zone but are done back in town (route.json "at": the town's id), like giving Zarka
