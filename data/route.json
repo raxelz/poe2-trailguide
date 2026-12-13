@@ -3589,7 +3589,8 @@
      },
      {
       "id": "act4-halls-enter-trial-ancestors",
-      "text": "Enter {loc:Trial of Ancestors}"
+      "text": "Enter {loc:Trial of Ancestors}",
+      "img": { "file": "local-halls-trial-ancestors-entrance.webp", "cap": "The entrance to the Trial of the Ancestors, seen with the map overlay open", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
