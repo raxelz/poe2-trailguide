@@ -633,6 +633,24 @@ const Campaign = {
     if (next) this.showStep(list, next);
     else this.look(this.cur);
   },
+  // How to get to the zone "nx" from where you stand ("z"), in words: the route's own step for it ("Talk to Makoru on the ship and
+  // sail to X", "Use the Desert Map → travel to X", "Teleport to X"), or a Waypoint for a zone you have been to. null: just walk on.
+  howTo(nx, z) {
+    if (!nx || !z) return null;
+    const town = (z.tags || []).includes('town'), ni = this.flat.indexOf(nx);
+    const dest = /(?:sail to|travel to|teleport to|waypoint to|exit to|return to|enter|go back to)\s+\{loc:([^}]+)\}/i;
+    const starts = /^(Use|Talk|Take|Teleport|Sail|Travel|Go back to the ship)/i;
+    const found = [];
+    this.flat.forEach((x, xi) => { if (xi !== ni) x.tasks.forEach((t) => {
+      const m = !t.optional && starts.test(t.text) && dest.exec(t.text);
+      if (m && this.norm(m[1]) === this.norm(nx.name)) found.push({ xi, at: t.at && this.flat.find((y) => y.id === t.at), text: t.text.slice(0, m.index + m[0].length) });
+    }); });
+    // in town, the step for it; anywhere else, only a trip made from a town (the Desert Map, the ship): go back there first
+    const hit = found.filter((f) => f.xi < ni && (town || f.at)).pop() || found.find((f) => town || f.at);
+    if (hit) { const how = hit.text.charAt(0).toLowerCase() + hit.text.slice(1); return town || !hit.at ? how : `go back to {loc:${hit.at.name}}, then ${how}`; }
+    if ((nx.tags || []).includes('waypoint') && this.visited['z:' + nx.id] && (town || this.flat[ni - 1] !== z)) return `take the Waypoint to {loc:${nx.name}}`;
+    return null;
+  },
   // Where to go once a zone is done: the next stop on the route. But in a zone you have already been beyond (a trip back to
   // town), it is where you had got to: the furthest stop if something is still to do there, otherwise the one after it.
   onwardFrom(gi) {
@@ -1094,9 +1112,9 @@ const Campaign = {
       const way = nx?.travel ? `<span class="nxi"> · 🧭 hover for the way</span><span class="more"><span class="tn">🧭 ${this.markup(nx.travel)}</span></span>` : '';
       const sleeping = this.steps(gi).filter((s) => this.snoozed[s.id] && !this.done[s.id]);
       const zzz = sleeping.length ? `<span class="nxi" style="display:inline"> · ${sleeping.length} snoozed optional step${sleeping.length > 1 ? 's' : ''} (<a href="#" class="nxwake">wake</a>)</span>` : '';
-      // in a town, a zone you sail to says who to talk to ("talk to Makoru on the ship and sail to X"), not just its name
-      const sail = nx && (z.tags || []).includes('town') ? this.flat.flatMap((x) => x.tasks).find((x) => !x.optional && x.text.startsWith('Talk to ') && x.text.endsWith('sail to {loc:' + nx.name + '}')) : null;
-      const go = sail ? this.markup(sail.text.replace(/^Talk/, 'talk')) : nx ? `head to <b>${esc(nx.name)}</b>` : '';
+      // say how to get there (sail, Desert Map, Waypoint), not just where
+      const how = this.howTo(nx, z);
+      const go = how ? this.markup(how) : nx ? `head to <b>${esc(nx.name)}</b>` : '';
       el.innerHTML = z.tasks.length ? `<div class="nx alldone">✓ Everything here is done${go ? ` · ${go}` : ''}${way}${zzz}</div>` : '';
       const wk = el.querySelector('.nxwake'); if (wk) wk.onclick = (e) => { e.preventDefault(); sleeping.forEach((x) => delete this.snoozed[x.id]); this.save(); this.render(); };
       return;
