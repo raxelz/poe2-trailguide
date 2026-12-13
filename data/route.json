@@ -3208,7 +3208,6 @@
       "near": "He has something to say about it. There are 4 pieces, one on each of Isle of Kin, Kedge Bay, Whakapanu Island and Shrike Island. All four together unlock the optional Plunderer's Point (Expedition)",
       "img": { "file": "local-kingsmarch-dannig.webp", "cap": "Dannig, by the Salvage Bench", "credit": "in-game screenshot" }
      },
-
      {
       "id": "act4-kingsmarch-hideout-sail-shrike",
       "log": [{ "reached": "shrike-island" }],
