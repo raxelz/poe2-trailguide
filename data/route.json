@@ -3603,6 +3603,7 @@
      {
       "id": "act4-trial-ancestors-talk-hinekora",
       "text": "Talk to {npc:Hinekora} and {npc:Navali}, then {b:click Navali a second time} to claim the permanent buff",
+      "log": [{ "recv": "2 Passive Skill Points", "zone": "Trial of the Ancestors" }],
       "required": true,
       "rewards": [
        {

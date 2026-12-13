@@ -5,7 +5,7 @@
 ### Campaign
 - **Eye of Hinekora:** the first step, talking to Matiki, now says he is by the well inside the Eye of Hinekora (not in Kingsmarch), with a picture, the Navali step at the altar has a picture of where she stands, and the way into the Halls of the Dead has a picture
 - **Halls of the Dead:** pictures of the three Blank Tattoos (Tawhoa, Tasalio and Ngamahu) on the Trial of Ngakanu step, and a picture of Yama the White, and a hint and a picture for the way on to Trial of Ancestors (keep going forward, behind Yama's arena)
-- **Trial of the Ancestors:** the first step is now "Talk to Hinekora and Navali, then click Navali a second time to claim the permanent buff", with a picture. The separate "Choose tattoo" step is gone, since the choice is made there; its rewards moved onto this step
+- **Trial of the Ancestors:** the first step is now "Talk to Hinekora and Navali, then click Navali a second time to claim the permanent buff", with a picture. The separate "Choose tattoo" step is gone, since the choice is made there; its rewards moved onto this step, and it now ticks itself when the log shows the 2 skill points (before, the app kept sending you back to the Trial because it only listened for Hinekora, who does not speak there)
 - **Isle of Kin:** pictures for the Flayed Sailor step (the Torn Map Piece that drops by the boat) and for the way into Volcanic Warrens
 - **Volcanic Warrens:** pictures of Krutog, Lord of Kin, and of the cage to click afterwards, steps to go back to the ship, talk to Matiki and then to Makoru to sail to Eye of Hinekora (instead of teleporting to Kingsmarch), plus fight tips on his step: what damage he deals and how to dodge his attacks, including the change at 80% life (from two boss guides)
 
