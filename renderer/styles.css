@@ -695,7 +695,9 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 #bar #xpPill.bad { color: #ffb3a6; border-color: #a0483b; background: linear-gradient(color-mix(in srgb, #6a2a20 var(--solid), transparent), color-mix(in srgb, #44190f var(--solid), transparent)); }
 #bar #buffPill.full { color: #9fe29c; border-color: #3d6b45; }
 #bar #buffPill.warn { color: #ffe7a6; border-color: var(--gold); }
-#bar #btnRx { padding: 1px 6px; } #btnRx svg { display: block; }
+/* all four the same height, on the same centre line (the copy button holds an icon, the others text) */
+#bar :is(#lvPill, #xpPill, #buffPill, #btnRx) { box-sizing: border-box; height: 22px; padding-top: 0; padding-bottom: 0; vertical-align: middle; }
+#bar #btnRx { padding-left: 6px; padding-right: 6px; } #btnRx svg { display: block; }
 
 /* their tooltips: the same card, also following the opacity setting */
 #lvTip { display: none; position: fixed; z-index: 60; left: 8px; top: 34px; width: 190px; max-width: calc(100% - 16px); padding: 8px 11px; border: 1px solid var(--gold2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: normal; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
