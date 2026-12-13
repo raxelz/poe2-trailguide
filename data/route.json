@@ -3656,11 +3656,13 @@
       "img": { "file": "local-kedge-bay-dead-mans-chest.webp", "cap": "The Dead Man's Chest, next to a checkpoint", "credit": "in-game screenshot" }
      },
      {
-      "id": "act4-kedge-bay-tidal-city-rare",
+      "id": "act4-kedge-bay-tidal-cay-rare",
+      "worth": false,
+      "why": "No guaranteed drops",
       "optional": true,
-      "text": "Kill the rare monster in {loc:Tidal City}",
-      "near": "The part of the map marked Tidal City. A big butcher-looking brute with a rotting minion next to it. Seen by a player; its name and what it drops are not confirmed",
-      "img": { "file": "local-kedge-bay-tidal-city-rare.webp", "cap": "The rare monster in Tidal City, with its minion", "credit": "in-game screenshot" }
+      "text": "Kill the rare {boss:Bloated Anchorman} in {loc:Tidal Cay}",
+      "near": "An arena on a small peninsula at the outer shoreline, marked on the map. It comes with Searot Ensnarers and Searot Skeletons",
+      "img": { "file": "local-kedge-bay-tidal-cay-rare.webp", "cap": "The rare Bloated Anchorman at Tidal Cay", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kedge-bay-enter-journeys-end",
