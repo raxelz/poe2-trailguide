@@ -2955,7 +2955,8 @@
      {
       "id": "act3-black-chambers-talk-doryani",
       "at": "ziggurat-encampment-2",
-      "text": "Talk to {npc:Doryani} in Ziggurat Encampment"
+      "text": "Talk to {npc:Doryani} in Ziggurat Encampment, next to the portal gate",
+      "img": { "file": "local-ziggurat-doryani-gateway.webp", "cap": "Doryani stands next to the Gateway in the Ziggurat Encampment", "credit": "in-game screenshot" }
      },
      {
       "id": "act3-black-chambers-talk-sequence",
