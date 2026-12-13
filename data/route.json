@@ -3602,25 +3602,13 @@
     "tasks": [
      {
       "id": "act4-trial-ancestors-talk-hinekora",
-      "text": "Talk to {npc:Hinekora} and {npc:Navali}",
-      "near": "Make sure to click Navali a second time to claim the permanent buff",
+      "text": "Talk to {npc:Hinekora} and {npc:Navali}, then {b:click Navali a second time} to claim the permanent buff",
       "required": true,
       "rewards": [
        {
         "text": "+2 Skill Points",
         "kind": "perm"
-       }
-      ],
-      "img": [
-       { "file": "local-trial-ancestors-navali.webp", "cap": "Navali, in front of the statue at the Trial of the Ancestors", "credit": "in-game screenshot" },
-       { "file": "Hinekora_portrait.jpg", "cap": "Hinekora", "page": "Hinekora" }
-      ]
-     },
-     {
-      "id": "act4-trial-ancestors-choose-tattoo",
-      "text": "Choose tattoo",
-      "required": true,
-      "rewards": [
+       },
        {
         "text": "+5% Fire/Cold/Lightning Res (recommended)",
         "kind": "perm"
@@ -3629,6 +3617,10 @@
         "text": "+5 Str/Dex/Int (alt)",
         "kind": "perm"
        }
+      ],
+      "img": [
+       { "file": "local-trial-ancestors-navali.webp", "cap": "Navali, in front of the statue at the Trial of the Ancestors", "credit": "in-game screenshot" },
+       { "file": "Hinekora_portrait.jpg", "cap": "Hinekora", "page": "Hinekora" }
       ]
      },
      {
