@@ -3346,7 +3346,10 @@
      },
      {
       "id": "act4-solitary-return-town",
-      "text": "Talk to {npc:Hooded One}, sail to {loc:Isle of Kin}"
+      "log": [{ "reached": "isle-of-kin" }],
+      "text": "Go back to the ship, talk to {npc:Makoru} and sail to {loc:Isle of Kin}",
+      "near": "The Hooded One does not appear after The Prisoner, so there is no need to look for him",
+      "img": { "file": "local-prison-makoru-ship.webp", "cap": "Makoru, on the ship", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
