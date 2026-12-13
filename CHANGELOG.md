@@ -11,6 +11,7 @@
 - **Utzaal and Aggorat**: new optional steps for the idols (Golden Idol in a house in Utzaal, Exceptional and Elegant Idols in Aggorat), and for exchanging them with Oswald in town afterwards, with pictures.
 - **Utzaal**: new optional step for the statue pedestal that drops an Inscribed Ultimatum when pressed, with a picture.
 - **The Black Chambers**: the last step in town now says that after waking up in the Ziggurat Encampment you talk to Doryani, then Alva, then The Hooded One, with a picture.
+- **The Black Chambers**: new last step, "Talk to Alva and choose Travel to Kingsmarch", with a picture. It ticks itself when you arrive in Kingsmarch.
 - **The Black Chambers**: the "Talk to Doryani" step in town now says he is next to the portal gate, with a picture.
 - **Aggorat**: the "Enter The Black Chambers" step now has a picture of the entrance.
 - **The Molten Vault**: the Mektul step now says to pull the lever to open the Arena first, with pictures of the lever and the Arena.

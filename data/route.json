@@ -2962,7 +2962,14 @@
       "id": "act3-black-chambers-talk-sequence",
       "at": "ziggurat-encampment-2",
       "text": "After waking up in the Ziggurat Encampment, talk to {npc:Doryani} → {npc:Alva} → {npc:Hooded One}",
-      "img": { "file": "local-ziggurat-wake-npcs.webp", "cap": "Doryani, Alva and The Hooded One in the encampment (gold markers)", "credit": "in-game screenshot" },
+      "img": { "file": "local-ziggurat-wake-npcs.webp", "cap": "Doryani, Alva and The Hooded One in the encampment (gold markers)", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act3-black-chambers-travel-kingsmarch",
+      "at": "ziggurat-encampment-2",
+      "log": [{ "reached": "kingsmarch" }],
+      "text": "Talk to {npc:Alva} and choose {click:Travel to Kingsmarch}",
+      "img": { "file": "local-ziggurat-alva-kingsmarch.webp", "cap": "Alva's menu: Travel to Kingsmarch", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "success",
