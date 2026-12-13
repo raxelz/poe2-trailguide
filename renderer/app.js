@@ -862,7 +862,7 @@ const Campaign = {
       return { text: s === 'part' ? `+${e.got}/${e.v}${pct} ${label}` : `+${e.v}${pct} ${label}`, state: s };
     }).concat([...other].map(([text, e]) => ({ text, state: state(e.got, e.n) })));
   },
-  // compact mode's top line: how many of this act's permanent buffs you have, e.g. "★ 3/7" (the full window shows them under the map)
+  // compact mode's top line: how many of this act's permanent buffs you have, e.g. an up arrow and "3/7" (the full window shows them under the map)
   buffPill(ai) {
     const all = this.permList(), ps = all.filter((p) => p.z.act === ai), got = (p) => !!this.done[p.t.id], n = ps.filter(got).length, el = $('#buffPill');
     // passed on the way (the guide has moved beyond that zone) and not ticked: the player may have missed it
@@ -871,9 +871,9 @@ const Campaign = {
     el.classList.toggle('hidden', !ps.length);
     el.classList.toggle('full', !!ps.length && n === ps.length);
     el.classList.toggle('warn', missed.length > 0);
-    el.textContent = `★ ${n}/${ps.length}`;
+    el.innerHTML = `${BUFF_ICON}<span>${n}/${ps.length}</span>`;
     const label = esc(this.acts[ai]?.label || 'this act');
-    $('#buffTip').innerHTML = `<b>★ Permanent buffs in ${label}</b>
+    $('#buffTip').innerHTML = `<b>${BUFF_ICON} Permanent buffs in ${label}</b>
       <p>Rewards you keep for good (passive points, Spirit, resistances). <b>${n} of ${ps.length}</b> collected in this act.</p>
       ${missed.length
         ? `<p class="warn">⚠ You may have missed:</p><ul>${missed.map((p) => `<li>${p.main.map((r) => this.markup(r.text)).join(', ')} <span class="zn">${esc(p.z.name)}</span></li>`).join('')}</ul>`
@@ -1775,6 +1775,8 @@ const Xp = {
 // REGEX BUILDER
 // ═════════════════════════════════════════════════════════════════════════
 // the copy button: two overlapping sheets (the usual "copy" sign) with an R on the front one
+// the buff badge: an arrow pointing up, the usual sign of a stat going up
+const BUFF_ICON = '<svg class="bi" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11 6.4H7.7V11.2H4.3V6.4H1Z" fill="currentColor"/></svg>';
 const RX_ICON = '<svg width="19" height="16.8" viewBox="0 0 17 15" aria-hidden="true"><rect x="1" y="1" width="9" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><rect x="5.5" y="3.5" width="10.5" height="10.5" rx="1.6" fill="#2a2012" stroke="currentColor" stroke-width="1.4"/><text x="10.75" y="12" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Consolas, monospace" fill="currentColor">R</text></svg>';
 const Regex = {
   mode: 'vendor', vendor: null, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),

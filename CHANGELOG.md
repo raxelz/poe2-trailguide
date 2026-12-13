@@ -3,7 +3,7 @@
 ## 0.16.18
 
 ### Compact mode
-- **The badges in the top bar are now buttons that take you somewhere.** The level, XP, buffs and copy-regex badges share one framed look, follow the Background opacity setting, and open their place in the app (switching from compact to the full window if needed): level opens your characters, XP opens the XP guide, buffs opens the ★ Buffs view, and copy-regex has a "Custom regex" button that opens the Regex tab. Their hover cards say what a click does.
+- **The badges in the top bar are now buttons that take you somewhere.** The level, XP, buffs and copy-regex badges share one framed look, follow the Background opacity setting, and open their place in the app (switching from compact to the full window if needed): level opens your characters, XP opens the XP guide, buffs opens the ★ Buffs view, and copy-regex has a "Custom regex" button that opens the Regex tab. Their hover cards say what a click does. Only the text colour shows the state (green, gold or red for XP; green or gold for buffs), and the buffs badge now shows an up arrow instead of a star.
 - **Clicking a picture ticks the step.** In compact mode, the pictures in the hover details of the next step did nothing when clicked. They now tick the step, like the rest of the card.
 - **One-click copy for your regex.** Once you've picked something in the Regex tab, a framed "copy" button (two sheets with an R on them) appears in the compact window's top bar, next to the level, XP and buff pills. Click it to copy the search text, then paste it into the in-game search. The icon shows a ✔ for a moment to confirm. Hovering it shows the regex in a code box, with a "Custom regex" button that opens the Regex tab (switching to the full window first).
 
