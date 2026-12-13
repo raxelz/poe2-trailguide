@@ -1877,7 +1877,7 @@ const Regex = {
     if (!this.vendor) return;
     const s = this.build(), b = $('#btnRx');
     b.classList.toggle('hidden', !(Compact.on && s));
-    b.title = s ? `Copy Regex: ${s}` : 'Copy Regex';
+    $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click to copy, then paste it into the in-game search.</p>`;
   }
 };
 

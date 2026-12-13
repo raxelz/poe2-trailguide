@@ -42,7 +42,6 @@ section input { margin: 4px 0; }
 #bar .brand { flex: none; white-space: nowrap; font-weight: 600; letter-spacing: .02em; } .gem { color: var(--gold); }
 .logo { width: 20px; height: 20px; vertical-align: -5px; }
 #bar .ctrl { -webkit-app-region: no-drag; display: flex; gap: 4px; } #bar .ctrl button { padding: 1px 8px; }
-#btnRx { font-weight: 800; color: var(--gold2); font-family: Consolas, "Cascadia Mono", monospace; }
 #btnCT.on { background: color-mix(in srgb, #5a4120 var(--chosen), transparent); border-color: var(--gold); }
 .pill { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #3a2c16; color: var(--gold2); margin-left: 6px; font-weight: 500; }
 
@@ -685,3 +684,11 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 .updbox { position: absolute; top: 44px; left: 8px; right: 8px; z-index: 50; background: #1e1912; border: 1px solid var(--gold2); border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 6px; }
 .updbox .between { justify-content: space-between; } .updbox #updX { background: transparent; border: none; color: var(--muted); }
 .updnotes { max-height: 180px; overflow: auto; white-space: pre-wrap; background: #120f0b; border: 1px solid #3a2f20; border-radius: 6px; padding: 6px 8px; color: var(--txt); }
+
+/* compact mode: the copy-regex button sits with the game pills (level, XP, buffs), its tooltip looks like theirs */
+#btnRx { border: 0; font-weight: 800; font-family: Consolas, "Cascadia Mono", monospace; cursor: pointer; }
+#btnRx:hover { background: #5a4220; }
+#rxTip { display: none; position: fixed; z-index: 60; left: 8px; top: 34px; width: 232px; max-width: calc(100% - 16px); padding: 8px 11px; background: #1e1912; border: 1px solid var(--gold2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: normal; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
+#btnRx:not(.hidden):hover + #rxTip, #btnRx:not(.hidden):focus-visible + #rxTip { display: block; }
+#rxTip b { font-size: 13px; } #rxTip code { display: block; margin: 5px 0; color: #fff; font-family: Consolas, "Cascadia Mono", monospace; font-size: 11.5px; overflow-wrap: anywhere; user-select: none; } #rxTip p { margin: 3px 0 0; color: var(--muted); }
+body.compact #rxTip { top: 30px; padding: 4px 9px; line-height: 1.25; } body.compact #rxTip code { margin: 2px 0; } body.compact #rxTip p { display: none; }
