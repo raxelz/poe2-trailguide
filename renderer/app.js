@@ -1852,9 +1852,10 @@ const Regex = {
     const active = this.activePreset();
     let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
     const inPreset = new Set(active ? this.presetKeys(active) : []);
+    const clash = this.narrowClash(), narrow = this.narrowing();
     V.groups.forEach((g, gi) => {
-      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4><div class="chips">` + (g.and ? `<span class="chip ${sv.narrow === false ? '' : 'on'}" data-narrow title="On: only items of these types that also have one of the mods you picked. Off: these types are highlighted too, along with the mods (any of).">Only these types</span>` : '') +
-        g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
+      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4><div class="chips">` + (g.and ? `<span class="chip ${narrow ? 'on' : ''}" data-narrow title="On: only items of these types that also have one of the mods you picked. Off: these types are highlighted too, along with the mods (any of).">Only these types</span>` : '') +
+        g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div>' + (g.and && clash && sv.narrow !== false ? '<div class="muted small" style="margin-top:4px">Resistances and movement speed never appear on weapons, so "Only these types" is off for now: every item of these types is highlighted, plus the items with your mods.</div>' : '') + '</div>';
     });
     h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
     h += `<div class="grp"><h4>Exclude</h4><input id="rxExcl" placeholder="e.g. quiver  → adds a !quiver filter" value="${esc(sv.excl || '')}"></div>`;
@@ -1904,13 +1905,21 @@ const Regex = {
     if (!cur) return null;
     return Object.keys(this.vendor.presets || {}).find((n) => this.presetKeys(n).sort().join(',') === cur) || null;
   },
+  // Weapon types narrow the search (only items of those types that also have your mods). Resistances and movement speed
+  // never appear on weapons, so when one of those is picked as well, narrowing would hide them: it is left off then.
+  narrowClash() {
+    const V = this.vendor, sv = this.sel.vendor;
+    const picked = (pred) => V.groups.some((g, gi) => pred(g) && g.options.some((_, oi) => sv[gi + ':' + oi]));
+    return picked((g) => g.and) && picked((g) => g.gear);
+  },
+  narrowing() { return this.sel.vendor.narrow !== false && !this.narrowClash(); },
   build() {
     if (this.mode === 'vendor') {
-      const V = this.vendor, sv = this.sel.vendor, parts = [], must = [];
+      const V = this.vendor, sv = this.sel.vendor, parts = [], must = [], narrow = this.narrowing();
       Object.keys(sv).forEach((k) => {
         if (!sv[k] || !/^\d+:\d+$/.test(k)) return;
         const [gi, oi] = k.split(':').map(Number), g = V.groups[gi], o = g?.options[oi];
-        if (o) (g.and && sv.narrow !== false ? must : parts).push(o.re); // a group marked "and" (weapon types) narrows the search; the rest is "any of"
+        if (o) (g.and && narrow ? must : parts).push(o.re); // a group marked "and" (weapon types) narrows the search; the rest is "any of"
       });
       if (sv.custom) parts.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
       const uniq = [...new Set(parts)];

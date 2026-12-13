@@ -4,6 +4,7 @@
     {
       "name": "Movement speed (boots)",
       "type": "single",
+      "gear": true,
       "options": [
         {
           "label": "Any",
@@ -136,6 +137,7 @@
     {
       "name": "Resistances",
       "type": "multi",
+      "gear": true,
       "options": [
         {
           "label": "Any",
