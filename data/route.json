@@ -2959,14 +2959,10 @@
       "img": { "file": "local-ziggurat-doryani-gateway.webp", "cap": "Doryani stands next to the Gateway in the Ziggurat Encampment", "credit": "in-game screenshot" }
      },
      {
-      "id": "act3-black-chambers-talk-doryani-wake",
-      "at": "ziggurat-encampment-2",
-      "text": "Talk to {npc:Doryani} after waking up in the Ziggurat Encampment",
-      "img": { "file": "local-ziggurat-wake-doryani.webp", "cap": "Doryani, with the golden marker above him, among the others in the encampment", "credit": "in-game screenshot" }
-     },
-     {
       "id": "act3-black-chambers-talk-sequence",
-      "text": "Talk to {npc:Doryani} again → {npc:Alva} → {npc:Hooded One} → {npc:Alva}",
+      "at": "ziggurat-encampment-2",
+      "text": "After waking up in the Ziggurat Encampment, talk to {npc:Doryani} → {npc:Alva} → {npc:Hooded One}",
+      "img": { "file": "local-ziggurat-wake-npcs.webp", "cap": "Doryani, Alva and The Hooded One in the encampment (gold markers)", "credit": "in-game screenshot" },
       "notesAfter": [
        {
         "type": "success",
