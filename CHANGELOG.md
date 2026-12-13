@@ -9,6 +9,9 @@
 - **Abandoned Prison**: new optional step for the rare monster Veron, Eternal Vivisector, a picture for entering Solitary Confinement, and a picture of the Goddess of Justice and her two choices.
 - **Shrike Island**: after the island, a new step in Kingsmarch says to talk to Makoru on the ship and sail to the Abandoned Prison. It ticks itself when you arrive there.
 
+### Compact mode
+- **The whole step card ticks the step.** In compact mode, the tips and text in the hover details did nothing when clicked. Now anywhere on the card ticks the step (text, tips, background and picture), and the picture no longer lights up its outline when you point at it.
+
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).
 
