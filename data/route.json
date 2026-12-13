@@ -3013,12 +3013,13 @@
      },
      {
       "id": "act4-kingsmarch-talk-alva-rog",
-      "text": "Continue to town, talk to {npc:Alva} (with {npc:Rog})",
+      "text": "Talk to {npc:Alva}",
       "img": { "file": "local-kingsmarch-alva-rog.webp", "cap": "Alva, with Rog standing next to her", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-kingsmarch-talk-rog",
-      "text": "Talk to {npc:Rog} in house — boat charter"
+      "text": "Follow {npc:Rog} into the house and talk to him",
+      "near": "He is the one who arranges your boat charter"
      },
      {
       "id": "act4-kingsmarch-talk-makoru",
