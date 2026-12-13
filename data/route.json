@@ -3477,7 +3477,8 @@
      {
       "id": "act4-volcanic-warrens-free-matiki",
       "needs": ["act4-volcanic-warrens-kill-krutog"],
-      "text": "Click cage, free {npc:Matiki}"
+      "text": "Click cage, free {npc:Matiki}",
+      "img": { "file": "local-volcanic-warrens-cage.webp", "cap": "The cage with Matiki in it, after Krutog is dead", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-volcanic-warrens-tp-kingsmarch",
