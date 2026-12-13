@@ -2,6 +2,9 @@
 
 ## 0.16.18
 
+### Characters
+- **Hiding a character can be undone.** The ✕ next to a character in the list used to delete its saved progress after a pop-up. It now just hides it, with no pop-up, keeps all its progress, and shows an **Undo** button. A new **Settings › Characters** screen lists your tracked and hidden characters, with **Restore** (progress included) and **Delete** (for good, with a confirmation). The list at the top also has a **Manage characters…** shortcut.
+
 ### Compact mode
 - **The badges in the top bar are now buttons that take you somewhere.** The level, XP, buffs and copy-regex badges share one framed look, follow the Background opacity setting, and open their place in the app (switching from compact to the full window if needed): level opens your characters, XP opens the XP guide, buffs opens the ★ Buffs view, and copy-regex has a "Custom regex" button that opens the Regex tab. Their hover cards say what a click does. Only the text colour shows the state (green, gold or red for XP; green or gold for buffs), and the buffs badge now shows an up arrow instead of a star.
 - **Clicking a picture ticks the step.** In compact mode, the pictures in the hover details of the next step did nothing when clicked. They now tick the step, like the rest of the card.

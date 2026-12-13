@@ -717,3 +717,10 @@ body.compact #lvTip { top: 30px; padding: 4px 9px; line-height: 1.25; }
 #rxTip .rxgo:hover { background: color-mix(in srgb, #46331a var(--solid), transparent); border-color: var(--gold); color: #ffe7a6; }
 body.compact #rxTip { top: 32px; padding: 6px 9px; line-height: 1.25; } body.compact #rxTip p { display: none; } body.compact #rxTip code { margin: 4px 0; }
 body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* compact mode only: the full window shows them elsewhere */
+
+/* undo button in a message */
+#toast .tact { margin-left: 6px; padding: 0 8px; font-size: inherit; color: var(--gold2); border-color: var(--gold2); }
+/* Settings > Characters */
+#charManage h4 { margin: 10px 0 4px; font-size: 12px; color: var(--gold2); }
+#charManage .mrow { display: flex; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); }
+#charManage .mrow .mn { flex: 1; min-width: 0; overflow-wrap: anywhere; } #charManage .mrow button { padding: 1px 9px; font-size: 12px; }
