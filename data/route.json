@@ -3364,6 +3364,7 @@
       "worth": false,
       "why": "Only matters if you collect all 4 torn maps",
       "text": "{item:Flayed Sailor} near shore",
+      "img": { "file": "local-isle-of-kin-flayed-sailor.webp", "cap": "The Torn Map Piece, dropped by the boat on the shore", "credit": "in-game screenshot" },
       "optional": true,
       "rewards": [
        {
@@ -3428,7 +3429,8 @@
      },
      {
       "id": "act4-isle-of-kin-enter-warrens",
-      "text": "Enter {loc:Volcanic Warrens}"
+      "text": "Enter {loc:Volcanic Warrens}",
+      "img": { "file": "local-volcanic-warrens-entrance.webp", "cap": "The entrance to Volcanic Warrens", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
