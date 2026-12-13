@@ -3101,7 +3101,8 @@
      },
      {
       "id": "act4-whakapanu-enter-singing-caverns",
-      "text": "Enter {loc:Singing Caverns}"
+      "text": "Enter {loc:Singing Caverns}",
+      "img": { "file": "local-whakapanu-singing-caverns.webp", "cap": "The Singing Caverns, as you step in", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
