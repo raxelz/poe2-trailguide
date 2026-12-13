@@ -1813,10 +1813,10 @@ const Xp = {
 // ═════════════════════════════════════════════════════════════════════════
 // the copy button: two overlapping sheets (the usual "copy" sign) with an R on the front one
 // the buff badge: two chevrons pointing up, the "rank up" / stat-up sign from games
-const BUFF_ICON = '<svg class="bi" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z" fill="currentColor"/></svg>';
-// level: a shield, the badge a level sits in; XP: a sparkle, the glow of experience
-const LV_ICON = '<svg class="bi" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 10.6 2.3v3.6c0 2.5-1.8 4.2-4.6 5.3C3.2 10.1 1.4 8.4 1.4 5.9V2.3Z" fill="currentColor"/></svg>';
-const XP_ICON = '<svg class="bi" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 .6 6.1 4 9.4 5 6.1 6.1 5 9.4 3.9 6.1.6 5 3.9 4Z" fill="currentColor"/><path d="M9.4 6.8l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6Z" fill="currentColor"/></svg>';
+const BUFF_ICON = '<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z" fill="currentColor"/></svg>';
+// level: a medal; XP: the letters "XP" drawn as a small emblem
+const LV_ICON = '<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 7 2.2 11.4 6 9.7l3.8 1.7L8.5 7Z" fill="currentColor"/><circle cx="6" cy="4.5" r="3.4" fill="currentColor"/></svg>';
+const XP_ICON = '<svg class="hb" width="22" height="14" viewBox="0 0 18 12" aria-hidden="true"><text x="9" y="9.7" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing=".3" fill="currentColor">XP</text></svg>';
 const RX_ICON = '<svg width="19" height="16.8" viewBox="0 0 17 15" aria-hidden="true"><rect x="1" y="1" width="9" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><rect x="5.5" y="3.5" width="10.5" height="10.5" rx="1.6" fill="#2a2012" stroke="currentColor" stroke-width="1.4"/><text x="10.75" y="12" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Consolas, monospace" fill="currentColor">R</text></svg>';
 const Regex = {
   mode: 'vendor', vendor: null, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),
