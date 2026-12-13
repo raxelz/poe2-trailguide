@@ -4,7 +4,7 @@
 
 ### Campaign
 - **Isle of Kin:** pictures for the Flayed Sailor step (the Torn Map Piece that drops by the boat) and for the way into Volcanic Warrens
-- **Volcanic Warrens:** pictures of Krutog, Lord of Kin, and of the cage to click afterwards, plus fight tips on his step: what damage he deals and how to dodge his attacks, including the change at 80% life (from two boss guides)
+- **Volcanic Warrens:** pictures of Krutog, Lord of Kin, and of the cage to click afterwards, a new step to go back to the ship and talk to Matiki after freeing him, plus fight tips on his step: what damage he deals and how to dodge his attacks, including the change at 80% life (from two boss guides)
 
 ### Prices
 - **Item pictures show up again** in the Prices tab and the price check. poe.ninja moved its pictures to a new address (assets.poe.ninja), which the app did not allow, so every item showed two letters instead of its picture.

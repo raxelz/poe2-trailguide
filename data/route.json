@@ -3481,6 +3481,12 @@
       "img": { "file": "local-volcanic-warrens-cage.webp", "cap": "The cage with Matiki in it, after Krutog is dead", "credit": "in-game screenshot" }
      },
      {
+      "id": "act4-volcanic-warrens-talk-matiki",
+      "needs": ["act4-volcanic-warrens-free-matiki"],
+      "text": "Go back to the ship and talk to {npc:Matiki}",
+      "img": { "file": "local-volcanic-warrens-matiki-ship.webp", "cap": "Matiki, on the ship next to Makoru and Kanu", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-volcanic-warrens-tp-kingsmarch",
       "text": "Teleport to {loc:Kingsmarch}"
      }
