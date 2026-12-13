@@ -1772,6 +1772,8 @@ const Xp = {
 // ═════════════════════════════════════════════════════════════════════════
 // REGEX BUILDER
 // ═════════════════════════════════════════════════════════════════════════
+// the copy button: two overlapping sheets (the usual "copy" sign) with an R on the front one
+const RX_ICON = '<svg width="21" height="18.5" viewBox="0 0 17 15" aria-hidden="true"><rect x="1" y="1" width="9" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><rect x="5.5" y="3.5" width="10.5" height="10.5" rx="1.6" fill="#2a2012" stroke="currentColor" stroke-width="1.4"/><text x="10.75" y="12" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Consolas, monospace" fill="currentColor">R</text></svg>';
 const Regex = {
   mode: 'vendor', vendor: null, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),
   async init() {
@@ -1785,8 +1787,9 @@ const Regex = {
     }));
     const copy = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
     $('#rxCopy').onclick = copy;
+    $('#btnRx').innerHTML = RX_ICON;
     $('#btnRx').onclick = async () => { // the same thing, one click away in compact mode; the icon says it worked
-      const b = $('#btnRx'); await copy(); b.textContent = '✔'; clearTimeout(this.rxTick); this.rxTick = setTimeout(() => (b.textContent = 'R'), 1200);
+      const b = $('#btnRx'); await copy(); b.textContent = '✔'; clearTimeout(this.rxTick); this.rxTick = setTimeout(() => (b.innerHTML = RX_ICON), 1200);
     };
     $('#rxClear').onclick = () => { this.sel[this.mode] = {}; this.renderLists(); this.update(); };
     this.renderLists(); this.update();
