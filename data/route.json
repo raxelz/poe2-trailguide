@@ -3116,13 +3116,13 @@
     "tasks": [
      {
       "id": "act4-singing-caverns-humming-pearl",
-      "worth": false,
-      "why": "A side errand, not needed to progress",
-      "text": "{item:Beckoning Clam} → {item:Humming Pearl} (give to {npc:Rog})",
+      "worth": true,
+      "why": "An amulet with +7% to all Elemental Resistances",
+      "text": "{item:Beckoning Clam} → {item:Humming Pearl} (give to {npc:Rog} for an amulet)",
       "optional": true,
       "rewards": [
        {
-        "text": "Humming Pearl",
+        "text": "Pearlescent Amulet (+7% to all Elemental Resistances)",
         "kind": "item"
        }
       ],
@@ -3130,6 +3130,7 @@
       "img": [
        { "file": "local-singing-clam-open.webp", "cap": "The Beckoning Clam, open once the monsters are dead", "credit": "in-game screenshot" },
        { "file": "local-singing-humming-pearl.webp", "cap": "The Humming Pearl it drops", "credit": "in-game screenshot" },
+       { "file": "local-singing-rog-amulet.webp", "cap": "Rog's reward: a Pearlescent Amulet with +7% to all Elemental Resistances", "credit": "in-game screenshot" },
        { "file": "Rog_portrait.jpg", "cap": "Rog", "page": "Rog" }
       ]
      },
