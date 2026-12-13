@@ -19,7 +19,7 @@ function serveData(request) {
   }
   return new Response(null, { status: 404 });
 }
-const ICON_HOSTS = ['web.poecdn.com', 'poe.ninja', 'www.pathofexile.com'];
+const ICON_HOSTS = ['web.poecdn.com', 'assets.poe.ninja', 'poe.ninja', 'www.pathofexile.com'];
 const MIME = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' };
 const iconInflight = new Map();
 function iconKey(u) { const ext = (path.extname(u.pathname).toLowerCase().match(/^\.(png|webp|jpe?g|gif)$/) || ['.png'])[0]; return crypto.createHash('sha1').update(u.pathname).digest('hex').slice(0, 20) + ext; }
