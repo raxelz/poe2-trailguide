@@ -3126,11 +3126,12 @@
         "kind": "item"
        }
       ],
-      "img": {
-       "file": "Rog_portrait.jpg",
-       "cap": "Rog",
-       "page": "Rog"
-      }
+      "near": "Click the Beckoning Clam to wake it: a pack of monsters spawns. Kill them all and the clam opens. Click it again and it drops the Humming Pearl",
+      "img": [
+       { "file": "local-singing-clam-open.webp", "cap": "The Beckoning Clam, open once the monsters are dead", "credit": "in-game screenshot" },
+       { "file": "local-singing-humming-pearl.webp", "cap": "The Humming Pearl it drops", "credit": "in-game screenshot" },
+       { "file": "Rog_portrait.jpg", "cap": "Rog", "page": "Rog" }
+      ]
      },
      {
       "id": "act4-singing-egg-cave",
