@@ -3682,7 +3682,8 @@
     "tasks": [
      {
       "id": "act4-journeys-end-talk-tujen",
-      "text": "Talk to {npc:Tujen}"
+      "text": "Talk to {npc:Tujen}",
+      "img": { "file": "local-journeys-end-tujen.webp", "cap": "Tujen, at the stone pillars in Journey's End", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-journeys-end-kill-harlin",
