@@ -3569,7 +3569,8 @@
       "text": "Trial of Ngakanu (3 tests in clover-leaf), loot {item:Blank Tattoos}",
       "img": [
        { "file": "local-halls-blank-tattoo-tawhoa.webp", "cap": "The first tattoo: a Blank Tattoo of Tawhoa on the ground by the pillar", "credit": "in-game screenshot" },
-       { "file": "local-halls-blank-tattoo-tasalio.webp", "cap": "The second tattoo: a Blank Tattoo of Tasalio at the foot of a Hinekora Totem", "credit": "in-game screenshot" }
+       { "file": "local-halls-blank-tattoo-tasalio.webp", "cap": "The second tattoo: a Blank Tattoo of Tasalio at the foot of a Hinekora Totem", "credit": "in-game screenshot" },
+       { "file": "local-halls-blank-tattoo-ngamahu.webp", "cap": "The third tattoo: a Blank Tattoo of Ngamahu at the foot of a Hinekora Totem", "credit": "in-game screenshot" }
       ],
       "required": true,
       "rewards": [
