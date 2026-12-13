@@ -3488,7 +3488,8 @@
      },
      {
       "id": "act4-volcanic-warrens-tp-kingsmarch",
-      "text": "Teleport to {loc:Kingsmarch}"
+      "log": [{ "reached": "eye-of-hinekora" }],
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Eye of Hinekora}"
      }
     ],
     "notes": []
