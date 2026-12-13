@@ -3034,7 +3034,11 @@
      {
       "id": "act4-kingsmarch-talk-makoru",
       "tip": {"title":"Visit Arastas and Ngakanu for gear","text":"In {loc:Arastas}, {npc:Servitor Marius} sells caster gear. In {loc:Ngakanu}, {npc:Ruhaki} sells melee weapons."},
-      "text": "Talk to {npc:Makoru} on ship, choose destination"
+      "text": "Talk to {npc:Makoru} and {npc:Kanu} on the ship, choose {loc:Whakapanu Island}",
+      "img": [
+       { "file": "local-kingsmarch-ship-makoru-kanu.webp", "cap": "Makoru and Kanu on the ship", "credit": "in-game screenshot" },
+       { "file": "local-kingsmarch-whakapanu-map.webp", "cap": "Whakapanu Island on the map", "credit": "in-game screenshot" }
+      ]
      }
     ]
    },

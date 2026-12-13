@@ -878,7 +878,8 @@ const Campaign = {
       ${missed.length
         ? `<p class="warn">⚠ You may have missed:</p><ul>${missed.map((p) => `<li>${p.main.map((r) => this.markup(r.text)).join(', ')} <span class="zn">${esc(p.z.name)}</span></li>`).join('')}</ul>`
         : '<p class="good">✓ Nothing missed so far</p>'}
-      ${before ? `<p class="warn">Plus ${before} missed in earlier acts (see the ★ Buffs tab).</p>` : ''}`;
+      ${before ? `<p class="warn">Plus ${before} missed in earlier acts (see the ★ Buffs tab).</p>` : ''}
+      <p class="go">Click to open the ★ Buffs tab.</p>`;
   },
   // act header: total of all permanent buffs in the act
   actSummary(ai) {
@@ -1686,13 +1687,12 @@ const Xp = {
   init() {
     $('#xpLvlIn').oninput = (e) => { this.manual.char = +e.target.value || null; this.render(); };
     $('#xpAreaIn').oninput = (e) => { this.manual.area = +e.target.value || null; this.render(); };
-    $('#xpPill').onclick = () => {
-      if (Compact.on) return; // there are no tabs to open there
+    $('#xpPill').onclick = () => openInFull(() => {
       $('#tabs [data-tab="settings"]').click();
       $('#setAbout').open = true;
       $('#xpHow').open = true;
       $('#xpHow').scrollIntoView();
-    };
+    });
     this.render();
   },
   onLevel(d) { this.char = { name: d.name, level: d.level }; store.set('xp.char', this.char); this.manual.char = null; this.render(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); },
@@ -1723,6 +1723,7 @@ const Xp = {
     $('#xpArea').textContent = A ? `${this.area?.name && !this.manual.area ? this.area.name + ' · ' : ''}Lv ${A}` : 'enter an area';
     // your level, next to the XP badge in compact mode (the full window has it by your character's name)
     $('#lvPill').textContent = 'Lv ' + this.char?.level;
+    $('#lvTip').innerHTML = `<b>Your level: ${esc(this.char?.level)}</b><p class="go">Click to open your characters.</p>`;
     $('#lvPill').classList.toggle('hidden', !this.char?.level);
     const pill = $('#xpPill');
     if (!L || !A) { $('#xpPct').textContent = '—'; $('#xpCard').className = 'xpcard'; $('#xpVerdict').textContent = ''; pill.classList.add('hidden'); this.renderTables(L); return; }
@@ -1742,7 +1743,8 @@ const Xp = {
     $('#xpTip').innerHTML = `<b class="${this.color(m)}">${Math.round(m * 100)}% XP in this area</b>
       <dl><dt>Your level</dt><dd>${L}</dd><dt>Area level</dt><dd>${A}</dd><dt>Full XP</dt><dd>areas ${Math.max(1, L - s)}–${Math.min(100, L + s)}</dd></dl>
       <p>That’s your level ±${s}: 3, plus 1 for every 16 levels.</p>
-      ${out > 0 ? `<p class="${this.color(m)}">This area is ${out} level${out > 1 ? 's' : ''} too ${A > L ? 'high' : 'low'}.${L > 65 ? ' The % is a rough estimate above level 65.' : ''}</p>` : ''}`;
+      ${out > 0 ? `<p class="${this.color(m)}">This area is ${out} level${out > 1 ? 's' : ''} too ${A > L ? 'high' : 'low'}.${L > 65 ? ' The % is a rough estimate above level 65.' : ''}</p>` : ''}
+      <p class="go">Click to open the XP guide.</p>`;
   },
   renderRule(L) {
     const bands = [[1, 15], [16, 31], [32, 47], [48, 63], [64, 79], [80, 95], [96, 100]];
@@ -1773,7 +1775,7 @@ const Xp = {
 // REGEX BUILDER
 // ═════════════════════════════════════════════════════════════════════════
 // the copy button: two overlapping sheets (the usual "copy" sign) with an R on the front one
-const RX_ICON = '<svg width="21" height="18.5" viewBox="0 0 17 15" aria-hidden="true"><rect x="1" y="1" width="9" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><rect x="5.5" y="3.5" width="10.5" height="10.5" rx="1.6" fill="#2a2012" stroke="currentColor" stroke-width="1.4"/><text x="10.75" y="12" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Consolas, monospace" fill="currentColor">R</text></svg>';
+const RX_ICON = '<svg width="19" height="16.8" viewBox="0 0 17 15" aria-hidden="true"><rect x="1" y="1" width="9" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><rect x="5.5" y="3.5" width="10.5" height="10.5" rx="1.6" fill="#2a2012" stroke="currentColor" stroke-width="1.4"/><text x="10.75" y="12" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Consolas, monospace" fill="currentColor">R</text></svg>';
 const Regex = {
   mode: 'vendor', vendor: null, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),
   async init() {
@@ -1788,10 +1790,9 @@ const Regex = {
     const copy = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
     $('#rxCopy').onclick = copy;
     $('#btnRx').innerHTML = RX_ICON;
-    $('#rxTip').onclick = async (e) => { // "Custom regex": the Regex tab, in the full window
+    $('#rxTip').onclick = (e) => { // "Custom regex": the Regex tab, in the full window
       if (!e.target.closest('.rxgo')) return;
-      if (Compact.on) await window.api.compact(false);
-      $('#tabs [data-tab="regex"]').click();
+      openInFull(() => $('#tabs [data-tab="regex"]').click());
     };
     $('#btnRx').onclick = async () => { // the same thing, one click away in compact mode; the icon says it worked
       const b = $('#btnRx'); await copy(); b.textContent = '✔'; clearTimeout(this.rxTick); this.rxTick = setTimeout(() => (b.innerHTML = RX_ICON), 1200);
@@ -2423,10 +2424,19 @@ const Builds = {
   },
 };
 
+// The badges in the title bar (level, XP, buffs, copy regex) take you to their place in the app. Compact mode has no tabs,
+// so that means the full window first.
+async function openInFull(go) {
+  if (Compact.on) { await window.api.compact(false); for (let i = 0; i < 20 && Compact.on; i++) await new Promise((r) => setTimeout(r, 50)); }
+  go();
+}
+
 // compact mode: only the zone, its level and the next step, in a window just tall enough for them
 const Compact = {
   on: false,
   init() {
+    $('#lvPill').onclick = () => openInFull(() => { $('#tabs [data-tab="campaign"]').click(); Chars.open = true; Chars.draw(); });
+    $('#buffPill').onclick = () => openInFull(() => { $('#tabs [data-tab="campaign"]').click(); Campaign.showBuffs = true; Campaign.render(); });
     $('#btnCompact').onclick = () => window.api.compact(!this.on);
     new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
     let turned = 0, last = 0;

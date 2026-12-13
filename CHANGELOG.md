@@ -3,6 +3,7 @@
 ## 0.16.18
 
 ### Compact mode
+- **The badges in the top bar are now buttons that take you somewhere.** The level, XP, buffs and copy-regex badges share one framed look, follow the Background opacity setting, and open their place in the app (switching from compact to the full window if needed): level opens your characters, XP opens the XP guide, buffs opens the ★ Buffs view, and copy-regex has a "Custom regex" button that opens the Regex tab. Their hover cards say what a click does.
 - **Clicking a picture ticks the step.** In compact mode, the pictures in the hover details of the next step did nothing when clicked. They now tick the step, like the rest of the card.
 - **One-click copy for your regex.** Once you've picked something in the Regex tab, a framed "copy" button (two sheets with an R on them) appears in the compact window's top bar, next to the level, XP and buff pills. Click it to copy the search text, then paste it into the in-game search. The icon shows a ✔ for a moment to confirm. Hovering it shows the regex in a code box, with a "Custom regex" button that opens the Regex tab (switching to the full window first).
 
@@ -16,6 +17,7 @@
 - **Kingsmarch**: the "Talk to Doryani" step now says it is at the start of Act IV, with a picture.
 - **Kingsmarch**: now two steps: "Talk to Alva" (with a picture), then "Follow Rog into the house to receive the boat charter" (with a picture).
 - **Kingsmarch**: new optional step to talk to Tujen and accept his quest. Its rewards include a Book of Specialisation (2 Weapon Set Passive Skill Points), with a picture.
+- **Kingsmarch**: the ship step now says to talk to both Makoru and Kanu and choose Whakapanu Island, with pictures.
 - **The Black Chambers**: the "Talk to Doryani" step in town now says he is next to the portal gate, with a picture.
 - **Aggorat**: the "Enter The Black Chambers" step now has a picture of the entrance.
 - **The Molten Vault**: the Mektul step now says to pull the lever to open the Arena first, with pictures of the lever and the Arena.

@@ -685,17 +685,33 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 .updbox .between { justify-content: space-between; } .updbox #updX { background: transparent; border: none; color: var(--muted); }
 .updnotes { max-height: 180px; overflow: auto; white-space: pre-wrap; background: #120f0b; border: 1px solid #3a2f20; border-radius: 6px; padding: 6px 8px; color: var(--txt); }
 
-/* compact mode: the copy-regex button sits with the game pills (level, XP, buffs). It looks like a button (frame, corners, lift on hover); its tooltip looks like theirs */
-#btnRx { -webkit-app-region: no-drag; display: inline-flex; align-items: center; justify-content: center; padding: 2px 7px; margin-left: 6px; border: 1px solid var(--gold2); border-radius: 7px; background: linear-gradient(#4a3720, #2f2312); box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 1px 3px rgba(0,0,0,.5); color: var(--gold2); cursor: pointer; }
-#btnRx:hover { background: linear-gradient(#6a4e28, #46331a); border-color: var(--gold); color: #ffe7a6; }
-#btnRx:active { transform: translateY(1px); box-shadow: none; }
-#btnRx svg { display: block; }
-#rxTip { display: none; position: fixed; z-index: 60; left: 8px; top: 34px; width: 240px; max-width: calc(100% - 16px); padding: 8px 11px; background: #1e1912; border: 1px solid var(--gold2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: normal; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; -webkit-app-region: no-drag; }
+/* The badges in the title bar (level, XP, buffs, copy regex) are one kind of button: framed, rounded, lifting on hover, and
+   they take you to their place in the app. Like the cards, their backgrounds follow the opacity setting (--solid). */
+#bar :is(#lvPill, #xpPill, #buffPill, #btnRx) { -webkit-app-region: no-drag; display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3; color: var(--gold2); border: 1px solid var(--gold2); border-radius: 7px; background: linear-gradient(color-mix(in srgb, #4a3720 var(--solid), transparent), color-mix(in srgb, #2f2312 var(--solid), transparent)); box-shadow: 0 1px 0 rgba(255,255,255,.08) inset; cursor: pointer; }
+#bar :is(#lvPill, #xpPill, #buffPill, #btnRx):hover { background: linear-gradient(color-mix(in srgb, #6a4e28 var(--solid), transparent), color-mix(in srgb, #46331a var(--solid), transparent)); border-color: var(--gold); color: #ffe7a6; }
+#bar :is(#lvPill, #xpPill, #buffPill, #btnRx):active { transform: translateY(1px); }
+#bar #xpPill.good { color: #9fe29c; border-color: #3d6b45; background: linear-gradient(color-mix(in srgb, #2d5236 var(--solid), transparent), color-mix(in srgb, #1b3322 var(--solid), transparent)); }
+#bar #xpPill.warn { color: var(--gold2); border-color: var(--gold2); background: linear-gradient(color-mix(in srgb, #5a4618 var(--solid), transparent), color-mix(in srgb, #3a2c10 var(--solid), transparent)); }
+#bar #xpPill.bad { color: #ffb3a6; border-color: #a0483b; background: linear-gradient(color-mix(in srgb, #6a2a20 var(--solid), transparent), color-mix(in srgb, #44190f var(--solid), transparent)); }
+#bar #buffPill.full { color: #9fe29c; border-color: #3d6b45; }
+#bar #buffPill.warn { color: #ffe7a6; border-color: var(--gold); }
+#bar #btnRx { padding: 1px 6px; } #btnRx svg { display: block; }
+
+/* their tooltips: the same card, also following the opacity setting */
+#lvTip { display: none; position: fixed; z-index: 60; left: 8px; top: 34px; width: 190px; max-width: calc(100% - 16px); padding: 8px 11px; border: 1px solid var(--gold2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: normal; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; pointer-events: none; }
+#lvPill:not(.hidden):hover + #lvTip, #lvPill:not(.hidden):focus-visible + #lvTip { display: block; }
+#lvTip b { font-size: 13px; } #lvTip p { margin: 3px 0 0; }
+body.compact #lvTip { top: 30px; padding: 4px 9px; line-height: 1.25; }
+/* a tooltip sits on top of the text behind it, so it thins less than the cards (like a selected button): still readable at low opacity */
+#lvTip, #xpTip, #buffTip, #rxTip { background: color-mix(in srgb, #1e1912 var(--chosen), transparent); }
+.go { color: var(--muted); } #buffTip p.go, #xpTip p.go, #lvTip p.go { color: var(--muted); }
+#rxTip { display: none; position: fixed; z-index: 60; left: 8px; top: 34px; width: 240px; max-width: calc(100% - 16px); padding: 8px 11px; border: 1px solid var(--gold2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.6); white-space: normal; font-size: 12px; font-weight: 400; line-height: 1.4; letter-spacing: 0; -webkit-app-region: no-drag; }
 #rxTip::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; } /* so the pointer can cross from the button to the tooltip */
 #btnRx:not(.hidden):hover + #rxTip, #btnRx:not(.hidden):focus-visible + #rxTip, #btnRx:not(.hidden) + #rxTip:hover { display: block; }
 #rxTip b { font-size: 13px; }
-#rxTip code { display: block; margin: 6px 0; padding: 6px 8px; background: #0d0b08; border: 1px solid var(--line); border-radius: 5px; color: #f1e6c8; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#rxTip code { display: block; margin: 6px 0; padding: 6px 8px; background: color-mix(in srgb, #0d0b08 var(--solid), transparent); border: 1px solid var(--line); border-radius: 5px; color: #f1e6c8; font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 #rxTip p { margin: 3px 0 6px; color: var(--muted); }
-#rxTip .rxgo { width: 100%; padding: 3px 8px; font-size: 12px; font-weight: 600; color: var(--gold2); background: #2f2312; border: 1px solid var(--gold2); border-radius: 6px; cursor: pointer; }
-#rxTip .rxgo:hover { background: #46331a; border-color: var(--gold); color: #ffe7a6; }
+#rxTip .rxgo { width: 100%; padding: 3px 8px; font-size: 12px; font-weight: 600; color: var(--gold2); background: color-mix(in srgb, #2f2312 var(--solid), transparent); border: 1px solid var(--gold2); border-radius: 6px; cursor: pointer; }
+#rxTip .rxgo:hover { background: color-mix(in srgb, #46331a var(--solid), transparent); border-color: var(--gold); color: #ffe7a6; }
 body.compact #rxTip { top: 32px; padding: 6px 9px; line-height: 1.25; } body.compact #rxTip p { display: none; } body.compact #rxTip code { margin: 4px 0; }
+body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* compact mode only: the full window shows them elsewhere */
