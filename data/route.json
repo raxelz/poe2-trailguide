@@ -4360,8 +4360,11 @@
      {
       "id": "act5-estate-busts",
       "text": "Search the estate for 4 busts",
-      "near": "One of them is the {item:Bust of Speratus}",
-      "img": { "file": "local-estate-bust-speratus.webp", "cap": "The Bust of Speratus", "credit": "in-game screenshot" }
+      "near": "Two of them are the {item:Bust of Speratus} and the {item:Bust of Gallio}",
+      "img": [
+       { "file": "local-estate-bust-speratus.webp", "cap": "The Bust of Speratus", "credit": "in-game screenshot" },
+       { "file": "local-estate-bust-gallio.webp", "cap": "The Bust of Gallio", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act5-estate-plinths",
