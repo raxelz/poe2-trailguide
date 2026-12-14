@@ -235,7 +235,7 @@
     "arastas": [
       ["Evening Bell", "From the start, follow the upper wall along the ridge to a checkpoint. The bell is near it.", ["act4-arastas-bells"]],
       ["Morning Bell", "Roughly straight across the ridge from the Evening Bell.", ["act4-arastas-bells"]],
-      ["Finding Torvian", "Fight through the streets until you reach a cliff where insect-type monsters spawn.\nFrom there, follow the outer edge. The rest of the zone is a long path.", ["act4-arastas-kill-torvian"]],
+      ["Finding Torvian", "Fight through the streets until you reach the cliff where insect-type monsters start spawning.\nFrom there, follow the outer edge. The rest of the zone is a long path.", ["act4-arastas-kill-torvian"]],
       ["Fighting Torvian", "• Up close his axe combo ends in a ground slam: get behind him, roll out of the slam.\n• He leaps when you are far: leave the landing spot, hit him as he gets up.\n• Priests buff him: bait his rock throw onto a priest's platform to break the buff.\n• At 25% life a Holy Tornado burns: wait for him to come out. Fire Resistance helps.", ["act4-arastas-kill-torvian"]]
     ],
     "the-excavation": [
