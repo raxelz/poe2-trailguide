@@ -3803,7 +3803,7 @@
      },
      {
       "id": "act4-arastas-kill-torvian",
-      "text": "Kill {boss:Torvian} → enter {loc:Excavation}",
+      "text": "Fight your way through the city → Kill {boss:Torvian} → Enter {loc:Excavation}",
       "required": true,
       "boss": true,
       "rewards": [
