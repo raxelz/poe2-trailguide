@@ -4000,6 +4000,11 @@
       "img": { "file": "local-oriath-hooded-one.webp", "cap": "The Hooded One, in Oriath Harbour", "credit": "in-game screenshot" }
      },
      {
+      "id": "act5-oriath-harbour-talk-stranded-man",
+      "text": "Talk to the {npc:Stranded Man}",
+      "img": { "file": "local-oriath-stranded-man.webp", "cap": "The Stranded Man, in Oriath Harbour", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act5-oriath-harbour-city-walls",
       "text": "Head to the {loc:City Walls}"
      }
