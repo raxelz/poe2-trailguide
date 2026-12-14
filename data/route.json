@@ -3908,6 +3908,10 @@
       "boss": true
      },
      {
+      "id": "act4-ngakanu-talk-tavakai",
+      "text": "Talk to {npc:Tavakai}"
+     },
+     {
       "id": "act4-ngakanu-tp-rhodri",
       "text": "Teleport to town → {npc:Rhodri} → sail to final"
      }
