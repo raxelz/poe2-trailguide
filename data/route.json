@@ -4442,6 +4442,16 @@
       "text": "Defeat {boss:Rector Austerus}",
       "img": { "file": "local-cradle-austerus.webp", "cap": "The fight with Rector Austerus", "credit": "in-game screenshot" },
       "boss": true
+     },
+     {
+      "id": "act5-cradle-find-arena",
+      "text": "Find your way to the {loc:Arena}, through the temple",
+      "img": { "file": "local-cradle-arena.webp", "cap": "The way to the Arena, in the Cradle of the Nine", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-cradle-talk-essie",
+      "text": "Talk to {npc:Essie, the Missing Child}",
+      "img": { "file": "local-cradle-essie.webp", "cap": "Essie, the Missing Child", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
