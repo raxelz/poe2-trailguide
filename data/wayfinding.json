@@ -239,7 +239,8 @@
       ["Fighting Torvian", "• Up close his axe combo ends in a ground slam: get behind him, roll out of the slam.\n• He leaps when you are far: leave the landing spot, hit him as he gets up.\n• Priests buff him: bait his rock throw onto a priest's platform to break the buff.\n• At 25% life a Holy Tornado burns: wait for him to come out. Fire Resistance helps.", ["act4-arastas-kill-torvian"]]
     ],
     "the-excavation": [
-      ["The boss", "Two halves joined in the middle. Go to the far corner of the first half, then search the far edges of the second."]
+      ["The boss", "Two halves joined in the middle. Go to the far corner of the first half, then search the far edges of the second."],
+      ["Fighting Benedictus", "• Earth pillars: stay away. If they are destroyed next to you, they explode.\n• Boulders fly in straight lines: sidestep or roll. Hit him while he channels a spell.\n• At 75% life he builds a maze of rock: go to the centre, then leave through the gaps before it blows up.\nHis spells are Physical and Lightning, so Lightning Resistance helps. He resists Lightning himself, so use another damage type.", ["act4-excavation-kill-benedictus"]]
     ],
     "ngakanu": [
       ["To the village", "Go through the first big building and out through a gap in the fence."],
