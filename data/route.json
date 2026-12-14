@@ -3695,7 +3695,10 @@
      {
       "id": "act4-journeys-end-talk-freya",
       "text": "Teleport to start, talk to {npc:Freya Hartlin}",
-      "img": { "file": "local-journeys-end-portal.webp", "cap": "The Portal that takes you back to the start", "credit": "in-game screenshot" }
+      "img": [
+       { "file": "local-journeys-end-portal.webp", "cap": "The Portal that takes you back to the start", "credit": "in-game screenshot" },
+       { "file": "local-journeys-end-freya.webp", "cap": "Freya Hartlin, between the stone pillars at the start", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act4-journeys-end-dannig-spikes",
