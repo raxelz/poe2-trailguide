@@ -92,12 +92,16 @@ const PC = {
     $('#opts').innerHTML = [
       gear && it.base && it.rarity !== 'Unique' ? opt('useBase', 'Base: ' + it.base, o.useBase) : '',
       gear && it.ilvl && it.rarity !== 'Unique' ? opt('useIlvl', 'Item level ≥ ' + it.ilvl, o.useIlvl) : '',
-      it.rarity === 'Unique' ? opt('corrupted', it.corrupted ? 'Only corrupted' : 'Only not corrupted', o.corrupted != null) : ''
+      it.rarity === 'Unique' ? opt('corrupted', it.corrupted ? 'Only corrupted' : 'Only not corrupted', o.corrupted != null) : '',
+      // the rarity to search for; by default the item's own
+      gear ? `<label>Rarity <select data-r="1">${[['', 'Same as item' + (it.rarity ? ' (' + it.rarity + ')' : '')], ['any', 'Any'], ['normal', 'Normal'], ['magic', 'Magic'], ['rare', 'Rare'], ['unique', 'Unique'], ['nonunique', 'Not unique']]
+        .map(([v, t]) => `<option value="${v}" ${(o.rarity || '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''
     ].join('');
     $('#opts').querySelectorAll('input').forEach((c) => (c.onchange = () => {
       const k = c.dataset.o;
       if (k === 'corrupted') o.corrupted = c.checked ? it.corrupted : null; else o[k] = c.checked;
     }));
+    $('#opts').querySelectorAll('select[data-r]').forEach((s) => (s.onchange = () => { o.rarity = s.value; }));
     $('#mods').innerHTML = this.filters.length ? this.filters.map((f, i) => `
       <div class="mod ${f.on ? '' : 'off'}" data-i="${i}">
         <input type="checkbox" ${f.on ? 'checked' : ''}>
