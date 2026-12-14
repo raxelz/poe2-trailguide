@@ -708,6 +708,8 @@ const Campaign = {
   },
   // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
   // zone(s) you just left (pickups and bosses that aren't ticked) so you can tick what you did do, or go back for the rest.
+  // a note is a hint where to look (👀); one that starts with a bold label (Location: …) is a little fact sheet and needs no icon
+  nearIcon(t) { return String(t.near).startsWith('{b:') ? '' : '👀 '; },
   leaveItems(gi) { return this.flat[gi].tasks.filter((t) => this.isPower(t) || t.boss); },
   openLeave(from, to) {
     if (!store.get('leaveList', false)) return;
@@ -1033,7 +1035,7 @@ const Campaign = {
         ${this.worthHtml(t)}
         ${this.hint[t.id] && !this.done[t.id] ? '<span class="seen">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
-        ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
+        ${t.near ? `<span class="tn">${this.nearIcon(t)}${this.markup(t.near)}</span>` : ''}
         ${Wayfinding.ways(t, z).map((w) => `<span class="tn">${w}</span>`).join('')}
         ${this.afterTips(t, z).map((x) => `<span class="tn">${x}</span>`).join('')}
       </li>`;
@@ -1138,7 +1140,7 @@ const Campaign = {
     const pics = [].concat(t.img || []).map((i) => this.picHtml(i)).join('');
     const tips = [
       ...(z.travel && z.tasks[0]?.id === t.id ? [`<b>Pathing:</b> ${this.markup(z.travel, z.act)}`] : []),
-      ...(t.near ? [`👀 ${this.markup(t.near, z.act)}`] : []),
+      ...(t.near ? [`${this.nearIcon(t)}${this.markup(t.near, z.act)}`] : []),
       ...Wayfinding.ways(t, z),
       ...this.afterTips(t, z),
       ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text, z.act)}`) : []),
