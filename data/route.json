@@ -4083,11 +4083,19 @@
      },
      {
       "id": "act5-slums-find-cisterns",
+      "log": [{ "reached": "the-cisterns" }],
       "text": "Find the entrance to the {loc:Cisterns}",
       "near": "Soon after defeating Ursea. A Checkpoint stands next to it",
       "img": { "file": "local-slums-cisterns.webp", "cap": "The entrance to the Cisterns, with a Checkpoint beside it", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "the-cisterns",
+    "name": "The Cisterns",
+    "level": "55",
+    "tasks": [],
     "notes": []
    }
   ]
