@@ -4337,6 +4337,11 @@
       "log": [{ "who": "Elwynian", "say": "We're headed to the High Templar's estate", "maybe": true }],
       "text": "Fight your way to the gate, summon and talk to {npc:Cedrus} and {npc:Elwynian}",
       "img": { "file": "local-estates-summon.webp", "cap": "Summon Cedrus and Elwynian, at the gate", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estates-high-templar",
+      "text": "Find and enter the {loc:Estate of the High Templar}",
+      "img": { "file": "local-estates-high-templar.webp", "cap": "The entrance to the Estate of the High Templar", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
