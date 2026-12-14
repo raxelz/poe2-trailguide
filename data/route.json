@@ -4429,7 +4429,14 @@
     "id": "cradle-of-the-nine",
     "name": "Cradle of the Nine",
     "level": "59",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-cradle-summon-cedrus",
+      "log": [{ "who": "Cedrus", "say": "Ah, the Cradle", "maybe": true }],
+      "text": "Summon {npc:Cedrus}",
+      "img": { "file": "local-cradle-summon-cedrus.webp", "cap": "Summon Cedrus, in the Cradle of the Nine", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
