@@ -4154,10 +4154,21 @@
      {
       "id": "act5-plaza-summon-cedrus",
       "log": [{ "who": "Cedrus", "say": "Ahh... the Grand Arena", "maybe": true }],
-      "text": "{click:Summon Cedrus} near the entrance to {loc:The Grand Arena}",
+      "text": "Summon and talk to {npc:Cedrus} near the entrance to {loc:The Grand Arena}",
       "img": { "file": "local-plaza-summon-cedrus.webp", "cap": "Summon Cedrus, by the gate to The Grand Arena", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-plaza-enter-grand-arena",
+      "text": "Enter {loc:The Grand Arena}"
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "the-grand-arena",
+    "name": "The Grand Arena",
+    "level": "56",
+    "tasks": [],
     "notes": []
    }
   ]
