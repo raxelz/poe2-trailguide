@@ -3783,7 +3783,10 @@
       "id": "act4-arastas-lorandis",
       "text": "{npc:Missionary Lorandis} → follow → destroy shield",
       "required": true,
-      "img": { "file": "local-arastas-lorandis.webp", "cap": "Missionary Lorandis, by the door at the start of Arastas", "credit": "in-game screenshot" }
+      "img": [
+       { "file": "local-arastas-lorandis.webp", "cap": "Missionary Lorandis, by the door at the start of Arastas", "credit": "in-game screenshot" },
+       { "file": "local-arastas-outside-chapel.webp", "cap": "On the chapel steps, after talking to Lorandis", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act4-arastas-bells",
