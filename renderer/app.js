@@ -1021,8 +1021,7 @@ const Campaign = {
     const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
     $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? '<span class="here">YOU ARE HERE</span>' : `<a href="#" id="backCur" class="setcur" title="Back to the zone you are in">↩ back to ${esc(this.flat[this.cur].name)}</a><a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>`}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     // one list, in the order to do things: the zone's steps and a town's errands (those first, if you have come back)
-    const errands = this.errands(gi), cameBack = (z.tags || []).includes('town') && this.maxReach() > gi;
-    const route = cameBack ? errands.concat(z.tasks) : z.tasks.concat(errands);
+    const route = this.steps(gi); // back in a town you have been beyond: the errand first, and of its own steps only those left
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${t.optional && this.snoozed[t.id] && !this.done[t.id] ? 'snoozed' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
         ${t.optional || t.rewards?.length ? `<span class="rw">${t.optional ? '<span class="opttag" title="You can skip this one">Optional</span>' : ''}${t.optional && !this.done[t.id] ? (this.snoozed[t.id] ? '<button class="snz wake" title="Offer this step again">Snoozed · Wake</button>' : '<button class="snz" title="Not now: stop offering this optional step. It stays here, and you can wake it.">💤 Snooze</button>') : ''}${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
@@ -1104,7 +1103,7 @@ const Campaign = {
   steps(gi) {
     const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
     if (!((z?.tags || []).includes('town') && this.maxReach() > gi)) return own.concat(errands);
-    const leaving = /^(enter|exit to|teleport to|travel to|sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
+    const leaving = /^(enter|exit to|teleport to|travel to|sail to|talk to \{npc:Makoru\} on the ship and sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
     return errands.concat(own.filter((t) => !this.done[t.id] && !leaving.test(t.text)));
   },
   // Marks, in the list of steps, the one you are on and how far you have got
