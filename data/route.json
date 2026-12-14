@@ -4267,6 +4267,23 @@
       "text": "Summon {npc:Varric}",
       "near": "Only in the Conquerors of Wraeclast league",
       "img": { "file": "local-tombs-summon-varric.webp", "cap": "Summon Varric, in The Hallowed Tombs", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-tombs-find-sanguar-tomb",
+      "optional": true,
+      "text": "Find the {loc:Sanguar Tomb}",
+      "img": { "file": "local-tombs-sanguar-stairs.webp", "cap": "Stairs next to a Checkpoint, in The Hallowed Tombs", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-tombs-blood-basin",
+      "optional": true,
+      "log": [{ "who": "Sanguar Acolyte", "say": "The crimson rapture calls", "maybe": true }],
+      "text": "Activate the {click:Blood Basin} and defeat the {boss:Sanguar Acolyte}",
+      "img": [
+       { "file": "local-tombs-blood-basin.webp", "cap": "The Blood Basin in the Sanguar Tomb", "credit": "in-game screenshot" },
+       { "file": "local-tombs-sanguar-acolyte.webp", "cap": "The Sanguar Acolyte", "credit": "in-game screenshot" }
+      ],
+      "boss": true
      }
     ],
     "notes": []
