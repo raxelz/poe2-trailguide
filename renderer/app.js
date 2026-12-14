@@ -96,7 +96,7 @@ const Campaign = {
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
-    this.reach = p.reach || 0; this.counts = p.counts || {};
+    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {};
     this.done = p.done || {};
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
@@ -1219,7 +1219,7 @@ const Campaign = {
   snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }; },
   load(p) {
     p = p || {};
-    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = p.reach || 0; this.counts = p.counts || {};
+    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = Math.min(p.reach || 0, Math.max(0, this.flat.length - 1)); this.counts = p.counts || {};
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.snoozed = p.snoozed || {}; this.auto = p.auto || {};
     this.visited = {}; this.points = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
