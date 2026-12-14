@@ -7,6 +7,7 @@
 
 ### Prices
 - **Choose the rarity to search for.** The price check filters for gear now have a **Rarity** picker (Same as item, Any, Normal, Magic, Rare, Unique, Not unique), so you can, for example, look up what a unique item's base sells for as a rare, or search every rarity at once. It starts on the item's own rarity, as before, and it carries into 🔔 alerts
+- **Fewer trade site bans.** The trade site bans you for a while (up to half an hour) if you search too fast. The price check now: waits a moment before the automatic search, so checking several items quickly sends one search, for the last item; shows the earlier answer when you check the same thing again within 3 minutes (the Search button always asks again); counts requests the moment they are sent, keeps one below each limit and reads the site's own count, so use from a browser tab or another tool on the same connection is noticed; and remembers a ban and the recent requests when you restart the app
 - **Magic rings, amulets and other gear can be price checked again.** A magic item is copied with its full name ("Lazuli Ring of the Goliath"), which the trade site does not know as a base, so searching it ended in "Unknown item base type". The price check now finds the real base ("Lazuli Ring") from the trade site's own list and searches by that
 
 ### Credits

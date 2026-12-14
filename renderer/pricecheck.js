@@ -11,7 +11,7 @@ const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageS
 const UNIQUE_TYPES = { weapon: 'UniqueWeapons', armour: 'UniqueArmours', accessory: 'UniqueAccessories', flask: 'UniqueFlasks', jewel: 'UniqueJewels', sanctum: 'UniqueSanctumRelics', map: 'UniqueTablets' };
 
 const PC = {
-  S: {}, idx: null, stats: null, item: null, filters: [], unmatched: [], opts: {}, last: null, seq: 0,
+  S: {}, idx: null, stats: null, item: null, filters: [], unmatched: [], opts: {}, last: null, seq: 0, cache: new Map(), soonT: null,
   cur: null, // { byName: Map(name → value in primary unit), primary, secondary, rate2, icons: Map(tradeId → {text, img}) }
 
   async init() {
@@ -20,9 +20,9 @@ const PC = {
     $('#pin').onclick = () => this.pin(!$('#pin').classList.contains('on'));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.close();
-      if (e.key === 'Enter' && !e.target.closest('button')) this.search();
+      if (e.key === 'Enter' && !e.target.closest('button')) this.search(true);
     });
-    $('#go').onclick = () => this.search();
+    $('#go').onclick = () => this.search(true);
     $('#site').onclick = () => this.last?.url && window.api.priceSite(this.last.url);
     $('#bell').onclick = () => { $('#alertBox').classList.toggle('hidden'); $('#alMsg').textContent = ''; $('#alMsg').classList.remove('err'); };
     $('#alNo').onclick = () => $('#alertBox').classList.add('hidden');
@@ -87,7 +87,7 @@ const PC = {
     this.ninjaPrice(it);
     if (it.cls === 'Skill Gems' || it.cls === 'Meta Gems') { this.status('Skill gems are rarely traded — press Search to check prices anyway.'); return; }
     if (it.unidentified && it.rarity !== 'Unique') { this.status('Unidentified rare/magic items can only be priced by base. Searching the base…'); }
-    this.search();
+    this.searchSoon();
   },
 
   // skill / support gems: one click to what players link with them on poe.ninja
@@ -148,12 +148,21 @@ const PC = {
     set('Alert started — you will get a notification when a new one is listed. Manage alerts in the app: Prices → Alerts.');
   },
 
-  async search() {
+  // A search when an item arrives starts a moment later, so checking several items quickly sends one search, for the last.
+  // The same search again within 3 minutes shows the earlier answer. Pressing Search always asks again.
+  searchSoon() {
+    clearTimeout(this.soonT); const seq = this.seq;
+    this.status('Reading the item…');
+    this.soonT = setTimeout(() => { if (seq === this.seq) this.search(false); }, 700);
+  },
+  async search(force) {
     if (!this.item) return;
     const seq = this.seq, q = ItemParse.query(this.item, this.filters, this.opts);
     this.looked = this.filters.filter((f) => f.on).map((f) => ({ text: f.text, tag: f.tag, equip: f.equip })); // what this search asked for, to mark in the hover cards
     $('#go').disabled = true; this.status('Asking the trade site…');
-    const r = await window.api.priceSearch(q);
+    const key = JSON.stringify(q), hit = this.cache.get(key);
+    const r = !force && hit && Date.now() - hit.at < 180e3 ? hit.r : await window.api.priceSearch(q);
+    if (r.ok && r !== hit?.r) { this.cache.set(key, { r, at: Date.now() }); if (this.cache.size > 20) this.cache.delete(this.cache.keys().next().value); }
     $('#go').disabled = false;
     if (seq !== this.seq) return;
     if (!r.ok) { this.status(r.error + (r.limited ? '' : ''), true); if (r.limited) this.retryIn(r.limited); return; }
