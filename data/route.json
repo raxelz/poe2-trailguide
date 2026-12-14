@@ -4483,8 +4483,21 @@
       "text": "Fight your way through the castle, defeat {boss:Nero, Pontifex of Utopia}",
       "img": { "file": "local-procession-nero.webp", "cap": "Nero, Pontifex of Utopia, in The Procession Hall", "credit": "in-game screenshot" },
       "boss": true
+     },
+     {
+      "id": "act5-procession-noble-terraces",
+      "log": [{ "reached": "the-noble-terraces" }],
+      "text": "Enter {loc:Noble Terraces}",
+      "img": { "file": "local-procession-noble-terraces.webp", "cap": "The way up to Noble Terraces", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "the-noble-terraces",
+    "name": "Noble Terraces",
+    "level": "60",
+    "tasks": [],
     "notes": []
    }
   ]
