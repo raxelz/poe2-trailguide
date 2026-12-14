@@ -4075,6 +4075,14 @@
       "boss": true
      },
      {
+      "id": "act5-slums-ursea",
+      "text": "Defeat {boss:Ursea, Matron of the Slumborn} (rare)",
+      "optional": true,
+      "near": "In the orphanage. We think she is a rare monster, so this is optional",
+      "img": { "file": "local-slums-ursea.webp", "cap": "Ursea, Matron of the Slumborn, in the orphanage", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
       "id": "act5-slums-find-cisterns",
       "text": "Find the entrance to the {loc:Cisterns}"
      }
