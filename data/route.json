@@ -3847,8 +3847,16 @@
       "img": { "file": "local-excavation-hooded-one.webp", "cap": "The Hooded One", "credit": "in-game screenshot" }
      },
      {
+      "id": "act4-excavation-hooded-one-kingsmarch",
+      "at": "kingsmarch",
+      "text": "Teleport back to {loc:Kingsmarch} and talk to {npc:Hooded One}",
+      "img": { "file": "local-kingsmarch-hooded-one.webp", "cap": "The Hooded One, in Kingsmarch", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-excavation-sail-ngakanu",
-      "text": "Sail to {loc:Ngakanu}"
+      "at": "kingsmarch",
+      "log": [{ "reached": "ngakanu" }],
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Ngakanu}"
      }
     ],
     "notes": []
