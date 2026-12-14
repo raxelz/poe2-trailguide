@@ -228,6 +228,7 @@
     ],
     "journeys-end": [
       ["The way through", "Keep heading to the far end. The side shipwrecks are only for loot."],
+      ["Finding him", "From the wiki, not tested by us.\n• He waits at the Captain's Chair, a wooden throne in an isolated spot.\n• The layout is random, so there is no fixed route. Explore each side until you find it.\n• One guide says the zone is fairly linear and that walking straight in is faster than following the water's edge.", ["act4-journeys-end-kill-harlin"]],
       ["The fight", "From the wiki, not tested by us.\n• Anchor sweeps and slams: roll or sidestep. After the close-range slam he pauses, so that is your free hit.\n• Tidal wave (slow, in a straight line) and the overhead slam (leaves a line of energy): sidestep.\n• Undead crew: only a distraction. Clear them with an area attack.\nAt 80% life he adds:\n• Cannon barrage: dodge when the ship's wheel spins.\n• A circle where a huge anchor falls: stay out. He is stuck for a second afterwards.\n• Spectral barrage: roll through it.\nGreen energy around him warns of the big spectral attacks, which hit hard.\nDamage: mostly Physical and Cold, so Cold Resistance helps (one source also lists Fire, so Fire Resistance may too).", ["act4-journeys-end-kill-harlin"]]
     ],
     "arastas": [
