@@ -4179,6 +4179,12 @@
       "id": "act5-arena-find-arena",
       "text": "Find and enter the {loc:Arena}",
       "img": { "file": "local-arena-entrance.webp", "cap": "The way into the Arena", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-arena-kill-thrax",
+      "text": "Defeat {boss:Thrax, Cyclops of Trarthus}",
+      "img": { "file": "local-arena-thrax.webp", "cap": "Thrax, Cyclops of Trarthus, in the Arena", "credit": "in-game screenshot" },
+      "boss": true
      }
     ],
     "notes": []
