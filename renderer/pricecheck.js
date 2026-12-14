@@ -120,6 +120,7 @@ const PC = {
   async search() {
     if (!this.item) return;
     const seq = this.seq, q = ItemParse.query(this.item, this.filters, this.opts);
+    this.looked = this.filters.filter((f) => f.on).map((f) => ({ text: f.text, tag: f.tag, equip: f.equip })); // what this search asked for, to mark in the hover cards
     $('#go').disabled = true; this.status('Asking the trade site…');
     const r = await window.api.priceSearch(q);
     $('#go').disabled = false;
@@ -145,7 +146,18 @@ const PC = {
   // next to it to compare
   hoverCards(listings) {
     const tip = $('#tip'), list = $('#list'), me = this.item;
-    const lines = (a, cls) => (a || []).map((m) => `<div class="${cls}">${esc(m)}</div>`).join('');
+    // the mods this search asked for: same wording with the numbers left out (also "reduced" for "increased"), or any
+    // single resistance when the search was for total elemental resistance
+    const looked = this.looked || [], tpl = (m) => m.toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#').replace(/\s+/g, ' ').trim();
+    const want = new Set(looked.filter((f) => !f.equip && f.tag !== 'pseudo').map((f) => tpl(f.text)));
+    const wantRes = looked.some((f) => f.tag === 'pseudo' && /resistance/i.test(f.text)), wantDps = looked.some((f) => f.equip);
+    const SW = [['increased', 'reduced'], ['more', 'less'], ['gain', 'lose']];
+    const hit = (m) => {
+      const t = tpl(m);
+      if (want.has(t) || (wantRes && /^#% to (fire|cold|lightning|all elemental) resistances?$/.test(t))) return true;
+      return SW.some(([a, b]) => want.has(t.replace(new RegExp('\\b' + a + '\\b'), b)) || want.has(t.replace(new RegExp('\\b' + b + '\\b'), a)));
+    };
+    const lines = (a, cls) => (a || []).map((m) => `<div class="${cls}${hit(m) ? ' hl' : ''}">${esc(m)}</div>`).join('');
     // one item as a card; c = { name, base, rarity, icon, props, reqs, mods by kind, extra, desc, corrupted, unidentified, foot }
     const card = (c) => {
       const props = (c.props || []).filter((p) => p.name || p.value).map((p) => `<div class="pr">${p.name && p.value ? `${esc(p.name)}: <b>${esc(p.value)}</b>` : `<b>${esc(p.name || p.value)}</b>`}</div>`).join('');
@@ -153,7 +165,7 @@ const PC = {
       const mods = [lines(c.enchant, 'enc'), lines(c.implicit, 'imp'), lines(c.rune, 'rn'), lines(c.fractured, 'frac'), lines(c.explicit, 'ex'), lines(c.desecrated, 'des')].filter(Boolean);
       return `<div class="tc"><div class="tl">${esc(c.label)}</div>`
         + `<div class="th">${c.icon ? `<img src="${esc(iconUrl(c.icon))}" alt="">` : ''}<div class="tn ${esc(c.rarity || '')}"><b>${esc(c.name || c.base || '')}</b>${c.name && c.base ? `<span>${esc(c.base)}</span>` : ''}</div></div>`
-        + (props || reqs || c.extra ? `<div class="tb">${props}${reqs}${c.extra ? `<div class="pr muted">${esc(c.extra)}</div>` : ''}</div>` : '')
+        + (props || reqs || c.extra ? `<div class="tb">${props}${reqs}${c.extra ? `<div class="pr muted${wantDps && /DPS/.test(c.extra) ? ' hl' : ''}">${esc(c.extra)}</div>` : ''}</div>` : '')
         + (mods.length ? `<div class="tb">${mods.join('')}</div>` : '')
         + (c.desc ? `<div class="tb muted small">${esc(c.desc)}</div>` : '')
         + (c.unidentified || c.corrupted ? `<div class="tb">${c.unidentified ? '<div class="unid">Unidentified</div>' : ''}${c.corrupted ? '<div class="corr">Corrupted</div>' : ''}</div>` : '')
@@ -170,7 +182,7 @@ const PC = {
     const mine = () => {
       if (!me) return null;
       const by = (t) => me.mods.filter((m) => (t === 'explicit' ? m.tag === 'explicit' || m.tag === 'crafted' : m.tag === t)).map((m) => m.line), D = ItemParse.dps(me);
-      return { label: 'Yours', name: me.name, base: me.base, rarity: me.rarity, icon: this.last?.listings?.find((x) => x.icon)?.icon || '',
+      return { label: 'Yours · marked = searched', name: me.name, base: me.base, rarity: me.rarity, icon: this.last?.listings?.find((x) => x.icon)?.icon || '',
         props: [me.quality ? { name: 'Quality', value: '+' + me.quality + '%' } : null, me.gemLevel ? { name: 'Level', value: String(me.gemLevel) } : null].filter(Boolean),
         enchant: by('enchant'), implicit: by('implicit'), rune: by('rune'), fractured: by('fractured'), explicit: by('explicit'), desecrated: by('desecrated'),
         extra: [me.ilvl ? 'Item level ' + me.ilvl : '', D ? D.total + ' total DPS' : ''].filter(Boolean).join(' · '), corrupted: me.corrupted, unidentified: me.unidentified };

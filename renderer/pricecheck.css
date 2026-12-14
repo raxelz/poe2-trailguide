@@ -74,3 +74,6 @@ footer { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
 #tip .th img { max-width: 34px; max-height: 34px; }
 #tip .tn { font-size: 13px; }
 #tip .tn span { font-size: 11px; }
+/* what this search asked for, marked on both cards */
+#tip .hl { background: #4a37148c; box-shadow: inset 3px 0 0 var(--gold2); margin-left: -7px; padding-left: 7px; font-weight: 600; color: #fff; }
+#tip .tl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
