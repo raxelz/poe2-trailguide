@@ -4190,6 +4190,12 @@
       "id": "act5-arena-loot-veronica",
       "text": "Loot {item:Veronica}, {npc:Cedrus}'s blade, and return to {loc:The Hideaway}",
       "img": { "file": "local-arena-veronica.webp", "cap": "Veronica, on the ground in the Arena", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-hideaway-talk-cedrus-blade",
+      "at": "the-hideaway",
+      "text": "Talk to {npc:Cedrus}",
+      "img": { "file": "local-hideaway-cedrus-veronica.webp", "cap": "Cedrus, in The Hideaway", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
