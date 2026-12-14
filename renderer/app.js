@@ -654,6 +654,12 @@ const Campaign = {
   // Where to go once a zone is done: the next stop on the route. But in a zone you have already been beyond (a trip back to
   // town), it is where you had got to: the furthest stop if something is still to do there, otherwise the one after it.
   onwardFrom(gi) {
+    let to = this.onwardRaw(gi);
+    // a side area (tagged "optional", with nothing but optional steps, like Plunderer's Point) is never the way on
+    while (this.flat[to + 1] && (this.flat[to].tags || []).includes('optional') && this.flat[to].tasks.every((t) => t.optional)) to++;
+    return to;
+  },
+  onwardRaw(gi) {
     const far = this.maxReach();
     if (gi >= far) return gi + 1;
     // Running ahead for a waypoint can leave stops behind that still come first: a zone you have never been in, or a
