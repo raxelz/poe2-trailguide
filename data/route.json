@@ -4194,8 +4194,18 @@
      {
       "id": "act5-hideaway-talk-cedrus-blade",
       "at": "the-hideaway",
+      "log": [{ "who": "Cedrus", "say": "Oh, how I've missed you, Veronica" }],
       "text": "Talk to {npc:Cedrus}",
       "img": { "file": "local-hideaway-cedrus-veronica.webp", "cap": "Cedrus, in The Hideaway", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-hideaway-cedrus-book",
+      "at": "the-hideaway",
+      "log": [{ "recv": "2 Weapon Set Passive Skill Points", "zone": "The Hideaway" }],
+      "text": "Talk again to {npc:Cedrus} to receive the {item:Book of Specialisation}",
+      "near": "Right-click the book to gain the points",
+      "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }],
+      "img": { "file": "local-hideaway-book-specialisation.webp", "cap": "The Book of Specialisation: grants two Weapon Set Passive Skill Points", "credit": "in-game screenshot" }
      }
     ],
     "notes": []

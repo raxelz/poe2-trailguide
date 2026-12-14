@@ -7,6 +7,7 @@
 - **Act V starts:** Oriath Harbour now has steps: talk to Makoru, talk to the Hooded One and the Stranded Man, Cedrus (all with pictures), then find The Hideaway with Cedrus. The rest of the act still fills itself in from your game log
 - **Heart of the Tribe is part of Ngakanu.** The game logs the arena where you fight Tavakai as its own zone, "Heart of the Tribe", which the guide did not know, so after going there from Kingsmarch the card still thought you were in Kingsmarch and offered the wrong next step. It now counts as Ngakanu, and the next step is Defeat Tavakai
 - **Act V, Plaza of Patrons and The Hideaway:** in the Plaza of Patrons, take the Waypoint as you come out of the ladder; then teleport back to The Hideaway and talk to Elwynian, who gives you the Mysterious Vial (+5% Maximum Life, with pictures); then teleport back to the Plaza of Patrons. Drinking the vial ticks the Elwynian step (his thanks only suggests it), and going back to the Plaza ticks the last one.
+- **Act V, The Hideaway:** talk again to Cedrus to receive the Book of Specialisation (two Weapon Set Passive Skill Points, with a picture). Using the book ticks the step.
 - **Act V, The Hideaway:** talk to Cedrus after returning with Veronica (with a picture). Cedrus speaking there suggests the step as done.
 - **Act V, The Grand Arena:** loot Veronica, Cedrus's blade, and return to The Hideaway (with a picture). Going back to The Hideaway ticks the step.
 - **Act V, The Grand Arena:** defeat Thrax, Cyclops of Trarthus (with a picture).
