@@ -3889,6 +3889,13 @@
       "img": { "file": "local-ngakanu-heart-of-tribe.webp", "cap": "The entrance to the Heart of the Tribe", "credit": "in-game screenshot" }
      },
      {
+      "id": "act4-ngakanu-save-kaimana",
+      "text": "Save {npc:Kaimana}",
+      "near": "Optional. We found her in Ngakanu and could save her. We think she may belong to the Conquerors of Wraeclast league (troops you can hire), but we have not confirmed that",
+      "optional": true,
+      "img": { "file": "local-ngakanu-kaimana.webp", "cap": "Kaimana", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-ngakanu-kill-tavaki",
       "text": "Kill {boss:Tavaki}",
       "required": true,
