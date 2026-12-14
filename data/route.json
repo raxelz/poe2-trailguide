@@ -4371,8 +4371,7 @@
      {
       "id": "act5-estate-mantle",
       "optional": true,
-      "text": "Press the {click:Mantle}",
-      "near": "It drops a {item:Gemcutter's Prism}",
+      "text": "A mantle that drops a {item:Gemcutter's Prism}",
       "img": { "file": "local-estate-mantle-prism.webp", "cap": "The Gemcutter's Prism dropped by the mantle", "credit": "in-game screenshot" }
      },
      {
