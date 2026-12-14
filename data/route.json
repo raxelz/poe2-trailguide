@@ -4379,6 +4379,12 @@
       "text": "Place each bust on its matching {click:Plinth}",
       "near": "Each plinth has a name, like Speratus' Plinth and Gallio's Plinth",
       "img": { "file": "local-estate-plinths.webp", "cap": "Speratus' Plinth and Gallio's Plinth", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estate-siro",
+      "text": "Once all the busts are placed, fight and defeat {boss:Siro, The Tortured Beast}",
+      "img": { "file": "local-estate-siro.webp", "cap": "Siro, The Tortured Beast", "credit": "in-game screenshot" },
+      "boss": true
      }
     ],
     "notes": []
