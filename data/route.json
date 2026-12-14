@@ -4174,6 +4174,11 @@
       "text": "Talk to {npc:Cassius, the Wounded} and take items off him",
       "optional": true,
       "img": { "file": "local-arena-cassius.webp", "cap": "Cassius, the Wounded, in The Grand Arena", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-arena-find-arena",
+      "text": "Find and enter the {loc:Arena}",
+      "img": { "file": "local-arena-entrance.webp", "cap": "The way into the Arena", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
