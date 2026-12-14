@@ -4259,7 +4259,16 @@
     "id": "the-hallowed-tombs",
     "name": "The Hallowed Tombs",
     "level": "56",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-tombs-summon-varric",
+      "league": "conquerors",
+      "optional": true,
+      "text": "Summon {npc:Varric}",
+      "near": "Only in the Conquerors of Wraeclast league",
+      "img": { "file": "local-tombs-summon-varric.webp", "cap": "Summon Varric, in The Hallowed Tombs", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
