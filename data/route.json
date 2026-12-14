@@ -3897,7 +3897,7 @@
      },
      {
       "id": "act4-ngakanu-kill-tavaki",
-      "text": "Kill {boss:Tavaki}",
+      "text": "Kill {boss:Tavakai}",
       "required": true,
       "boss": true
      },

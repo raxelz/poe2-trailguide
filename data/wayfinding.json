@@ -244,7 +244,9 @@
     ],
     "ngakanu": [
       ["To the village", "Go through the first big building and out through a gap in the fence."],
-      ["To the Heart of the Tribe", "Follow the village's outside wall. The huts in the middle are mostly optional.", ["act4-ngakanu-navigate-maze"]]
+      ["To the Heart of the Tribe", "Follow the village's outside wall. The huts in the middle are mostly optional.", ["act4-ngakanu-navigate-maze"]],
+      ["Finding Tavakai", "He waits inside the Heart of the Tribe, the area you enter at the end of the maze.", ["act4-ngakanu-kill-tavaki"]],
+      ["Fighting Tavakai", "• Three phases. At 50% life he heals and runs to a round arena of statues.\n• His axe flashes red before a grappling hook pulls you in: roll as it flashes.\n• Most of his attacks come out in front: fight at his side or behind him.\n• In the later phases, stay out of the ground effects and dash away from the blood spikes.\nRecommended Resistances: {res:fire ~75%} {res:cold ~75%} {res:lightning ~75%}", ["act4-ngakanu-kill-tavaki"]]
     ]
   }
 }
