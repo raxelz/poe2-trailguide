@@ -4287,10 +4287,18 @@
      },
      {
       "id": "act5-tombs-gardens",
+      "log": [{ "reached": "gardens-of-cecilia" }],
       "text": "Find and enter the {loc:Gardens of Cecilia}",
       "img": { "file": "local-tombs-gardens-entrance.webp", "cap": "The gate to the Gardens of Cecilia, next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "gardens-of-cecilia",
+    "name": "Gardens of Cecilia",
+    "level": "57",
+    "tasks": [],
     "notes": []
    }
   ]
