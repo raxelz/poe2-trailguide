@@ -4410,6 +4410,13 @@
       "img": { "file": "local-undercroft-summon-varric.webp", "cap": "Summon Varric, next to the Waypoint in The Undercroft", "credit": "in-game screenshot" }
      },
      {
+      "id": "act5-undercroft-rare-spider",
+      "optional": true,
+      "text": "Defeat the rare spider monster",
+      "img": { "file": "local-undercroft-rare-spider.webp", "cap": "A rare spider monster in The Undercroft", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
       "id": "act5-undercroft-find-exit",
       "text": "Look for the exit"
      }
