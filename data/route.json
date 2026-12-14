@@ -4400,7 +4400,20 @@
     "id": "the-undercroft",
     "name": "The Undercroft",
     "needs": ["act5-estate-siro"],
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-undercroft-summon-varric",
+      "league": "conquerors",
+      "optional": true,
+      "text": "Summon {npc:Varric}",
+      "near": "Only in the Conquerors of Wraeclast league. Next to the Waypoint",
+      "img": { "file": "local-undercroft-summon-varric.webp", "cap": "Summon Varric, next to the Waypoint in The Undercroft", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-undercroft-find-exit",
+      "text": "Look for the exit"
+     }
+    ],
     "notes": []
    }
   ]
