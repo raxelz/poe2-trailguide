@@ -4362,6 +4362,12 @@
       "text": "Search the estate for 4 busts",
       "near": "One of them is the {item:Bust of Speratus}",
       "img": { "file": "local-estate-bust-speratus.webp", "cap": "The Bust of Speratus", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estate-plinths",
+      "text": "Place each bust on its matching {click:Plinth}",
+      "near": "Each plinth has a name, like Speratus' Plinth and Gallio's Plinth",
+      "img": { "file": "local-estate-plinths.webp", "cap": "Speratus' Plinth and Gallio's Plinth", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
