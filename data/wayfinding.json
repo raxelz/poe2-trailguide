@@ -234,7 +234,9 @@
     ],
     "arastas": [
       ["Evening Bell", "From the start, follow the upper wall along the ridge to a checkpoint. The bell is near it.", ["act4-arastas-bells"]],
-      ["Morning Bell", "Roughly straight across the ridge from the Evening Bell.", ["act4-arastas-bells"]]
+      ["Morning Bell", "Roughly straight across the ridge from the Evening Bell.", ["act4-arastas-bells"]],
+      ["Finding Torvian", "From the wiki, not tested by us.\n• The start is a maze of town streets. The Double Arch is roughly parallel to the stairs up from the harbour, and the cliff section starts there.\n• From the arch, follow the outer edge. The rest of the zone is one long path.\n• Torvian waits in the Excavated Pit. Killing him opens the way to the Excavation.", ["act4-arastas-kill-torvian"]],
+      ["Fighting Torvian", "From the wiki, not tested by us.\n• Up close: a triple axe slash ending in a ground slam. Get behind him during the slashes and roll out of the slam.\n• He leaps when you are far: leave the landing spot, then hit him as he gets up.\n• Axe throw: sidestep or roll toward him. Rock throw: roll away from the smash, then hit him from behind.\n• Priests in the arena buff him and cannot be hit. Bait his rock throw onto the platform where a priest stands to break the buff.\n• At 25% life a Holy Tornado circles the arena and burns: wait for him to come out of it.\nThe fire circle and the tornado deal Fire damage, so Fire Resistance helps.", ["act4-arastas-kill-torvian"]]
     ],
     "the-excavation": [
       ["The boss", "Two halves joined in the middle. Go to the far corner of the first half, then search the far edges of the second."]
