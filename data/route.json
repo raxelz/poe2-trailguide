@@ -4245,6 +4245,10 @@
       "log": [{ "who": "Innocence", "say": "You came... You heard me" }],
       "text": "Speak with {npc:Innocence}",
       "img": { "file": "local-pantheon-innocence.webp", "cap": "Innocence, in the Temple of Innocence", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-pantheon-find-tombs",
+      "text": "Find the entrance to the {loc:Hallowed Tombs}"
      }
     ],
     "notes": []
