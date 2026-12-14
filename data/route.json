@@ -4057,6 +4057,18 @@
      }
     ],
     "notes": []
+   },
+   {
+    "id": "slums-of-theopolis",
+    "name": "Slums of Theopolis",
+    "level": "54",
+    "tasks": [
+     {
+      "id": "act5-slums-find-cisterns",
+      "text": "Find the entrance to the {loc:Cisterns}"
+     }
+    ],
+    "notes": []
    }
   ]
  },
