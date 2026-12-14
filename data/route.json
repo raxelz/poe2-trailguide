@@ -3831,7 +3831,8 @@
     "tasks": [
      {
       "id": "act4-excavation-kill-benedictus",
-      "text": "Kill {boss:Benedictus}",
+      "text": "Find and kill {boss:Benedictus}",
+      "img": { "file": "local-excavation-benedictus.webp", "cap": "Benedictus", "credit": "in-game screenshot" },
       "required": true,
       "boss": true
      },
