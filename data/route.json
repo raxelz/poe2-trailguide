@@ -4411,8 +4411,8 @@
      },
      {
       "id": "act5-undercroft-rare-spider",
-      "optional": true,
       "text": "Defeat the rare spider monster",
+      "near": "We think her pit blocks the way forward, so you have to defeat her",
       "img": { "file": "local-undercroft-rare-spider.webp", "cap": "A rare spider monster in The Undercroft", "credit": "in-game screenshot" },
       "boss": true
      },
