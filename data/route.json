@@ -4284,6 +4284,11 @@
        { "file": "local-tombs-sanguar-acolyte.webp", "cap": "The Sanguar Acolyte", "credit": "in-game screenshot" }
       ],
       "boss": true
+     },
+     {
+      "id": "act5-tombs-gardens",
+      "text": "Find and enter the {loc:Gardens of Cecilia}",
+      "img": { "file": "local-tombs-gardens-entrance.webp", "cap": "The gate to the Gardens of Cecilia, next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
