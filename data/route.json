@@ -3898,7 +3898,8 @@
      },
      {
       "id": "act4-ngakanu-kill-tavaki",
-      "text": "Kill {boss:Tavakai}",
+      "text": "Defeat {boss:Tavakai}",
+      "img": { "file": "local-ngakanu-tavakai.webp", "cap": "Tavakai", "credit": "in-game screenshot" },
       "required": true,
       "boss": true
      },
