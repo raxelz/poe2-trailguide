@@ -4008,26 +4008,22 @@
       "id": "act5-oriath-harbour-locked-trunk",
       "text": "Look at the {b:Locked Trunk} on the ship",
       "optional": true,
-      "near": "On the ship, on your way to the City Walls with Cedrus. It is locked and we don't know yet how to open it",
+      "near": "On the ship, on your way to The Hideaway with Cedrus. It is locked and we don't know yet how to open it",
       "img": { "file": "local-oriath-locked-trunk.webp", "cap": "The Locked Trunk on the ship", "credit": "in-game screenshot" }
      },
      {
       "id": "act5-oriath-harbour-odyg",
       "text": "Defeat {boss:Odyg, the Watch Sergeant}",
-      "near": "He stops you and Cedrus on the way to the City Walls (\"Neither leave here alive!\"). We think you have to kill him to continue, but we are not sure",
+      "near": "He stops you and Cedrus on the way to The Hideaway (\"Neither leave here alive!\"). We think you have to kill him to continue, but we are not sure",
       "img": { "file": "local-oriath-odyg.webp", "cap": "Odyg, the Watch Sergeant, with his guards", "credit": "in-game screenshot" },
       "boss": true
      },
      {
       "id": "act5-oriath-harbour-hideaway",
       "log": [{ "reached": "the-hideaway" }],
-      "text": "Go into {loc:The Hideaway} with {npc:Cedrus}",
+      "text": "Find {loc:The Hideaway} with {npc:Cedrus}",
       "near": "Just past where you fight Odyg. Cedrus says: \"The hideaway's just up ahead. Let's get inside.\"",
       "img": { "file": "local-oriath-hideaway.webp", "cap": "The door to The Hideaway", "credit": "in-game screenshot" }
-     },
-     {
-      "id": "act5-oriath-harbour-city-walls",
-      "text": "Head to the {loc:City Walls}"
      }
     ],
     "notes": []
