@@ -4095,7 +4095,12 @@
     "id": "the-cisterns",
     "name": "The Cisterns",
     "level": "55",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-cisterns-find-blockage",
+      "text": "Search the {loc:Cisterns} for the cause of the blockage"
+     }
+    ],
     "notes": []
    }
   ]
