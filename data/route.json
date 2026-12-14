@@ -4312,7 +4312,12 @@
     "id": "fallen-estates",
     "name": "Fallen Estates",
     "level": "57",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-estates-gate",
+      "text": "Fight your way to the gate"
+     }
+    ],
     "notes": []
    }
   ]
