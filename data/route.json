@@ -4020,13 +4020,38 @@
      },
      {
       "id": "act5-oriath-harbour-hideaway",
+      "log": [{ "reached": "the-hideaway" }],
       "text": "Go into {loc:The Hideaway} with {npc:Cedrus}",
       "near": "Just past where you fight Odyg. Cedrus says: \"The hideaway's just up ahead. Let's get inside.\"",
-      "img": { "file": "local-oriath-hideaway.webp", "cap": "The Hideaway, in Oriath Harbour", "credit": "in-game screenshot" }
+      "img": { "file": "local-oriath-hideaway.webp", "cap": "The door to The Hideaway", "credit": "in-game screenshot" }
      },
      {
       "id": "act5-oriath-harbour-city-walls",
       "text": "Head to the {loc:City Walls}"
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "the-hideaway",
+    "name": "The Hideaway",
+    "level": "60",
+    "tags": ["town"],
+    "tasks": [
+     {
+      "id": "act5-hideaway-talk-cedrus",
+      "log": [{ "who": "Cedrus", "say": "El! It's me" }],
+      "text": "Talk to {npc:Cedrus}",
+      "img": { "file": "local-hideaway-cedrus.webp", "cap": "Cedrus, inside The Hideaway", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-hideaway-talk-hooded-one",
+      "text": "Talk to {npc:Hooded One}"
+     },
+     {
+      "id": "act5-hideaway-talk-elwynian",
+      "text": "Talk to {npc:Elwynian}",
+      "img": { "file": "local-hideaway-elwynian.webp", "cap": "Elwynian, inside The Hideaway", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
