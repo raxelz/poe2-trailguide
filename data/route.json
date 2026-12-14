@@ -3869,6 +3869,7 @@
     "id": "ngakanu",
     "name": "Ngakanu",
     "level": "51",
+    "also": ["Heart of the Tribe"],
     "tasks": [
      {
       "id": "act4-ngakanu-mad-butcher",

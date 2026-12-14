@@ -4,6 +4,7 @@
 
 ### Campaign
 - **Ngakanu:** a picture of the entrance to the Heart of the Tribe on the "Navigate maze" step; a new optional step to save Kaimana, with a picture. The boss is now spelled "Tavakai", as the game does, and the Kill Tavakai step has a hint on finding him and a short fight tip with the three resistances
+- **Heart of the Tribe is part of Ngakanu.** The game logs the arena where you fight Tavakai as its own zone, "Heart of the Tribe", which the guide did not know, so after going there from Kingsmarch the card still thought you were in Kingsmarch and offered the wrong next step. It now counts as Ngakanu, and the next step is Kill Tavakai
 
 ### Prices
 - **Choose the rarity to search for.** The price check filters for gear now have a **Rarity** picker (Same as item, Any, Normal, Magic, Rare, Unique, Not unique), so you can, for example, look up what a unique item's base sells for as a rare, or search every rarity at once. It starts on the item's own rarity, as before, and it carries into 🔔 alerts
