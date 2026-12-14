@@ -4076,9 +4076,9 @@
      },
      {
       "id": "act5-slums-ursea",
-      "text": "Defeat {boss:Ursea, Matron of the Slumborn} (rare)",
+      "text": "Defeat {boss:Ursea, Matron of the Slumborn}",
       "optional": true,
-      "near": "In the orphanage. We think she is a rare monster, so this is optional. She summons several small enemies and a bigger one. She dropped gear, an Uncut Support Gem and a Greater Jeweller's Orb for us, but we are not sure that always happens",
+      "near": "{b:Location:} Orphanage\n{b:Drops:} Gear, Uncut Support Gem, Greater Jeweller's Orb (unverified)\n{b:Abilities:} Seems mostly physical damage, can spawn \"children\"",
       "img": { "file": "local-slums-ursea.webp", "cap": "Ursea, Matron of the Slumborn, in the orphanage", "credit": "in-game screenshot" },
       "boss": true
      },
