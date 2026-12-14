@@ -4501,8 +4501,8 @@
      {
       "id": "act5-noble-bells",
       "optional": true,
-      "text": "Activate the bells for {item:Greater Regal Orbs}",
-      "img": { "file": "local-noble-bells.webp", "cap": "A bell shrine that drops a Greater Regal Orb", "credit": "in-game screenshot" }
+      "text": "Activate the bells for various currency drops",
+      "img": [{ "file": "local-noble-bells.webp", "cap": "A bell drops a Greater Regal Orb", "credit": "in-game screenshot" }, { "file": "local-noble-bells-2.webp", "cap": "and another one an Orb of Chance", "credit": "in-game screenshot" }]
      },
      {
       "id": "act5-noble-find-sea-gate",
