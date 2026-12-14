@@ -4097,6 +4097,14 @@
     "level": "55",
     "tasks": [
      {
+      "id": "act5-cisterns-mimic",
+      "text": "Defeat the {boss:Ravenous Mimic}",
+      "optional": true,
+      "near": "{b:Location:} Obscure Filth, in the Cisterns\nWe think it is a rare monster",
+      "img": { "file": "local-cisterns-mimic.webp", "cap": "The Ravenous Mimic, at Obscure Filth", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
       "id": "act5-cisterns-find-blockage",
       "text": "Search the {loc:Cisterns} for the cause of the blockage"
      }
