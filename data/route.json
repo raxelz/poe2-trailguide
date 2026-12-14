@@ -3733,7 +3733,7 @@
      {
       "id": "act4-journeys-end-tujen-reward",
       "at": "kingsmarch",
-      "text": "Talk to {npc:Tujen} in town for reward"
+      "text": "Teleport back to {loc:Kingsmarch} and talk to {npc:Tujen} for the permanent buff"
      }
     ],
     "notes": []

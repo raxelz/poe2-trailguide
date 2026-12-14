@@ -104,7 +104,7 @@ const Campaign = {
     this.flat.forEach((z) => z.tasks.forEach((t) => {
       const en = [...t.text.matchAll(/\benter \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
       if (last) this.enterIdx.push({ id: t.id, act: actOf(this.norm(last[1]), z.act), zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→'), from: z.id });
-      const tk = t.text.match(/^talk to \{npc:([^}]+)\}/i);
+      const tk = t.text.match(/^(?:teleport back to \{loc:[^}]+\} and )?talk to \{npc:([^}]+)\}/i); // "Talk to X", or "Teleport back to Y and talk to X"
       if (tk) {
         // a talk done back in town ("at") is listened for there, and only after the steps that lead up to it
         const town = t.at && this.flat.find((x) => x.id === t.at);
