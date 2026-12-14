@@ -4124,7 +4124,25 @@
     "id": "plaza-of-patrons",
     "name": "Plaza of Patrons",
     "level": "55",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-hideaway-talk-elwynian-again",
+      "at": "the-hideaway",
+      "log": [{ "who": "Elwynian", "say": "You have my thanks", "maybe": true }, { "recv": "5% increased Maximum Life", "zone": "The Hideaway" }],
+      "text": "Talk to {npc:Elwynian}",
+      "near": "Back in {loc:The Hideaway}, before you go on. He gives you the {item:Mysterious Vial}: right-click it to drink it",
+      "rewards": [
+       {
+        "text": "+5% Max Life",
+        "kind": "perm"
+       }
+      ],
+      "img": [
+       { "file": "local-hideaway-elwynian-again.webp", "cap": "Elwynian, back in The Hideaway", "credit": "in-game screenshot" },
+       { "file": "local-hideaway-mysterious-vial.webp", "cap": "The Mysterious Vial: grants 5% increased Maximum Life", "credit": "in-game screenshot" }
+      ]
+     }
+    ],
     "notes": []
    }
   ]
