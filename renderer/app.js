@@ -768,7 +768,12 @@ const Campaign = {
   },
   markup(s, act = this.view) {
     s = this.named(s, act);
-    return esc(s).replace(/\{(npc|boss|loc|item|click|b):([^}]+)\}/g, (_m, k, v) => `<span class="${k}">${v}</span>`); // b: a term being explained; click: easy to miss, must be clicked
+    // b: a term being explained; click: easy to miss, must be clicked; res: a resistance, "{res:fire 40–50%}", with its icon
+    return esc(s).replace(/\{(npc|boss|loc|item|click|b|res):([^}]+)\}/g, (_m, k, v) => {
+      if (k !== 'res') return `<span class="${k}">${v}</span>`;
+      const [name, ...rest] = v.trim().split(' '), icon = { fire: '🔥', cold: '❄️', lightning: '⚡', chaos: '☠️' }[name.toLowerCase()] || '';
+      return `<span class="res">${icon} ${name.charAt(0).toUpperCase() + name.slice(1)}${rest.length ? ' ' + rest.join(' ') : ''}</span>`;
+    }).replace(/(Recommended|Boss) Resistances:/g, '<b>$1 Resistances:</b>'); // the labels of those lines are in bold
   },
   render() {
     // the step you scrolled to has been ticked since, by the log for instance: move on (moveOn renders again)

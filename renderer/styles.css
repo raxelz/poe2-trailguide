@@ -742,3 +742,4 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 .alert .alb { display: flex; gap: 4px; } .alert .alb button { padding: 3px 8px; }
 .alempty { padding: 14px 4px; }
 .alsnd { display: flex; align-items: center; gap: 4px; margin-left: 8px; } .alsnd input { margin: 0; } #alMin { flex: none; width: auto; }
+.res { white-space: nowrap; margin-right: 8px; }
