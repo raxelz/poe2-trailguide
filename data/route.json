@@ -4321,6 +4321,18 @@
       "img": { "file": "local-estates-stairs.webp", "cap": "The stairs next to a Checkpoint, in the Fallen Estates", "credit": "in-game screenshot" }
      },
      {
+      "id": "act5-estates-valora-diary",
+      "optional": true,
+      "text": "Click {click:Valora's Diary}",
+      "near": "Starts another optional quest: Locate the Den of Pleasure",
+      "img": { "file": "local-estates-valora-diary.webp", "cap": "Valora's Diary, in the Fallen Estates", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-estates-den-of-pleasure",
+      "optional": true,
+      "text": "Locate the {loc:Den of Pleasure}"
+     },
+     {
       "id": "act5-estates-gate",
       "text": "Fight your way to the gate"
      }
