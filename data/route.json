@@ -4301,10 +4301,18 @@
     "tasks": [
      {
       "id": "act5-gardens-fallen-estates",
+      "log": [{ "reached": "fallen-estates" }],
       "text": "Fight your way to the entrance of the {loc:Fallen Estates}",
       "img": { "file": "local-gardens-fallen-estates.webp", "cap": "The entrance to the Fallen Estates", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "fallen-estates",
+    "name": "Fallen Estates",
+    "level": "57",
+    "tasks": [],
     "notes": []
    }
   ]
