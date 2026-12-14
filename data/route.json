@@ -4484,7 +4484,6 @@
      },
      {
       "id": "act5-procession-nero",
-      "optional": true,
       "text": "Defeat {boss:Nero, Pontifex of Utopia}",
       "img": { "file": "local-procession-nero.webp", "cap": "Nero, Pontifex of Utopia, in The Procession Hall", "credit": "in-game screenshot" },
       "boss": true
