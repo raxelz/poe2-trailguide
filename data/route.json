@@ -4222,7 +4222,8 @@
     "tasks": [
      {
       "id": "act5-plaza2-find-pantheon",
-      "text": "Find the entrance to the {loc:Eternal Pantheon}"
+      "text": "Find the entrance to the {loc:Eternal Pantheon}",
+      "img": { "file": "local-plaza-pantheon-entrance.webp", "cap": "The entrance to the Eternal Pantheon, next to a Checkpoint", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
