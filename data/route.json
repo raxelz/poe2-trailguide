@@ -3718,22 +3718,27 @@
      {
       "id": "act4-journeys-end-kill-omniphobia",
       "needs": ["act4-journeys-end-dannig-spikes"],
-      "log": [{ "recv": "2 Passive Skill Points", "zone": "Journey's End" }],
       "text": "Defeat {boss:Omniphobia}",
       "img": { "file": "local-journeys-end-omniphobia.webp", "cap": "Omniphobia, appearing in a burst of shards", "credit": "in-game screenshot" },
       "required": true,
-      "boss": true,
-      "rewards": [
-       {
-        "text": "+2 Skill Points",
-        "kind": "perm"
-       }
-      ]
+      "boss": true
      },
      {
       "id": "act4-journeys-end-tujen-reward",
       "at": "kingsmarch",
-      "text": "Teleport back to {loc:Kingsmarch} and talk to {npc:Tujen} for the permanent buff"
+      "log": [
+       { "recv": "2 Passive Skill Points", "zone": "Kingsmarch" },
+       { "recv": "2 Weapon Set Passive Skill Points", "zone": "Kingsmarch" }
+      ],
+      "text": "Teleport back to {loc:Kingsmarch} and talk to {npc:Tujen} to receive rewards, including the {item:Mist-shrouded Tome} (right-click it for +2 Weapon Set skill points)",
+      "rewards": [
+       { "text": "+2 Skill Points", "kind": "perm" },
+       { "text": "+2 Weapon Set Skill Points (Mist-shrouded Tome)", "kind": "perm" }
+      ],
+      "img": [
+       { "file": "local-journeys-end-tujen-reward.webp", "cap": "Tujen, in Kingsmarch", "credit": "in-game screenshot" },
+       { "file": "local-journeys-end-mist-shrouded-tome.webp", "cap": "The Mist-shrouded Tome: right-click it for 2 Weapon Set Passive Skill Points", "credit": "in-game screenshot" }
+      ]
      }
     ],
     "notes": []
