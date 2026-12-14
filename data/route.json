@@ -3781,7 +3781,7 @@
     "tasks": [
      {
       "id": "act4-arastas-lorandis",
-      "text": "{npc:Missionary Lorandis} → follow → destroy shield",
+      "text": "Talk to {npc:Missionary Lorandis} → Follow him → On the way out destroy the shield by hitting it",
       "required": true,
       "img": [
        { "file": "local-arastas-lorandis.webp", "cap": "Missionary Lorandis, by the door at the start of Arastas", "credit": "in-game screenshot" },
