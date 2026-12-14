@@ -3927,9 +3927,15 @@
      {
       "id": "act4-ngakanu-tp-rhodri",
       "at": "kingsmarch",
-      "log": [{ "reached": "act4-finale" }],
-      "text": "Talk to {npc:Kaimana} and {npc:Tavakai} on the ship and sail to {loc:Act IV Finale}",
+      "text": "Talk to {npc:Kaimana} and {npc:Tavakai} on the ship",
       "img": { "file": "local-ngakanu-ship-kaimana-tavakai.webp", "cap": "Kaimana and Tavakai, on the ship", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-ngakanu-sail-oriath",
+      "at": "kingsmarch",
+      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Oriath}",
+      "near": "Oriath leads on to the next act. The quest list also shows \"Tribal Medicine: Travel to Whakapanu Island\", a side quest we think is optional",
+      "img": { "file": "local-ngakanu-makoru-oriath.webp", "cap": "Makoru on the ship. The quest list: \"Speak to Makoru to set sail to Oriath\"", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -3977,7 +3983,30 @@
    "{b:Bosses shown so far:} a giant Rat King in the sewers, priests of the Twilight Order, the Blight, Armando the Showman",
    "{b:Goal:} stop the Twilight Order and the Beast"
   ],
-  "zones": []
+  "zones": [
+   {
+    "id": "oriath-harbour",
+    "name": "Oriath Harbour",
+    "level": "54",
+    "tasks": [
+     {
+      "id": "act5-oriath-harbour-talk-makoru",
+      "text": "Talk to {npc:Makoru}",
+      "img": { "file": "local-oriath-makoru.webp", "cap": "Makoru, on the ship in Oriath Harbour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-oriath-harbour-talk-hooded-one",
+      "text": "Talk to {npc:Hooded One}",
+      "img": { "file": "local-oriath-hooded-one.webp", "cap": "The Hooded One, in Oriath Harbour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-oriath-harbour-city-walls",
+      "text": "Head to the {loc:City Walls}"
+     }
+    ],
+    "notes": []
+   }
+  ]
  },
  {
   "id": "act6",

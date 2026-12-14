@@ -83,7 +83,11 @@ const Campaign = {
     // League steps ("league" in route.json, e.g. "conquerors") are extras for one league. With the switch off they are not part of the
     // route at all: not listed, not suggested, not counted, so they cannot touch the main questline's progress.
     if (!store.get('leagueSteps', true)) for (const act of this.acts) for (const z of act.zones || []) z.tasks = (z.tasks || []).filter((t) => !t.league);
-    for (const f of store.get('foundZones', [])) this.acts.find((a) => a.id === f.act)?.zones.push(this.foundZone(f));
+    // (an area the route has since got its own steps for is not added again)
+    for (const f of store.get('foundZones', [])) {
+      const act = this.acts.find((a) => a.id === f.act);
+      if (act && !act.zones.some((z) => this.rawNorm(z.name) === this.rawNorm(f.name))) act.zones.push(this.foundZone(f));
+    }
     // "also" in route.json: other areas that are part of a zone (the tombs inside the Cemetery of the Eternals). The game logs them
     // as zones of their own; here they count as the zone they belong to, so being in one is being in the other.
     this.alias = {};
