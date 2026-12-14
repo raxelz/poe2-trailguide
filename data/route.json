@@ -4012,6 +4012,13 @@
       "img": { "file": "local-oriath-locked-trunk.webp", "cap": "The Locked Trunk on the ship", "credit": "in-game screenshot" }
      },
      {
+      "id": "act5-oriath-harbour-odyg",
+      "text": "Defeat {boss:Odyg, the Watch Sergeant}",
+      "near": "He stops you and Cedrus on the way to the City Walls (\"Neither leave here alive!\"). We think you have to kill him to continue, but we are not sure",
+      "img": { "file": "local-oriath-odyg.webp", "cap": "Odyg, the Watch Sergeant, with his guards", "credit": "in-game screenshot" },
+      "boss": true
+     },
+     {
       "id": "act5-oriath-harbour-city-walls",
       "text": "Head to the {loc:City Walls}"
      }
