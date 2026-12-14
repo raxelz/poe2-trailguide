@@ -4360,11 +4360,12 @@
      {
       "id": "act5-estate-busts",
       "text": "Search the estate for 4 busts",
-      "near": "Three of them are the {item:Bust of Speratus}, the {item:Bust of Gallio} and the {item:Bust of Maxarius}",
+      "near": "The 4 busts: {item:Bust of Speratus}, {item:Bust of Gallio}, {item:Bust of Maxarius} and {item:Bust of Voll}",
       "img": [
        { "file": "local-estate-bust-speratus.webp", "cap": "The Bust of Speratus", "credit": "in-game screenshot" },
        { "file": "local-estate-bust-gallio.webp", "cap": "The Bust of Gallio", "credit": "in-game screenshot" },
-       { "file": "local-estate-bust-maxarius.webp", "cap": "The Bust of Maxarius", "credit": "in-game screenshot" }
+       { "file": "local-estate-bust-maxarius.webp", "cap": "The Bust of Maxarius", "credit": "in-game screenshot" },
+       { "file": "local-estate-bust-voll.webp", "cap": "The Bust of Voll", "credit": "in-game screenshot" }
       ]
      },
      {
