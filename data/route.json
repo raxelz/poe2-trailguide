@@ -4314,6 +4314,13 @@
     "level": "57",
     "tasks": [
      {
+      "id": "act5-estates-stairs",
+      "optional": true,
+      "text": "Take the stairs next to the Checkpoint",
+      "near": "{b:Location:} Stairs, next to a Checkpoint\n{b:Find:} A lore book, a rare monster and a rare chest",
+      "img": { "file": "local-estates-stairs.webp", "cap": "The stairs next to a Checkpoint, in the Fallen Estates", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act5-estates-gate",
       "text": "Fight your way to the gate"
      }
