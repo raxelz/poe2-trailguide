@@ -743,3 +743,4 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 .alempty { padding: 14px 4px; }
 .alsnd { display: flex; align-items: center; gap: 4px; margin-left: 8px; } .alsnd input { margin: 0; } #alMin { flex: none; width: auto; }
 .res { white-space: nowrap; margin-right: 8px; }
+.res .resi { width: 17px; height: 17px; vertical-align: -4px; margin-right: 4px; }

@@ -55,6 +55,16 @@ const ICONS = {
 const icon = (name) => `<svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 // the timer redraws twice a second: leave a button alone unless what it shows has changed
 const showOn = (sel, name, label = '') => { const b = $(sel); if (b.dataset.shows !== name + label) { b.dataset.shows = name + label; b.innerHTML = icon(name) + label; } };
+// The four resistance badges, in the style of the game's character screen: a dark round badge with a coloured rim and a pale glyph
+const RES_ICONS = (() => {
+  const badge = (bg, rim, glyph, body) => `<svg class="resi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${bg}" stroke="${rim}" stroke-width="1.6"/><g fill="none" stroke="${glyph}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+  return {
+    fire: badge('#4a2418', '#b0583c', '#f2bf9c', '<path d="M12 4.5c.9 3 4 4.4 4 8.4a4 4 0 0 1-8 0c0-1.6.6-2.6 1.4-3.4.2 1 .7 1.6 1.3 1.9C10.2 9 10.6 6.4 12 4.5z"/><path d="M12 14.5c-1 0-1.6.7-1.6 1.5"/>'),
+    cold: badge('#26303e', '#7288a4', '#dbe6f4', '<path d="M12 4.5v15M5.5 8.2l13 7.6M5.5 15.8l13-7.6"/><path d="M10.2 6.2L12 8l1.8-1.8M10.2 17.8L12 16l1.8 1.8"/>'),
+    lightning: badge('#3a3216', '#b09a3e', '#f4e6a6', '<path d="M13.6 3.8L7.2 13h4.2l-1 7.2 6.4-9.4h-4.2z" fill="#f4e6a6"/>'),
+    chaos: badge('#3a2638', '#946a92', '#e6d0e4', '<path d="M12 12.4c.8 0 1.2-.5 1.2-1.2s-.6-1.3-1.3-1.3c-1.2 0-2.1.9-2.1 2.2 0 1.8 1.5 3 3.3 3 2.4 0 4.2-1.8 4.2-4.2 0-3-2.4-5.3-5.4-5.3"/>'),
+  };
+})();
 const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
 
 const Campaign = {
@@ -771,8 +781,8 @@ const Campaign = {
     // b: a term being explained; click: easy to miss, must be clicked; res: a resistance, "{res:fire 40–50%}", with its icon
     return esc(s).replace(/\{(npc|boss|loc|item|click|b|res):([^}]+)\}/g, (_m, k, v) => {
       if (k !== 'res') return `<span class="${k}">${v}</span>`;
-      const [name, ...rest] = v.trim().split(' '), icon = { fire: '🔥', cold: '❄️', lightning: '⚡', chaos: '☠️' }[name.toLowerCase()] || '';
-      return `<span class="res">${icon} ${name.charAt(0).toUpperCase() + name.slice(1)}${rest.length ? ' ' + rest.join(' ') : ''}</span>`;
+      const [name, ...rest] = v.trim().split(' '), icon = RES_ICONS[name.toLowerCase()] || '';
+      return `<span class="res">${icon}${name.charAt(0).toUpperCase() + name.slice(1)}${rest.length ? ' ' + rest.join(' ') : ''}</span>`;
     }).replace(/(Recommended|Boss) Resistances:/g, '<b>$1 Resistances:</b>'); // the labels of those lines are in bold
   },
   render() {
