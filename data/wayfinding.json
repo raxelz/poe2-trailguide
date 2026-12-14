@@ -213,7 +213,7 @@
     ],
     "volcanic-warrens": [
       ["The boss", "Don't follow a wall here. Stick to the wider tunnels, even when they curve back."],
-      ["The fight", "He hits with Physical and Lightning damage, so Lightning Resistance helps. Step sideways when he raises his club overhead, leave the spot when a thrown corpse flashes red, and move aside after the first of his three ground slams. When he stomps toward you, stay out of his path. At 80% life he eats sulphite: the stomps leave eruptions, he spits a cone of it (sidestep) and leaves puddles (move off them). Fighting near the edge of the room keeps the puddles out of your way.", ["act4-volcanic-warrens-kill-krutog"]]
+      ["The fight", "Physical and Lightning damage, so Lightning Resistance helps.\n• Club raised overhead: step sideways.\n• Thrown corpse flashes red: leave that spot.\n• Three ground slams: move aside after the first.\n• He stomps toward you: stay out of his path.\nAt 80% life he eats sulphite:\n• His stomps leave eruptions.\n• He spits a cone of it: sidestep.\n• He leaves puddles: move off them.\nFighting near the edge of the room keeps the puddles out of your way.", ["act4-volcanic-warrens-kill-krutog"]]
     ],
     "eye-of-hinekora": [
       ["Hidden chest", "Behind the waterfall.", ["act4-eye-of-hinekora-waterfall-chest"]],
@@ -228,7 +228,7 @@
     ],
     "journeys-end": [
       ["The way through", "Keep heading to the far end. The side shipwrecks are only for loot."],
-      ["The fight", "From the wiki, not tested by us. Roll or sidestep his anchor sweeps and slams; after the close-range slam he pauses, which is your free hit. Sidestep the slow tidal wave that travels in a straight line, and the overhead slam that leaves a line of energy. He calls undead crew: they are only a distraction, so clear them with an area attack. At 80% life he adds cannons: dodge the barrage when the ship's wheel spins, stay out of the circle where a huge anchor falls (he is stuck for a second afterwards), and roll through the spectral barrage. Green energy around him warns of the big spectral attacks, which hit hard. Mostly Physical and Cold damage (one source also lists Fire).", ["act4-journeys-end-kill-harlin"]]
+      ["The fight", "From the wiki, not tested by us.\n• Anchor sweeps and slams: roll or sidestep. After the close-range slam he pauses, so that is your free hit.\n• Tidal wave (slow, in a straight line) and the overhead slam (leaves a line of energy): sidestep.\n• Undead crew: only a distraction. Clear them with an area attack.\nAt 80% life he adds:\n• Cannon barrage: dodge when the ship's wheel spins.\n• A circle where a huge anchor falls: stay out. He is stuck for a second afterwards.\n• Spectral barrage: roll through it.\nGreen energy around him warns of the big spectral attacks, which hit hard.\nDamage: mostly Physical and Cold (one source also lists Fire).", ["act4-journeys-end-kill-harlin"]]
     ],
     "arastas": [
       ["Evening Bell", "From the start, follow the upper wall along the ridge to a checkpoint. The bell is near it.", ["act4-arastas-bells"]],
