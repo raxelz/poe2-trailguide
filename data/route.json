@@ -3799,7 +3799,8 @@
         "text": "3 Regals each",
         "kind": "currency"
        }
-      ]
+      ],
+      "img": { "file": "local-arastas-evening-bell.webp", "cap": "The Evening Bell, with a checkpoint on the steps below", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-arastas-kill-torvian",
