@@ -3837,6 +3837,11 @@
       "boss": true
      },
      {
+      "id": "act4-excavation-stone-gateway",
+      "text": "Continue past the arena through the stone gateway",
+      "img": { "file": "local-excavation-past-arena.webp", "cap": "The way on, past the arena", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-excavation-talk-hooded-one",
       "text": "Talk to {npc:Hooded One}"
      },
