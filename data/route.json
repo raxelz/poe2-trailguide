@@ -3857,7 +3857,10 @@
       "at": "kingsmarch",
       "log": [{ "reached": "ngakanu" }],
       "text": "Talk to {npc:Rhodri} on the ship and sail to {loc:Ngakanu}",
-      "img": { "file": "local-kingsmarch-rhodri-ship.webp", "cap": "Rhodri, on the ship", "credit": "in-game screenshot" }
+      "img": [
+       { "file": "local-kingsmarch-rhodri-ship.webp", "cap": "Rhodri, on the ship", "credit": "in-game screenshot" },
+       { "file": "local-ngakanu-sailing-map.webp", "cap": "Ngakanu on the sailing map: \"Pursue Tavakai to Ngakanu\" (monster level 53)", "credit": "in-game screenshot" }
+      ]
      }
     ],
     "notes": []
