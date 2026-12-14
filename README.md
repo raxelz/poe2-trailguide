@@ -26,6 +26,8 @@ Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → H
 
 **Skill gems:** Ctrl+D on a skill gem opens poe.ninja's builds for that skill right away in an in-app window, scrolled to the support gems the community links with it most.
 
+The popup closes when you click elsewhere; press its **📌** to keep it open until you unpin it, press Esc or close it.
+
 The trade site allows about 5 searches per 10 seconds; the popup shows a countdown if you go faster. Click into the game before pressing the key, so the copy reaches PoE.
 
 ## Hotkeys

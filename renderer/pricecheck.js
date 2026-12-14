@@ -16,9 +16,10 @@ const PC = {
 
   async init() {
     this.S = await window.api.getSettings();
-    $('#close').onclick = () => window.api.priceHide();
+    $('#close').onclick = () => this.close();
+    $('#pin').onclick = () => this.pin(!$('#pin').classList.contains('on'));
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') window.api.priceHide();
+      if (e.key === 'Escape') this.close();
       if (e.key === 'Enter' && !e.target.closest('button')) this.search();
     });
     $('#go').onclick = () => this.search();
@@ -30,6 +31,14 @@ const PC = {
     const p = await window.api.pricePending(); if (p) this.load(p);
     this.loadCurrency(); // in the background
   },
+
+  // 📌: while pinned, clicking elsewhere (the game, say) does not close the window. Closing it, or Esc, unpins it
+  pin(on) {
+    $('#pin').classList.toggle('on', on);
+    $('#pin').title = on ? 'Pinned: stays open when you click elsewhere. Click to unpin' : 'Keep this window open when you click elsewhere';
+    window.api.pricePin(on);
+  },
+  close() { this.pin(false); window.api.priceHide(); },
 
   async ensureStats() {
     if (this.idx) return true;

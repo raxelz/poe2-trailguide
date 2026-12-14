@@ -212,6 +212,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
 
   // ── 3. popup window ──────────────────────────────────────────────────────────
   let pcWin = null, pending = null;
+  let pcPinned = false; // 📌 in the popup: stays open when you click elsewhere, until you unpin it or close it
   function showPopup(text) {
     const S = getSettings();
     const cur = screen.getCursorScreenPoint(), wa = screen.getDisplayNearestPoint(cur).workArea;
@@ -235,7 +236,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     let saveT = null;
     const remember = () => { if (!getSettings().pcRemember) return; clearTimeout(saveT); saveT = setTimeout(() => { if (pcWin && !pcWin.isDestroyed()) { getSettings().pcBounds = pcWin.getBounds(); saveSettings(); } }, 400); };
     pcWin.on('moved', remember); pcWin.on('resized', remember);
-    pcWin.on('blur', () => { if (getSettings().pcCloseOnBlur !== false && pcWin && !pcWin.isDestroyed() && !pcWin.webContents.isDevToolsOpened()) pcWin.hide(); });
+    pcWin.on('blur', () => { if (!pcPinned && getSettings().pcCloseOnBlur !== false && pcWin && !pcWin.isDestroyed() && !pcWin.webContents.isDevToolsOpened()) pcWin.hide(); });
     pcWin.on('closed', () => { pcWin = null; });
   }
 
@@ -341,7 +342,8 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   ipcMain.handle('price:league', () => tradeLeague());
   ipcMain.handle('price:site', (_e, url) => openSite(String(url)));
   ipcMain.handle('price:ninjaBuilds', (_e, skill) => { if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); openNinjaBuilds(skill); });
-  ipcMain.handle('price:hide', () => { if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); });
+  ipcMain.handle('price:hide', () => { pcPinned = false; if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); });
+  ipcMain.handle('price:pin', (_e, on) => { pcPinned = !!on; });
   ipcMain.handle('price:text', (_e, text) => { if (isItem(String(text || ''))) { showPopup(String(text)); return true; } return false; });
   ipcMain.handle('price:clip', async () => {
     await keysReady(); const t = await readClip();
