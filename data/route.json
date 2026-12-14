@@ -3856,7 +3856,8 @@
       "id": "act4-excavation-sail-ngakanu",
       "at": "kingsmarch",
       "log": [{ "reached": "ngakanu" }],
-      "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Ngakanu}"
+      "text": "Talk to {npc:Rhodri} on the ship and sail to {loc:Ngakanu}",
+      "img": { "file": "local-kingsmarch-rhodri-ship.webp", "cap": "Rhodri, on the ship", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
