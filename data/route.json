@@ -4367,6 +4367,13 @@
       ]
      },
      {
+      "id": "act5-estate-mantle",
+      "optional": true,
+      "text": "Press the {click:Mantle}",
+      "near": "It drops a {item:Gemcutter's Prism}",
+      "img": { "file": "local-estate-mantle-prism.webp", "cap": "The Gemcutter's Prism dropped by the mantle", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act5-estate-plinths",
       "text": "Place each bust on its matching {click:Plinth}",
       "near": "Each plinth has a name, like Speratus' Plinth and Gallio's Plinth",
