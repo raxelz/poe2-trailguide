@@ -671,9 +671,10 @@ const Campaign = {
   // Errands: steps that follow from a zone but are done back in town (route.json "at": the town's id), like giving Zarka
   // the Flame Ruby after the Titan Grotto. The town lists one once the steps before it in its own zone are done.
   errands(gi) {
-    const town = this.flat[gi]?.id;
+    // a town the route lists twice (Kingsmarch, then Kingsmarch — Hideout) is one place: an errand for either shows in both
+    const here = this.norm(this.flat[gi]?.name), towns = new Set(this.flat.filter((z) => this.norm(z.name) === here).map((z) => z.id));
     return this.flat.slice(gi + 1, this.maxReach() + 1)
-      .flatMap((z) => z.tasks.filter((t, i) => t.at === town && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id] || this.hint[x.id] // a suggested one is as good as done here
+      .flatMap((z) => z.tasks.filter((t, i) => towns.has(t.at) && z.tasks.slice(0, i).every((x) => x.at || x.optional || this.done[x.id] || this.hint[x.id] // a suggested one is as good as done here
         || /^Teleport back to town$/i.test(x.text)))); // and in town, you are back in town
   },
   // ── "Before you leave" checklist (setting "leaveList"): when the log moves you on, list what you might have missed in the
