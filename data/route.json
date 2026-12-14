@@ -3791,14 +3791,12 @@
      {
       "id": "act4-arastas-bells",
       "worth": true,
-      "why": "Regal Orbs, a valuable currency",
+      "why": "Exalted and Regal Orbs, valuable currency",
       "text": "{item:Evening/Morning Bells}",
       "optional": true,
       "rewards": [
-       {
-        "text": "3 Regals each",
-        "kind": "currency"
-       }
+       { "text": "Evening Bell: 3 Exalted", "kind": "currency" },
+       { "text": "Morning Bell: 3 Regals", "kind": "currency" }
       ],
       "img": { "file": "local-arastas-evening-bell.webp", "cap": "The Evening Bell, with a checkpoint on the steps below", "credit": "in-game screenshot" }
      },
