@@ -3719,7 +3719,8 @@
       "id": "act4-journeys-end-kill-omniphobia",
       "needs": ["act4-journeys-end-dannig-spikes"],
       "log": [{ "recv": "2 Passive Skill Points", "zone": "Journey's End" }],
-      "text": "Totem → kill {boss:Omniphobia}",
+      "text": "Defeat {boss:Omniphobia}",
+      "img": { "file": "local-journeys-end-omniphobia.webp", "cap": "Omniphobia, appearing in a burst of shards", "credit": "in-game screenshot" },
       "required": true,
       "boss": true,
       "rewards": [
