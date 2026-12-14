@@ -4168,7 +4168,14 @@
     "id": "the-grand-arena",
     "name": "The Grand Arena",
     "level": "56",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-arena-cassius",
+      "text": "Talk to {npc:Cassius, the Wounded} and take items off him",
+      "optional": true,
+      "img": { "file": "local-arena-cassius.webp", "cap": "Cassius, the Wounded, in The Grand Arena", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
