@@ -1013,11 +1013,11 @@ const Campaign = {
     const to = this.onwardFrom(gi), nx = this.flat[to], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
     const later = this.acts[z.act + 1];
     const onward = z.found ? '' // nobody knows the way through these yet
-      : !nx ? (later ? `Next: <b>${esc(later.label)}</b>` : 'Campaign complete — off to the Atlas! 🗺')
+      : !nx ? (later ? `Next: <b>${esc(later.label)}</b>` : 'Campaign complete — off to the Atlas! 📍')
       : route.length && (to === gi + 1 || route[route.length - 1].at) && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
         : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
     $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
-    $('#zoneNotes').innerHTML = (z.travel ? [{ type: 'tip', text: '🗺 ' + z.travel }] : []).concat(z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
+    $('#zoneNotes').innerHTML = (z.travel ? [{ type: 'tip', text: '📍 ' + z.travel }] : []).concat(z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
     const tip = Guide.get(z.name)?.note; // the guide's level is under the zone name; its advice goes here
     $('#zoneGuide').innerHTML = tip ? `<div class="guide"><div class="gn">${esc(tip)}</div></div>` : '';
     const box = $('#routeBox');
@@ -1097,7 +1097,7 @@ const Campaign = {
   moreHtml(t, z) {
     const pics = [].concat(t.img || []).map((i) => this.picHtml(i)).join('');
     const tips = [
-      ...(z.travel && z.tasks[0]?.id === t.id ? [`🗺 ${this.markup(z.travel, z.act)}`] : []),
+      ...(z.travel && z.tasks[0]?.id === t.id ? [`📍 ${this.markup(z.travel, z.act)}`] : []),
       ...(t.near ? [`👀 ${this.markup(t.near, z.act)}`] : []),
       ...Wayfinding.ways(t, z),
       ...(t.notesAfter || []).map((n) => `💡 ${this.markup(n.text, z.act)}`),
@@ -1116,7 +1116,7 @@ const Campaign = {
     Setup.draw();
     Wayfinding.draw();
     if (!t) {
-      const way = nx?.travel ? `<span class="nxi"> · 🗺 hover for the way</span><span class="more"><span class="tn">🗺 ${this.markup(nx.travel, nx.act)}</span></span>` : '';
+      const way = nx?.travel ? `<span class="nxi"> · 📍 hover for the way</span><span class="more"><span class="tn">📍 ${this.markup(nx.travel, nx.act)}</span></span>` : '';
       const sleeping = this.steps(gi).filter((s) => this.snoozed[s.id] && !this.done[s.id]);
       const zzz = sleeping.length ? `<span class="nxi" style="display:inline"> · ${sleeping.length} snoozed optional step${sleeping.length > 1 ? 's' : ''} (<a href="#" class="nxwake">wake</a>)</span>` : '';
       // say how to get there (sail, Desert Map, Waypoint), not just where
@@ -1381,7 +1381,7 @@ const Wayfinding = {
       const keys = names(what);
       if (keys.length) return keys.some((k) => mine.includes(k));
       return /^the boss$/i.test(what) && bosses.length ? bosses.includes(t) : lead === t;
-    }).map(([what, how]) => (/^(the )?fight|^fighting/i.test(what) ? '⚔' : '🗺') + ' ' + Campaign.markup(what) + ': ' + Campaign.markup(how));
+    }).map(([what, how]) => (/^(the )?fight|^fighting/i.test(what) ? '⚔️' : '📍') + ' ' + Campaign.markup(what) + ': ' + Campaign.markup(how));
   },
   // redrawn only when you change area, so the ones you opened stay open
   draw(force) {
