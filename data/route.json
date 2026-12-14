@@ -3712,7 +3712,8 @@
      },
      {
       "id": "act4-journeys-end-return-freya",
-      "text": "Back to {loc:Journey's End} → {npc:Freya}"
+      "text": "Back to {loc:Journey's End} → {npc:Freya}",
+      "img": { "file": "local-journeys-end-freya-return.webp", "cap": "Freya Hartlin and Tujen at the stone pillars", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-journeys-end-kill-omniphobia",
