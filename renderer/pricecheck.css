@@ -85,5 +85,5 @@ footer { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
 #tip .tc.m { border-top: none; }
 #tip .tk { flex: 1 0 100%; padding: 3px 10px; font-size: 11px; color: var(--muted); background: #0d0b08; border-top: 1px solid var(--line); }
 #tip .tk i { display: inline-block; width: 12px; height: 9px; vertical-align: -1px; background: #4a37148c; box-shadow: inset 3px 0 0 var(--gold2); }
-#pin { -webkit-app-region: no-drag; background: transparent; border: 1px solid transparent; font-size: 14px; padding: 2px 6px; filter: grayscale(1) opacity(.6); }
-#pin.on { filter: none; background: #5a4220; border-color: var(--gold); }
+#pin { -webkit-app-region: no-drag; padding: 3px 8px; }
+#pin.on { background: #5a4220; border-color: var(--gold); }
