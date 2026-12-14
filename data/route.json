@@ -4497,7 +4497,13 @@
     "id": "the-noble-terraces",
     "name": "Noble Terraces",
     "level": "60",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-noble-find-sea-gate",
+      "text": "Find the {loc:Sea Gate}",
+      "img": { "file": "local-noble-sea-gate.webp", "cap": "Looking out over the sea, in Noble Terraces", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
