@@ -4222,8 +4222,23 @@
     "tasks": [
      {
       "id": "act5-plaza2-find-pantheon",
+      "log": [{ "reached": "eternal-pantheon" }],
       "text": "Find the entrance to the {loc:Eternal Pantheon}",
       "img": { "file": "local-plaza-pantheon-entrance.webp", "cap": "The entrance to the Eternal Pantheon, next to a Checkpoint", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "eternal-pantheon",
+    "name": "Eternal Pantheon",
+    "level": "56",
+    "tasks": [
+     {
+      "id": "act5-pantheon-summon-follow",
+      "log": [{ "who": "The Hooded One", "say": "I can feel his presence within", "maybe": true }],
+      "text": "Find the {loc:Temple of Innocence}: summon and follow {npc:Cedrus} and {npc:Hooded One} near the entrance",
+      "img": { "file": "local-pantheon-summon.webp", "cap": "Summon Cedrus and Hooded One, near the entrance to the Eternal Pantheon", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
