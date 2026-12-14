@@ -272,7 +272,13 @@ const Campaign = {
     pill.textContent = c + '/' + t.count; pill.classList.toggle('full', done); pill.classList.toggle('part', !done && c > 0);
   },
   // a step the game log clearly says was received ("You have received …"): ticked for you, marked "from log"
-  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; },
+  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; this.pruneLeave(); },
+  // the log can tick a step just after the "anything missed?" box was opened for it (Siro is proven dead by the next zone): drop what is done
+  pruneLeave() {
+    if (!this.leaveGis.length) return;
+    const left = this.leaveGis.filter((g) => this.leaveItems(g).some((t) => !this.done[t.id]));
+    if (left.length !== this.leaveGis.length) { this.leaveGis = left; this.drawLeave(); }
+  },
   // English only: spoken log lines ("Speaker: text") that show a step was probably done, e.g. a boss's after-the-kill line.
   // We only suggest it (pulsing tick); the player confirms by ticking.
   sayNorm(s) { return String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); },
