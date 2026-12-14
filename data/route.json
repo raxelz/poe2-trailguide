@@ -4126,11 +4126,15 @@
     "level": "55",
     "tasks": [
      {
+      "id": "act5-plaza-waypoint",
+      "text": "Take the {item:Waypoint} as you come out of the ladder"
+     },
+     {
       "id": "act5-hideaway-talk-elwynian-again",
       "at": "the-hideaway",
       "log": [{ "who": "Elwynian", "say": "You have my thanks", "maybe": true }, { "recv": "5% increased Maximum Life", "zone": "The Hideaway" }],
-      "text": "Talk to {npc:Elwynian}",
-      "near": "Back in {loc:The Hideaway}, before you go on. He gives you the {item:Mysterious Vial}: right-click it to drink it",
+      "text": "Teleport back to {loc:The Hideaway} and talk to {npc:Elwynian}",
+      "near": "He gives you the {item:Mysterious Vial}: right-click it to drink it",
       "rewards": [
        {
         "text": "+5% Max Life",
@@ -4141,6 +4145,11 @@
        { "file": "local-hideaway-elwynian-again.webp", "cap": "Elwynian, back in The Hideaway", "credit": "in-game screenshot" },
        { "file": "local-hideaway-mysterious-vial.webp", "cap": "The Mysterious Vial: grants 5% increased Maximum Life", "credit": "in-game screenshot" }
       ]
+     },
+     {
+      "id": "act5-plaza-tp-back",
+      "at": "the-hideaway",
+      "text": "Teleport back to {loc:Plaza of Patrons}"
      }
     ],
     "notes": []
