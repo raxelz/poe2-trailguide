@@ -253,7 +253,7 @@
       ["Fighting The Vermin Lord", "• Stay close to it. If you stay away, the rat swarm deals high damage over time.", ["act5-cisterns-find-blockage"]]
     ],
     "estate-of-the-high-templar": [
-      ["Fighting Siro", "• Once his life is low enough, he shoots out dangerous, bloody circular saws that grow bigger.", ["act5-estate-siro"]]
+      ["Fighting Siro", "• Once his life is low enough, he shoots out dangerous, bloody circular saws that grow bigger.\n• He also powers up and stomps the ground, causing a big blast under him: stay far away when he does.", ["act5-estate-siro"]]
     ]
   }
 }
