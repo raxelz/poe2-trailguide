@@ -4005,6 +4005,13 @@
       "img": { "file": "local-oriath-stranded-man.webp", "cap": "The Stranded Man (Cedrus), in Oriath Harbour", "credit": "in-game screenshot" }
      },
      {
+      "id": "act5-oriath-harbour-locked-trunk",
+      "text": "Look at the {b:Locked Trunk} on the ship",
+      "optional": true,
+      "near": "On the ship, on your way to the City Walls with Cedrus. It is locked and we don't know yet how to open it",
+      "img": { "file": "local-oriath-locked-trunk.webp", "cap": "The Locked Trunk on the ship", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act5-oriath-harbour-city-walls",
       "text": "Head to the {loc:City Walls}"
      }
