@@ -4239,6 +4239,12 @@
       "log": [{ "who": "The Hooded One", "say": "I can feel his presence within", "maybe": true }],
       "text": "Find the {loc:Temple of Innocence}: summon and follow {npc:Cedrus} and {npc:Hooded One} near the entrance",
       "img": { "file": "local-pantheon-summon.webp", "cap": "Summon Cedrus and Hooded One, near the entrance to the Eternal Pantheon", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-pantheon-speak-innocence",
+      "log": [{ "who": "Innocence", "say": "You came... You heard me" }],
+      "text": "Speak with {npc:Innocence}",
+      "img": { "file": "local-pantheon-innocence.webp", "cap": "Innocence, in the Temple of Innocence", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
