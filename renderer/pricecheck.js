@@ -141,28 +141,46 @@ const PC = {
     this.estimate(r.listings);
   },
 
-  // Hovering a listing shows the item as the game would: icon, name, stats and mods, the seller and the price
+  // Hovering a listing shows the item as the game would (icon, name, stats and mods, the seller and the price), with yours
+  // next to it to compare
   hoverCards(listings) {
-    const tip = $('#tip'), list = $('#list');
+    const tip = $('#tip'), list = $('#list'), me = this.item;
     const lines = (a, cls) => (a || []).map((m) => `<div class="${cls}">${esc(m)}</div>`).join('');
-    const html = (l) => {
-      const c = l.card || {}, rar = c.rarity || '';
+    // one item as a card; c = { name, base, rarity, icon, props, reqs, mods by kind, extra, desc, corrupted, unidentified, foot }
+    const card = (c) => {
       const props = (c.props || []).filter((p) => p.name || p.value).map((p) => `<div class="pr">${p.name && p.value ? `${esc(p.name)}: <b>${esc(p.value)}</b>` : `<b>${esc(p.name || p.value)}</b>`}</div>`).join('');
       const reqs = (c.reqs || []).length ? `<div class="pr">Requires ${c.reqs.map((q) => esc(q.name) + (q.value ? ' <b>' + esc(q.value) + '</b>' : '')).join(', ')}</div>` : '';
       const mods = [lines(c.enchant, 'enc'), lines(c.implicit, 'imp'), lines(c.rune, 'rn'), lines(c.fractured, 'frac'), lines(c.explicit, 'ex'), lines(c.desecrated, 'des')].filter(Boolean);
-      const extra = [c.sockets ? `${c.sockets} socket${c.sockets > 1 ? 's' : ''}` : '', l.ilvl ? 'Item level ' + l.ilvl : '', l.dps ? l.dps + ' total DPS' : ''].filter(Boolean).join(' · ');
-      return `<div class="th">${l.icon ? `<img src="${esc(iconUrl(l.icon))}" alt="">` : ''}<div class="tn ${esc(rar)}"><b>${esc(l.name || l.base || '')}</b>${l.name && l.base ? `<span>${esc(l.base)}</span>` : ''}</div></div>`
-        + (props || reqs || extra ? `<div class="tb">${props}${reqs}${extra ? `<div class="pr muted">${esc(extra)}</div>` : ''}</div>` : '')
+      return `<div class="tc"><div class="tl">${esc(c.label)}</div>`
+        + `<div class="th">${c.icon ? `<img src="${esc(iconUrl(c.icon))}" alt="">` : ''}<div class="tn ${esc(c.rarity || '')}"><b>${esc(c.name || c.base || '')}</b>${c.name && c.base ? `<span>${esc(c.base)}</span>` : ''}</div></div>`
+        + (props || reqs || c.extra ? `<div class="tb">${props}${reqs}${c.extra ? `<div class="pr muted">${esc(c.extra)}</div>` : ''}</div>` : '')
         + (mods.length ? `<div class="tb">${mods.join('')}</div>` : '')
         + (c.desc ? `<div class="tb muted small">${esc(c.desc)}</div>` : '')
-        + (c.unidentified || l.corrupted ? `<div class="tb">${c.unidentified ? '<div class="unid">Unidentified</div>' : ''}${l.corrupted ? '<div class="corr">Corrupted</div>' : ''}</div>` : '')
-        + `<div class="tf">${l.account ? `${l.online ? '<span class="dot"></span>' : ''}${esc(l.account)} · ` : ''}${this.priceHtml(l.price)}</div>`;
+        + (c.unidentified || c.corrupted ? `<div class="tb">${c.unidentified ? '<div class="unid">Unidentified</div>' : ''}${c.corrupted ? '<div class="corr">Corrupted</div>' : ''}</div>` : '')
+        + (c.foot ? `<div class="tf">${c.foot}</div>` : '') + '</div>';
+    };
+    const listed = (l) => {
+      const c = l.card || {};
+      return { label: 'Listed', name: l.name, base: l.base, rarity: c.rarity, icon: l.icon, props: c.props, reqs: c.reqs, enchant: c.enchant, implicit: c.implicit, rune: c.rune, fractured: c.fractured, explicit: c.explicit, desecrated: c.desecrated,
+        extra: [c.sockets ? `${c.sockets} socket${c.sockets > 1 ? 's' : ''}` : '', l.ilvl ? 'Item level ' + l.ilvl : '', l.dps ? l.dps + ' total DPS' : ''].filter(Boolean).join(' · '),
+        desc: c.desc, corrupted: l.corrupted, unidentified: c.unidentified,
+        foot: `${l.account ? `${l.online ? '<span class="dot"></span>' : ''}${esc(l.account)} · ` : ''}${this.priceHtml(l.price)}` };
+    };
+    // the item you checked, from the text the game copied
+    const mine = () => {
+      if (!me) return null;
+      const by = (t) => me.mods.filter((m) => (t === 'explicit' ? m.tag === 'explicit' || m.tag === 'crafted' : m.tag === t)).map((m) => m.line), D = ItemParse.dps(me);
+      return { label: 'Yours', name: me.name, base: me.base, rarity: me.rarity, icon: this.last?.listings?.find((x) => x.icon)?.icon || '',
+        props: [me.quality ? { name: 'Quality', value: '+' + me.quality + '%' } : null, me.gemLevel ? { name: 'Level', value: String(me.gemLevel) } : null].filter(Boolean),
+        enchant: by('enchant'), implicit: by('implicit'), rune: by('rune'), fractured: by('fractured'), explicit: by('explicit'), desecrated: by('desecrated'),
+        extra: [me.ilvl ? 'Item level ' + me.ilvl : '', D ? D.total + ' total DPS' : ''].filter(Boolean).join(' · '), corrupted: me.corrupted, unidentified: me.unidentified };
     };
     const hide = () => tip.classList.add('hidden');
     list.querySelectorAll('.l').forEach((row) => {
       row.onmouseenter = () => {
         const l = listings[+row.dataset.i]; if (!l) return;
-        tip.innerHTML = html(l); tip.classList.remove('hidden');
+        const mc = mine();
+        tip.innerHTML = (mc ? card(mc) : '') + card(listed(l)); tip.classList.remove('hidden');
         // below the row if there is room, else above it; always inside the window
         const r = row.getBoundingClientRect(), h = tip.offsetHeight, below = r.bottom + 4 + h <= innerHeight - 4;
         tip.style.top = Math.max(4, below ? r.bottom + 4 : r.top - 4 - h) + 'px';

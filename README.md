@@ -19,7 +19,7 @@ Nothing gets installed: to remove it, delete the folder. Your settings live in `
 ## Price check
 Hover an item in Path of Exile 2 and press **Ctrl+D** (change it under ⚙ → Hotkeys). The app presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)
-- the cheapest listings with seller online status and how long they've been listed; hover one to see the item itself (icon, name, stats and mods, like in the game) and its seller
+- the cheapest listings with seller online status and how long they've been listed; hover one to see it next to your own item (icon, name, stats and mods, like in the game) and its seller
 - for martial weapons, the weapon's **total DPS** (plus physical / elemental DPS) as a filter, like the trade site
 - the item's mods as search filters: tick, untick or change the minimums, then press Search again
 - **Open on trade site** to see the full search in your normal browser (where you're logged in, so you can whisper sellers)
