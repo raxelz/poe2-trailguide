@@ -4048,6 +4048,12 @@
       "id": "act5-hideaway-talk-elwynian",
       "text": "Talk to {npc:Elwynian}",
       "img": { "file": "local-hideaway-elwynian.webp", "cap": "Elwynian, inside The Hideaway", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-hideaway-enter-slums",
+      "text": "Enter {loc:Slums of Theopolis}",
+      "near": "Go through The Hideaway to the exit at the back. Cedrus says: \"You can reach the Slums from out the back.\"",
+      "img": { "file": "local-hideaway-slums-exit.webp", "cap": "The way out of The Hideaway to the Slums of Theopolis", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
