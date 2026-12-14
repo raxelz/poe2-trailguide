@@ -4078,7 +4078,7 @@
       "id": "act5-slums-ursea",
       "text": "Defeat {boss:Ursea, Matron of the Slumborn} (rare)",
       "optional": true,
-      "near": "In the orphanage. We think she is a rare monster, so this is optional",
+      "near": "In the orphanage. We think she is a rare monster, so this is optional. She summons several small enemies and a bigger one",
       "img": { "file": "local-slums-ursea.webp", "cap": "Ursea, Matron of the Slumborn, in the orphanage", "credit": "in-game screenshot" },
       "boss": true
      },
