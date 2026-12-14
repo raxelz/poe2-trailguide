@@ -4340,10 +4340,18 @@
      },
      {
       "id": "act5-estates-high-templar",
+      "log": [{ "reached": "estate-of-the-high-templar" }],
       "text": "Find and enter the {loc:Estate of the High Templar}",
       "img": { "file": "local-estates-high-templar.webp", "cap": "The entrance to the Estate of the High Templar", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "estate-of-the-high-templar",
+    "name": "Estate of the High Templar",
+    "level": "58",
+    "tasks": [],
     "notes": []
    }
   ]

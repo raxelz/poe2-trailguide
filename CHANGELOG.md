@@ -7,7 +7,7 @@
 - **Act V starts:** Oriath Harbour now has steps: talk to Makoru, talk to the Hooded One and the Stranded Man, Cedrus (all with pictures), then find The Hideaway with Cedrus. The rest of the act still fills itself in from your game log
 - **Heart of the Tribe is part of Ngakanu.** The game logs the arena where you fight Tavakai as its own zone, "Heart of the Tribe", which the guide did not know, so after going there from Kingsmarch the card still thought you were in Kingsmarch and offered the wrong next step. It now counts as Ngakanu, and the next step is Defeat Tavakai
 - **Act V, Plaza of Patrons and The Hideaway:** in the Plaza of Patrons, take the Waypoint as you come out of the ladder; then teleport back to The Hideaway and talk to Elwynian, who gives you the Mysterious Vial (+5% Maximum Life, with pictures); then teleport back to the Plaza of Patrons. Drinking the vial ticks the Elwynian step (his thanks only suggests it), and going back to the Plaza ticks the last one.
-- **Act V, Fallen Estates:** the main step: find and enter the Estate of the High Templar (with a picture).
+- **Act V, Fallen Estates:** the main step: find and enter the Estate of the High Templar (with a picture). It ticks itself when you go in, and the Estate of the High Templar is now a stop of its own.
 - **Act V, Fallen Estates:** an optional quest: click Valora's Diary (with a picture), which starts "Locate the Den of Pleasure".
 - **Act V, Fallen Estates:** an optional set of stairs next to a Checkpoint, with a lore book, a rare monster and a rare chest (with a picture).
 - **Act V, Fallen Estates:** a first step there: fight your way to the gate, then summon and talk to Cedrus and Elwynian (with a picture). Elwynian speaking there suggests the step as done.
