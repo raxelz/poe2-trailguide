@@ -4106,11 +4106,7 @@
      },
      {
       "id": "act5-cisterns-find-blockage",
-      "text": "Search the {loc:Cisterns} for the cause of the blockage"
-     },
-     {
-      "id": "act5-cisterns-vermin-lord",
-      "text": "Defeat {boss:The Vermin Lord}",
+      "text": "Search the {loc:Cisterns} for the cause of the blockage and defeat {boss:The Vermin Lord}",
       "img": { "file": "local-cisterns-vermin-lord.webp", "cap": "The Vermin Lord", "credit": "in-game screenshot" },
       "required": true,
       "boss": true

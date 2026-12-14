@@ -250,7 +250,7 @@
     ],
     "the-cisterns": [
       ["Pathing", "Keep going through the Cisterns. Once you see rats, you are on the right path.", ["act5-cisterns-find-blockage"]],
-      ["Fighting The Vermin Lord", "• Stay close to it. If you stay away, the rat swarm deals high damage over time.", ["act5-cisterns-vermin-lord"]]
+      ["Fighting The Vermin Lord", "• Stay close to it. If you stay away, the rat swarm deals high damage over time.", ["act5-cisterns-find-blockage"]]
     ]
   }
 }
