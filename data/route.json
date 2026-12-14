@@ -3885,7 +3885,8 @@
      },
      {
       "id": "act4-ngakanu-navigate-maze",
-      "text": "Navigate maze → {loc:Heart of the Tribe}"
+      "text": "Navigate maze → {loc:Heart of the Tribe}",
+      "img": { "file": "local-ngakanu-heart-of-tribe.webp", "cap": "The entrance to the Heart of the Tribe", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-ngakanu-kill-tavaki",
