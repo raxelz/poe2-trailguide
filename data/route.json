@@ -3901,7 +3901,8 @@
       "text": "Defeat {boss:Tavakai} (3 phases)",
       "img": [
        { "file": "local-ngakanu-tavakai.webp", "cap": "Tavakai", "credit": "in-game screenshot" },
-       { "file": "local-ngakanu-tavakai-phase2.webp", "cap": "Tavakai in the second phase", "credit": "in-game screenshot" }
+       { "file": "local-ngakanu-tavakai-phase2.webp", "cap": "Tavakai in the second phase", "credit": "in-game screenshot" },
+       { "file": "local-ngakanu-tavakai-phase3.webp", "cap": "Tavakai in the third phase", "credit": "in-game screenshot" }
       ],
       "required": true,
       "boss": true
