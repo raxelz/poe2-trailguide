@@ -9,7 +9,7 @@
 - **Act V, Plaza of Patrons and The Hideaway:** in the Plaza of Patrons, take the Waypoint as you come out of the ladder; then teleport back to The Hideaway and talk to Elwynian, who gives you the Mysterious Vial (+5% Maximum Life, with pictures); then teleport back to the Plaza of Patrons. Drinking the vial ticks the Elwynian step (his thanks only suggests it), and going back to the Plaza ticks the last one.
 - **Act V, Fallen Estates:** an optional quest: click Valora's Diary (with a picture), which starts "Locate the Den of Pleasure".
 - **Act V, Fallen Estates:** an optional set of stairs next to a Checkpoint, with a lore book, a rare monster and a rare chest (with a picture).
-- **Act V, Fallen Estates:** a first step there: fight your way to the gate.
+- **Act V, Fallen Estates:** a first step there: fight your way to the gate, then summon and talk to Cedrus and Elwynian (with a picture). Elwynian speaking there suggests the step as done.
 - **Act V, Gardens of Cecilia:** fight your way to the entrance of the Fallen Estates (with a picture). It ticks itself when you go in, and the Fallen Estates is now a stop of its own.
 - **Act V, The Hallowed Tombs:** the main step: find and enter the Gardens of Cecilia (with a picture). It ticks itself when you go in, and the Gardens of Cecilia is now a stop of its own.
 - **Act V, The Hallowed Tombs:** an optional side trip: find the Sanguar Tomb, then activate the Blood Basin and defeat the Sanguar Acolyte (with pictures). The Acolyte speaking suggests the second step as done.
