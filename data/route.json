@@ -4479,12 +4479,8 @@
     "level": "59",
     "tasks": [
      {
-      "id": "act5-procession-fight-through",
-      "text": "Fight your way through {loc:The Procession Hall}"
-     },
-     {
       "id": "act5-procession-nero",
-      "text": "Defeat {boss:Nero, Pontifex of Utopia}",
+      "text": "Fight your way through the castle, defeat {boss:Nero, Pontifex of Utopia}",
       "img": { "file": "local-procession-nero.webp", "cap": "Nero, Pontifex of Utopia, in The Procession Hall", "credit": "in-game screenshot" },
       "boss": true
      }
