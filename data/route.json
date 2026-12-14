@@ -4077,14 +4077,15 @@
      {
       "id": "act5-slums-ursea",
       "text": "Defeat {boss:Ursea, Matron of the Slumborn}",
-      "optional": true,
       "near": "{b:Location:} Orphanage\n{b:Drops:} Gear, Uncut Support Gem, Greater Jeweller's Orb (unverified)\n{b:Abilities:} Seems mostly physical damage, can spawn \"children\"",
       "img": { "file": "local-slums-ursea.webp", "cap": "Ursea, Matron of the Slumborn, in the orphanage", "credit": "in-game screenshot" },
       "boss": true
      },
      {
       "id": "act5-slums-find-cisterns",
-      "text": "Find the entrance to the {loc:Cisterns}"
+      "text": "Find the entrance to the {loc:Cisterns}",
+      "near": "Soon after defeating Ursea. A Checkpoint stands next to it",
+      "img": { "file": "local-slums-cisterns.webp", "cap": "The entrance to the Cisterns, with a Checkpoint beside it", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
