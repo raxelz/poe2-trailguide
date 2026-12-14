@@ -4410,17 +4410,26 @@
       "img": { "file": "local-undercroft-summon-varric.webp", "cap": "Summon Varric, next to the Waypoint in The Undercroft", "credit": "in-game screenshot" }
      },
      {
+      "id": "act5-undercroft-find-exit",
+      "log": [{ "reached": "cradle-of-the-nine" }],
+      "text": "Look for the exit to the {loc:Cradle of the Nine}",
+      "img": { "file": "local-undercroft-cradle-exit.webp", "cap": "The exit to the Cradle of the Nine", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act5-undercroft-rare-spider",
       "text": "Defeat the rare spider monster",
       "near": "We think her pit blocks the way forward, so you have to defeat her",
       "img": { "file": "local-undercroft-rare-spider.webp", "cap": "A rare spider monster in The Undercroft", "credit": "in-game screenshot" },
       "boss": true
-     },
-     {
-      "id": "act5-undercroft-find-exit",
-      "text": "Look for the exit"
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "cradle-of-the-nine",
+    "name": "Cradle of the Nine",
+    "level": "59",
+    "tasks": [],
     "notes": []
    }
   ]
