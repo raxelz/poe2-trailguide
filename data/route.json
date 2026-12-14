@@ -4064,6 +4064,17 @@
     "level": "54",
     "tasks": [
      {
+      "id": "act5-slums-constance",
+      "text": "Defeat {boss:Constance, Disgraced Nun} (rare)",
+      "optional": true,
+      "near": "A rare monster found in the Slums. Her health bar shows: Cold Resistant, Explodes Nearby Corpses, Resonating Relic",
+      "img": [
+       { "file": "local-slums-constance-bar.webp", "cap": "Constance, Disgraced Nun: her health bar and modifiers", "credit": "in-game screenshot" },
+       { "file": "local-slums-constance.webp", "cap": "Fighting Constance in the Slums", "credit": "in-game screenshot" }
+      ],
+      "boss": true
+     },
+     {
       "id": "act5-slums-find-cisterns",
       "text": "Find the entrance to the {loc:Cisterns}"
      }
