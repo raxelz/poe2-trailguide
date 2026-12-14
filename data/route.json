@@ -4452,6 +4452,11 @@
       "id": "act5-cradle-talk-essie",
       "text": "Talk to {npc:Essie, the Missing Child}",
       "img": { "file": "local-cradle-essie.webp", "cap": "Essie, the Missing Child", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-cradle-defeat-essie",
+      "text": "Defeat {boss:Essie, the Missing Child} and her helper",
+      "boss": true
      }
     ],
     "notes": []
