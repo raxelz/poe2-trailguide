@@ -4298,7 +4298,12 @@
     "id": "gardens-of-cecilia",
     "name": "Gardens of Cecilia",
     "level": "57",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-gardens-fallen-estates",
+      "text": "Fight your way to the entrance of the {loc:Fallen Estates}"
+     }
+    ],
     "notes": []
    }
   ]
