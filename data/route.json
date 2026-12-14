@@ -4435,6 +4435,13 @@
       "log": [{ "who": "Cedrus", "say": "Ah, the Cradle", "maybe": true }],
       "text": "Summon {npc:Cedrus}",
       "img": { "file": "local-cradle-summon-cedrus.webp", "cap": "Summon Cedrus, in the Cradle of the Nine", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-cradle-austerus",
+      "optional": true,
+      "text": "Defeat {boss:Rector Austerus}",
+      "img": { "file": "local-cradle-austerus.webp", "cap": "The fight with Rector Austerus", "credit": "in-game screenshot" },
+      "boss": true
      }
     ],
     "notes": []
