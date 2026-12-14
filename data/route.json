@@ -4388,10 +4388,19 @@
      },
      {
       "id": "act5-estate-undercroft",
+      "log": [{ "reached": "the-undercroft" }],
+      "needs": ["act5-estate-siro"],
       "text": "Once Siro is defeated, go through the opening it created to {loc:The Undercroft}",
       "img": { "file": "local-estate-undercroft.webp", "cap": "The opening to The Undercroft", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "the-undercroft",
+    "name": "The Undercroft",
+    "needs": ["act5-estate-siro"],
+    "tasks": [],
     "notes": []
    }
   ]
