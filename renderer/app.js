@@ -55,14 +55,23 @@ const ICONS = {
 const icon = (name) => `<svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 // the timer redraws twice a second: leave a button alone unless what it shows has changed
 const showOn = (sel, name, label = '') => { const b = $(sel); if (b.dataset.shows !== name + label) { b.dataset.shows = name + label; b.innerHTML = icon(name) + label; } };
-// The four resistance badges, in the style of the game's character screen: a dark round badge with a coloured rim and a pale glyph
+// The four resistance badges, drawn from scratch in the style of the game's character screen: a bronze-grey rim round a dark
+// coloured disc, with a pale glyph (flame, snowflake, bolt, swirl). Not the game's own artwork.
 const RES_ICONS = (() => {
-  const badge = (bg, rim, glyph, body) => `<svg class="resi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${bg}" stroke="${rim}" stroke-width="1.6"/><g fill="none" stroke="${glyph}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+  const P = (n) => n.toFixed(2);
+  const flake = [0, 1, 2, 3, 4, 5].map((i) => { // six arms, each with a small V branch
+    const a = (-90 + i * 60) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), tip = [12 + 8.4 * c, 12 + 8.4 * s], bx = 12 + 5.2 * c, by = 12 + 5.2 * s;
+    const br = [-1, 1].map((k) => { const t = a + k * 0.9; return `M${P(bx)} ${P(by)}L${P(bx + 2.6 * Math.cos(t))} ${P(by + 2.6 * Math.sin(t))}`; }).join('');
+    return `M12 12L${P(tip[0])} ${P(tip[1])}${br}`;
+  }).join('');
+  let swirl = '';
+  for (let i = 0; i <= 64; i++) { const t = i / 64, a = t * 5.4 * Math.PI, r = 0.8 + 6.6 * t; swirl += (i ? 'L' : 'M') + P(12 + r * Math.cos(a)) + ' ' + P(12 + r * Math.sin(a)); }
+  const badge = (bg, rim, glyph, body) => `<svg class="resi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="${bg}" stroke="#6b5e4c" stroke-width="1.8"/><circle cx="12" cy="12" r="9.4" fill="none" stroke="${rim}" stroke-width=".7" opacity=".7"/><g fill="none" stroke="${glyph}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
   return {
-    fire: badge('#4a2418', '#b0583c', '#f2bf9c', '<path d="M12 4.5c.9 3 4 4.4 4 8.4a4 4 0 0 1-8 0c0-1.6.6-2.6 1.4-3.4.2 1 .7 1.6 1.3 1.9C10.2 9 10.6 6.4 12 4.5z"/><path d="M12 14.5c-1 0-1.6.7-1.6 1.5"/>'),
-    cold: badge('#26303e', '#7288a4', '#dbe6f4', '<path d="M12 4.5v15M5.5 8.2l13 7.6M5.5 15.8l13-7.6"/><path d="M10.2 6.2L12 8l1.8-1.8M10.2 17.8L12 16l1.8 1.8"/>'),
-    lightning: badge('#3a3216', '#b09a3e', '#f4e6a6', '<path d="M13.6 3.8L7.2 13h4.2l-1 7.2 6.4-9.4h-4.2z" fill="#f4e6a6"/>'),
-    chaos: badge('#3a2638', '#946a92', '#e6d0e4', '<path d="M12 12.4c.8 0 1.2-.5 1.2-1.2s-.6-1.3-1.3-1.3c-1.2 0-2.1.9-2.1 2.2 0 1.8 1.5 3 3.3 3 2.4 0 4.2-1.8 4.2-4.2 0-3-2.4-5.3-5.4-5.3"/>'),
+    fire: badge('#3d1d14', '#b0583c', '#f6c9a8', '<path d="M12 3.6c.7 2.8 4.8 4.8 4.8 9.2a4.8 4.8 0 0 1-9.6 0c0-2 .9-3.4 1.8-4.4.2 1.3.8 2.1 1.6 2.4C10.4 8.6 10.6 5.8 12 3.6z"/><path d="M12 19.2c-1.5 0-2.5-1-2.5-2.5 0-1.7 1.5-2.3 2.5-3.8 1 1.5 2.5 2.1 2.5 3.8 0 1.5-1 2.5-2.5 2.5z"/>'),
+    cold: badge('#222b36', '#7a90ac', '#e4edf8', `<path d="${flake}"/>`),
+    lightning: badge('#3a3014', '#b09a3e', '#fbf0b8', '<path d="M13.8 3.4L6.8 13.2h4.6l-1.2 7.4 7-10h-4.6z" fill="#fbf0b8"/>'),
+    chaos: badge('#33202f', '#9a6e98', '#ecd6ea', `<path d="${swirl}"/>`),
   };
 })();
 const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
@@ -782,7 +791,8 @@ const Campaign = {
     return esc(s).replace(/\{(npc|boss|loc|item|click|b|res):([^}]+)\}/g, (_m, k, v) => {
       if (k !== 'res') return `<span class="${k}">${v}</span>`;
       const [name, ...rest] = v.trim().split(' '), icon = RES_ICONS[name.toLowerCase()] || '';
-      return `<span class="res">${icon}${name.charAt(0).toUpperCase() + name.slice(1)}${rest.length ? ' ' + rest.join(' ') : ''}</span>`;
+      // the icon says which element, so only the number is written (the name shows when you hover)
+      return `<span class="res" title="${name.charAt(0).toUpperCase() + name.slice(1)} resistance">${icon}${rest.join(' ')}</span>`;
     }).replace(/(Recommended|Boss) Resistances:/g, '<b>$1 Resistances:</b>'); // the labels of those lines are in bold
   },
   render() {
