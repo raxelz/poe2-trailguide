@@ -4351,7 +4351,13 @@
     "id": "estate-of-the-high-templar",
     "name": "Estate of the High Templar",
     "level": "58",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act5-estate-talk-elwynian",
+      "text": "Talk to {npc:Elwynian}",
+      "img": { "file": "local-estate-elwynian.webp", "cap": "Elwynian, inside the Estate of the High Templar", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
