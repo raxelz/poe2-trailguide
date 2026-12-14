@@ -1007,7 +1007,7 @@ const Campaign = {
         ${[].concat(t.img || []).map((i) => this.picHtml(i)).join('')}
         ${t.near ? `<span class="tn">👀 ${this.markup(t.near)}</span>` : ''}
         ${Wayfinding.ways(t, z).map((w) => `<span class="tn">${w}</span>`).join('')}
-        ${(t.notesAfter || []).map((n) => `<span class="tn">💡 ${this.markup(n.text)}</span>`).join('')}
+        ${this.afterTips(t, z).map((x) => `<span class="tn">${x}</span>`).join('')}
       </li>`;
     // the route always ends with where to go next: its own last step if that names the next zone, otherwise an extra row
     const to = this.onwardFrom(gi), nx = this.flat[to], plain = (s) => String(s).toLowerCase().replace(/\{\w+:|\}/g, '').replace(/\bthe /g, '');
@@ -1017,7 +1017,7 @@ const Campaign = {
       : route.length && (to === gi + 1 || route[route.length - 1].at) && plain(route[route.length - 1].text).includes(plain(nx.name)) ? ''
         : `Next: <b>${esc(nx.name)}</b>${nx.act !== z.act ? ' — ' + esc(this.acts[nx.act].label) : ''}`;
     $('#route').innerHTML = route.map(li).join('') + (onward ? `<li class="onward"${nx ? ' title="Click to look at that zone"' : ''}><span class="t">${onward}</span></li>` : '');
-    $('#zoneNotes').innerHTML = (z.travel ? [{ type: 'tip', text: 'Pathing: ' + z.travel }] : []).concat(z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.markup(n.text)}</div>`).join('');
+    $('#zoneNotes').innerHTML = (z.travel ? [{ type: 'tip', text: 'Pathing: ' + z.travel }] : []).concat(z.notes || []).map((n) => `<div class="note ${esc(n.type)}">${this.noteHtml(n.text, z.act)}</div>`).join('');
     const tip = Guide.get(z.name)?.note; // the guide's level is under the zone name; its advice goes here
     $('#zoneGuide').innerHTML = tip ? `<div class="guide"><div class="gn">${esc(tip)}</div></div>` : '';
     const box = $('#routeBox');
@@ -1093,6 +1093,18 @@ const Campaign = {
     $('#routeN').textContent = !items.length ? '' : finished ? '✓ all done' : `${items.filter((el) => this.done[el.dataset.id]).length} of ${items.length} done`;
     $('#routeBox').classList.toggle('finished', finished);
   },
+  // The tips that come after a step. A boss step gets them as one block, "Fighting X:" in bold with a bullet per tip, the same
+  // as the fight tips in wayfinding.json; any other step keeps its light bulb.
+  afterTips(t, z) {
+    const list = t.notesAfter || [];
+    const boss = t.boss && /\{boss:([^}]+)\}/.exec(t.text);
+    if (!list.length || !boss) return list.map((n) => `💡 ${this.markup(n.text, z.act)}`);
+    return [`<b>Fighting ${esc(boss[1].split(',')[0].trim())}:</b>\n${list.map((n) => '• ' + this.markup(n.text, z.act)).join('\n')}`];
+  },
+  // A zone's tip: a leading "Pathing:" or "Fighting X:" is in bold
+  noteHtml(text, act) {
+    return this.markup(text, act).replace(/^((?:Pathing|Fighting [^:]+):)/, '<b>$1</b>');
+  },
   // Compact mode, on hovering the step: its picture, how to spot it, and tips (a boss also gets the zone's warnings)
   moreHtml(t, z) {
     const pics = [].concat(t.img || []).map((i) => this.picHtml(i)).join('');
@@ -1100,7 +1112,7 @@ const Campaign = {
       ...(z.travel && z.tasks[0]?.id === t.id ? [`<b>Pathing:</b> ${this.markup(z.travel, z.act)}`] : []),
       ...(t.near ? [`👀 ${this.markup(t.near, z.act)}`] : []),
       ...Wayfinding.ways(t, z),
-      ...(t.notesAfter || []).map((n) => `💡 ${this.markup(n.text, z.act)}`),
+      ...this.afterTips(t, z),
       ...(t.boss ? (z.notes || []).filter((n) => n.type === 'warning').map((n) => `⚠ ${this.markup(n.text, z.act)}`) : []),
     ].map((x) => `<span class="tn">${x}</span>`).join('');
     return pics || tips ? { hint: pics ? '📷 hover to see it' : '💡 hover for tips', html: `<span class="more">${tips}${pics}</span>` } : null;
@@ -1383,7 +1395,8 @@ const Wayfinding = {
       return /^the boss$/i.test(what) && bosses.length ? bosses.includes(t) : lead === t;
     }).map(([what, how]) => {
       // the label is in bold: "Pathing:" for the way to a place or boss, "Fighting X:" for a fight, other landmarks keep their name
-      const label = /^(the way through|the way up|the boss|finding\b.*)$/i.test(what) ? 'Pathing' : what;
+      const label = /^(the way through|the way up|the way on|the boss|finding\b.*|which way|where to look|getting across)$/i.test(what) ? 'Pathing'
+        : /^(to )?\{(loc|boss):[^}]+\}(,.*)?$/i.test(what) ? 'Pathing to ' + what.replace(/^to /i, '') : what;
       return `<b>${Campaign.markup(label)}:</b>${how.startsWith('•') ? '\n' : ' '}${Campaign.markup(how)}`; // a list starts on its own line
     });
   },

@@ -516,7 +516,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Trail of locusts leads to Freythorn entrance. Crowbells leave blood trails that lead to boss. Signpost on road indicates way to Ogham Village."
+      "text": "Pathing: Trail of locusts leads to Freythorn entrance. Crowbells leave blood trails that lead to boss. Signpost on road indicates way to Ogham Village."
      }
     ],
     "tasks": [
@@ -607,7 +607,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Big altar's smoke tendrils point to the small altars — follow them"
+      "text": "Pathing: Big altar's smoke tendrils point to the small altars — follow them"
      }
     ],
     "tasks": [
@@ -1053,7 +1053,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Interact with the {item:Ancient Seal} door to open a shortcut — follow torches through to {loc:Halani Gates} faster."
+      "text": "Pathing: Interact with the {item:Ancient Seal} door to open a shortcut — follow torches through to {loc:Halani Gates} faster."
      }
     ],
     "tasks": [
@@ -1180,7 +1180,7 @@
      },
      {
       "type": "tip",
-      "text": "Follow ground cracks on the floor — they lead to the {loc:Lightless Passage} and the entrance to {loc:The Bone Pits}."
+      "text": "Pathing: Follow ground cracks on the floor — they lead to the {loc:Lightless Passage} and the entrance to {loc:The Bone Pits}."
      }
     ],
     "tasks": [
@@ -1794,7 +1794,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "~55k phys damage stuns before lightning fence phase"
+      "text": "Fighting Jamanra: ~55k phys damage stuns before lightning fence phase"
      }
     ],
     "tasks": [
@@ -1982,7 +1982,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Explorer camps now point you toward the next area, and the destination is revealed on your minimap"
+      "text": "Pathing: Explorer camps now point you toward the next area, and the destination is revealed on your minimap"
      }
     ],
     "tasks": [
@@ -2295,7 +2295,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Layout = squared U-shape, generators at opposite tips"
+      "text": "Pathing: Layout = squared U-shape, generators at opposite tips"
      }
     ],
     "tasks": [
@@ -2701,7 +2701,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Pass through bottleneck-with-checkpoint, then check the back corners"
+      "text": "Pathing: Pass through bottleneck-with-checkpoint, then check the back corners"
      }
     ],
     "tasks": [
@@ -2765,7 +2765,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Each floor is a triangle — far corner has 50% chance of being correct. Always check it first."
+      "text": "Pathing: Each floor is a triangle — far corner has 50% chance of being correct. Always check it first."
      }
     ],
     "tasks": [
@@ -2804,7 +2804,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Same layout as Drowned City. Follow the paved road — it leads to Viper"
+      "text": "Pathing: Same layout as Drowned City. Follow the paved road — it leads to Viper"
      }
     ],
     "tasks": [
@@ -2873,7 +2873,7 @@
     "notes": [
      {
       "type": "tip",
-      "text": "Town crier chanting tells you the right direction. Edge of pyramid = boss."
+      "text": "Pathing: Town crier chanting tells you the right direction. Edge of pyramid = boss."
      }
     ],
     "tasks": [
