@@ -131,13 +131,45 @@ const PC = {
     if (!r.total) { this.status('Nothing listed with these filters — untick a few mods or lower the minimums and search again.'); if (!$('#ninja').textContent) $('#worth').classList.add('hidden'); return; }
     this.status('');
     await this.curReady;
-    $('#list').innerHTML = r.listings.map((l) => `
-      <div class="l" title="${esc([l.name, l.base, l.ilvl ? 'ilvl ' + l.ilvl : '', ...(l.mods || [])].filter(Boolean).join('\n'))}">
+    $('#list').innerHTML = r.listings.map((l, i) => `
+      <div class="l" data-i="${i}">
         <span class="px">${this.priceHtml(l.price)}</span>
         <span class="nm">${l.online ? '<span class="dot" title="Seller online"></span>' : ''}${esc(l.name || l.base || '')}${l.dps ? ` <span class="muted small">${l.dps} dps</span>` : ''}${l.level ? ` <span class="muted small">lvl ${esc(String(l.level).replace(/\D.*$/, ''))}${l.quality ? ' · ' + esc(l.quality) : ''}</span>` : l.ilvl ? ` <span class="muted small">ilvl ${l.ilvl}</span>` : ''}</span>
         <span class="age">${esc(this.age(l.indexed))}</span>
       </div>`).join('');
+    this.hoverCards(r.listings);
     this.estimate(r.listings);
+  },
+
+  // Hovering a listing shows the item as the game would: icon, name, stats and mods, the seller and the price
+  hoverCards(listings) {
+    const tip = $('#tip'), list = $('#list');
+    const lines = (a, cls) => (a || []).map((m) => `<div class="${cls}">${esc(m)}</div>`).join('');
+    const html = (l) => {
+      const c = l.card || {}, rar = c.rarity || '';
+      const props = (c.props || []).filter((p) => p.name || p.value).map((p) => `<div class="pr">${p.name && p.value ? `${esc(p.name)}: <b>${esc(p.value)}</b>` : `<b>${esc(p.name || p.value)}</b>`}</div>`).join('');
+      const reqs = (c.reqs || []).length ? `<div class="pr">Requires ${c.reqs.map((q) => esc(q.name) + (q.value ? ' <b>' + esc(q.value) + '</b>' : '')).join(', ')}</div>` : '';
+      const mods = [lines(c.enchant, 'enc'), lines(c.implicit, 'imp'), lines(c.rune, 'rn'), lines(c.fractured, 'frac'), lines(c.explicit, 'ex'), lines(c.desecrated, 'des')].filter(Boolean);
+      const extra = [c.sockets ? `${c.sockets} socket${c.sockets > 1 ? 's' : ''}` : '', l.ilvl ? 'Item level ' + l.ilvl : '', l.dps ? l.dps + ' total DPS' : ''].filter(Boolean).join(' · ');
+      return `<div class="th">${l.icon ? `<img src="${esc(iconUrl(l.icon))}" alt="">` : ''}<div class="tn ${esc(rar)}"><b>${esc(l.name || l.base || '')}</b>${l.name && l.base ? `<span>${esc(l.base)}</span>` : ''}</div></div>`
+        + (props || reqs || extra ? `<div class="tb">${props}${reqs}${extra ? `<div class="pr muted">${esc(extra)}</div>` : ''}</div>` : '')
+        + (mods.length ? `<div class="tb">${mods.join('')}</div>` : '')
+        + (c.desc ? `<div class="tb muted small">${esc(c.desc)}</div>` : '')
+        + (c.unidentified || l.corrupted ? `<div class="tb">${c.unidentified ? '<div class="unid">Unidentified</div>' : ''}${l.corrupted ? '<div class="corr">Corrupted</div>' : ''}</div>` : '')
+        + `<div class="tf">${l.account ? `${l.online ? '<span class="dot"></span>' : ''}${esc(l.account)} · ` : ''}${this.priceHtml(l.price)}</div>`;
+    };
+    const hide = () => tip.classList.add('hidden');
+    list.querySelectorAll('.l').forEach((row) => {
+      row.onmouseenter = () => {
+        const l = listings[+row.dataset.i]; if (!l) return;
+        tip.innerHTML = html(l); tip.classList.remove('hidden');
+        // below the row if there is room, else above it; always inside the window
+        const r = row.getBoundingClientRect(), h = tip.offsetHeight, below = r.bottom + 4 + h <= innerHeight - 4;
+        tip.style.top = Math.max(4, below ? r.bottom + 4 : r.top - 4 - h) + 'px';
+      };
+      row.onmouseleave = hide;
+    });
+    list.onscroll = hide;
   },
   retryIn(s) {
     clearInterval(this.rt); let n = s;

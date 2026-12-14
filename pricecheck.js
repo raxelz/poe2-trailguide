@@ -181,6 +181,10 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     if (!s.ok) return { ...s, league };
     return { ok: true, league, id: s.data.id, total: s.data.total, ids: (s.data.result || []).slice(0, 10), url: `${ORIGIN}/trade2/search/poe2/${encodeURIComponent(league)}/${s.data.id}` };
   }
+  // the trade site marks text up like [Resistances|Cold Resistance]: keep the shown part only
+  const clean = (m) => (typeof m === 'string' ? m : m?.description || m?.name || '').replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2');
+  const list = (a) => (a || []).map(clean).filter(Boolean);
+  const pairs = (a) => (a || []).map((q) => ({ name: clean(q.name), value: (q.values || []).map((v) => clean(v[0])).join(', ') })).filter((q) => q.name || q.value);
   async function fetchListings(ids, queryId) {
     if (!ids.length) return { ok: true, listings: [] };
     const f = await tradeCall('fetch', `${ORIGIN}/api/trade2/fetch/${ids.join(',')}?query=${queryId}`);
@@ -188,7 +192,15 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     return { ok: true, listings: (f.data.result || []).filter(Boolean).map((x) => ({
       id: x.id, price: x.listing?.price || null, indexed: x.listing?.indexed, account: x.listing?.account?.name, online: !!x.listing?.account?.online,
       name: x.item?.name, base: x.item?.typeLine, ilvl: x.item?.ilvl, dps: x.item?.extended?.dps ? Math.round(x.item.extended.dps) : 0, level: (x.item?.properties || []).find((p) => p.name === 'Level')?.values?.[0]?.[0] || '', quality: (x.item?.properties || []).find((p) => /Quality/.test(p.name))?.values?.[0]?.[0] || '', icon: x.item?.icon, corrupted: !!x.item?.corrupted,
-      mods: [...(x.item?.implicitMods || []), ...(x.item?.runeMods || []), ...(x.item?.explicitMods || [])].map((m) => (typeof m === 'string' ? m : m.description || '').replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2')).filter(Boolean)
+      mods: [...(x.item?.implicitMods || []), ...(x.item?.runeMods || []), ...(x.item?.explicitMods || [])].map(clean).filter(Boolean),
+      // for the hover card: the item as the game shows it
+      card: {
+        rarity: x.item?.rarity || ['Normal', 'Magic', 'Rare', 'Unique'][x.item?.frameType] || '',
+        props: pairs(x.item?.properties), reqs: pairs(x.item?.requirements),
+        enchant: list(x.item?.enchantMods), implicit: list(x.item?.implicitMods), rune: list(x.item?.runeMods), explicit: list(x.item?.explicitMods),
+        desecrated: list(x.item?.desecratedMods), fractured: list(x.item?.fracturedMods),
+        sockets: (x.item?.sockets || []).length, desc: clean(String(x.item?.descrText || '').split('\n')[0]), unidentified: x.item?.identified === false
+      }
     })) };
   }
   async function search(query, league) {
