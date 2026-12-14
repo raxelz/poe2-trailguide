@@ -3928,7 +3928,8 @@
       "id": "act4-ngakanu-tp-rhodri",
       "at": "kingsmarch",
       "log": [{ "reached": "act4-finale" }],
-      "text": "Talk to {npc:Rhodri} on the ship and sail to {loc:Act IV Finale}"
+      "text": "Talk to {npc:Kaimana} and {npc:Tavakai} on the ship and sail to {loc:Act IV Finale}",
+      "img": { "file": "local-ngakanu-ship-kaimana-tavakai.webp", "cap": "Kaimana and Tavakai, on the ship", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
