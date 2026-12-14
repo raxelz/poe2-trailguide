@@ -3,7 +3,7 @@
 ## 0.16.23
 
 ### Campaign
-- **Ngakanu:** a picture of the entrance to the Heart of the Tribe on the "Navigate maze" step; a new optional step to save Kaimana, with a picture. The boss is now spelled "Tavakai", as the game does, and the Defeat Tavakai (3 phases) step (it said "Kill") has pictures of all three phases, a new step after it to talk to Tavakai (with a picture), then go back to Kingsmarch to talk to the Hooded One (with a picture) and talk to Rhodri on the ship to sail to the finale (the old "Teleport to town → Rhodri → sail to final" step, now a Kingsmarch errand like the other sailing steps), a hint on finding him and a short fight tip with the three resistances
+- **Ngakanu:** a picture of the entrance to the Heart of the Tribe on the "Navigate maze" step; a new optional step to save Kaimana, with a picture. The boss is now spelled "Tavakai", as the game does, and the Defeat Tavakai (3 phases) step (it said "Kill") has pictures of all three phases, a new step after it to talk to Tavakai (with a picture), then go back to Kingsmarch to talk to the Hooded One (with a picture), talk to Sekhema Asala there (with a picture) and talk to Rhodri on the ship to sail to the finale (the old "Teleport to town → Rhodri → sail to final" step, now a Kingsmarch errand like the other sailing steps), a hint on finding him and a short fight tip with the three resistances
 - **Heart of the Tribe is part of Ngakanu.** The game logs the arena where you fight Tavakai as its own zone, "Heart of the Tribe", which the guide did not know, so after going there from Kingsmarch the card still thought you were in Kingsmarch and offered the wrong next step. It now counts as Ngakanu, and the next step is Defeat Tavakai
 
 ### Prices

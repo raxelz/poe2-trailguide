@@ -3919,6 +3919,12 @@
       "img": { "file": "local-ngakanu-hooded-one-kingsmarch.webp", "cap": "The Hooded One, in Kingsmarch", "credit": "in-game screenshot" }
      },
      {
+      "id": "act4-ngakanu-talk-asala-kingsmarch",
+      "at": "kingsmarch",
+      "text": "Talk to {npc:Sekhema Asala}",
+      "img": { "file": "local-ngakanu-asala-kingsmarch.webp", "cap": "Sekhema Asala, in Kingsmarch", "credit": "in-game screenshot" }
+     },
+     {
       "id": "act4-ngakanu-tp-rhodri",
       "at": "kingsmarch",
       "log": [{ "reached": "act4-finale" }],
