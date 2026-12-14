@@ -4248,7 +4248,8 @@
      },
      {
       "id": "act5-pantheon-find-tombs",
-      "text": "Find the entrance to the {loc:Hallowed Tombs}"
+      "text": "Fight your way to the entrance of the {loc:Hallowed Tombs}",
+      "img": { "file": "local-pantheon-tombs-entrance.webp", "cap": "The entrance to the Hallowed Tombs", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
