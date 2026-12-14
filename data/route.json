@@ -4150,6 +4150,12 @@
       "id": "act5-plaza-tp-back",
       "at": "the-hideaway",
       "text": "Teleport back to {loc:Plaza of Patrons}"
+     },
+     {
+      "id": "act5-plaza-summon-cedrus",
+      "log": [{ "who": "Cedrus", "say": "Ahh... the Grand Arena", "maybe": true }],
+      "text": "{click:Summon Cedrus} near the entrance to {loc:The Grand Arena}",
+      "img": { "file": "local-plaza-summon-cedrus.webp", "cap": "Summon Cedrus, by the gate to The Grand Arena", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
