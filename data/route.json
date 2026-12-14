@@ -4206,6 +4206,23 @@
       "near": "Right-click the book to gain the points",
       "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }],
       "img": { "file": "local-hideaway-book-specialisation.webp", "cap": "The Book of Specialisation: grants two Weapon Set Passive Skill Points", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-arena-tp-plaza",
+      "at": "the-hideaway",
+      "text": "Teleport back to {loc:Plaza of Patrons}"
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "plaza-of-patrons-2",
+    "name": "Plaza of Patrons",
+    "level": "55",
+    "tasks": [
+     {
+      "id": "act5-plaza2-find-pantheon",
+      "text": "Find the entrance to the {loc:Eternal Pantheon}"
      }
     ],
     "notes": []

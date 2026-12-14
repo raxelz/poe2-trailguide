@@ -545,6 +545,9 @@ const Campaign = {
       pick = back.length ? back[back.length - 1] : open.find((i) => i > this.cur);
     }
     if (pick == null) return;
+    // a zone the route lists twice (Plaza of Patrons): when everything at the first stop is done and you have been past it, this visit is the second stop
+    const again = open.find((i) => i > pick && i <= this.maxReach() + 1);
+    if (again != null && this.zoneStatus(pick).complete) pick = again;
     this.go(pick, true, catchup); // no warnings while catching up from the log
   },
   // A side trip is stepping into another zone only for its waypoint and coming straight back (route.json "trip": that
