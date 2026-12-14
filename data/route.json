@@ -4385,6 +4385,11 @@
       "text": "Once all the busts are placed, fight and defeat {boss:Siro, The Tortured Beast}",
       "img": { "file": "local-estate-siro.webp", "cap": "Siro, The Tortured Beast", "credit": "in-game screenshot" },
       "boss": true
+     },
+     {
+      "id": "act5-estate-undercroft",
+      "text": "Once Siro is defeated, go through the opening it created to {loc:The Undercroft}",
+      "img": { "file": "local-estate-undercroft.webp", "cap": "The opening to The Undercroft", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
