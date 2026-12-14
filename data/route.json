@@ -3843,7 +3843,8 @@
      },
      {
       "id": "act4-excavation-talk-hooded-one",
-      "text": "Talk to {npc:Hooded One}"
+      "text": "Talk to {npc:Hooded One}",
+      "img": { "file": "local-excavation-hooded-one.webp", "cap": "The Hooded One", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-excavation-sail-ngakanu",
