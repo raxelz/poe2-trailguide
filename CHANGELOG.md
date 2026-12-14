@@ -7,6 +7,7 @@
 
 ### Prices
 - **Choose the rarity to search for.** The price check filters for gear now have a **Rarity** picker (Same as item, Any, Normal, Magic, Rare, Unique, Not unique), so you can, for example, look up what a unique item's base sells for as a rare, or search every rarity at once. It starts on the item's own rarity, as before, and it carries into 🔔 alerts
+- **Magic rings, amulets and other gear can be price checked again.** A magic item is copied with its full name ("Lazuli Ring of the Goliath"), which the trade site does not know as a base, so searching it ended in "Unknown item base type". The price check now finds the real base ("Lazuli Ring") from the trade site's own list and searches by that
 
 ### Credits
 Built on [P4wny PoE2 Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), created by [P4wnyhof](https://youtube.com/@P4wnyhof).

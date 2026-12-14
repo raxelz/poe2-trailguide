@@ -40,6 +40,23 @@ const PC = {
   },
   close() { this.pin(false); window.api.priceHide(); },
 
+  // A magic item is copied as "Lazuli Ring of the Goliath": the trade site only knows the base, "Lazuli Ring". Find the
+  // longest known base inside the name (the trade site's own item list)
+  async fixMagicBase(it) {
+    if (it.rarity !== 'Magic' || !it.base) return;
+    if (!this.baseNames) {
+      const r = await window.api.priceData('items');
+      if (!r.ok) return;
+      this.baseNames = new Set();
+      for (const g of r.data.result || []) if (['accessory', 'armour', 'weapon', 'flask', 'jewel'].includes(g.id)) for (const e of g.entries || []) if (e.type) this.baseNames.add(e.type);
+    }
+    if (this.baseNames.has(it.base)) return;
+    const padded = ' ' + it.base + ' ';
+    let best = '';
+    for (const b of this.baseNames) if (b.length > best.length && padded.includes(' ' + b + ' ')) best = b;
+    if (best) { it.magicName = it.base; it.base = best; }
+  },
+
   async ensureStats() {
     if (this.idx) return true;
     const r = await window.api.priceData('stats');
@@ -60,6 +77,7 @@ const PC = {
     this.gemCard(it);
     this.status('Reading the item…');
     if (!(await this.ensureStats()) || seq !== this.seq) return;
+    await this.fixMagicBase(it); if (seq !== this.seq) return;
     const f = ItemParse.filters(it, this.idx, this.stats);
     this.filters = f.filters; this.unmatched = f.unmatched;
     const gear = /^(armour|accessory|weapon|jewel|flask)/.test(it.category);
@@ -195,7 +213,7 @@ const PC = {
     const mine = () => {
       if (!me) return null;
       const by = (t) => me.mods.filter((m) => (t === 'explicit' ? m.tag === 'explicit' || m.tag === 'crafted' : m.tag === t)).map((m) => m.line), D = ItemParse.dps(me);
-      return { who: 'mine', label: 'Your item', name: me.name, base: me.base, rarity: me.rarity, icon: this.last?.listings?.find((x) => x.icon)?.icon || '',
+      return { who: 'mine', label: 'Your item', name: me.name || me.magicName, base: me.base, rarity: me.rarity, icon: this.last?.listings?.find((x) => x.icon)?.icon || '',
         props: [me.quality ? { name: 'Quality', value: '+' + me.quality + '%' } : null, me.gemLevel ? { name: 'Level', value: String(me.gemLevel) } : null].filter(Boolean),
         enchant: by('enchant'), implicit: by('implicit'), rune: by('rune'), fractured: by('fractured'), explicit: by('explicit'), desecrated: by('desecrated'),
         extra: [me.ilvl ? 'Item level ' + me.ilvl : '', D ? D.total + ' total DPS' : ''].filter(Boolean).join(' · '), corrupted: me.corrupted, unidentified: me.unidentified };
