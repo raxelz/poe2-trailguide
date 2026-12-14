@@ -192,13 +192,13 @@
     ],
     "singing-caverns": [
       ["The boss", "Follow the singing to find her. The cave wraps around a lake. Follow either wall to the side across from the entrance."],
-      ["The fight", "Most of her attacks are cold, so cold resistance helps (they also chill you). A Thawing Charm is suggested in case you get frozen. Stay near the arena entrance to dodge her leaps.", ["act4-singing-caverns-kill-diamora"]],
+      ["Fighting Diamora", "Most of her attacks are cold, so cold resistance helps (they also chill you). A Thawing Charm is suggested in case you get frozen. Stay near the arena entrance to dodge her leaps.", ["act4-singing-caverns-kill-diamora"]],
       ["Her song", "Below 60% life she sings a wide beam that slowly turns you to stone. Step out of it, and watch for the small monsters it spawns.", ["act4-singing-caverns-kill-diamora"]]
     ],
     "shrike-island": [
       ["The way up", "Follow the main path around its bends. Short side paths only lead to loot."],
       ["The Corpse Nest", "There's a checkpoint next to it.", ["act4-shrike-impaled-karui"]],
-      ["The fight", "Its hits are physical (blood sprays, mortars, slams, spikes), so armour helps more than elemental resistances. Move away when you hear the slam warning sound. The rain of blood follows you, so keep moving.", ["act4-shrike-kill-scourge"]],
+      ["Fighting the Scourge of the Skies", "Its hits are physical (blood sprays, mortars, slams, spikes), so armour helps more than elemental resistances. Move away when you hear the slam warning sound. The rain of blood follows you, so keep moving.", ["act4-shrike-kill-scourge"]],
       ["The small ones", "Small plaguelings burst out of its chest and chase you. Kill them or keep moving.", ["act4-shrike-kill-scourge"]]
     ],
     "abandoned-prison": [
@@ -213,7 +213,7 @@
     ],
     "volcanic-warrens": [
       ["The boss", "Don't follow a wall here. Stick to the wider tunnels, even when they curve back."],
-      ["The fight", "Physical and Lightning damage, so Lightning Resistance helps.\n• Club raised overhead, or a thrown corpse flashing red: step aside or leave the spot.\n• Three ground slams: move aside after the first.\nAt 80% life his stomps leave eruptions and puddles: move off them, sidestep the spit cone, and fight near the room's edge.", ["act4-volcanic-warrens-kill-krutog"]]
+      ["Fighting Krutog", "Physical and Lightning damage, so Lightning Resistance helps.\n• Club raised overhead, or a thrown corpse flashing red: step aside or leave the spot.\n• Three ground slams: move aside after the first.\nAt 80% life his stomps leave eruptions and puddles: move off them, sidestep the spit cone, and fight near the room's edge.", ["act4-volcanic-warrens-kill-krutog"]]
     ],
     "eye-of-hinekora": [
       ["Hidden chest", "Behind the waterfall.", ["act4-eye-of-hinekora-waterfall-chest"]],
