@@ -4463,8 +4463,21 @@
       "log": [{ "who": "Innocence", "say": "We are too late", "maybe": true }],
       "text": "Speak with {npc:Innocence} and {npc:The Hooded One}",
       "img": [{ "file": "local-cradle-innocence.webp", "cap": "Innocence, in the Cradle of the Nine", "credit": "in-game screenshot" }, { "file": "local-cradle-hooded-one.webp", "cap": "The Hooded One, in the Cradle of the Nine", "credit": "in-game screenshot" }]
+     },
+     {
+      "id": "act5-cradle-procession-hall",
+      "log": [{ "reached": "the-procession-hall" }],
+      "text": "Proceed to {loc:The Procession Hall}",
+      "img": { "file": "local-cradle-procession.webp", "cap": "The way on to The Procession Hall", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "the-procession-hall",
+    "name": "The Procession Hall",
+    "level": "59",
+    "tasks": [],
     "notes": []
    }
   ]
