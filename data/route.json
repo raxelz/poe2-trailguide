@@ -4110,6 +4110,11 @@
       "img": { "file": "local-cisterns-vermin-lord.webp", "cap": "The Vermin Lord", "credit": "in-game screenshot" },
       "required": true,
       "boss": true
+     },
+     {
+      "id": "act5-cisterns-exit-plaza",
+      "text": "Exit through the ladder to the {loc:Plaza of Patrons}",
+      "img": { "file": "local-cisterns-ladder.webp", "cap": "The ladder up to the Plaza of Patrons", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
