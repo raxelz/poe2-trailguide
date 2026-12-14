@@ -4457,6 +4457,12 @@
       "id": "act5-cradle-defeat-essie",
       "text": "Defeat {boss:Essie, the Missing Child} and her helper",
       "boss": true
+     },
+     {
+      "id": "act5-cradle-speak-innocence",
+      "log": [{ "who": "Innocence", "say": "We are too late", "maybe": true }],
+      "text": "Speak with {npc:Innocence} and {npc:The Hooded One}",
+      "img": { "file": "local-cradle-innocence.webp", "cap": "Innocence and the Hooded One, in the Cradle of the Nine", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
