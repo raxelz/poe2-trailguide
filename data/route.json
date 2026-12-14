@@ -4098,9 +4098,9 @@
     "tasks": [
      {
       "id": "act5-cisterns-mimic",
-      "text": "Defeat the {boss:Ravenous Mimic}",
+      "text": "Defeat the {boss:Ravenous Mimic} (rare)",
       "optional": true,
-      "near": "{b:Location:} Obscure Filth, in the Cisterns\nWe think it is a rare monster",
+      "near": "{b:Location:} Obscure Filth, in the Cisterns",
       "img": { "file": "local-cisterns-mimic.webp", "cap": "The Ravenous Mimic, at Obscure Filth", "credit": "in-game screenshot" },
       "boss": true
      },
