@@ -3909,7 +3909,8 @@
      },
      {
       "id": "act4-ngakanu-talk-tavakai",
-      "text": "Talk to {npc:Tavakai}"
+      "text": "Talk to {npc:Tavakai}",
+      "img": { "file": "local-ngakanu-talk-tavakai.webp", "cap": "Tavakai, after the fight", "credit": "in-game screenshot" }
      },
      {
       "id": "act4-ngakanu-tp-rhodri",
