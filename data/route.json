@@ -3898,7 +3898,7 @@
      },
      {
       "id": "act4-ngakanu-kill-tavaki",
-      "text": "Defeat {boss:Tavakai}",
+      "text": "Defeat {boss:Tavakai} (3 phases)",
       "img": [
        { "file": "local-ngakanu-tavakai.webp", "cap": "Tavakai", "credit": "in-game screenshot" },
        { "file": "local-ngakanu-tavakai-phase2.webp", "cap": "Tavakai in the second phase", "credit": "in-game screenshot" }
