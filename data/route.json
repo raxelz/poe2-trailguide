@@ -3704,7 +3704,11 @@
       "id": "act4-journeys-end-dannig-spikes",
       "at": "kingsmarch",
       "needs": ["act4-journeys-end-kill-harlin"],
-      "text": "Town → {npc:Dannig} → {item:Verisium Spikes}"
+      "text": "Town → {npc:Dannig} → {item:Verisium Spikes}",
+      "img": [
+       { "file": "local-journeys-end-dannig.webp", "cap": "Dannig, at the Salvage Bench", "credit": "in-game screenshot" },
+       { "file": "local-journeys-end-verisium-spikes.webp", "cap": "The Verisium Spikes, the quest reward", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "act4-journeys-end-return-freya",
