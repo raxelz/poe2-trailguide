@@ -4001,8 +4001,8 @@
      },
      {
       "id": "act5-oriath-harbour-talk-stranded-man",
-      "text": "Talk to the {npc:Stranded Man}",
-      "img": { "file": "local-oriath-stranded-man.webp", "cap": "The Stranded Man, in Oriath Harbour", "credit": "in-game screenshot" }
+      "text": "Talk to the {npc:Stranded Man} ({npc:Cedrus})",
+      "img": { "file": "local-oriath-stranded-man.webp", "cap": "The Stranded Man (Cedrus), in Oriath Harbour", "credit": "in-game screenshot" }
      },
      {
       "id": "act5-oriath-harbour-city-walls",
