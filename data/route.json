@@ -4768,8 +4768,22 @@
     "tasks": [
      {
       "id": "act6-dotb-loose-membrane",
+      "log": [{ "reached": "nexus-of-nightmare" }],
       "text": "Find and enter the {loc:Loose Membrane}",
       "img": { "file": "local-dotb-membrane.webp", "cap": "The Loose Membrane, in the Domain of the Beast", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "nexus-of-nightmare",
+    "name": "Nexus of Nightmare",
+    "level": "64",
+    "tasks": [
+     {
+      "id": "act6-nexus-stairs",
+      "text": "Find and enter the stairs leading downward",
+      "img": { "file": "local-nexus-stairs.webp", "cap": "The stairs leading downward, in the Nexus of Nightmare", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
