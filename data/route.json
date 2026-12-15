@@ -4557,6 +4557,7 @@
      },
      {
       "id": "act5-square-lumerius",
+      "log": [{ "reached": "all-that-remains" }],
       "text": "Defeat {boss:Lumerius, the Saviour}",
       "img": [{ "file": "local-square-lumerius.webp", "cap": "The Precipice of Tomorrow, where Lumerius waits", "credit": "in-game screenshot" }, { "file": "local-square-lumerius-2.webp", "cap": "Lumerius, second phase", "credit": "in-game screenshot" }],
       "boss": true
@@ -4575,6 +4576,15 @@
    "This act fills itself in as you play: every area you enter is added here, in order.",
    "Little has been revealed. The developers say it is shorter and rushes towards the ending."
   ],
-  "zones": []
+  "zones": [
+   {
+    "id": "all-that-remains",
+    "name": "All That Remains",
+    "level": "64",
+    "tags": ["town"],
+    "tasks": [],
+    "notes": []
+   }
+  ]
  }
 ]
