@@ -4546,7 +4546,8 @@
      },
      {
       "id": "act5-square-fight-through",
-      "text": "Fight your way through {loc:Square of the Saviour}"
+      "text": "Fight your way through {loc:Square of the Saviour}",
+      "img": { "file": "local-square-fight.webp", "cap": "Fighting through the Square of the Saviour", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
