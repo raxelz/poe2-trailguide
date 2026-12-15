@@ -4624,6 +4624,12 @@
       "log": [{ "reached": "asalas-dream" }],
       "text": "Enter {loc:Asala's Dream}",
       "img": { "file": "local-ce2-asalas-dream.webp", "cap": "The way to Asala's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-ce-enter-tavakais-dream",
+      "log": [{ "reached": "tavakais-dream" }],
+      "text": "Enter {loc:Tavakai's Dream}",
+      "img": { "file": "local-ce-tavakais-dream.webp", "cap": "The way to Tavakai's Dream", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -4691,6 +4697,13 @@
       "img": { "file": "local-asala-back-expanse.webp", "cap": "Back to the Corrupted Expanse", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "tavakais-dream",
+    "name": "Tavakai's Dream",
+    "level": "63",
+    "tasks": [],
     "notes": []
    }
   ]
