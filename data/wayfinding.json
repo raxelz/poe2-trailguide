@@ -256,7 +256,7 @@
       ["Fighting Siro", "• Once his life is low enough, he shoots out dangerous, bloody circular saws that grow bigger.\n• He also powers up and stomps the ground, causing a big blast under him: stay far away when he does.", ["act5-estate-siro"]]
     ],
     "the-square-of-the-saviour": [
-      ["Fighting Lumerius", "• Big physical area damage.\n• Second phase: he refills his health, transforming.\n• In the second phase he uses many different pattern-based area attacks: look at the floor and where he points his arms for cues.", ["act5-square-lumerius"]]
+      ["Fighting Lumerius", "• Big physical area damage.\n• Second phase: he refills his health, transforming, and uses many different pattern-based area attacks: look at the floor and where he points his arms for cues.", ["act5-square-lumerius"]]
     ]
   }
 }
