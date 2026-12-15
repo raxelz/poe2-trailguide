@@ -4751,6 +4751,11 @@
       "near": "Right-click the book to gain the points",
       "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }],
       "img": { "file": "local-or-book.webp", "cap": "The Book of Specialisation: grants two Weapon Set Passive Skill Points", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-or-glass-window",
+      "text": "Continue through the broken glass window towards the domain of the {boss:Beast}",
+      "img": { "file": "local-or-window.webp", "cap": "The broken glass window", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
