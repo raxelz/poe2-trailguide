@@ -4646,6 +4646,8 @@
      },
      {
       "id": "act6-dd-talk-doryani-cocoon",
+      "needs": ["act6-dd-doryani"],
+      "log": [{ "who": "Doryani", "say": "Death... where are you" }],
       "text": "Talk to {npc:Doryani} in his cocoon",
       "img": { "file": "local-dd-cocoon.webp", "cap": "The Cocoon, in Doryani's Dream", "credit": "in-game screenshot" }
      },
