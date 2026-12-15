@@ -4852,7 +4852,8 @@
      {
       "id": "act6-refuge-endgame",
       "needs": ["act6-refuge-map-device"],
-      "text": "Everything is done here: you have reached the endgame. Use the {item:Map Device} to progress through the Atlas, unlock specialised skill trees, and unlock endgame gear and content. Have fun, and thank you for using our helper!"
+      "finale": true,
+      "text": "{b:You have reached the endgame!} Everything is done here. Use the {item:Map Device} to progress through the Atlas, unlock specialised skill trees, and unlock endgame gear and content. Have fun, and thank you for using our helper!"
      }
     ],
     "notes": []
