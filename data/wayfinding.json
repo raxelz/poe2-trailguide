@@ -268,7 +268,7 @@
       ["Fighting Oriana", "• Damage: physical and cold.\n• She teleports through various portals while using area and single-target attacks, both physical and cold.\nRecommended Resistances: {res:cold ~75%}", ["act6-or-boss"]]
     ],
     "nexus-of-nightmare": [
-      ["Fighting the Beast","• Damage: physical.\n• It starts the fight with a beam of blood sweeping from your left to your right.\n• Standing on the leftmost part of the platform and rolling left lets you survive it.\n• Second phase: it starts with a cone attack. Stand at the very edge of the cone, left or right. Damage is physical, then mixed physical and fire.\nRecommended Resistances: {res:fire ~75%}",["act6-den-beast"]]
+      ["Fighting the Beast","• Damage: physical.\n• It starts the fight with a beam of blood sweeping from your left to your right.\n• Standing on the leftmost part of the platform and rolling left lets you survive it.\n• Second phase: it starts with a cone attack. Stand at the very edge of the cone, left or right. Damage is physical, then mixed physical and fire.\n• Also in the second phase, it transforms into a ball: walk clockwise inside the safe circle and avoid the projectiles.\nRecommended Resistances: {res:fire ~75%}",["act6-den-beast"]]
     ]
   }
 }
