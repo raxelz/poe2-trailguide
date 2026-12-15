@@ -4740,7 +4740,7 @@
      {
       "id": "act6-or-boss",
       "text": "Defeat {boss:Oriana, the Fractured}",
-      "img": { "file": "local-or-boss.webp", "cap": "Oriana, the Fractured", "credit": "in-game screenshot" },
+      "img": { "file": "local-or-boss.webp", "cap": "Oriana, the Fractured, in the Church of the Broken", "credit": "in-game screenshot" },
       "boss": true
      }
     ],
