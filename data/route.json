@@ -4558,7 +4558,7 @@
      {
       "id": "act5-square-lumerius",
       "text": "Defeat {boss:Lumerius, the Saviour}",
-      "img": { "file": "local-square-lumerius.webp", "cap": "The Precipice of Tomorrow, where Lumerius waits", "credit": "in-game screenshot" },
+      "img": [{ "file": "local-square-lumerius.webp", "cap": "The Precipice of Tomorrow, where Lumerius waits", "credit": "in-game screenshot" }, { "file": "local-square-lumerius-2.webp", "cap": "Lumerius, second phase", "credit": "in-game screenshot" }],
       "boss": true
      }
     ],
