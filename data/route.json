@@ -4634,7 +4634,7 @@
      },
      {
       "id": "act6-dd-doryani",
-      "text": "Defeat {boss:Doryani, the Prodigium}",
+      "text": "Defeat {boss:Doryani, the Prodigium} and his chosen",
       "img": { "file": "local-dd-doryani.webp", "cap": "Doryani, the Prodigium, in Doryani's Dream", "credit": "in-game screenshot" },
       "boss": true
      }
