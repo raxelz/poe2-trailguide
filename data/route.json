@@ -4592,8 +4592,21 @@
       "id": "act6-atr-lumerius-loot",
       "text": "Take {click:Lumerius's Loot}",
       "img": { "file": "local-atr-loot.webp", "cap": "Lumerius's Loot, in All That Remains", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-atr-enter-corrupted-expanse",
+      "log": [{ "reached": "corrupted-expanse" }],
+      "text": "Enter {loc:Corrupted Expanse}",
+      "img": { "file": "local-atr-corrupted-expanse.webp", "cap": "The way to the Corrupted Expanse", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "corrupted-expanse",
+    "name": "Corrupted Expanse",
+    "level": "61",
+    "tasks": [],
     "notes": []
    }
   ]
