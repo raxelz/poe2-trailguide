@@ -4514,6 +4514,11 @@
       "text": "Kill the {boss:Zealot}",
       "img": { "file": "local-noble-zealot.webp", "cap": "The Zealot, beaten, by the bell", "credit": "in-game screenshot" },
       "boss": true
+     },
+     {
+      "id": "act5-noble-lever",
+      "text": "Pull the {click:Lever}",
+      "img": { "file": "local-noble-lever.webp", "cap": "The Lever, in Noble Terraces", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
