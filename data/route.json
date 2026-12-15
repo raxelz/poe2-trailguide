@@ -4621,8 +4621,7 @@
       "img": [{ "file": "local-ce-doryanis-dream.webp", "cap": "The way to Doryani's Dream", "credit": "in-game screenshot" }, { "file": "local-ce2-asalas-dream.webp", "cap": "The way to Asala's Dream", "credit": "in-game screenshot" }, { "file": "local-ce-tavakais-dream.webp", "cap": "The way to Tavakai's Dream", "credit": "in-game screenshot" }]
      },
      {
-      "id": "act6-ce-center-hooded-one",
-      "log": [{ "who": "The Hooded One", "say": "Good. You've returned" }],
+      "id": "act6-ce-center-talk-hooded-one",
       "text": "Use the {item:Waypoint} to travel to the center, where {npc:The Hooded One} is waiting, then talk to him",
       "img": { "file": "local-ce-center-hooded-one.webp", "cap": "The Hooded One, waiting in the center of the Corrupted Expanse", "credit": "in-game screenshot" }
      }

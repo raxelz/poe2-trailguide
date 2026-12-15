@@ -207,7 +207,7 @@ const Campaign = {
     for (let again = true; again;) {
       again = false;
       for (const id of Object.keys(this.auto)) {
-        if (this.detection(id) === 'tick' || this.plainStep(id)) continue;
+        if (this.detection(id) === 'tick' || this.plainStep(id) || this.stepMap[id]?.countOf) continue; // (a step that counts others stands on them)
         if (Object.keys(this.needs).some((k) => this.done[k] && this.needs[k].includes(id))) continue;
         delete this.done[id]; delete this.auto[id]; delete this.counts[id]; again = true;
       }
