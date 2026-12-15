@@ -4805,8 +4805,24 @@
       "needs": ["act6-den-beast"],
       "text": "Speak to {npc:Doryani}",
       "img": { "file": "local-nexus-doryani.webp", "cap": "Doryani, after the beast is defeated", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-nexus-travel-utzaal",
+      "needs": ["act6-nexus-talk-doryani"],
+      "log": [{ "reached": "the-ziggurat-refuge" }],
+      "text": "Travel to Utzaal",
+      "near": "Doryani offers it in his menu",
+      "img": { "file": "local-nexus-travel-utzaal.webp", "cap": "Doryani's menu: Travel to Utzaal", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "the-ziggurat-refuge",
+    "name": "The Ziggurat Refuge",
+    "level": "65",
+    "tags": ["town"],
+    "tasks": [],
     "notes": []
    }
   ]
