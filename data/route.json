@@ -4754,10 +4754,18 @@
      },
      {
       "id": "act6-or-glass-window",
-      "text": "Continue through the broken glass window towards the domain of the {boss:Beast}",
-      "img": { "file": "local-or-window.webp", "cap": "The broken glass window", "credit": "in-game screenshot" }
+      "log": [{ "reached": "domain-of-the-beast" }],
+      "text": "Continue through the broken glass window towards the {loc:Domain of the Beast}",
+      "img": [{ "file": "local-or-window.webp", "cap": "The broken glass window", "credit": "in-game screenshot" }, { "file": "local-or-domain-beast.webp", "cap": "Arriving in the Domain of the Beast", "credit": "in-game screenshot" }]
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "domain-of-the-beast",
+    "name": "Domain of the Beast",
+    "level": "64",
+    "tasks": [],
     "notes": []
    }
   ]
