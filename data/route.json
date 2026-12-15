@@ -4789,22 +4789,14 @@
      {
       "id": "act6-nexus-membrane",
       "needs": ["act6-nexus-stairs"],
-      "log": [{ "reached": "den-of-the-beast" }],
       "text": "Enter the {loc:Loose Membrane}",
       "img": { "file": "local-nexus-membrane.webp", "cap": "The Loose Membrane, in the Nexus of Nightmare", "credit": "in-game screenshot" }
-     }
-    ],
-    "notes": []
-   },
-   {
-    "id": "den-of-the-beast",
-    "name": "Den of the Beast",
-    "level": "64",
-    "tasks": [
+     },
      {
       "id": "act6-den-beast",
+      "needs": ["act6-nexus-membrane"],
       "text": "Fight the beast in its den",
-      "img": { "file": "local-den-of-the-beast.webp", "cap": "Entering the Den of the Beast: \"Against all odds it must be slain\"", "credit": "in-game screenshot" },
+      "img": { "file": "local-den-of-the-beast.webp", "cap": "The Den of the Beast, in the Nexus of Nightmare: \"Against all odds it must be slain\"", "credit": "in-game screenshot" },
       "boss": true
      }
     ],
