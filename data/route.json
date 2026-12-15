@@ -4712,8 +4712,16 @@
      },
      {
       "id": "act6-td-free-tavakai",
+      "needs": ["act6-td-tavakai"],
+      "log": [{ "who": "Tavakai", "say": "Tukohama... save me from this place" }],
       "text": "Free {npc:Tavakai} from his dream",
       "img": { "file": "local-td-free-tavakai.webp", "cap": "Freeing Tavakai, in Tavakai's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-td-back-to-expanse",
+      "log": [{ "reached": "corrupted-expanse" }],
+      "text": "Travel back to the {loc:Corrupted Expanse}",
+      "img": { "file": "local-td-back-expanse.webp", "cap": "Back to the Corrupted Expanse", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
