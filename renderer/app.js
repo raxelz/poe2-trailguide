@@ -55,8 +55,8 @@ const ICONS = {
 const icon = (name) => `<svg class="bi" viewBox="0 0 16 16" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 // the timer redraws twice a second: leave a button alone unless what it shows has changed
 const showOn = (sel, name, label = '') => { const b = $(sel); if (b.dataset.shows !== name + label) { b.dataset.shows = name + label; b.innerHTML = icon(name) + label; } };
-// The four resistance badges, drawn from scratch in the style of the game's character screen: a bronze-grey rim round a dark
-// coloured disc, with a pale glyph (flame, snowflake, bolt, swirl). Not the game's own artwork.
+// The resistance badges (also used for damage types), drawn from scratch in the style of the game's character screen: a bronze-grey rim round a dark
+// coloured disc, with a pale glyph (flame, snowflake, bolt, swirl, sword). Not the game's own artwork.
 const RES_ICONS = (() => {
   const P = (n) => n.toFixed(2);
   const flake = [0, 1, 2, 3, 4, 5].map((i) => { // six arms, each with a small V branch
@@ -72,6 +72,7 @@ const RES_ICONS = (() => {
     cold: badge('#222b36', '#7a90ac', '#e4edf8', `<path d="${flake}"/>`),
     lightning: badge('#3a3014', '#b09a3e', '#fbf0b8', '<path d="M13.8 3.4L6.8 13.2h4.6l-1.2 7.4 7-10h-4.6z" fill="#fbf0b8"/>'),
     chaos: badge('#33202f', '#9a6e98', '#ecd6ea', `<path d="${swirl}"/>`),
+    physical: badge('#2c2c2f', '#9a9aa0', '#ecece8', '<path d="M12 3.2l2.2 2.9v8.4H9.8V6.1z"/><path d="M7.4 14.5h9.2M12 14.5v5"/>'),
   };
 })();
 const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
@@ -822,7 +823,9 @@ const Campaign = {
   markup(s, act = this.view) {
     s = this.named(s, act);
     // b: a term being explained; click: easy to miss, must be clicked; res: a resistance, "{res:fire 40–50%}", with its icon
-    return esc(s).replace(/\{(npc|boss|loc|item|click|b|res):([^}]+)\}/g, (_m, k, v) => {
+    // dmg: a damage type, "{dmg:physical}", shown as its icon and the word
+    return esc(s).replace(/\{(npc|boss|loc|item|click|b|res|dmg|phase):([^}]+)\}/g, (_m, k, v) => {
+      if (k === 'dmg') { const n = v.trim().toLowerCase(); return `<span class="res dmg" title="${n.charAt(0).toUpperCase() + n.slice(1)} damage">${RES_ICONS[n] || ''}${n}</span>`; }
       if (k !== 'res') return `<span class="${k}">${v}</span>`;
       const [name, ...rest] = v.trim().split(' '), icon = RES_ICONS[name.toLowerCase()] || '';
       // the icon says which element, so only the number is written (the name shows when you hover)
@@ -1455,7 +1458,7 @@ const Wayfinding = {
       // the label is in bold: "Pathing:" for the way to a place or boss, "Fighting X:" for a fight, other landmarks keep their name
       const label = /^(the way through|the way up|the way on|the boss|finding\b.*|which way|where to look|getting across)$/i.test(what) ? 'Pathing'
         : /^(to )?\{(loc|boss):[^}]+\}(,.*)?$/i.test(what) ? 'Pathing to ' + what.replace(/^to /i, '') : what;
-      return `<b>${Campaign.markup(label)}:</b>${how.startsWith('•') ? '\n' : ' '}${Campaign.markup(how)}`; // a list starts on its own line
+      return `<b>${Campaign.markup(label)}:</b>${/^(•|\{phase:)/.test(how) ? '\n' : ' '}${Campaign.markup(how)}`; // a list starts on its own line
     });
   },
   // redrawn only when you change area, so the ones you opened stay open
