@@ -262,7 +262,7 @@
       ["Fighting Doryani", "• Doryani and his chosen use both lightning and fire, but tend to start with lightning.\n• Do not walk into the lasers shot from the red pillars: they do major damage.\nRecommended Resistances: {res:lightning ~75%} {res:fire ~75%}", ["act6-dd-doryani"]]
     ],
     "tavakais-dream": [
-      ["Fighting Tavakai", "• Physical damage.", ["act6-td-tavakai"]]
+      ["Fighting Tavakai", "• Damage: physical.\n• Avoid standing in one place: he slams the ground for big area physical damage.", ["act6-td-tavakai"]]
     ]
   }
 }
