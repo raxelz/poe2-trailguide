@@ -4677,7 +4677,9 @@
      },
      {
       "id": "act6-asala-talk-cocoon",
-      "text": "Talk to {npc:Asala} in the cocoon",
+      "needs": ["act6-asala-boss"],
+      "log": [{ "who": "Sekhema Asala", "say": "Where... am I" }],
+      "text": "Talk to {npc:Sekhema Asala} in the cocoon",
       "img": { "file": "local-asala-cocoon.webp", "cap": "The Cocoon, in Asala's Dream", "credit": "in-game screenshot" }
      }
     ],
