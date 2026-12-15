@@ -4731,7 +4731,13 @@
     "id": "orianas-dream",
     "name": "Oriana's Dream",
     "level": "63",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act6-or-talk-oriana",
+      "text": "Talk to {npc:Oriana}",
+      "img": { "file": "local-or-oriana.webp", "cap": "Oriana, in Oriana's Dream", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
