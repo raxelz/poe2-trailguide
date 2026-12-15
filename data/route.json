@@ -4854,6 +4854,12 @@
       "needs": ["act6-refuge-map-device"],
       "finale": true,
       "text": "{b:You have reached the endgame!} Everything is done here. Use the {item:Map Device} to progress through the Atlas, unlock specialised skill trees, and unlock endgame gear and content. Have fun, and thank you for using our helper!"
+     },
+     {
+      "id": "act6-refuge-keep-helper",
+      "needs": ["act6-refuge-endgame"],
+      "finale": "helper",
+      "text": "{b:Keep the helper?} Keep it if you would like reminders to check vendors every 5 levels, a timer, market checker functions, and to stay up to date with endgame functionality."
      }
     ],
     "notes": []

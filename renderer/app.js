@@ -76,15 +76,17 @@ const RES_ICONS = (() => {
   };
 })();
 // The picture on the step that ends the campaign ("finale" in route.json): a gold laurel wreath round a compass star. Drawn from scratch.
-const FINALE_ART = (() => {
+const FINALE_ARTS = (() => {
   const leaves = [];
   for (let i = 0; i < 9; i++) for (const side of [0, 1]) {
     let ang = (100 + i * 17.5) * Math.PI / 180; if (side) ang = Math.PI - ang; // the right branch mirrors the left
     const x = 32 + 23 * Math.cos(ang), y = 32 + 23 * Math.sin(ang), rot = ang * 180 / Math.PI + 90 + (side ? -38 : 38); // leaves lean towards the top, like a laurel
     leaves.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="2.2" ry="5.4" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i % 2 ? '#f3cf7a' : '#d9a441'}"/>`);
   }
-  return `<svg class="finale-art" viewBox="0 0 64 64" aria-hidden="true">${leaves.join('')}<circle cx="32" cy="32" r="14.5" fill="#1e1912" stroke="#6b5530" stroke-width="1.6"/><path d="M32 18.5l3.3 10.2 10.2 3.3-10.2 3.3L32 45.5l-3.3-10.2L18.5 32l10.2-3.3z" fill="#f3cf7a" stroke="#a9812f" stroke-width=".8" stroke-linejoin="round"/><circle cx="32" cy="32" r="2.4" fill="#1e1912"/></svg>`;
+  return { laurel: `<svg class="finale-art" viewBox="0 0 64 64" aria-hidden="true">${leaves.join('')}<circle cx="32" cy="32" r="14.5" fill="#1e1912" stroke="#6b5530" stroke-width="1.6"/><path d="M32 18.5l3.3 10.2 10.2 3.3-10.2 3.3L32 45.5l-3.3-10.2L18.5 32l10.2-3.3z" fill="#f3cf7a" stroke="#a9812f" stroke-width=".8" stroke-linejoin="round"/><circle cx="32" cy="32" r="2.4" fill="#1e1912"/></svg>`,
+    helper: `<svg class="finale-art" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="22" fill="#1e1912" stroke="#d9a441" stroke-width="3"/><circle cx="32" cy="34" r="18.5" fill="none" stroke="#6b5530" stroke-width="1"/><path d="M32 18.500v3M32 46.500v3M16.500 34h3M44.500 34h3" stroke="#f3cf7a" stroke-width="2" stroke-linecap="round"/><path d="M32 34V23.500M32 34l7 4.200" stroke="#f3cf7a" stroke-width="2.600" stroke-linecap="round" fill="none"/><circle cx="32" cy="34" r="2.400" fill="#d9a441"/><path d="M26 10.500h12" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/><path d="M32 10.500v3.500" stroke="#d9a441" stroke-width="3"/><path d="M51 12l1.600 4.400L57 18l-4.400 1.600L51 24l-1.600-4.400L45 18l4.400-1.600z" fill="#f3cf7a" stroke="#a9812f" stroke-width=".6" stroke-linejoin="round"/></svg>` };
 })();
+const finaleArt = (t) => FINALE_ARTS[t.finale] || FINALE_ARTS.laurel; // "finale": true = the laurel wreath
 const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
 
 const Campaign = {
@@ -1071,7 +1073,7 @@ const Campaign = {
     const route = z.tasks.concat(this.errands(gi)); // everything done in this town, in the order it came up: its own steps, then each later trip back
     const li = (t) => `
       <li data-id="${esc(t.id)}" class="${t.optional ? 'opt' : ''} ${t.optional && this.snoozed[t.id] && !this.done[t.id] ? 'snoozed' : ''} ${this.done[t.id] ? 'done' : ''} ${this.hint[t.id] && !this.done[t.id] ? 'hint' : ''} ${this.auto[t.id] && this.done[t.id] ? 'auto' : ''} ${t.finale ? 'finale' : ''}" ${this.auto[t.id] && this.done[t.id] ? 'title="Ticked automatically from the game log. Click to untick."' : ''}>
-        ${t.finale ? FINALE_ART : ''}
+        ${t.finale ? finaleArt(t) : ''}
         ${t.optional || t.rewards?.length ? `<span class="rw">${t.optional ? '<span class="opttag" title="You can skip this one">Optional</span>' : ''}${t.optional && !this.done[t.id] ? (this.snoozed[t.id] ? '<button class="snz wake" title="Offer this step again">Snoozed · Wake</button>' : '<button class="snz" title="Not now: stop offering this optional step. It stays here, and you can wake it.">💤 Snooze</button>') : ''}${(t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text)}</span>`).join('')}</span>` : ''}
         <span class="t">${this.pillHtml(t)}${this.markup(t.text)}${this.detection(t.id) === 'manual' ? `<span class="hand" title="The app can't detect this step. Click it once you have done it.">${TICK_ICON}tick it yourself</span>` : ''}</span>
         ${this.worthHtml(t)}
@@ -1251,7 +1253,7 @@ const Campaign = {
       : `<span class="long">${icon}${full}</span><span class="brief" title="${full}">${icon}${brief}</span>`;
     const more = this.moreHtml(t, z);
     return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}${t.finale ? ' finale' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
-      ${t.finale ? FINALE_ART : ''}<span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
+      ${t.finale ? finaleArt(t) : ''}<span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(text, z.act)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
