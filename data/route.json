@@ -4789,6 +4789,11 @@
       "id": "act6-nexus-stairs-2",
       "text": "Find stairs going further downward (second level)",
       "img": { "file": "local-nexus-stairs-2.webp", "cap": "The stairs on the second level, in the Nexus of Nightmare", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-nexus-stairs-3",
+      "text": "Find stairs going further downward (third level)",
+      "img": { "file": "local-nexus-stairs-3.webp", "cap": "The stairs on the third level, in the Nexus of Nightmare", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
