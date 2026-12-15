@@ -4582,7 +4582,13 @@
     "name": "All That Remains",
     "level": "64",
     "tags": ["town"],
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act6-atr-talk-hooded-one",
+      "text": "Talk to {npc:The Hooded One}",
+      "img": { "file": "local-atr-hooded-one.webp", "cap": "The Hooded One, in All That Remains", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
