@@ -4553,6 +4553,12 @@
       "id": "act5-square-around-barrier",
       "text": "Find a way around the barrier",
       "img": { "file": "local-square-door.webp", "cap": "A Door, around the barrier", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-square-tiberius",
+      "text": "Find and kill {boss:Tiberius, the Fervent Martyr}",
+      "img": { "file": "local-square-tiberius.webp", "cap": "Tiberius, the Fervent Martyr", "credit": "in-game screenshot" },
+      "boss": true
      }
     ],
     "notes": []
