@@ -4609,6 +4609,7 @@
     "tasks": [
      {
       "id": "act6-ce-talk-hooded-one",
+      "log": [{ "who": "The Hooded One", "say": "Oriana... you fool" }],
       "text": "Talk to {npc:The Hooded One}",
       "img": { "file": "local-ce-hooded-one.webp", "cap": "The Hooded One, in the Corrupted Expanse", "credit": "in-game screenshot" }
      }
