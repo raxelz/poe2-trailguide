@@ -4799,6 +4799,12 @@
       "text": "Fight the beast in its den",
       "img": [{ "file": "local-den-of-the-beast.webp", "cap": "The Den of the Beast, in the Nexus of Nightmare: \"Against all odds it must be slain\"", "credit": "in-game screenshot" }, { "file": "local-den-beast-phase2.webp", "cap": "The beast's second phase", "credit": "in-game screenshot" }, { "file": "local-den-beast-phase3.webp", "cap": "The beast's third phase", "credit": "in-game screenshot" }],
       "boss": true
+     },
+     {
+      "id": "act6-nexus-talk-doryani",
+      "needs": ["act6-den-beast"],
+      "text": "Speak to {npc:Doryani}",
+      "img": { "file": "local-nexus-doryani.webp", "cap": "Doryani, after the beast is defeated", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
