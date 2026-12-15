@@ -4557,7 +4557,7 @@
      {
       "id": "act5-square-tiberius",
       "text": "Find and kill {boss:Tiberius, the Fervent Martyr}",
-      "img": { "file": "local-square-tiberius.webp", "cap": "Tiberius, the Fervent Martyr", "credit": "in-game screenshot" },
+      "img": [{ "file": "local-square-tiberius.webp", "cap": "Tiberius, the Fervent Martyr", "credit": "in-game screenshot" }, { "file": "local-square-tiberius-2.webp", "cap": "Tiberius in the square, in his purple cloak", "credit": "in-game screenshot" }],
       "boss": true
      }
     ],
