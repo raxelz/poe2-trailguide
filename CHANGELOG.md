@@ -3,7 +3,7 @@
 ## 0.16.24
 
 ### Campaign
-- **Act VI, Doryani's Dream:** defeat Doryani, the Prodigium and his chosen (with a picture and a tip: Doryani and his chosen attack with lightning, and do not walk into the lasers from the red pillars, they do major damage; it ends with the usual Recommended Resistances line, with a lightning badge).
+- **Act VI, Doryani's Dream:** defeat Doryani, the Prodigium and his chosen (with a picture and a tip: Doryani and his chosen deal mainly lightning and secondarily fire damage, and do not walk into the lasers from the red pillars, they do major damage; it ends with the usual Recommended Resistances line, with lightning and fire badges).
 
 ## 0.16.23
 
