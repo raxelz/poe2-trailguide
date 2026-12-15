@@ -4637,8 +4637,44 @@
       "text": "Defeat {boss:Doryani, the Prodigium} and his chosen",
       "img": { "file": "local-dd-doryani.webp", "cap": "Doryani, the Prodigium, in Doryani's Dream", "credit": "in-game screenshot" },
       "boss": true
+     },
+     {
+      "id": "act6-dd-talk-doryani-cocoon",
+      "text": "Talk to {npc:Doryani} in his cocoon",
+      "img": { "file": "local-dd-cocoon.webp", "cap": "The Cocoon, in Doryani's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-dd-back-to-expanse",
+      "log": [{ "reached": "corrupted-expanse-2" }],
+      "text": "Go back to the {loc:Corrupted Expanse}",
+      "img": { "file": "local-dd-back-expanse.webp", "cap": "Back to the Corrupted Expanse", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "corrupted-expanse-2",
+    "name": "Corrupted Expanse",
+    "level": "61",
+    "tasks": [
+     {
+      "id": "act6-ce2-talk-doryani",
+      "text": "Talk to {npc:Doryani} next to {loc:Asala's Dream}",
+      "img": { "file": "local-ce2-doryani.webp", "cap": "Doryani, in the Corrupted Expanse", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-ce2-enter-asalas-dream",
+      "log": [{ "reached": "asalas-dream" }],
+      "text": "Enter {loc:Asala's Dream}",
+      "img": { "file": "local-ce2-asalas-dream.webp", "cap": "The way to Asala's Dream", "credit": "in-game screenshot" }
+     }
+    ],
+    "notes": []
+   },
+   {
+    "id": "asalas-dream",
+    "name": "Asala's Dream",
+    "tasks": [],
     "notes": []
    }
   ]
