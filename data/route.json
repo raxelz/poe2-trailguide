@@ -4543,6 +4543,10 @@
       "id": "act5-square-talk-doryani",
       "text": "Talk to {npc:Doryani, Royal Thaumaturge}",
       "img": { "file": "local-square-doryani.webp", "cap": "Doryani, in Square of the Saviour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-square-fight-through",
+      "text": "Fight your way through {loc:Square of the Saviour}"
      }
     ],
     "notes": []
