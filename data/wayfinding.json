@@ -254,6 +254,9 @@
     ],
     "estate-of-the-high-templar": [
       ["Fighting Siro", "• Once his life is low enough, he shoots out dangerous, bloody circular saws that grow bigger.\n• He also powers up and stomps the ground, causing a big blast under him: stay far away when he does.", ["act5-estate-siro"]]
+    ],
+    "the-square-of-the-saviour": [
+      ["Fighting Lumerius", "Big physical area damage.", ["act5-square-lumerius"]]
     ]
   }
 }
