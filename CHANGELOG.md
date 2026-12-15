@@ -3,7 +3,7 @@
 ## 0.16.24
 
 ### Campaign
-- **Act VI, Doryani's Dream:** defeat Doryani, the Prodigium and his chosen (with a picture and a tip: Doryani and his chosen use both lightning and fire, starting with lightning, and do not walk into the lasers from the red pillars, they do major damage; it ends with the usual Recommended Resistances line, with lightning and fire badges). Then talk to Doryani in his cocoon, go back to the Corrupted Expanse (ticks when you enter it), talk to Doryani next to Asala's Dream and enter Asala's Dream (ticks when you enter it); the guide suggests the talk steps when he speaks. Asala's Dream is a stop of its own; going back to the Corrupted Expanse brings you back to its stop.
+- **Act VI, Doryani's Dream:** defeat Doryani, the Prodigium and his chosen (with a picture and a tip: Doryani and his chosen use both lightning and fire, starting with lightning, and do not walk into the lasers from the red pillars, they do major damage; it ends with the usual Recommended Resistances line, with lightning and fire badges). Then talk to Doryani in his cocoon, go back to the Corrupted Expanse (ticks when you enter it) and enter Asala's Dream (ticks when you enter it); the guide suggests the cocoon talk when he speaks. Asala's Dream is a stop of its own; going back to the Corrupted Expanse brings you back to its stop.
 
 ## 0.16.23
 
