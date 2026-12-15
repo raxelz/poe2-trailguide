@@ -4796,7 +4796,7 @@
       "id": "act6-den-beast",
       "needs": ["act6-nexus-membrane"],
       "text": "Fight the beast in its den",
-      "img": { "file": "local-den-of-the-beast.webp", "cap": "The Den of the Beast, in the Nexus of Nightmare: \"Against all odds it must be slain\"", "credit": "in-game screenshot" },
+      "img": [{ "file": "local-den-of-the-beast.webp", "cap": "The Den of the Beast, in the Nexus of Nightmare: \"Against all odds it must be slain\"", "credit": "in-game screenshot" }, { "file": "local-den-beast-phase2.webp", "cap": "The beast's second phase", "credit": "in-game screenshot" }],
       "boss": true
      }
     ],
