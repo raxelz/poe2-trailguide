@@ -4626,7 +4626,13 @@
     "id": "doryanis-dream",
     "name": "Doryani's Dream",
     "level": "61",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act6-dd-talk-hooded-one",
+      "text": "Talk to {npc:The Hooded One}",
+      "img": { "file": "local-dd-hooded-one.webp", "cap": "The Hooded One, in Doryani's Dream", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
