@@ -4614,22 +4614,17 @@
       "img": { "file": "local-ce-hooded-one.webp", "cap": "The Hooded One, in the Corrupted Expanse", "credit": "in-game screenshot" }
      },
      {
-      "id": "act6-ce-enter-doryanis-dream",
-      "log": [{ "reached": "doryanis-dream" }],
-      "text": "Enter {loc:Doryani's Dream}",
-      "img": { "file": "local-ce-doryanis-dream.webp", "cap": "The way to Doryani's Dream", "credit": "in-game screenshot" }
+      "id": "act6-ce-save-three",
+      "count": 3,
+      "countOf": ["act6-dd-talk-doryani-cocoon", "act6-asala-talk-cocoon", "act6-td-free-tavakai"],
+      "text": "Defeat and save {npc:Doryani}, {npc:Asala} and {npc:Tavakai}",
+      "img": [{ "file": "local-ce-doryanis-dream.webp", "cap": "The way to Doryani's Dream", "credit": "in-game screenshot" }, { "file": "local-ce2-asalas-dream.webp", "cap": "The way to Asala's Dream", "credit": "in-game screenshot" }, { "file": "local-ce-tavakais-dream.webp", "cap": "The way to Tavakai's Dream", "credit": "in-game screenshot" }]
      },
      {
-      "id": "act6-ce2-enter-asalas-dream",
-      "log": [{ "reached": "asalas-dream" }],
-      "text": "Enter {loc:Asala's Dream}",
-      "img": { "file": "local-ce2-asalas-dream.webp", "cap": "The way to Asala's Dream", "credit": "in-game screenshot" }
-     },
-     {
-      "id": "act6-ce-enter-tavakais-dream",
-      "log": [{ "reached": "tavakais-dream" }],
-      "text": "Enter {loc:Tavakai's Dream}",
-      "img": { "file": "local-ce-tavakais-dream.webp", "cap": "The way to Tavakai's Dream", "credit": "in-game screenshot" }
+      "id": "act6-ce-center-hooded-one",
+      "log": [{ "who": "The Hooded One", "say": "Good. You've returned" }],
+      "text": "Use the {item:Waypoint} to travel to the center, where {npc:The Hooded One} is waiting, then talk to him",
+      "img": { "file": "local-ce-center-hooded-one.webp", "cap": "The Hooded One, waiting in the center of the Corrupted Expanse", "credit": "in-game screenshot" }
      }
     ],
     "notes": []

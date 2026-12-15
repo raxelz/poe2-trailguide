@@ -162,6 +162,7 @@ const Campaign = {
     });
     this.dropDerivedHints();
     if (this.infer()) this.save();
+    if (this.syncCountOf()) this.save();
     this.view = this.flat[this.cur]?.act || 0;
     // once the cross-off animation of an obtained buff has played, it is just the ✓ square
     $('#actSum').onanimationend = (e) => { if (e.animationName === 'permFold') e.target.closest('.perm').classList.remove('just'); };
@@ -185,6 +186,7 @@ const Campaign = {
     if (this.done[id]) { delete this.done[id]; delete this.auto[id]; this.dismissed[id] = Date.now(); this.dropOrphanTicks(); }
     else { this.done[id] = true; delete this.hint[id]; delete this.dismissed[id]; delete this.auto[id]; }
     this.lastInferred = this.done[id] ? this.infer() : 0; // ticking a late step can show earlier ones as probably done
+    this.syncCountOf();
     this.save();
     this.followSideTrip(id);
   },
@@ -272,7 +274,7 @@ const Campaign = {
     pill.textContent = c + '/' + t.count; pill.classList.toggle('full', done); pill.classList.toggle('part', !done && c > 0);
   },
   // a step the game log clearly says was received ("You have received …"): ticked for you, marked "from log"
-  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; this.pruneLeave(); },
+  autoTick(id) { this.done[id] = true; this.auto[id] = true; delete this.hint[id]; delete this.dismissed[id]; this.pruneLeave(); this.syncCountOf(); },
   // the log can tick a step just after the "anything missed?" box was opened for it (Siro is proven dead by the next zone): drop what is done
   pruneLeave() {
     if (!this.leaveGis.length) return;
@@ -363,6 +365,23 @@ const Campaign = {
   },
   // Counted steps that the log can count (e.g. each Freythorn altar makes The King in the Mists speak): raises the count, never lowers it.
   // Reaching N only suggests the step (pulsing); returns how many steps changed.
+  // A counted step with "countOf" (route.json: the ids of other steps) counts how many of those are done, in any order: "Defeat and save
+  // Doryani, Asala and Tavakai" is 2/3 once two of the three have been freed. At full count it is ticked (unless you unticked it).
+  syncCountOf() {
+    let n = 0;
+    for (const t of Object.values(this.stepMap)) {
+      if (!t.countOf) continue;
+      const total = t.countOf.length, c = t.countOf.filter((k) => this.done[k]).length;
+      if (!this.done[t.id]) {
+        const now = Math.min(Math.max(this.counts[t.id] || 0, c), total - (c >= total ? 0 : 1)); // taps of your own count too, but never past the last one
+        if (now !== (this.counts[t.id] || 0)) { this.counts[t.id] = now; n++; }
+        if (c >= total && !this.dismissed[t.id]) { this.counts[t.id] = total; this.autoTick(t.id); n++; }
+      } else if (this.auto[t.id] && c < total) { // a step it counted was unticked: so is this one
+        delete this.done[t.id]; delete this.auto[t.id]; this.counts[t.id] = c; n++;
+      }
+    }
+    return n;
+  },
   incSay(who, time, zoneName) {
     if (!this.incIdx.length) return 0;
     const w = this.sayNorm(who), c = this.logCtx(zoneName), t = Date.parse(String(time || '').replace(/\//g, '-').replace(' ', 'T')) || 0; let n = 0;
