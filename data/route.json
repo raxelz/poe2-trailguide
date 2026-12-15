@@ -4681,6 +4681,12 @@
       "log": [{ "who": "Sekhema Asala", "say": "Where... am I" }],
       "text": "Talk to {npc:Sekhema Asala} in the cocoon",
       "img": { "file": "local-asala-cocoon.webp", "cap": "The Cocoon, in Asala's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-asala-back-to-expanse",
+      "log": [{ "reached": "corrupted-expanse" }],
+      "text": "Travel back to the {loc:Corrupted Expanse}",
+      "img": { "file": "local-asala-back-expanse.webp", "cap": "Back to the Corrupted Expanse", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
