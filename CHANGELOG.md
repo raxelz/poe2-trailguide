@@ -3,7 +3,7 @@
 ## 0.16.24
 
 ### Campaign
-- **Act VI, Doryani's Dream:** defeat Doryani, the Prodigium and his chosen (with a picture and a tip: his chosen attack with lightning, and do not walk into the lasers from the red pillars, they do major damage).
+- **Act VI, Doryani's Dream:** defeat Doryani, the Prodigium and his chosen (with a picture and a tip: Doryani and his chosen attack with lightning, and do not walk into the lasers from the red pillars, they do major damage).
 
 ## 0.16.23
 
