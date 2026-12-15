@@ -4661,7 +4661,15 @@
    {
     "id": "asalas-dream",
     "name": "Asala's Dream",
-    "tasks": [],
+    "level": "62",
+    "tasks": [
+     {
+      "id": "act6-asala-kaladi",
+      "optional": true,
+      "text": "Go down the stairs and choose a unique reward from {npc:Kaladi, the Water Priestess}",
+      "img": [{ "file": "local-asala-stairs.webp", "cap": "The stairs down, in Asala's Dream", "credit": "in-game screenshot" }, { "file": "local-asala-kaladi.webp", "cap": "Kaladi, the Water Priestess", "credit": "in-game screenshot" }]
+     }
+    ],
     "notes": []
    }
   ]
