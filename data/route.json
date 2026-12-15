@@ -4674,6 +4674,11 @@
       "text": "Defeat {boss:Asala, the Divine Sekhema}",
       "img": { "file": "local-asala-boss.webp", "cap": "Asala, the Divine Sekhema", "credit": "in-game screenshot" },
       "boss": true
+     },
+     {
+      "id": "act6-asala-talk-cocoon",
+      "text": "Talk to {npc:Asala} in the cocoon",
+      "img": { "file": "local-asala-cocoon.webp", "cap": "The Cocoon, in Asala's Dream", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
