@@ -4742,6 +4742,15 @@
       "text": "Defeat {boss:Oriana, the Fractured}",
       "img": { "file": "local-or-boss.webp", "cap": "Oriana, the Fractured, in the Church of the Broken", "credit": "in-game screenshot" },
       "boss": true
+     },
+     {
+      "id": "act6-or-book",
+      "needs": ["act6-or-boss"],
+      "log": [{ "recv": "2 Weapon Set Passive Skill Points", "zone": "Oriana's Dream" }],
+      "text": "Take the {item:Book of Specialisation} she drops",
+      "near": "Right-click the book to gain the points",
+      "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }],
+      "img": { "file": "local-or-book.webp", "cap": "The Book of Specialisation: grants two Weapon Set Passive Skill Points", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
