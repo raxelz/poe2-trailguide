@@ -4765,7 +4765,13 @@
     "id": "domain-of-the-beast",
     "name": "Domain of the Beast",
     "level": "64",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act6-dotb-loose-membrane",
+      "text": "Find and enter the {loc:Loose Membrane}",
+      "img": { "file": "local-dotb-membrane.webp", "cap": "The Loose Membrane, in the Domain of the Beast", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
