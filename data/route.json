@@ -4519,8 +4519,21 @@
       "id": "act5-noble-lever",
       "text": "Pull the {click:Lever}",
       "img": { "file": "local-noble-lever.webp", "cap": "The Lever, in Noble Terraces", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-noble-square-saviour",
+      "log": [{ "reached": "the-square-of-the-saviour" }],
+      "text": "Go down the stairs and enter {loc:Square of the Saviour}",
+      "img": { "file": "local-noble-square.webp", "cap": "The stairs down to Square of the Saviour", "credit": "in-game screenshot" }
      }
     ],
+    "notes": []
+   },
+   {
+    "id": "the-square-of-the-saviour",
+    "name": "Square of the Saviour",
+    "level": "60",
+    "tasks": [],
     "notes": []
    }
   ]
