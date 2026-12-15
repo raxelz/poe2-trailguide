@@ -4538,6 +4538,11 @@
       "id": "act5-square-talk-hooded-one",
       "text": "Talk to {npc:The Hooded One}",
       "img": { "file": "local-square-hooded-one.webp", "cap": "The Hooded One, in Square of the Saviour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-square-talk-doryani",
+      "text": "Talk to {npc:Doryani, Royal Thaumaturge}",
+      "img": { "file": "local-square-doryani.webp", "cap": "Doryani, in Square of the Saviour", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
