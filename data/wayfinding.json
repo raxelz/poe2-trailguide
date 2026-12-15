@@ -266,6 +266,9 @@
     ],
     "orianas-dream": [
       ["Fighting Oriana", "• Damage: physical and cold.\n• She teleports through various portals while using area and single-target attacks, both physical and cold.\nRecommended Resistances: {res:cold ~75%}", ["act6-or-boss"]]
+    ],
+    "den-of-the-beast": [
+      ["Fighting the Beast","• Damage: physical.\n• It starts the fight with a beam of blood sweeping from your left to your right.",["act6-den-beast"]]
     ]
   }
 }
