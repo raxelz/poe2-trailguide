@@ -4822,7 +4822,34 @@
     "name": "The Ziggurat Refuge",
     "level": "65",
     "tags": ["town"],
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act6-refuge-talk-doryani",
+      "text": "Talk to {npc:Doryani}",
+      "img": { "file": "local-refuge-doryani.webp", "cap": "Doryani, in The Ziggurat Refuge", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-refuge-follow-party",
+      "needs": ["act6-refuge-talk-doryani"],
+      "text": "Follow the party",
+      "img": { "file": "local-refuge-stairs.webp", "cap": "The stairs the party goes down, in The Ziggurat Refuge", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-refuge-book",
+      "needs": ["act6-refuge-follow-party"],
+      "log": [{ "recv": "2 Weapon Set Passive Skill Points", "zone": "The Ziggurat Refuge" }],
+      "text": "Speak to {npc:Doryani} to receive a {item:Book of Specialisation}",
+      "near": "Pick the book from the reward window, then right-click it to gain the points",
+      "rewards": [{ "text": "+2 Weapon Set Passive Points (Book of Specialisation)", "kind": "perm" }, { "text": "+2 Passive Skill Points", "kind": "perm" }],
+      "img": { "file": "local-refuge-book.webp", "cap": "The reward window: the Book of Specialisation", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-refuge-map-device",
+      "needs": ["act6-refuge-book"],
+      "text": "Use the {item:Map Device}",
+      "img": { "file": "local-refuge-atlas.webp", "cap": "The Map Device opens the Atlas", "credit": "in-game screenshot" }
+     }
+    ],
     "notes": []
    }
   ]
