@@ -4736,6 +4736,12 @@
       "id": "act6-or-talk-oriana",
       "text": "Talk to {npc:Oriana}",
       "img": { "file": "local-or-oriana.webp", "cap": "Oriana, in Oriana's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-or-boss",
+      "text": "Defeat {boss:Oriana, the Fractured}",
+      "img": { "file": "local-or-boss.webp", "cap": "Oriana, the Fractured", "credit": "in-game screenshot" },
+      "boss": true
      }
     ],
     "notes": []
