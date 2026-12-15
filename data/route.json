@@ -4507,13 +4507,8 @@
      {
       "id": "act5-noble-kill-zealot",
       "text": "Fight your way through {loc:Noble Terraces}, find and defeat the {boss:Zealot}",
-      "img": { "file": "local-noble-zealot.webp", "cap": "The Zealot, beaten, by the bell", "credit": "in-game screenshot" },
+      "img": [{ "file": "local-noble-sea-gate.webp", "cap": "Looking out over the sea, in Noble Terraces", "credit": "in-game screenshot" }, { "file": "local-noble-zealot.webp", "cap": "The Zealot, beaten, by the bell", "credit": "in-game screenshot" }],
       "boss": true
-     },
-     {
-      "id": "act5-noble-find-sea-gate",
-      "text": "Find the {loc:Sea Gate}",
-      "img": { "file": "local-noble-sea-gate.webp", "cap": "Looking out over the sea, in Noble Terraces", "credit": "in-game screenshot" }
      },
      {
       "id": "act5-noble-lever",
