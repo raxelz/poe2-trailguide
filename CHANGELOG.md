@@ -6,6 +6,7 @@
 - **Act VI, Doryani's Dream:** defeat Doryani, the Prodigium and his chosen (with a picture and a tip: Doryani and his chosen use both lightning and fire, starting with lightning, and do not walk into the lasers from the red pillars, they do major damage; it ends with the usual Recommended Resistances line, with lightning and fire badges), then talk to Doryani in his cocoon (ticks when he says "Death... where are you?", and that also ticks the fight), then go back to the Corrupted Expanse (ticks when you enter it).
 - **Act VI, Asala's Dream:** an optional step to go down the stairs and choose a unique reward from Kaladi, the Water Priestess (with pictures), then defeat Asala, the Divine Sekhema (with a picture), then talk to her in the cocoon (with a picture; ticks when she says "Where... am I?", and that also ticks the fight), then travel back to the Corrupted Expanse (ticks when you enter it).
 - **Act VI, the Corrupted Expanse:** one stop for the whole area: talk to the Hooded One, then enter Doryani's Dream, Asala's Dream and Tavakai's Dream (each ticks when you enter it). Going back to the Corrupted Expanse brings you back to this stop. Doryani's Dream, Asala's Dream and Tavakai's Dream are stops of their own.
+- **Act VI, Tavakai's Dream:** defeat Tavakai (with a picture).
 
 ## 0.16.23
 

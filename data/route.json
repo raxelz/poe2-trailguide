@@ -4703,7 +4703,14 @@
     "id": "tavakais-dream",
     "name": "Tavakai's Dream",
     "level": "63",
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "act6-td-tavakai",
+      "text": "Defeat {boss:Tavakai}",
+      "img": { "file": "local-td-tavakai.webp", "cap": "Where Tavakai waits, in Tavakai's Dream", "credit": "in-game screenshot" },
+      "boss": true
+     }
+    ],
     "notes": []
    }
   ]
