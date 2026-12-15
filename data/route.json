@@ -4848,6 +4848,11 @@
       "needs": ["act6-refuge-book"],
       "text": "Use the {item:Map Device}",
       "img": { "file": "local-refuge-atlas.webp", "cap": "The Map Device opens the Atlas", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-refuge-endgame",
+      "needs": ["act6-refuge-map-device"],
+      "text": "Everything is done here: you have reached the endgame. Use the {item:Map Device} to progress through the Atlas, unlock specialised skill trees, and unlock endgame gear and content. Have fun, and thank you for using our helper!"
      }
     ],
     "notes": []
