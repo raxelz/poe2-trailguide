@@ -4709,6 +4709,11 @@
       "text": "Defeat {boss:Tavakai}",
       "img": { "file": "local-td-tavakai.webp", "cap": "Where Tavakai waits, in Tavakai's Dream", "credit": "in-game screenshot" },
       "boss": true
+     },
+     {
+      "id": "act6-td-free-tavakai",
+      "text": "Free {npc:Tavakai} from his dream",
+      "img": { "file": "local-td-free-tavakai.webp", "cap": "Freeing Tavakai, in Tavakai's Dream", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
