@@ -4618,6 +4618,17 @@
       "log": [{ "reached": "doryanis-dream" }],
       "text": "Enter {loc:Doryani's Dream}",
       "img": { "file": "local-ce-doryanis-dream.webp", "cap": "The way to Doryani's Dream", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-ce2-talk-doryani",
+      "text": "Talk to {npc:Doryani} next to {loc:Asala's Dream}",
+      "img": { "file": "local-ce2-doryani.webp", "cap": "Doryani, in the Corrupted Expanse", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act6-ce2-enter-asalas-dream",
+      "log": [{ "reached": "asalas-dream" }],
+      "text": "Enter {loc:Asala's Dream}",
+      "img": { "file": "local-ce2-asalas-dream.webp", "cap": "The way to Asala's Dream", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
@@ -4645,28 +4656,9 @@
      },
      {
       "id": "act6-dd-back-to-expanse",
-      "log": [{ "reached": "corrupted-expanse-2" }],
+      "log": [{ "reached": "corrupted-expanse" }],
       "text": "Go back to the {loc:Corrupted Expanse}",
       "img": { "file": "local-dd-back-expanse.webp", "cap": "Back to the Corrupted Expanse", "credit": "in-game screenshot" }
-     }
-    ],
-    "notes": []
-   },
-   {
-    "id": "corrupted-expanse-2",
-    "name": "Corrupted Expanse",
-    "level": "61",
-    "tasks": [
-     {
-      "id": "act6-ce2-talk-doryani",
-      "text": "Talk to {npc:Doryani} next to {loc:Asala's Dream}",
-      "img": { "file": "local-ce2-doryani.webp", "cap": "Doryani, in the Corrupted Expanse", "credit": "in-game screenshot" }
-     },
-     {
-      "id": "act6-ce2-enter-asalas-dream",
-      "log": [{ "reached": "asalas-dream" }],
-      "text": "Enter {loc:Asala's Dream}",
-      "img": { "file": "local-ce2-asalas-dream.webp", "cap": "The way to Asala's Dream", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
