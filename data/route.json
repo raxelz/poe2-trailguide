@@ -4548,6 +4548,11 @@
       "id": "act5-square-fight-through",
       "text": "Fight your way through {loc:Square of the Saviour}",
       "img": { "file": "local-square-fight.webp", "cap": "Fighting through the Square of the Saviour", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act5-square-around-barrier",
+      "text": "Find a way around the barrier",
+      "img": { "file": "local-square-door.webp", "cap": "A Door, around the barrier", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
