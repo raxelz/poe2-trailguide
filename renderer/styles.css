@@ -155,7 +155,7 @@ body.compact #actEmpty { display: none; }
 /* the step that ends the campaign, as the next-step card (see also #route li.finale) */
 #nextStep .nx.finale { flex-direction: column !important; align-items: center !important; text-align: center; gap: 4px; padding: 12px 12px 10px !important; background: linear-gradient(180deg, rgba(243,207,122,.18), rgba(243,207,122,.05)); border-color: #6b5530; }
 #nextStep .nx.finale .finale-art { width: 78px; height: 78px; filter: drop-shadow(0 0 8px rgba(243,207,122,.5)); animation: finaleGlow 3s ease-in-out infinite; }
-#nextStep .nx.finale .nxt { font-size: 13px; font-weight: 500; line-height: 1.45; }
+#nextStep .nx.finale .nxt { font-size: 13px; font-weight: 400; line-height: 1.45; }
 #nextStep .nx.finale .nxt .b { display: block; font-size: 17px; font-weight: 700; color: var(--gold2); letter-spacing: .03em; margin-bottom: 3px; }
 #nextStep .nx.finale.ticked .nxt { text-decoration: none; color: var(--text); }
 @media (prefers-reduced-motion: reduce) { #nextStep .nx.finale .finale-art { animation: none; } }
@@ -762,5 +762,6 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 .res { white-space: nowrap; margin-right: 8px; }
 .res .resi { width: 17px; height: 17px; vertical-align: -4px; margin-right: 4px; }
 .res.dmg { margin-right: 0; }
+.hl { color: var(--gold2); font-weight: 700; }
 /* a phase of a fight, as a small heading inside a fight tip */
 .phase { display: inline-block; margin-top: 5px; padding: 0 7px; border-radius: 3px; background: rgba(212,170,92,.2); color: var(--gold2); font-weight: 700; font-size: .92em; letter-spacing: .04em; text-transform: uppercase; }

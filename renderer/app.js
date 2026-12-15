@@ -835,8 +835,8 @@ const Campaign = {
   markup(s, act = this.view) {
     s = this.named(s, act);
     // b: a term being explained; click: easy to miss, must be clicked; res: a resistance, "{res:fire 40–50%}", with its icon
-    // dmg: a damage type, "{dmg:physical}", shown as its icon and the word
-    return esc(s).replace(/\{(npc|boss|loc|item|click|b|res|dmg|phase):([^}]+)\}/g, (_m, k, v) => {
+    // dmg: a damage type, "{dmg:physical}", shown as its icon and the word; hl: a keyword in a text, in bold gold
+    return esc(s).replace(/\{(npc|boss|loc|item|click|b|res|dmg|phase|hl):([^}]+)\}/g, (_m, k, v) => {
       if (k === 'dmg') { const n = v.trim().toLowerCase(); return `<span class="res dmg" title="${n.charAt(0).toUpperCase() + n.slice(1)} damage">${RES_ICONS[n] || ''}${n}</span>`; }
       if (k !== 'res') return `<span class="${k}">${v}</span>`;
       const [name, ...rest] = v.trim().split(' '), icon = RES_ICONS[name.toLowerCase()] || '';
