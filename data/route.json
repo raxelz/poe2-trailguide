@@ -4782,18 +4782,15 @@
     "tasks": [
      {
       "id": "act6-nexus-stairs",
-      "text": "Find and enter the stairs leading downward",
-      "img": { "file": "local-nexus-stairs.webp", "cap": "The stairs leading downward, in the Nexus of Nightmare", "credit": "in-game screenshot" }
+      "count": 3,
+      "text": "Find and enter the stairs leading downward, three levels in all",
+      "img": [{ "file": "local-nexus-stairs.webp", "cap": "The stairs on the first level, in the Nexus of Nightmare", "credit": "in-game screenshot" }, { "file": "local-nexus-stairs-2.webp", "cap": "The stairs on the second level", "credit": "in-game screenshot" }, { "file": "local-nexus-stairs-3.webp", "cap": "The stairs on the third level", "credit": "in-game screenshot" }]
      },
      {
-      "id": "act6-nexus-stairs-2",
-      "text": "Find stairs going further downward (second level)",
-      "img": { "file": "local-nexus-stairs-2.webp", "cap": "The stairs on the second level, in the Nexus of Nightmare", "credit": "in-game screenshot" }
-     },
-     {
-      "id": "act6-nexus-stairs-3",
-      "text": "Find stairs going further downward (third level)",
-      "img": { "file": "local-nexus-stairs-3.webp", "cap": "The stairs on the third level, in the Nexus of Nightmare", "credit": "in-game screenshot" }
+      "id": "act6-nexus-membrane",
+      "needs": ["act6-nexus-stairs"],
+      "text": "Enter the {loc:Loose Membrane}",
+      "img": { "file": "local-nexus-membrane.webp", "cap": "The Loose Membrane, in the Nexus of Nightmare", "credit": "in-game screenshot" }
      }
     ],
     "notes": []
