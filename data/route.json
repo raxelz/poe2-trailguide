@@ -5012,7 +5012,11 @@
        "endgame-burning-monolith-7"
       ],
       "text": "Enter {loc:Western Gateway}",
-      "near": "There are two gateways, a western and an eastern one. The wiki lists the western one first"
+      "near": "On the Atlas, click it: it needs a Waystone (Tier 5) or higher. The quest says \"Reach the Gateways\". There are two gateways, a western and an eastern one; the wiki lists the western one first",
+      "img": [
+       { "file": "local-endgame-western-gateway.webp", "cap": "The Western Gateway on the Atlas: needs a Waystone (Tier 5) or higher (Legacy of the Precursors: Reach the Gateways)", "credit": "in-game screenshot" },
+       { "file": "local-endgame-western-gateway-atlas.webp", "cap": "The Western Gateway on the Atlas, with the quest marker", "credit": "in-game screenshot" }
+      ]
      }
     ],
     "notes": [
