@@ -4911,7 +4911,12 @@
       "needs": [
        "endgame-tower-boss"
       ],
-      "text": "Walk past the boss arena, up the path to {npc:Doryani}, and activate the tower: a tablet drops and the endgame quest progresses"
+      "text": "Walk past the boss arena, up the path to {npc:Doryani}, and activate the tower: a tablet drops and the endgame quest progresses",
+      "img": {
+       "file": "local-endgame-tower-doryani.webp",
+       "cap": "Doryani and the tower you activate",
+       "credit": "in-game screenshot"
+      }
      },
      {
       "id": "endgame-gateway-travel",
