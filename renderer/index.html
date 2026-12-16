@@ -24,7 +24,8 @@
   </header>
 
   <nav id="tabs">
-    <button data-tab="campaign" class="on">Campaign</button>
+    <button data-tab="home" class="on">Home</button>
+    <button data-tab="campaign">Campaign</button>
     <button data-tab="guides">Guides</button>
     <button data-tab="timer" id="timerTab">Timer</button>
     <button data-tab="regex">Regex</button>
@@ -34,7 +35,10 @@
 
   <main>
     <!-- CAMPAIGN -->
-    <section id="tab-campaign" class="tab on">
+    <!-- HOME -->
+    <section id="tab-home" class="tab on"><div id="home"></div></section>
+
+    <section id="tab-campaign" class="tab">
       <!-- the speedrun timer, in compact mode: from the moment you start a run, until you reset it or hide it -->
       <div id="compactTimer" class="hidden">
         <span class="mt-act" id="ctAct"></span><span id="ctTime"></span><span class="mt-delta" id="ctDelta"></span>

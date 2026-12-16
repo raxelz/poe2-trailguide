@@ -677,6 +677,36 @@ ipcMain.handle('data:get', (_e, name) => {
   }
   return null;
 });
+// The game's build planner: <Documents>\\My Games\\Path of Exile 2\\BuildPlanner\\*.build (JSON, made by the game or imported from a guide site),
+// and which build each character has picked: poe2_production_Config.ini, "active_builds=[{"character":…,"path":"file:…x.build"}]".
+// Everything in a .build file is somebody else's text: the renderer escapes it.
+function readBuilds() {
+  const os = require('os');
+  const roots = [path.join(app.getPath('documents'), 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'OneDrive', 'Documents', 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'Documents', 'My Games', 'Path of Exile 2')];
+  const dir = roots.find((d) => fs.existsSync(path.join(d, 'BuildPlanner')) || fs.existsSync(path.join(d, 'poe2_production_Config.ini')));
+  if (!dir) return { dir: '', builds: [], active: [] };
+  const builds = [];
+  try {
+    for (const f of fs.readdirSync(path.join(dir, 'BuildPlanner'))) {
+      if (!/\.build$/i.test(f)) continue;
+      try {
+        const p = path.join(dir, 'BuildPlanner', f), st = fs.statSync(p);
+        if (st.size > 2e6) continue;
+        const j = JSON.parse(fs.readFileSync(p, 'utf8'));
+        const gear = (Array.isArray(j.inventory_slots) ? j.inventory_slots : []).map((x) => ({ slot: String(x.inventory_id || ''), item: String(x.additional_text || '').split('\n')[0].slice(0, 80), from: +(x.level_interval || [])[0] || 0, to: +(x.level_interval || [])[1] || 100 }));
+        builds.push({ file: f.replace(/\.build$/i, ''), name: String(j.name || f.replace(/\.build$/i, '')).trim().slice(0, 120), author: String(j.author || '').slice(0, 60), link: /^https:\/\//.test(j.link || '') ? j.link : '', asc: String(j.ascendancy || '').slice(0, 40), passives: Array.isArray(j.passives) ? j.passives.length : 0, gear, time: st.mtimeMs });
+      } catch {}
+    }
+  } catch {}
+  let active = [];
+  try {
+    const m = /^active_builds=(.*)$/m.exec(fs.readFileSync(path.join(dir, 'poe2_production_Config.ini'), 'utf8'));
+    if (m) active = JSON.parse(m[1].trim()).map((a) => ({ character: String(a.character || ''), file: decodeURIComponent(path.posix.basename(String(a.path || '').replace(/\\/g, '/'))).replace(/\.build$/i, '') })).filter((a) => a.character);
+  } catch {}
+  builds.sort((a, b) => b.time - a.time);
+  return { dir, builds, active };
+}
+ipcMain.handle('builds:get', () => { try { return readBuilds(); } catch { return { dir: '', builds: [], active: [] }; } });
 ipcMain.handle('data:folder', () => { const d = path.join(app.getPath('userData'), 'data'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); return d; });
 ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text)); return true; });
 ipcMain.handle('open', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });

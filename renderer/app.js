@@ -38,6 +38,8 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
   $$('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
   if (b.dataset.tab === 'prices') Prices.ensure();
+  if (b.dataset.tab === 'home') Home.draw();
+  store.set('tab', b.dataset.tab);
 }));
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -2723,6 +2725,98 @@ const Compact = {
   }
 };
 
+// ═════════════════════════════════════════════════════════════════════════
+// HOME — the landing page: your character, where you are in the route, the build you picked in the game's build planner, a few preferences
+// ═════════════════════════════════════════════════════════════════════════
+const Home = {
+  data: null, got: 0, busy: false, sig: '', open: {},
+  init() {
+    const el = $('#home');
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      const a = b.dataset.act;
+      if (a === 'campaign' || a === 'settings') $('#tabs [data-tab="' + a + '"]').click();
+      else if (a === 'switch') Chars.switchTo(b.dataset.name);
+      else if (a === 'open') window.api.open(b.dataset.url);
+    });
+    // a preference here is the same switch as in Settings: it just presses that one
+    el.addEventListener('change', (e) => {
+      const k = e.target.dataset.pref;
+      if (!['vendorRemind', 'showTips', 'leagueSteps', 'sCompact'].includes(k)) return;
+      const box = $('#' + k); box.checked = e.target.checked; box.dispatchEvent(new Event('change'));
+    });
+    el.addEventListener('toggle', (e) => { if (e.target.id) this.open[e.target.id] = e.target.open; }, true);
+    setInterval(() => { if ($('#tab-home').classList.contains('on')) this.draw(); }, 2000);
+    this.draw();
+  },
+  // the build planner's files change rarely: look again at most every 20 seconds
+  async load() {
+    this.busy = true;
+    try { this.data = window.api.builds ? await window.api.builds() : { builds: [], active: [] }; } catch { this.data = { builds: [], active: [] }; }
+    this.got = Date.now(); this.busy = false; this.draw();
+  },
+  // what the build says to wear at your level: the entries whose level range holds it
+  gearFor(b, lv) {
+    const by = new Map();
+    for (const g of b.gear) if (g.item && (!lv || (g.from <= lv && lv <= g.to)) && !by.has(g.slot)) by.set(g.slot, g);
+    return [...by.values()];
+  },
+  slotName: (s) => String(s).replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/_/g, ' '),
+  className: (a) => String(a).replace(/\d+$/, ''),
+  draw() {
+    const el = $('#home'); if (!el) return;
+    if (!this.busy && (!this.data || Date.now() - this.got > 20000)) this.load();
+    const name = Chars.active, c = Chars.list[name] || {}, lv = +(c.level || Xp.char?.level) || 0;
+    const z = Campaign.flat[Campaign.cur], t = z ? Campaign.nextTask(Campaign.cur) : null;
+    const steps = Campaign.flat.flatMap((x) => x.tasks).filter((x) => !x.optional && !x.league && !x.finale);
+    const done = steps.filter((x) => Campaign.done[x.id]).length, pct = steps.length ? Math.round((100 * done) / steps.length) : 0;
+    const pref = (k, label) => `<label class="row"><input type="checkbox" data-pref="${k}"${$('#' + k)?.checked ? ' checked' : ''}> ${label}</label>`;
+
+    let who = '';
+    if (!name) who = '<div class="muted small">No character yet. It appears here after your first level-up shows in the game log.</div>';
+    else {
+      who = `<div class="hname">${esc(name)} <small>${c.cls ? esc(c.cls) : ''}${lv ? ' · Level ' + lv : ''}</small></div>`
+        + (z ? `<div class="hline">You are in <b>${esc(Campaign.acts[z.act].label)}</b> · ${esc(z.name)}</div>` : '')
+        + (t ? `<div class="hline"><span class="muted">Next step:</span> <b>${esc(Campaign.plain(t.text))}</b></div>` : z ? '<div class="hline muted">Everything here is done.</div>' : '')
+        + `<div class="hbar" title="${done} of ${steps.length} steps"><i style="width:${pct}%"></i></div><div class="muted small">${done} of ${steps.length} steps done (${pct}%)</div>`
+        + `<div class="hrow"><button data-act="campaign">Open the Campaign</button></div>`;
+    }
+    const others = Object.keys(Chars.list).filter((n) => n !== name && !Chars.list[n].temp);
+    const chars = others.length ? `<details id="hChars"${this.open.hChars ? ' open' : ''}><summary class="small">Other characters (${others.length})</summary><ul class="blist">${others.map((n) => `<li><button class="link" data-act="switch" data-name="${esc(n)}">${Chars.label(n)}</button></li>`).join('')}</ul></details>` : '';
+
+    // the build this character has picked in the game's build planner
+    const d = this.data;
+    let build = '';
+    if (!d) build = '<div class="muted small">Looking for the build planner…</div>';
+    else if (!d.dir) build = '<div class="muted small">The game\u2019s build planner folder was not found (<code>Documents\\My Games\\Path of Exile 2\\BuildPlanner</code>).</div>';
+    else {
+      const pick = name && d.active.find((a) => a.character.toLowerCase() === name.toLowerCase()), sel = pick && d.builds.find((b) => b.file === pick.file);
+      if (sel) {
+        const gear = this.gearFor(sel, lv);
+        build = `<div class="hname">${esc(sel.name)}</div><div class="hline"><span class="muted">${esc(this.className(sel.asc))}${sel.author ? ' · by ' + esc(sel.author) : ''}${sel.passives ? ' · ' + sel.passives + ' passive points' : ''}</span></div>`
+          + (gear.length ? `<div class="hline"><span class="muted">At your level${lv ? ' (' + lv + ')' : ''}:</span></div><ul class="gear">${gear.map((g) => `<li><span>${esc(this.slotName(g.slot))}</span><span>${esc(g.item)}</span></li>`).join('')}</ul>` : '')
+          + (sel.link ? `<div class="hrow"><button data-act="open" data-url="${esc(sel.link)}">Open the guide ↗</button></div>` : '');
+      } else build = name ? `<div class="muted small">No build is picked for ${esc(name)} in the game\u2019s build planner.</div>` : '';
+      if (d.builds.length) {
+        build += `<details id="hBuilds"${this.open.hBuilds ? ' open' : ''}><summary class="small">All builds in the planner (${d.builds.length})</summary><ul class="blist">${d.builds.map((b) => `<li class="${sel && sel.file === b.file ? 'on' : ''}">${sel && sel.file === b.file ? '✓ ' : ''}${esc(b.name)} <small>${esc(this.className(b.asc))}</small></li>`).join('')}</ul></details>`;
+      }
+      build += '<div class="hnote">The pick is read from the game\u2019s settings file, so it can be one switch behind until the game saves it.</div>';
+    }
+
+    const html = `
+      <div class="checkcard"><div class="sh"><b>Your character</b></div>${who}${chars}</div>
+      <div class="checkcard"><div class="sh"><b>Your build</b></div>${build}</div>
+      <div class="checkcard"><div class="sh"><b>Preferences</b></div>
+        ${pref('vendorRemind', 'Remind me to check vendors every 5 levels')}
+        ${pref('showTips', 'Show beginner tips')}
+        ${pref('leagueSteps', 'Conquerors of Wraeclast league steps')}
+        ${pref('sCompact', 'Show the timer in compact mode')}
+        <div class="hrow"><button data-act="settings">All settings</button></div>
+      </div>`;
+    if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
+  },
+};
+
 // ── boot ──────────────────────────────────────────────────────────────────
 (async function boot() {
   await initSettings();
@@ -2736,6 +2830,7 @@ const Compact = {
   Tips.init();
   Setup.init();
   Wayfinding.init();
+  Home.init();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
@@ -2776,4 +2871,6 @@ const Compact = {
   window.api.onCollapsed(applyCollapsed);
   window.api.onOrbPinned((on) => { orbPinned = on; $$('.mini').forEach((m) => m.classList.toggle('pinned', on)); bubble.title = on ? 'Click to open · right-click to unpin' : 'Click to open · drag to move · right-click to pin'; });
   applyCollapsed(await window.api.isCollapsed()); // in case we started collapsed
+  const last = store.get('tab', 'home');
+  if (last !== 'home') $('#tabs [data-tab="' + last + '"]')?.click();
 })();

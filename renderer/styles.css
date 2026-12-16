@@ -771,3 +771,14 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 .hl { color: var(--gold2); font-weight: 700; }
 /* a phase of a fight, as a small heading inside a fight tip */
 .phase { display: inline-block; margin-top: 5px; padding: 0 7px; border-radius: 3px; background: rgba(212,170,92,.2); color: var(--gold2); font-weight: 700; font-size: .92em; letter-spacing: .04em; text-transform: uppercase; }
+
+/* HOME: the landing page */
+#home h3 { margin: 12px 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#home .hname { font-size: 17px; font-weight: 700; color: var(--gold2); } #home .hname small { color: var(--muted); font-weight: 400; font-size: 12px; }
+#home .hline { margin: 5px 0 0; } #home .hline b { color: var(--text); } #home .hline .muted { color: var(--muted); }
+#home .hbar { height: 6px; margin: 6px 0 4px; background: #2a2216; border-radius: 99px; overflow: hidden; } #home .hbar i { display: block; height: 100%; background: var(--green); }
+#home .hrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#home .gear { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; } #home .gear li { display: flex; gap: 8px; padding: 1px 0; } #home .gear li span:first-child { flex: 0 0 82px; color: var(--muted); }
+#home .blist { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; } #home .blist li { padding: 2px 0; } #home .blist li.on { color: var(--gold2); }
+#home .blist li small { color: var(--muted); } #home .hnote { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
+#home button.link { background: none; border: 0; padding: 0; color: var(--gold2); cursor: pointer; text-decoration: underline; font: inherit; }

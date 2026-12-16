@@ -2,6 +2,10 @@
 
 ## 0.16.25
 
+### Home
+- **New Home tab**, the first one. Your character (name, class, level), where you are (act and zone, or the EndGame), the next step, and a progress bar; other characters can be switched to from a short list. Under it, **your build**: the build you picked for this character in the game's build planner, with its guide link and the gear it says to wear at your level, and the list of every build in the planner. The pick is read from the game's settings file (poe2_production_Config.ini), so it can be one switch behind until the game saves it. Last, the preferences people change most (vendor reminders, beginner tips, league steps, timer in compact mode), the same switches as in Settings, which stays where it is.
+- **The app opens on the tab you used last** (Home the first time).
+
 ### Campaign
 - **In the endgame, the hideout (and maps, and the old towns) count as the EndGame.** Once you have finished Act VI, going to your hideout, a map, Kingsmarch or The Hideaway no longer leaves the Campaign tab on an old act (it used to say Act IV after a visit to Kingsmarch before the hideout): you are shown in the EndGame, on the furthest stop you have reached there. A character still in the campaign is not affected.
 
