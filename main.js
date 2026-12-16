@@ -330,7 +330,7 @@ const ZONE_RE = /You have entered ([^\r\n]+?)\.\s*$/;
 // newer PoE2 builds log the zone as "[SCENE] Set Source [Heart of the Tribe]" instead
 const SCENE_RE = /\[SCENE\] Set Source \[([^\]\r\n]+)\]/;
 const LEVEL_RE = /: (.+?) \(([^)]+)\) is now level (\d+)/;
-const GEN_RE = /Generating level (\d+) area "([^"]+)"/;
+const GEN_RE = /Generating level (\d+) area "([^"]+)"(?: with seed (\d+))?/;
 // spoken lines: "Count Geonor: Easy prey!" (NPCs, bosses, monsters). Chat channels start with # $ % & @ and are skipped.
 const SAY_RE = /\[INFO Client \d+\] ([^\s#$%&@:[][^:\r\n]{0,60}): (.+?)\s*$/;
 // rewards: ": Faladune has received +10% to [Resistances|Cold Resistance]." / ": You have received 2 Passive Skill Points."
@@ -392,7 +392,7 @@ function parseLines(text, send) {
   noteOthers(text);
   for (const line of text.split(/\r?\n/)) {
     let m = line.match(GEN_RE);
-    if (m) { send('area', { level: +m[1], id: m[2], time: line.slice(0, 19) }); continue; }
+    if (m) { send('area', { level: +m[1], id: m[2], seed: m[3] || null, time: line.slice(0, 19) }); continue; }
     m = line.match(ZONE_RE) || line.match(SCENE_RE);
     if (m && m[1].trim() !== '(null)') { send('zone', { zone: m[1].trim(), time: line.slice(0, 19) }); continue; }
     m = line.match(KEY_RE);
@@ -492,7 +492,7 @@ function startTail(p) {
   // catch-up: newest zone, area level and character level. Read the log backwards in 4 MB steps
   // (up to 256 MB) until a level-up line is found, so the level is known even after long sessions.
   try {
-    let lastZone = null, lastLevel = null, lastArea = null, name = null, fresh = false, done = false;
+    let lastZone = null, lastLevel = null, lastArea = null, name = null, fresh = false, done = false, deaths = 0;
     const CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024, fd = fs.openSync(p, 'r');
     const ms = (t) => Date.parse(String(t).replace(/\//g, '-').replace(' ', 'T'));
     try {
@@ -501,15 +501,16 @@ function startTail(p) {
         fs.readSync(fd, buf, 0, buf.length, start);
         let text = buf.toString('utf8');
         if (start > 0) text = text.slice(text.indexOf('\n') + 1); // first line may be cut off; the previous step overlaps it
-        let z = null, a = null; const ev = [];
+        let z = null, a = null, slain = 0; const ev = [];
         parseLines(text, (t, d) => {
           if (t === 'zone') z = d;
-          else if (t === 'area') { a = d; if (d.id === 'G1_1') ev.push({ k: 'start', time: d.time }); }
+          else if (t === 'area') { a = d; slain = 0; if (d.id === 'G1_1') ev.push({ k: 'start', time: d.time }); }
           else if (t === 'level') ev.push({ k: 'level', name: d.name, d });
-          else if (t === 'named') ev.push({ k: 'named', name: d.name, slain: true, time: d.time });
+          else if (t === 'named') { slain++; ev.push({ k: 'named', name: d.name, slain: true, time: d.time }); }
           else if (t === 'reward' && d.who) ev.push({ k: 'named', name: d.who });
         });
-        if (!lastZone) lastZone = z; if (!lastArea) lastArea = a;
+        if (!lastZone) lastZone = z;
+        if (!lastArea) { if (a) lastArea = { ...a, deaths: deaths + slain }; else deaths += slain; } // your deaths since you entered the area
         // Who is playing? The newest line that names somebody (a level-up, a death, a reward). The level comes from the newest
         // level-up of that same name. The campaign's first area (G1_1) newer than all of these, with nobody named after it, is a
         // character that has not been named yet (the level-ups further back are somebody else's) - unless it is just the

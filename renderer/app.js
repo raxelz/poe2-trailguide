@@ -1099,9 +1099,10 @@ const Campaign = {
   },
   mapCard() {
     const a = this.mapNow(), L = Xp.manual.char || Xp.char?.level;
-    const m = L && a.level ? Xp.mult(L, a.level) : 1;
-    const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}">XP ${Math.round(m * 100)}% (area ${a.level} vs your level ${L})</span>` : '';
-    return `<div class="nx mapnow"><span class="nxl">In a map</span><span class="nxt"><b>${esc(a.name || 'Map')}</b>${a.level ? ` <span class="lv">area level ${a.level}</span>` : ''}${xp}</span></div>`;
+    const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
+    const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
+    const tier = a.level >= 65 && a.level <= 80 ? `<span title="Worked out from the area level (${a.level}). The game log does not say which modifiers the map has.">Tier ${a.level - 64}</span>` : `<span>Area ${a.level}</span>`;
+    return `<div class="nx mapnow"><span class="mclock" id="mapClock" title="Time spent in this map (stops while you are in the hideout)">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}</div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
@@ -2607,6 +2608,28 @@ const Trial = {
   }
 };
 
+// ── the map you are in: how long you have been in it, and how many times you died there ──
+// Going to the hideout and back through a portal logs the same map again with the same seed: that is one run, and the clock
+// only counts the time spent inside it.
+const MapRun = {
+  run: store.get('mapRun', null), // { id, seed, spent (ms), since (ms, 0 outside), deaths }
+  logMs(t) { const ms = Date.parse(String(t || '').replace(/\//g, '-').replace(' ', 'T')); return Number.isFinite(ms) ? ms : Date.now(); },
+  onArea(d, catchup) {
+    const map = /^Map/i.test(String(d.id)), r = this.run;
+    if (r?.since) { if (!catchup) r.spent += Date.now() - r.since; r.since = 0; } // (the time the app was closed does not count)
+    if (!map) { this.save(); return; }
+    if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since) r.since = Date.now(); r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map
+    else this.run = { id: d.id, seed: d.seed, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 };
+    this.save();
+  },
+  onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); } },
+  save() { store.set('mapRun', this.run); },
+  ms() { const r = this.run; return r ? r.spent + (r.since ? Date.now() - r.since : 0) : 0; },
+  fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
+  tick() { const e = $('#mapClock'); if (e) e.textContent = '⏱ ' + this.fmt(); }
+};
+setInterval(() => MapRun.tick(), 1000);
+
 // ── boss fights with stages (route.json "fight") ──────────────────────────
 // A boss's own lines show which stage the fight is in: each stage lists the openings of the lines that start it. The card
 // names the stage and has the tips for it, until the boss step is ticked or you leave the zone.
@@ -2913,7 +2936,7 @@ const CharPage = {
   window.api.onCrystals((d) => Trial.onCrystals(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
-  window.api.onArea((d) => { Xp.onArea(d); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
+  window.api.onArea((d) => { Xp.onArea(d); MapRun.onArea(d, d.catchup); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
   if (cu?.status) showLog(cu.status);
@@ -2921,12 +2944,12 @@ const CharPage = {
     if (cu.level) { Xp.onLevel(cu.level); Chars.onLevel(cu.level); }
     else if (cu.name) { Chars.onLevel({ name: cu.name }); if (Xp.char?.name !== cu.name) Xp.forgetLevel(); }
     else if (cu.fresh) Chars.onFreshLog(); // the log ends at the start of a campaign, with nobody named yet
-    if (cu.area) { Xp.onArea(cu.area); Trial.onArea(cu.area); }
+    if (cu.area) { Xp.onArea(cu.area); MapRun.onArea(cu.area, true); Trial.onArea(cu.area); }
     if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); Trial.onZone(cu.zone.zone); }
   }
   // in the background: look through the log of the current campaign run for steps that look done
   window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
-  window.api.onNamed((d) => Chars.onLevel({ name: d.name })); // a death names the character as well
+  window.api.onNamed((d) => { Chars.onLevel({ name: d.name }); MapRun.onDeath(); if (Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); }); // a death names the character as well
   window.api.onReward((d) => { if (d.who) Chars.onLevel({ name: d.who }); });
   window.api.onLevel((d) => { Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
