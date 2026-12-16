@@ -899,3 +899,16 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #character .cp-eq .cp-lv { position: absolute; top: 3px; left: 3px; padding: 0 4px; border-radius: 4px; font-style: normal; font-size: 9.5px; font-weight: 700; line-height: 14px; color: var(--gold2); background: rgb(0 0 0 / .72); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); pointer-events: none; }
 #cpFloat .lvl { margin-top: 3px; font-size: 11.5px; color: var(--muted); }
 #nextStep .nx.mapnow .mhbtn { margin-left: auto; padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--gold2); border-radius: 6px; }
+
+/* mapping screen: pace on the card, the last map in the hideout, and the richer Maps tab */
+#nextStep .nx.mapnow .mavg { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+#nextStep .nx.mapnow .mclock.late { color: #e0a64a; } #nextStep .nx.mapnow .mclock.slow { color: var(--red); }
+#lastMap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, #1e1a15 var(--solid), transparent); font-size: 13px; }
+#lastMap.hidden { display: none; } #lastMap .lml { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); } #lastMap b { color: var(--gold2); font-weight: 600; }
+#lastMap .mc { font-variant-numeric: tabular-nums; } #lastMap .md.bad { color: var(--red); } #lastMap .mhbtn { margin-left: auto; padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--gold2); border-radius: 6px; }
+#tmMaps .mhsum.sub { margin: -4px 0 8px; font-size: 12px; color: var(--muted); } #tmMaps .mhsum.sub b { color: var(--text); font-weight: 600; }
+#tmMaps details { margin: 6px 0 8px; } #tmMaps details > summary { cursor: pointer; font-size: 13px; font-weight: 600; } #tmMaps details > summary small { color: var(--muted); font-weight: 400; }
+.mhlist.mhby li { grid-template-columns: 1fr 34px 76px 76px 48px; }
+.mhlist .mb { color: var(--muted); font-variant-numeric: tabular-nums; }
+body.compact #lastMap { display: none; }
+#tmMaps #mhRange { width: 150px; margin: 0 0 8px auto; } #tmMaps #mhRange button { min-height: 26px; padding: 0 10px; font-size: 12px; }

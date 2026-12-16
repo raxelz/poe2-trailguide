@@ -9,6 +9,7 @@
 - **The app opens on the tab you used last** (Character the first time).
 
 ### Timer
+- **Mapping screen, more to see.** The map card shows your average for that map ("avg 5:12", once you have two earlier runs of it), and the clock turns amber when the map takes longer than that and red at one and a half times. Between maps (in the hideout, after the campaign) a "Last map" line under the next step shows the map you just left, with a Map history button. The Maps tab has a Today / All switch, a second summary line (maps an hour for the day, time spent in maps, fastest and slowest map), and a "By map" table (how many times, average, best, deaths). The history now keeps the last 150 maps.
 - **Map history is easier to find.** The map card has a "Map history ›" button that opens the Timer tab on Maps, and until you pick one yourself the Timer tab opens on Maps once the campaign is done.
 - **The map clock keeps counting through a trip to the hideout and back.** Leave a map by portal and come back to it, and the time you were out is added to that map (before, the clock paused while you were out). Time in the hideout after you leave a map for good, and the next map, are not counted in it.
 - **The map clock no longer loses the time so far when the app reloads or restarts in the middle of a map.** It now counts up to the last moment the app saw it running (before, a reload dropped everything since you entered). Going out to the hideout and back in keeps the clock, as before.
