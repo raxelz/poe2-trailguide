@@ -9,6 +9,7 @@
 - **Act VI, Tavakai's Dream:** defeat Tavakai (with a picture and a tip: physical damage, and do not stand in one place because he slams the ground for big area damage). Then free Tavakai from his dream (with a picture; ticks when he says "Tukohama... save me from this place...", and that also ticks the fight), then travel back to the Corrupted Expanse (ticks when you enter it).
 - **New tab: EndGame**, after Act VI. First stop, the Precursor Tower: travel to it on the Atlas (the tower with the quest marker; ticks by itself when you enter the map), defeat the map boss, walk up the path past the boss arena to Doryani and activate the tower (a tablet drops and the endgame quest progresses; with a picture). Then enter the Ancient Gateway from the Atlas (Legacy of the Precursors), with a picture of each. The Ancient Gateway's in-game name is not confirmed yet, so that step may need ticking by hand. The EndGame has no "Campaign complete" line at its end, since more steps will be added.
 - **Finished the campaign, then visited Kingsmarch (to sell, say): the Campaign tab no longer sends you back to Act IV.** Once you have reached the end of Act VI, the old towns (Kingsmarch, the Refuge) are only visits and your position stays in the EndGame. A position already pulled back to Kingsmarch is put back on the Refuge at start-up.
+- **"Everything here is done" at the end of Act VI** now says what to do next: "Head to EndGame: Travel to the Precursor Tower".
 
 ## 0.16.23
 
