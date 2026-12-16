@@ -1104,7 +1104,7 @@ const Campaign = {
     const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
     const tier = a.level >= 65 && a.level <= 80 ? `<span title="Worked out from the area level (${a.level}). The game log does not say which modifiers the map has.">Tier ${a.level - 64}</span>` : `<span>Area ${a.level}</span>`;
-    return `<div class="nx mapnow"><span class="mclock" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}</div>`;
+    return `<div class="nx mapnow"><span class="mclock" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">Map history ›</button></div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
@@ -2660,12 +2660,22 @@ const MapRun = {
   tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) this.save(); } const e = $('#mapClock'); if (e) e.textContent = '⏱ ' + this.fmt(); const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
 };
 setInterval(() => MapRun.tick(), 1000);
-$$('#tmMode button').forEach((b) => (b.onclick = () => {
-  $$('#tmMode button').forEach((x) => x.classList.toggle('on', x === b));
-  $('#tmRun').classList.toggle('hidden', b.dataset.m !== 'run'); $('#tmMaps').classList.toggle('hidden', b.dataset.m !== 'maps');
-  store.set('timerMode', b.dataset.m); MapRun.draw();
-}));
-{ const m = store.get('timerMode', 'run'); if (m === 'maps') $('#tmMode [data-m="maps"]')?.click(); }
+// the Timer tab: the campaign run, or the maps you played (saved only when you pick one yourself)
+const tmShow = (m, keep) => {
+  $$('#tmMode button').forEach((x) => x.classList.toggle('on', x.dataset.m === m));
+  $('#tmRun').classList.toggle('hidden', m !== 'run'); $('#tmMaps').classList.toggle('hidden', m !== 'maps');
+  if (keep) store.set('timerMode', m);
+  MapRun.draw();
+};
+$$('#tmMode button').forEach((b) => (b.onclick = () => tmShow(b.dataset.m, true)));
+tmShow(store.get('timerMode', 'run'), false);
+// until you have picked one, the Timer tab opens on your maps once the campaign is done (the campaign timer has nothing left to show)
+$('#tabs [data-tab="timer"]').addEventListener('click', () => { if (store.get('timerMode', null) === null && Campaign.campaignDone()) tmShow('maps', false); });
+// "Map history" in the map card: the full window, on the Timer tab, on Maps
+document.addEventListener('click', (e) => {
+  if (!e.target.closest?.('[data-maphist]')) return;
+  openInFull(() => { $('#tabs [data-tab="timer"]').click(); tmShow('maps', true); });
+});
 
 // ── boss fights with stages (route.json "fight") ──────────────────────────
 // A boss's own lines show which stage the fight is in: each stage lists the openings of the lines that start it. The card
@@ -2867,7 +2877,7 @@ const CharPage = {
     const tip = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cpFloat', className: 'hidden' }));
     el.addEventListener('mouseover', (e) => {
       const t = e.target.closest?.('[data-tip]'), x = t && this.tips[+t.dataset.tip]; if (!x) { tip.classList.add('hidden'); return; }
-      tip.innerHTML = '<small>' + esc(x.label) + '</small><b>' + esc(x.name || 'Nothing listed for this slot') + '</b>' + (x.mods.length ? '<ul>' + x.mods.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : '');
+      tip.innerHTML = '<small>' + esc(x.label) + '</small><b>' + esc(x.name || 'Nothing listed for this slot') + '</b>' + (x.from > 1 || x.req ? '<div class="lvl">' + (x.from > 1 && x.from === x.req ? 'Wear it from level ' + x.from + ' (the level it needs)' : (x.from > 1 ? 'The build wears it from level ' + x.from : '') + (x.from > 1 && x.req ? ' · ' : '') + (x.req ? 'needs level ' + x.req : '')) + '</div>' : '') + (x.mods.length ? '<ul>' + x.mods.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : '');
       tip.classList.remove('hidden');
       const r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
       tip.style.left = Math.max(4, Math.min(innerWidth - w - 4, r.left + r.width / 2 - w / 2)) + 'px';
@@ -2903,7 +2913,7 @@ const CharPage = {
   LAYOUT_NAME: { w1: 'Weapon', w2: 'Off hand', helm: 'Helm', body: 'Body armour', belt: 'Belt', ring1: 'Ring', ring2: 'Ring', amulet: 'Amulet', gloves: 'Gloves', boots: 'Boots' },
   gearHtml(gear, names, lv) {
     const slot = {}, rest = []; this.tips = [];
-    const tipOf = (label, g) => { this.tips.push({ label, name: g ? g.item : '', mods: g ? g.mods || [] : [] }); return this.tips.length - 1; };
+    const tipOf = (label, g) => { this.tips.push({ label, name: g ? g.item : '', mods: g ? g.mods || [] : [], from: g ? g.from : 0, req: g ? g.req : 0 }); return this.tips.length - 1; };
     // weapon sets: Weapon1 + Offhand1 are set I, Weapon2 + Offhand2 set II, Weapon3 + Offhand3 set III
     const sets = new Set(gear.map((g) => (String(g.slot).toLowerCase().match(/^(?:weapon|offhand)(\d)$/) || [])[1]).filter(Boolean).map(Number));
     const list = [...sets].sort(), now = sets.has(this.set) ? this.set : list[0];
@@ -2921,7 +2931,7 @@ const CharPage = {
       return '<div class="cp-eq ' + area + (e ? '' : ' empty') + '" style="grid-area:' + this.AREA[area] + '" ' + 'data-tip="' + (e ? tipOf(e.label, e.g) : tipOf(this.LAYOUT_NAME[area], null)) + '"' + '>'
         + '<span class="cp-ph">' + this.slotIcon(e ? e.label : this.LAYOUT_NAME[area], name) + '</span>'
         + (e && e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '')
-        + (e && big ? '<em>' + esc(name) + '</em>' : '') + '</div>';
+        + (e && big ? '<em>' + esc(name) + '</em>' : '') + (e && e.g.from > 1 ? '<i class="cp-lv" title="The build wears this from level ' + e.g.from + '">' + e.g.from + '</i>' : '') + '</div>';
     };
     const main = Object.keys(this.AREA).map((a) => tile(slot[a], '', a)).join('');
     const more = rest.length ? '<div class="cp-eqx">' + rest.map((e) => '<div class="cp-eq small" data-tip="' + tipOf(e.label, e.g) + '"><span class="cp-ph">' + this.slotIcon(e.label, e.g.item) + '</span>' + (e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '') + '</div>').join('') + '</div>' : '';
