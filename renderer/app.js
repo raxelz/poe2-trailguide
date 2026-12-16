@@ -2857,7 +2857,18 @@ const CharPage = {
       if (!['vendorRemind', 'showTips', 'leagueSteps', 'tCompact'].includes(k)) return;
       const box = $('#' + k); box.checked = e.target.checked; box.dispatchEvent(new Event('change'));
     });
-    el.addEventListener('mouseover', (e) => { const t = e.target.closest?.('[data-tip]'), l = $('#cpTip'); if (t && l) { l.textContent = t.dataset.tip; l.classList.add('on'); } });
+    // point at an item: its name and the stats the build lists for it, in a small card by it
+    const tip = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cpFloat', className: 'hidden' }));
+    el.addEventListener('mouseover', (e) => {
+      const t = e.target.closest?.('[data-tip]'), x = t && this.tips[+t.dataset.tip]; if (!x) { tip.classList.add('hidden'); return; }
+      tip.innerHTML = '<small>' + esc(x.label) + '</small><b>' + esc(x.name || 'Nothing listed for this slot') + '</b>' + (x.mods.length ? '<ul>' + x.mods.map((l) => '<li>' + esc(l) + '</li>').join('') + '</ul>' : '');
+      tip.classList.remove('hidden');
+      const r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      tip.style.left = Math.max(4, Math.min(innerWidth - w - 4, r.left + r.width / 2 - w / 2)) + 'px';
+      tip.style.top = (r.bottom + h + 6 > innerHeight ? Math.max(4, r.top - h - 6) : r.bottom + 6) + 'px';
+    });
+    el.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+    el.addEventListener('scroll', () => tip.classList.add('hidden'), true);
     el.addEventListener('toggle', (e) => { if (e.target.id) this.open[e.target.id] = e.target.open; }, true);
     setInterval(() => { if ($('#tab-character').classList.contains('on')) this.draw(); }, 2000);
     this.draw();
@@ -2885,7 +2896,8 @@ const CharPage = {
   AREA: { w1: '1 / 1 / 5 / 3', w2: '1 / 7 / 5 / 9', helm: '1 / 4 / 3 / 6', body: '3 / 4 / 6 / 6', belt: '6 / 4 / 7 / 6', ring1: '4 / 3 / 5 / 4', amulet: '3 / 6 / 4 / 7', ring2: '4 / 6 / 5 / 7', gloves: '5 / 2 / 7 / 4', boots: '5 / 6 / 7 / 8' },
   LAYOUT_NAME: { w1: 'Weapon', w2: 'Off hand', helm: 'Helm', body: 'Body armour', belt: 'Belt', ring1: 'Ring', ring2: 'Ring', amulet: 'Amulet', gloves: 'Gloves', boots: 'Boots' },
   gearHtml(gear, names, lv) {
-    const slot = {}, rest = [], off = [];
+    const slot = {}, rest = [], off = []; this.tips = [];
+    const tipOf = (label, g) => { this.tips.push({ label, name: g ? g.item : '', mods: g ? g.mods || [] : [] }); return this.tips.length - 1; };
     gear.forEach((g, i) => {
       const k = String(g.slot).toLowerCase(), e = { g, label: names[i] };
       let key = /^weapon1$|^mainhand/.test(k) ? 'w1' : /^(offhand1|weapon2|offhand2)$/.test(k) ? 'off' : /^helm/.test(k) ? 'helm' : /^body/.test(k) ? 'body' : /^gloves/.test(k) ? 'gloves' : /^boots/.test(k) ? 'boots'
@@ -2896,14 +2908,14 @@ const CharPage = {
     if (off.length) { slot.w2 = off[0]; rest.push(...off.slice(1)); }
     const tile = (e, cls, area) => {
       const big = !/^(ring1|ring2|amulet)$/.test(area), name = e ? e.g.item : '';
-      return '<div class="cp-eq ' + area + (e ? '' : ' empty') + '" style="grid-area:' + this.AREA[area] + '" ' + (e ? 'data-tip="' + esc(e.label + ' · ' + name) + '"' : 'data-tip="' + esc(this.LAYOUT_NAME[area] + ' · nothing listed') + '"') + '>'
+      return '<div class="cp-eq ' + area + (e ? '' : ' empty') + '" style="grid-area:' + this.AREA[area] + '" ' + 'data-tip="' + (e ? tipOf(e.label, e.g) : tipOf(this.LAYOUT_NAME[area], null)) + '"' + '>'
         + '<span class="cp-ph">' + this.slotIcon(e ? e.label : this.LAYOUT_NAME[area], name) + '</span>'
         + (e && e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '')
         + (e && big ? '<em>' + esc(name) + '</em>' : '') + '</div>';
     };
     const main = Object.keys(this.AREA).map((a) => tile(slot[a], '', a)).join('');
-    const more = rest.length ? '<div class="cp-eqx">' + rest.map((e) => '<div class="cp-eq small" data-tip="' + esc(e.label + ' · ' + e.g.item) + '"><span class="cp-ph">' + this.slotIcon(e.label, e.g.item) + '</span>' + (e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '') + '</div>').join('') + '</div>' : '';
-    return '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv : '') + '</small></summary><div class="cp-equip">' + main + '</div>' + more + '<div class="cp-gtip" id="cpTip">Point at an item to see its name</div></details>';
+    const more = rest.length ? '<div class="cp-eqx">' + rest.map((e) => '<div class="cp-eq small" data-tip="' + tipOf(e.label, e.g) + '"><span class="cp-ph">' + this.slotIcon(e.label, e.g.item) + '</span>' + (e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '') + '</div>').join('') + '</div>' : '';
+    return '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv : '') + '</small></summary><div class="cp-equip">' + main + '</div>' + more + '</details>';
   },
   // a small picture for each slot (the game's item art is not on this computer), chosen from the slot's name or the item
   SLOT_ICON: {

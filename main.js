@@ -691,6 +691,8 @@ function artFor(name, unique) {
   if (!p) { let best = ''; for (const k in itemArt.bases) if (k.length > best.length && k.length >= 8 && n.includes(k)) best = k; if (best) p = itemArt.bases[best]; } // "Keen Greatsword of the Whale": its base type
   return p ? 'https://cdn.poe2db.tw/image/Art/2DItems/' + p.split('/').map(encodeURIComponent).join('/') + '.webp' : '';
 }
+// the lines under an item's name in a build ("1. +140 to maximum Life"): what the build's author wants on it
+function modsOf(t) { return String(t || '').split(/\r?\n/).slice(1).map((l) => l.replace(/^\s*\d+\.?\s*/, '').trim().slice(0, 120)).filter(Boolean).slice(0, 12); }
 function readBuilds() {
   const os = require('os');
   const roots = [path.join(app.getPath('documents'), 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'OneDrive', 'Documents', 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'Documents', 'My Games', 'Path of Exile 2')];
@@ -704,7 +706,7 @@ function readBuilds() {
         const p = path.join(dir, 'BuildPlanner', f), st = fs.statSync(p);
         if (st.size > 2e6) continue;
         const j = JSON.parse(fs.readFileSync(p, 'utf8'));
-        const gear = (Array.isArray(j.inventory_slots) ? j.inventory_slots : []).map((x) => { const item = (String(x.additional_text || '').split('\n')[0] || String(x.unique_name || '')).slice(0, 80); return ({ slot: String(x.inventory_id || ''), item, art: artFor(item, !!x.unique_name), from: +(x.level_interval || [])[0] || 0, to: +(x.level_interval || [])[1] || 100 }); });
+        const gear = (Array.isArray(j.inventory_slots) ? j.inventory_slots : []).map((x) => { const item = (String(x.additional_text || '').split('\n')[0] || String(x.unique_name || '')).slice(0, 80); return ({ slot: String(x.inventory_id || ''), item, art: artFor(item, !!x.unique_name), mods: modsOf(x.additional_text), from: +(x.level_interval || [])[0] || 0, to: +(x.level_interval || [])[1] || 100 }); });
         builds.push({ file: f.replace(/\.build$/i, ''), name: String(j.name || f.replace(/\.build$/i, '')).trim().slice(0, 120), author: String(j.author || '').slice(0, 60), link: /^https:\/\//.test(j.link || '') ? j.link : '', asc: String(j.ascendancy || '').slice(0, 40), passives: Array.isArray(j.passives) ? j.passives.length : 0, gear, time: st.mtimeMs });
       } catch {}
     }
