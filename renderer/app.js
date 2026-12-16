@@ -2877,6 +2877,25 @@ const CharPage = {
     const n = {}; gear.forEach((g) => { const k = base(g.slot).replace(/ \d+$/, ''); n[k] = (n[k] || 0) + 1; });
     return gear.map((g) => { const k = base(g.slot).replace(/ \d+$/, ''); return n[k] > 1 ? base(g.slot) : k; });
   },
+  // a small picture for each slot (the game's item art is not on this computer), chosen from the slot's name or the item
+  SLOT_ICON: {
+    weapon: 'M6 18L18 6M15 4h5v5M5 15l4 4M3 21l3-3',
+    shield: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z',
+    helm: 'M5 15a7 7 0 0114 0v4H5zM5 15h14M10 15v4M14 15v4',
+    body: 'M8 4L3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-1 2-2 3-4 3S9 6 8 4z',
+    gloves: 'M7 21v-5L5 10V6l2 3V4h2v5V3h2v6V4h2v6l3-2 1 3-3 8v3z',
+    boots: 'M9 3h6v9l5 3v4H5v-4l4-2z',
+    amulet: 'M6 4c0 6 3 9 6 9s6-3 6-9M12 13v2M12 15l-2.5 3L12 21l2.5-3z',
+    belt: 'M3 9h18v6H3zM10 9v6h4V9',
+    ring: 'M12 9a5 5 0 100 10 5 5 0 000-10zM9.5 8L12 4l2.5 4',
+    other: 'M5 5h14v14H5z',
+  },
+  slotIcon(label, item) {
+    const l = String(label).toLowerCase(), t = /shield|buckler|focus|quiver/i.test(item) ? 'shield'
+      : /weapon|hand|sword|bow|staff|wand|sceptre|spear|mace|axe/.test(l) ? 'weapon' : /helm|head|hat/.test(l) ? 'helm' : /body|chest|armour|armor/.test(l) ? 'body'
+      : /glove/.test(l) ? 'gloves' : /boot/.test(l) ? 'boots' : /amulet|neck/.test(l) ? 'amulet' : /belt/.test(l) ? 'belt' : /ring/.test(l) ? 'ring' : /shield|off/.test(l) ? 'shield' : 'other';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.SLOT_ICON[t] + '"/></svg>';
+  },
   className: (a) => String(a).replace(/\d+$/, ''),
   // the class symbol from the Guides tab; the first letter of the name when the class is not known
   badge(cls, name) {
@@ -2903,7 +2922,7 @@ const CharPage = {
         + '<div class="cp-id"><div class="cp-name" title="' + esc(name) + '">' + esc(name) + '</div><div class="cp-sub">' + (lv ? '<span class="cp-pill">Level ' + lv + '</span>' : '') + (c.cls ? '<span>' + esc(c.cls) + '</span>' : '') + '</div></div>'
         + '<div class="cp-ring" role="img" aria-label="' + pct + ' percent of the steps done" title="' + done + ' of ' + steps.length + ' steps done"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (pct * 1.2566).toFixed(1) + ' 125.7"/></svg><b>' + pct + '%</b></div></div>'
         + (z ? '<div class="cp-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.ICON.pin + '"/></svg><span><b>' + esc(Campaign.acts[z.act].label) + '</b> · ' + esc(z.name) + '</span></div>' : '')
-        + (z ? '<div class="cp-next"><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '<button class="primary cp-go" data-act="campaign">Open the Campaign ' + this.svg(this.ICON.go) + '</button></div>' : '')
+        + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '')
         + (others.length ? '<div class="cp-chars"><span class="cp-lbl">Switch to</span>' + others.map((n) => '<button class="cp-chip" data-act="switch" data-name="' + esc(n) + '" title="Track ' + esc(n) + '">' + esc(n) + (Chars.list[n].level ? '<small>Lv ' + Chars.list[n].level + '</small>' : '') + '</button>').join('') + '</div>' : '')
         + '</section>';
     }
@@ -2925,12 +2944,10 @@ const CharPage = {
       if (sel) {
         const gear = this.gearFor(sel, lv), names = this.slotNames(gear);
         build = '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
-          + '<span class="cp-pick' + (mine ? ' mine' : '') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span>'
-          + '<div class="cp-meta"><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
+          + '<div class="cp-meta"><span class="cp-pick' + (mine ? ' mine' : '') + '" title="' + (mine ? 'You chose this build here. Pick the game’s own again from the list.' : 'This is the build the game says you use. Its settings file is only saved now and then, so choose another from the list if it is out of date.') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
           + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
-          + (gear.length ? '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Gear' + (lv ? ' for level ' + lv : '') + ' <small>(' + gear.length + ' slots)</small></summary><div class="cp-gear">' + gear.map((g, i) => '<div class="cp-slot"><small>' + esc(names[i]) + '</small><span title="' + esc(g.item) + '">' + esc(g.item) + '</span></div>').join('') + '</div></details>' : '');
+          + (gear.length ? '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv + ' · ' : '') + gear.length + ' slots</small></summary><div class="cp-gear">' + gear.map((g, i) => '<div class="cp-slot" title="' + esc(names[i] + ': ' + g.item) + '"><i class="cp-si">' + this.slotIcon(names[i], g.item) + '</i><div><small>' + esc(names[i]) + '</small><span>' + esc(g.item) + '</span></div></div>').join('') + '</div></details>' : '');
       } else build = (name ? '<div class="muted" style="margin-bottom:8px">No build is picked for ' + esc(name) + ' yet.</div>' : '') + (d.builds.length ? pickerOf(null) : '<div class="muted small">The build planner is empty.</div>');
-      if (d.builds.length && sel) build += '<div class="cp-note">The game only saves your pick to its settings file now and then, so it can be out of date: choose your build in the list above.</div>';
     }
 
     // ── preferences: the same switches as in Settings
