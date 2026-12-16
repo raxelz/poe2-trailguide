@@ -8,7 +8,6 @@
 
 ### Settings
 - **Updates are now the first thing in Settings**, in a card of their own with a big button. It says "You are up to date" (with the time it checked) in green, or "Version X is available" with an **Update** button, instead of a small button hidden in About.
-
 - **"Show the timer in compact mode" moved out of Settings.** It is a timer setting, so it lives in the Timer tab (and in the Character tab's preferences). Settings > Overlay is now only the background opacity.
 
 ### Campaign
