@@ -1750,11 +1750,11 @@ const Timer = {
     $('#ctPlay').onclick = () => this.togglePause();
     $('#ctStop').onclick = () => this.finish(Date.now());
     $('#ctHide').onclick = () => { this.showInCompact(false); toast('Timer hidden. Turn it back on in the Timer tab or in Settings', 4000); };
-    $$('#tCompact, #sCompact').forEach((box) => (box.onchange = () => this.showInCompact(box.checked)));
+    $$('#tCompact').forEach((box) => (box.onchange = () => this.showInCompact(box.checked)));
     this.showInCompact(store.get('timer.compact', true));
   },
   // one setting with two checkboxes (Timer tab and Settings) and the ✕ on the compact timer
-  showInCompact(on) { store.set('timer.compact', on); $$('#tCompact, #sCompact').forEach((box) => (box.checked = on)); this.render(); },
+  showInCompact(on) { store.set('timer.compact', on); $$('#tCompact').forEach((box) => (box.checked = on)); this.render(); },
   start(t, quiet) {
     const act = this.seenAct || 1;
     this.run = { manual: true, start: t, act, splits: {}, end: null, char: null, last: null, g11: t, paused: 0, pausedAt: null };
@@ -2795,7 +2795,7 @@ const CharPage = {
     // a preference here is the same switch as in Settings: it just presses that one
     el.addEventListener('change', (e) => {
       const k = e.target.dataset.pref;
-      if (!['vendorRemind', 'showTips', 'leagueSteps', 'sCompact'].includes(k)) return;
+      if (!['vendorRemind', 'showTips', 'leagueSteps', 'tCompact'].includes(k)) return;
       const box = $('#' + k); box.checked = e.target.checked; box.dispatchEvent(new Event('change'));
     });
     el.addEventListener('toggle', (e) => { if (e.target.id) this.open[e.target.id] = e.target.open; }, true);
@@ -2880,7 +2880,7 @@ const CharPage = {
     const html = hero
       + '<div class="cp-h"><span>Build</span></div><section class="cp-card">' + build + '</section>'
       + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
-      + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('sCompact', 'Show the timer in compact mode') + '</section>';
+      + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
   },
 };

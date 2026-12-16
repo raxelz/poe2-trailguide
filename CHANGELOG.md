@@ -9,6 +9,8 @@
 ### Settings
 - **Updates are now the first thing in Settings**, in a card of their own with a big button. It says "You are up to date" (with the time it checked) in green, or "Version X is available" with an **Update** button, instead of a small button hidden in About.
 
+- **"Show the timer in compact mode" moved out of Settings.** It is a timer setting, so it lives in the Timer tab (and in the Character tab's preferences). Settings > Overlay is now only the background opacity.
+
 ### Campaign
 - **In a map, the route steps step aside.** Once you have finished Act VI and walk into a map, the Campaign tab shows only the map: its name, area level and, if it costs you experience, how much (before, it kept showing the last step, such as "Enter Ancient Gateway"). The route comes back in your hideout and in the quest's own zones.
 - **In the endgame, the hideout (and maps, and the old towns) count as the EndGame.** Once you have finished Act VI, going to your hideout, a map, Kingsmarch or The Hideaway no longer leaves the Campaign tab on an old act (it used to say Act IV after a visit to Kingsmarch before the hideout): you are shown in the EndGame, on the furthest stop you have reached there. A character still in the campaign is not affected.
