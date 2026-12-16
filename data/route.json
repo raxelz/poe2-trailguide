@@ -4982,7 +4982,9 @@
       "needs": [
        "endgame-ancient-gateway-5"
       ],
-      "text": "Enter {loc:Burning Monolith}"
+      "text": "Enter {loc:Burning Monolith}",
+      "near": "On the Atlas, the Burning Monolith is the burning tower with the golden beam (the quest marker)",
+      "img": { "file": "local-endgame-burning-monolith.webp", "cap": "The Burning Monolith on the Atlas", "credit": "in-game screenshot" }
      }
     ],
     "notes": [
@@ -4995,6 +4997,7 @@
    {
     "id": "burning-monolith",
     "name": "Burning Monolith",
+    "level": "74",
     "tags": [],
     "tasks": [
      {
@@ -5179,6 +5182,7 @@
    {
     "id": "burning-monolith-2",
     "name": "Burning Monolith",
+    "level": "74",
     "tags": [],
     "tasks": [
      {
