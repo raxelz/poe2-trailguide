@@ -24,6 +24,7 @@ function iconHtml(u, name, cls = '') {
 // one capturing listener for every image error (no per-image handlers → nothing to leak)
 document.addEventListener('error', (e) => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
+  if (img.closest('.cp-eq')) { img.remove(); return; } // gear picture not found: the slot's own icon stays
   const si = img.closest('.cp-si'); if (si) { si.classList.remove('art'); img.remove(); return; } // gear picture not found: the slot's own icon stays
   const pic = img.closest('.pic'); if (pic) { pic.remove(); return; } // a step picture whose file is not there: no box at all
   const ph = document.createElement('span'); ph.className = 'ph ' + (img.className || ''); ph.textContent = initials(img.dataset.name); img.replaceWith(ph);
@@ -2856,6 +2857,7 @@ const CharPage = {
       if (!['vendorRemind', 'showTips', 'leagueSteps', 'tCompact'].includes(k)) return;
       const box = $('#' + k); box.checked = e.target.checked; box.dispatchEvent(new Event('change'));
     });
+    el.addEventListener('mouseover', (e) => { const t = e.target.closest?.('[data-tip]'), l = $('#cpTip'); if (t && l) { l.textContent = t.dataset.tip; l.classList.add('on'); } });
     el.addEventListener('toggle', (e) => { if (e.target.id) this.open[e.target.id] = e.target.open; }, true);
     setInterval(() => { if ($('#tab-character').classList.contains('on')) this.draw(); }, 2000);
     this.draw();
@@ -2877,6 +2879,31 @@ const CharPage = {
     const base = (s) => String(s).replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/_/g, ' ');
     const n = {}; gear.forEach((g) => { const k = base(g.slot).replace(/ \d+$/, ''); n[k] = (n[k] || 0) + 1; });
     return gear.map((g) => { const k = base(g.slot).replace(/ \d+$/, ''); return n[k] > 1 ? base(g.slot) : k; });
+  },
+  // the gear as the game's equipment screen shows it: weapons at the sides, helm / body armour / belt down the middle,
+  // rings and amulet beside the body, gloves and boots below. Slots the build has nothing for stay as empty frames.
+  AREA: { w1: '1 / 1 / 5 / 3', w2: '1 / 7 / 5 / 9', helm: '1 / 4 / 3 / 6', body: '3 / 4 / 6 / 6', belt: '6 / 4 / 7 / 6', ring1: '4 / 3 / 5 / 4', amulet: '3 / 6 / 4 / 7', ring2: '4 / 6 / 5 / 7', gloves: '5 / 2 / 7 / 4', boots: '5 / 6 / 7 / 8' },
+  LAYOUT_NAME: { w1: 'Weapon', w2: 'Off hand', helm: 'Helm', body: 'Body armour', belt: 'Belt', ring1: 'Ring', ring2: 'Ring', amulet: 'Amulet', gloves: 'Gloves', boots: 'Boots' },
+  gearHtml(gear, names, lv) {
+    const slot = {}, rest = [], off = [];
+    gear.forEach((g, i) => {
+      const k = String(g.slot).toLowerCase(), e = { g, label: names[i] };
+      let key = /^weapon1$|^mainhand/.test(k) ? 'w1' : /^(offhand1|weapon2|offhand2)$/.test(k) ? 'off' : /^helm/.test(k) ? 'helm' : /^body/.test(k) ? 'body' : /^gloves/.test(k) ? 'gloves' : /^boots/.test(k) ? 'boots'
+        : /^belt/.test(k) ? 'belt' : /^amulet/.test(k) ? 'amulet' : /^ring1$/.test(k) ? 'ring1' : /^ring2$/.test(k) ? 'ring2' : '';
+      if (key === 'off') { off.push(e); return; }
+      if (key && !slot[key]) slot[key] = e; else rest.push(e);
+    });
+    if (off.length) { slot.w2 = off[0]; rest.push(...off.slice(1)); }
+    const tile = (e, cls, area) => {
+      const big = !/^(ring1|ring2|amulet)$/.test(area), name = e ? e.g.item : '';
+      return '<div class="cp-eq ' + area + (e ? '' : ' empty') + '" style="grid-area:' + this.AREA[area] + '" ' + (e ? 'data-tip="' + esc(e.label + ' · ' + name) + '"' : 'data-tip="' + esc(this.LAYOUT_NAME[area] + ' · nothing listed') + '"') + '>'
+        + '<span class="cp-ph">' + this.slotIcon(e ? e.label : this.LAYOUT_NAME[area], name) + '</span>'
+        + (e && e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '')
+        + (e && big ? '<em>' + esc(name) + '</em>' : '') + '</div>';
+    };
+    const main = Object.keys(this.AREA).map((a) => tile(slot[a], '', a)).join('');
+    const more = rest.length ? '<div class="cp-eqx">' + rest.map((e) => '<div class="cp-eq small" data-tip="' + esc(e.label + ' · ' + e.g.item) + '"><span class="cp-ph">' + this.slotIcon(e.label, e.g.item) + '</span>' + (e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '') + '</div>').join('') + '</div>' : '';
+    return '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv : '') + '</small></summary><div class="cp-equip">' + main + '</div>' + more + '<div class="cp-gtip" id="cpTip">Point at an item to see its name</div></details>';
   },
   // a small picture for each slot (the game's item art is not on this computer), chosen from the slot's name or the item
   SLOT_ICON: {
@@ -2947,7 +2974,7 @@ const CharPage = {
         build = '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
           + '<div class="cp-meta"><span class="cp-pick' + (mine ? ' mine' : '') + '" title="' + (mine ? 'You chose this build here. Pick the game’s own again from the list.' : 'This is the build the game says you use. Its settings file is only saved now and then, so choose another from the list if it is out of date.') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
           + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
-          + (gear.length ? '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv + ' · ' : '') + gear.length + ' slots</small></summary><div class="cp-gear">' + gear.map((g, i) => '<div class="cp-slot" title="' + esc(names[i] + ': ' + g.item) + '"><i class="cp-si' + (g.art ? ' art' : '') + '">' + this.slotIcon(names[i], g.item) + (g.art ? '<img src="' + esc(iconUrl(g.art)) + '" alt="" loading="lazy">' : '') + '</i><div><small>' + esc(names[i]) + '</small><span>' + esc(g.item) + '</span></div></div>').join('') + '</div></details>' : '');
+          + (gear.length ? this.gearHtml(gear, names, lv) : '');
       } else build = (name ? '<div class="muted" style="margin-bottom:8px">No build is picked for ' + esc(name) + ' yet.</div>' : '') + (d.builds.length ? pickerOf(null) : '<div class="muted small">The build planner is empty.</div>');
     }
 

@@ -852,17 +852,6 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #character summary::before { content: ''; width: 6px; height: 6px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(-45deg); transition: transform .15s; }
 #character details[open] > summary::before { transform: rotate(45deg); }
 #character summary small { color: var(--muted); font-weight: 400; }
-#character .cp-gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; margin-top: 8px; }
-#character .cp-slot { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 8px; background: linear-gradient(180deg, rgb(255 255 255 / .03), rgb(0 0 0 / .25)); border: 1px solid rgb(200 170 110 / .12); min-width: 0; }
-#character .cp-slot > div { min-width: 0; }
-#character .cp-si { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: radial-gradient(circle at 35% 30%, #3b2f1a, #17130d 75%); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
-#character .cp-si { position: relative; }
-#character .cp-si.art { width: 44px; height: 44px; background: radial-gradient(circle at 50% 40%, #4a3c24, #1c160e 85%); }
-#character .cp-si.art svg { display: none; }
-#character .cp-si img { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); object-fit: contain; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .7)); }
-#character .cp-si svg { width: 16px; height: 16px; fill: none; stroke: var(--gold2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-#character .cp-slot small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-#character .cp-slot span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 1px; font-size: 12.5px; font-weight: 600; line-height: 1.25; overflow: hidden; }
 #character .cp-note { margin: 8px 2px 0; font-size: 11.5px; color: var(--muted); }
 #character .cp-empty { text-align: center; padding: 18px 12px; color: var(--muted); }
 #character .cp-empty .cp-badge { margin: 0 auto 10px; }
@@ -876,3 +865,14 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #character .cp-sw input:checked + i::after { transform: translateX(16px); background: #fff; }
 #character .cp-sw input:focus-visible + i, #character button:focus-visible, #character summary:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { #character * { transition: none !important; } }
+
+/* the equipment screen */
+#character .cp-equip { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 5px; aspect-ratio: 8 / 6; margin-top: 8px; padding: 8px; border-radius: 10px; background: radial-gradient(120% 100% at 50% 0%, #2a2216, #120f0a 75%); border: 1px solid rgb(200 170 110 / .15); }
+#character .cp-eq { position: relative; min-width: 0; min-height: 0; border-radius: 6px; background: linear-gradient(180deg, #1d1810, #0e0b07); border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent); box-shadow: inset 0 0 8px rgb(0 0 0 / .7); overflow: hidden; display: grid; place-items: center; }
+#character .cp-eq:hover { border-color: var(--gold2); }
+#character .cp-eq img { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); object-fit: contain; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .8)); }
+#character .cp-eq .cp-ph svg { width: 42%; max-width: 26px; aspect-ratio: 1; fill: none; stroke: var(--gold2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .75; }
+#character .cp-eq.empty { border-style: dashed; background: rgb(0 0 0 / .25); box-shadow: none; } #character .cp-eq.empty .cp-ph svg { opacity: .28; }
+#character .cp-eq em { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 4px 3px; font-style: normal; font-size: 10.5px; font-weight: 600; line-height: 1.15; text-align: center; background: linear-gradient(transparent, rgb(0 0 0 / .85)); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; pointer-events: none; }
+#character .cp-eqx { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-top: 5px; } #character .cp-eqx .cp-eq { aspect-ratio: 1; }
+#character .cp-gtip { margin-top: 6px; min-height: 18px; font-size: 12px; color: var(--muted); } #character .cp-gtip.on { color: var(--text); font-weight: 600; }
