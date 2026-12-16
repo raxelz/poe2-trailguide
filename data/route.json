@@ -4865,5 +4865,82 @@
     "notes": []
    }
   ]
+ },
+ {
+  "id": "endgame",
+  "label": "EndGame",
+  "title": "Beyond the campaign",
+  "endless": true,
+  "about": [
+   "Everything after Act VI: the Atlas and its quests.",
+   "New steps are added here as they are found."
+  ],
+  "zones": [
+   {
+    "id": "precursor-tower",
+    "name": "Precursor Tower",
+    "level": "65",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-tower-travel",
+      "log": [
+       {
+        "area": "MapUniqueInitialTower",
+        "whole": true
+       }
+      ],
+      "text": "Travel to the {loc:Precursor Tower}",
+      "near": "On the Atlas, it is the tower with the quest marker above it",
+      "img": {
+       "file": "local-endgame-precursor-tower.webp",
+       "cap": "The Precursor Tower on the Atlas, with the quest marker",
+       "credit": "in-game screenshot"
+      }
+     },
+     {
+      "id": "endgame-tower-boss",
+      "needs": [
+       "endgame-tower-travel"
+      ],
+      "text": "Defeat the map boss",
+      "boss": true
+     },
+     {
+      "id": "endgame-tower-activate",
+      "needs": [
+       "endgame-tower-boss"
+      ],
+      "text": "Walk past the boss arena, up the path to {npc:Doryani}, and activate the tower: a tablet drops and the endgame quest progresses"
+     },
+     {
+      "id": "endgame-gateway-travel",
+      "needs": [
+       "endgame-tower-activate"
+      ],
+      "text": "Enter {loc:Ancient Gateway} from the Atlas (Legacy of the Precursors)",
+      "near": "On the Atlas, click it and choose \"Travel to the Ancient Gateway\"",
+      "img": {
+       "file": "local-endgame-ancient-gateway.webp",
+       "cap": "The Ancient Gateway on the Atlas: \"Legacy of the Precursors\"",
+       "credit": "in-game screenshot"
+      }
+     }
+    ]
+   },
+   {
+    "id": "ancient-gateway",
+    "name": "Ancient Gateway",
+    "level": "65",
+    "tags": [],
+    "tasks": [],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "Steps for this area are not written yet."
+     }
+    ]
+   }
+  ]
  }
 ]
