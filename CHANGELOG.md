@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.25
+
+### Campaign
+- **In the endgame, the hideout (and maps, and the old towns) count as the EndGame.** Once you have finished Act VI, going to your hideout, a map, Kingsmarch or The Hideaway no longer leaves the Campaign tab on an old act (it used to say Act IV after a visit to Kingsmarch before the hideout): you are shown in the EndGame, on the furthest stop you have reached there. A character still in the campaign is not affected.
+
 ## 0.16.24
 
 ### Campaign
