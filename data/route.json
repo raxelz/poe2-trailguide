@@ -4979,7 +4979,10 @@
       "needs": [
        "endgame-ancient-gateway-3"
       ],
-      "text": "Activate the {item:Precursor Beacon}"
+      "text": "Activate the {item:Precursor Beacon}",
+      "near": "Click the golden beam at the end of the platform",
+      "log": [{ "who": "Tecrod", "say": "Freedom... at last!", "maybe": true }, { "who": "Doryani", "say": "An Abyssal!", "maybe": true }],
+      "img": { "file": "local-gateway-beacon.webp", "cap": "The Precursor Beacon: click the golden beam", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-ancient-gateway-6",
