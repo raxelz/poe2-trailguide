@@ -121,7 +121,7 @@ const Campaign = {
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
-    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {};
+    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {}; this.settle();
     this.done = p.done || {};
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
@@ -573,6 +573,11 @@ const Campaign = {
     this.flat.splice(at, 0, { ...z, act: ai, zi: this.acts[ai].zones.length - 1 });
     (this.zoneIds[this.norm(name)] ||= []).push(z.id);
   },
+  // the last stop before the EndGame (the Refuge): -1 when the route has no EndGame
+  campaignEnd() { const i = this.flat.findIndex((z) => this.acts[z.act].endless); return i > 0 ? i - 1 : -1; },
+  campaignDone() { const e = this.campaignEnd(); return e >= 0 && this.reach >= e; },
+  // a position an older version left behind after you walked back into Kingsmarch at the end of the campaign: back to where you were
+  settle() { const e = this.campaignEnd(); if (this.campaignDone() && this.cur < e && this.norm(this.flat[this.cur]?.name || '') === 'kingsmarch') this.cur = e; },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
     this.arrive(name);
@@ -587,6 +592,9 @@ const Campaign = {
       if (t && !this.done[t.id] && !this.dismissed[t.id]) { this.hint[t.id] = true; this.save(); }
       this.real = this.cur; this.peek = null; this.render(); return;
     }
+    // the campaign is finished (you got to the end of Act VI): the old towns are only visits now (Kingsmarch to sell, the Refuge for the Map Device)
+    // and must not pull you back into an earlier act
+    if (this.campaignDone() && this.cur >= this.campaignEnd() && idx.every((i) => i <= this.campaignEnd())) return;
     const open = idx.filter((i) => this.earned(i)); // the route stops twice in some places
     let pick = open.find((i) => i > this.cur && i <= this.cur + 8); // normal forward progress
     if (pick == null && catchup) pick = open.find((i) => i > this.cur) ?? open[open.length - 1];
@@ -1277,7 +1285,7 @@ const Campaign = {
   snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }; },
   load(p) {
     p = p || {};
-    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = Math.min(p.reach || 0, Math.max(0, this.flat.length - 1)); this.counts = p.counts || {};
+    this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = Math.min(p.reach || 0, Math.max(0, this.flat.length - 1)); this.counts = p.counts || {}; this.settle();
     this.done = p.done || {}; this.hint = p.hint || {}; this.dismissed = p.dismissed || {}; this.snoozed = p.snoozed || {}; this.auto = p.auto || {};
     this.visited = {}; this.points = {}; this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden');
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
