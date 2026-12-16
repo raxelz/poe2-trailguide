@@ -5002,7 +5002,9 @@
     "tasks": [
      {
       "id": "endgame-burning-monolith-7",
-      "text": "Speak to {npc:Doryani}"
+      "text": "Speak to {npc:Doryani}",
+      "near": "He is marked with a golden beam",
+      "img": { "file": "local-monolith-doryani.webp", "cap": "Doryani, in the Burning Monolith", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-burning-monolith-8",
