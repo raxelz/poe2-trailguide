@@ -123,6 +123,8 @@
 
     <!-- SPEEDRUN TIMER -->
     <section id="tab-timer" class="tab">
+      <div class="seg" id="tmMode"><button data-m="run" class="on">Campaign run</button><button data-m="maps">Maps</button></div>
+      <div id="tmRun">
       <div class="tclock"><div id="tTotal">0:00:00</div><div id="tState" class="muted small"></div></div>
       <table id="tSplits"><thead><tr><th></th><th>Segment</th><th>Split</th><th>vs PB</th></tr></thead><tbody></tbody></table>
       <div class="row tbtns">
@@ -131,6 +133,8 @@
       <label class="row"><input type="checkbox" id="tCompact"> Show the timer in compact mode</label>
       <div class="muted small" id="tPbInfo"></div>
       <div class="muted small" style="margin-top:6px">Press <b>▶ Start</b> (or your start hotkey) to begin. While it runs, it splits by itself when you enter each new act (read from the game log) and finishes at your first endgame map. Collapse (◉) while on this tab to shrink the overlay into a small timer. <a href="#" id="tClearPb">Clear personal best</a></div>
+      </div>
+      <div id="tmMaps" class="hidden"></div>
     </section>
 
     <!-- REGEX -->

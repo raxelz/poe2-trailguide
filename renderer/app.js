@@ -1919,7 +1919,7 @@ const Xp = {
   // a new character has no level until its first level-up; the old one's would be wrong
   forgetLevel() { this.char = null; store.set('xp.char', null); this.manual.char = null; this.render(); },
   onArea(d) { this.area = { level: d.level, id: d.id, name: '' }; this.manual.area = null; this.pendingName = true; store.set('xp.area', this.area); this.render(); },
-  onZoneName(n, quiet) { if (this.area && this.pendingName) { this.area.name = n; this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); } },
+  onZoneName(n, quiet) { if (this.area && this.pendingName) { this.area.name = n; MapRun.setName(this.area.id, n); MapRun.draw(); this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); } },
   // short warning when you walk into an area that costs XP
   warn() {
     const L = this.char?.level, A = this.area?.level; if (!L || !A) return;
@@ -2619,16 +2619,46 @@ const MapRun = {
     if (r?.since) { if (!catchup) r.spent += Date.now() - r.since; r.since = 0; } // (the time the app was closed does not count)
     if (!map) { this.save(); return; }
     if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since) r.since = Date.now(); r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map
-    else this.run = { id: d.id, seed: d.seed, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 };
-    this.save();
+    else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
+    this.save(); this.draw();
   },
-  onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); } },
+  // a finished map goes into the history (the last 40), unless you were barely in it
+  hist: store.get('mapHist', []),
+  archive(r) {
+    if (!r || (r.spent < 10000 && !r.deaths)) return;
+    this.hist.unshift({ id: r.id, name: r.name, level: r.level, spent: r.spent, deaths: r.deaths, at: r.at || Date.now() });
+    this.hist.length = Math.min(this.hist.length, 40); store.set('mapHist', this.hist);
+  },
+  setName(id, name) { if (this.run && this.run.id === id && !this.run.name) { this.run.name = name; this.save(); } },
+  tierOf(l) { return l >= 65 && l <= 80 ? 'T' + (l - 64) : l ? 'Area ' + l : ''; },
+  // the "Maps" side of the Timer tab: today in one line, then the last maps (the one you are in first)
+  draw() {
+    const el = $('#tmMaps'); if (!el || el.classList.contains('hidden')) return;
+    const live = this.run ? [{ ...this.run, now: !!this.run.since }] : []; // the last map stays in the list while you are in the hideout
+    const rows = live.concat(this.hist.filter((h) => !(this.run && h.at === this.run.at && h.id === this.run.id)));
+    const day = new Date().toDateString(), today = rows.filter((h) => new Date(h.at).toDateString() === day);
+    const ms = (h) => (h.now ? this.ms() : h.spent), f = (m) => { const s = Math.round(m / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    const avg = today.length ? today.reduce((a, h) => a + ms(h), 0) / today.length : 0, dead = today.reduce((a, h) => a + h.deaths, 0);
+    el.innerHTML = rows.length
+      ? `<div class="mhsum">Today: <b>${today.length}</b> map${today.length === 1 ? '' : 's'} · average <b>${f(avg)}</b> · <b>${dead}</b> death${dead === 1 ? '' : 's'}</div>
+        <ul class="mhlist">${rows.slice(0, 20).map((h) => `<li${h.now ? ' class="now"' : ''}><span class="mn">${esc(h.name || 'Map')}${h.now ? '<em>now</em>' : ''}</span><span class="mt">${esc(this.tierOf(h.level))}</span><span class="mc">⏱ ${h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))}</span><span class="md${h.deaths ? ' bad' : ''}">💀 ${h.deaths}</span></li>`).join('')}</ul>
+        <div class="muted small">Read from the game log while the app runs. The clock stops while you are in the hideout. <a href="#" id="mhClear">Clear history</a></div>`
+      : '<div class="muted small">No maps yet. Each map you play shows up here with its time and your deaths, read from the game log.</div>';
+    const c = $('#mhClear'); if (c) c.onclick = (e) => { e.preventDefault(); this.hist = []; store.set('mapHist', []); this.draw(); };
+  },
+  onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); this.draw(); } },
   save() { store.set('mapRun', this.run); },
   ms() { const r = this.run; return r ? r.spent + (r.since ? Date.now() - r.since : 0) : 0; },
   fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
-  tick() { const e = $('#mapClock'); if (e) e.textContent = '⏱ ' + this.fmt(); }
+  tick() { const e = $('#mapClock'); if (e) e.textContent = '⏱ ' + this.fmt(); const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
 };
 setInterval(() => MapRun.tick(), 1000);
+$$('#tmMode button').forEach((b) => (b.onclick = () => {
+  $$('#tmMode button').forEach((x) => x.classList.toggle('on', x === b));
+  $('#tmRun').classList.toggle('hidden', b.dataset.m !== 'run'); $('#tmMaps').classList.toggle('hidden', b.dataset.m !== 'maps');
+  store.set('timerMode', b.dataset.m); MapRun.draw();
+}));
+{ const m = store.get('timerMode', 'run'); if (m === 'maps') $('#tmMode [data-m="maps"]')?.click(); }
 
 // ── boss fights with stages (route.json "fight") ──────────────────────────
 // A boss's own lines show which stage the fight is in: each stage lists the openings of the lines that start it. The card

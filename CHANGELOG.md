@@ -6,6 +6,9 @@
 - **New Character tab**, the first one. A card about the character you play: a class symbol, name, level and class, how much of the route is done (a ring), where you are (act and zone, or the EndGame), the next step in a highlighted box with a button to the Campaign, and chips to switch to your other characters. Under it, **your build** from the game's build planner: its name, class, author and passive points, a link to the guide, the gear it says to wear at your level (the newest entry of each slot, in a grid), and a list of every build in the planner to choose from. The game only writes your pick to its settings file (poe2_production_Config.ini) now and then, so it can be out of date: click a build to say which one you use (with a button to go back to the game's pick). Last, **preferences** as switches (vendor reminders, beginner tips, league steps, timer in compact mode), the same ones as in Settings, which stays where it is.
 - **The app opens on the tab you used last** (Character the first time).
 
+### Timer
+- **Map history.** The Timer tab has a switch at the top: **Campaign run** (the speedrun timer, as before) and **Maps**. Maps shows today in one line (maps played, average time, deaths) and a list of your last maps with the tier, the time spent in each and your deaths; the map you are in is at the top with a live clock. It is read from the game log while the app runs, keeps the last 40 maps, and has a Clear history link.
+
 ### Settings
 - **Updates are now the first thing in Settings**, in a card of their own with a big button. It says "You are up to date" (with the time it checked) in green, or "Version X is available" with an **Update** button, instead of a small button hidden in About.
 - **"Show the timer in compact mode" moved out of Settings.** It is a timer setting, so it lives in the Timer tab (and in the Character tab's preferences). Settings > Overlay is now only the background opacity.
