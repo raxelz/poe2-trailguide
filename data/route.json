@@ -4948,37 +4948,36 @@
       "needs": [
        "endgame-ancient-gateway-1"
       ],
-      "text": "Ascend, and pull the three {item:Levers}",
-      "count": 3,
+      "text": "Find and pull the four {item:Levers}",
+      "count": 4,
       "near": "Each lever is on its own raised platform, spread around the wings of the gateway",
       "img": [
        { "file": "local-gateway-lever-1.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" },
        { "file": "local-gateway-lever-2.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" },
        { "file": "local-gateway-lever-3.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" },
-       { "file": "local-gateway-lever-4.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" },
-       { "file": "local-gateway-lever-5.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" }
+       { "file": "local-gateway-lever-4.webp", "cap": "A lever in the Ancient Gateway", "credit": "in-game screenshot" }
       ]
-     },
-     {
-      "id": "endgame-ancient-gateway-3",
-      "needs": [
-       "endgame-ancient-gateway-2"
-      ],
-      "text": "Reach the central platform"
      },
      {
       "id": "endgame-ancient-gateway-4",
       "needs": [
-       "endgame-ancient-gateway-3"
+       "endgame-ancient-gateway-2"
       ],
       "text": "Summon {npc:Doryani} and speak to him",
       "near": "Click the golden beam that says Summon Doryani",
       "img": { "file": "local-gateway-summon-doryani.webp", "cap": "Click the golden beam: Summon Doryani", "credit": "in-game screenshot" }
      },
      {
-      "id": "endgame-ancient-gateway-5",
+      "id": "endgame-ancient-gateway-3",
       "needs": [
        "endgame-ancient-gateway-4"
+      ],
+      "text": "Ascend to the next level"
+     },
+     {
+      "id": "endgame-ancient-gateway-5",
+      "needs": [
+       "endgame-ancient-gateway-3"
       ],
       "text": "Activate the {item:Precursor Beacon}"
      },
