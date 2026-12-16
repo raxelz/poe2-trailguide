@@ -2738,6 +2738,10 @@ const Home = {
       if (a === 'campaign' || a === 'settings') $('#tabs [data-tab="' + a + '"]').click();
       else if (a === 'switch') Chars.switchTo(b.dataset.name);
       else if (a === 'open') window.api.open(b.dataset.url);
+      else if (a === 'usebuild' || a === 'gamebuild') {
+        const mine = store.get('homeBuild', {}); if (a === 'usebuild') mine[Chars.active] = b.dataset.file; else delete mine[Chars.active];
+        store.set('homeBuild', mine); this.draw();
+      }
     });
     // a preference here is the same switch as in Settings: it just presses that one
     el.addEventListener('change', (e) => {
@@ -2755,10 +2759,10 @@ const Home = {
     try { this.data = window.api.builds ? await window.api.builds() : { builds: [], active: [] }; } catch { this.data = { builds: [], active: [] }; }
     this.got = Date.now(); this.busy = false; this.draw();
   },
-  // what the build says to wear at your level: the entries whose level range holds it
+  // what the build says to wear at your level: the newest entry of each slot whose level range holds it
   gearFor(b, lv) {
     const by = new Map();
-    for (const g of b.gear) if (g.item && (!lv || (g.from <= lv && lv <= g.to)) && !by.has(g.slot)) by.set(g.slot, g);
+    for (const g of b.gear) if (g.item && (!lv || (g.from <= lv && lv <= g.to)) && (!by.has(g.slot) || g.from > by.get(g.slot).from)) by.set(g.slot, g);
     return [...by.values()];
   },
   slotName: (s) => String(s).replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/_/g, ' '),
@@ -2790,17 +2794,18 @@ const Home = {
     if (!d) build = '<div class="muted small">Looking for the build planner…</div>';
     else if (!d.dir) build = '<div class="muted small">The game\u2019s build planner folder was not found (<code>Documents\\My Games\\Path of Exile 2\\BuildPlanner</code>).</div>';
     else {
-      const pick = name && d.active.find((a) => a.character.toLowerCase() === name.toLowerCase()), sel = pick && d.builds.find((b) => b.file === pick.file);
+      const own = name && store.get('homeBuild', {})[name], mine = own && d.builds.find((b) => b.file === own);
+      const pick = name && d.active.find((a) => a.character.toLowerCase() === name.toLowerCase()), sel = mine || (pick && d.builds.find((b) => b.file === pick.file));
       if (sel) {
         const gear = this.gearFor(sel, lv);
-        build = `<div class="hname">${esc(sel.name)}</div><div class="hline"><span class="muted">${esc(this.className(sel.asc))}${sel.author ? ' · by ' + esc(sel.author) : ''}${sel.passives ? ' · ' + sel.passives + ' passive points' : ''}</span></div>`
+        build = `<div class="hname">${esc(sel.name)} <small>${mine ? 'picked here' : 'picked in the game'}</small></div><div class="hline"><span class="muted">${esc(this.className(sel.asc))}${sel.author ? ' · by ' + esc(sel.author) : ''}${sel.passives ? ' · ' + sel.passives + ' passive points' : ''}</span></div>`
           + (gear.length ? `<div class="hline"><span class="muted">At your level${lv ? ' (' + lv + ')' : ''}:</span></div><ul class="gear">${gear.map((g) => `<li><span>${esc(this.slotName(g.slot))}</span><span>${esc(g.item)}</span></li>`).join('')}</ul>` : '')
           + (sel.link ? `<div class="hrow"><button data-act="open" data-url="${esc(sel.link)}">Open the guide ↗</button></div>` : '');
       } else build = name ? `<div class="muted small">No build is picked for ${esc(name)} in the game\u2019s build planner.</div>` : '';
       if (d.builds.length) {
-        build += `<details id="hBuilds"${this.open.hBuilds ? ' open' : ''}><summary class="small">All builds in the planner (${d.builds.length})</summary><ul class="blist">${d.builds.map((b) => `<li class="${sel && sel.file === b.file ? 'on' : ''}">${sel && sel.file === b.file ? '✓ ' : ''}${esc(b.name)} <small>${esc(this.className(b.asc))}</small></li>`).join('')}</ul></details>`;
+        build += `<details id="hBuilds"${this.open.hBuilds ? ' open' : ''}><summary class="small">All builds in the planner (${d.builds.length})</summary><ul class="blist">${d.builds.map((b) => `<li class="${sel && sel.file === b.file ? 'on' : ''}"><button class="link" data-act="usebuild" data-file="${esc(b.file)}" title="Use this build for ${esc(name || 'your character')}">${sel && sel.file === b.file ? '✓ ' : ''}${esc(b.name)}</button> <small>${esc(this.className(b.asc))}</small></li>`).join('')}</ul>${mine ? '<div class="hrow"><button data-act="gamebuild">Go back to the game\u2019s pick</button></div>' : ''}</details>`;
       }
-      build += '<div class="hnote">The pick is read from the game\u2019s settings file, so it can be one switch behind until the game saves it.</div>';
+      build += '<div class="hnote">The game only writes the build you picked to its settings file now and then, so it can be out of date. Click a build in the list to say which one you use.</div>';
     }
 
     const html = `

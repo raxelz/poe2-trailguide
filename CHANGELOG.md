@@ -3,7 +3,7 @@
 ## 0.16.25
 
 ### Home
-- **New Home tab**, the first one. Your character (name, class, level), where you are (act and zone, or the EndGame), the next step, and a progress bar; other characters can be switched to from a short list. Under it, **your build**: the build you picked for this character in the game's build planner, with its guide link and the gear it says to wear at your level, and the list of every build in the planner. The pick is read from the game's settings file (poe2_production_Config.ini), so it can be one switch behind until the game saves it. Last, the preferences people change most (vendor reminders, beginner tips, league steps, timer in compact mode), the same switches as in Settings, which stays where it is.
+- **New Home tab**, the first one. Your character (name, class, level), where you are (act and zone, or the EndGame), the next step, and a progress bar; other characters can be switched to from a short list. Under it, **your build**: the build you picked for this character in the game's build planner, with its guide link and the gear it says to wear at your level, and the list of every build in the planner. The game only writes your pick to its settings file (poe2_production_Config.ini) now and then, so it can be out of date: click a build in the list to say which one you use (with a button to go back to the game's pick). The gear shown is the newest entry of each slot that fits your level. Last, the preferences people change most (vendor reminders, beginner tips, league steps, timer in compact mode), the same switches as in Settings, which stays where it is.
 - **The app opens on the tab you used last** (Home the first time).
 
 ### Campaign
