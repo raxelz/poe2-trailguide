@@ -4940,14 +4940,7 @@
     "tags": [],
     "tasks": [
      {
-      "id": "endgame-ancient-gateway-1",
-      "text": "Speak to {npc:Doryani}"
-     },
-     {
       "id": "endgame-ancient-gateway-2",
-      "needs": [
-       "endgame-ancient-gateway-1"
-      ],
       "text": "Find and pull the four {item:Levers}",
       "count": 4,
       "near": "Each lever is on its own raised platform, spread around the wings of the gateway",
@@ -4981,7 +4974,7 @@
       ],
       "text": "Activate the {item:Precursor Beacon}",
       "near": "Click the golden beam at the end of the platform",
-      "log": [{ "who": "Tecrod", "say": "Freedom... at last!", "maybe": true }, { "who": "Doryani", "say": "An Abyssal!", "maybe": true }],
+      "log": [{ "reached": "Atlas" }, { "who": "Tecrod", "say": "Freedom... at last!", "maybe": true }, { "who": "Doryani", "say": "An Abyssal!", "maybe": true }],
       "img": { "file": "local-gateway-beacon.webp", "cap": "The Precursor Beacon: click the golden beam", "credit": "in-game screenshot" }
      },
      {
