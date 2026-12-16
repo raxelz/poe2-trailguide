@@ -174,6 +174,10 @@
 
     <!-- SETTINGS -->
     <section id="tab-settings" class="tab">
+      <div class="checkcard updcard" id="updCard">
+        <div class="uphead"><span class="upic" aria-hidden="true">⬆</span><span class="tx"><b id="updState">Updates</b><span id="updLine" role="status"></span></span></div>
+        <button id="updCheck" class="primary">Check for updates</button>
+      </div>
       <details class="checkcard foldcard" id="setNotify">
         <summary><span class="hd"><b>Notifications</b><small>Choose which pop-ups, hints and extra steps you see</small></span></summary>
         <div id="prefs">
@@ -218,12 +222,11 @@
         <div class="row"><button id="saveSettings" class="primary">Save</button></div>
       </details>
       <details class="checkcard foldcard about" id="setAbout">
-        <summary><span class="hd"><b>About</b><small>Updates, how EXP is calculated, and credits</small></span><span class="st" id="ver"></span></summary>
+        <summary><span class="hd"><b>About</b><small>What this is, how EXP is calculated, and credits</small></span><span class="st" id="ver"></span></summary>
       <div class="checkcard about">
         <div class="sh"><b><img class="logo" src="icon.svg" alt=""> PoE2 Trailguide</b></div>
         <p>A small overlay that guides you through the Path of Exile 2 campaign: what to do next, what not to miss, and how to find your way.</p>
         <p>It reads the game’s log file to follow along, so many steps tick themselves. It also has a speedrun timer, a search builder for vendors and relics, and price checks.</p>
-        <button id="updCheck">Check for updates</button>
       </div>
       <details class="checkcard foldcard" id="xpHow">
         <summary><span class="hd"><b>How EXP is calculated</b><small>Which areas give you full XP, and why</small></span></summary>

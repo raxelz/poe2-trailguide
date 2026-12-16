@@ -6,7 +6,11 @@
 - **New Character tab**, the first one. A card about the character you play: a class symbol, name, level and class, how much of the route is done (a ring), where you are (act and zone, or the EndGame), the next step in a highlighted box with a button to the Campaign, and chips to switch to your other characters. Under it, **your build** from the game's build planner: its name, class, author and passive points, a link to the guide, the gear it says to wear at your level (the newest entry of each slot, in a grid), and a list of every build in the planner to choose from. The game only writes your pick to its settings file (poe2_production_Config.ini) now and then, so it can be out of date: click a build to say which one you use (with a button to go back to the game's pick). Last, **preferences** as switches (vendor reminders, beginner tips, league steps, timer in compact mode), the same ones as in Settings, which stays where it is.
 - **The app opens on the tab you used last** (Character the first time).
 
+### Settings
+- **Updates are now the first thing in Settings**, in a card of their own with a big button. It says "You are up to date" (with the time it checked) in green, or "Version X is available" with an **Update** button, instead of a small button hidden in About.
+
 ### Campaign
+- **In a map, the route steps step aside.** Once you have finished Act VI and walk into a map, the Campaign tab shows only the map: its name, area level and, if it costs you experience, how much (before, it kept showing the last step, such as "Enter Ancient Gateway"). The route comes back in your hideout and in the quest's own zones.
 - **In the endgame, the hideout (and maps, and the old towns) count as the EndGame.** Once you have finished Act VI, going to your hideout, a map, Kingsmarch or The Hideaway no longer leaves the Campaign tab on an old act (it used to say Act IV after a visit to Kingsmarch before the hideout): you are shown in the EndGame, on the furthest stop you have reached there. A character still in the campaign is not affected.
 
 ## 0.16.24

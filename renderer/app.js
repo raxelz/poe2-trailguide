@@ -1090,9 +1090,32 @@ const Campaign = {
   // "crop": for a tall picture, how far down (0-100 %) the part the small version shows is (the full one opens on click)
   picUrl(f) { return 'p4data://wiki/' + encodeURIComponent(f); },
   picHtml(img) { return `<span class="pic" data-f="${esc(img.file)}" data-cap="${esc(img.cap || '')}" data-src="${esc(img.page || '')}" data-credit="${esc(img.credit || '')}" data-url="${esc(img.url || '')}"><img src="${this.picUrl(img.file)}" alt="" loading="lazy"${img.crop ? ` style="object-fit:cover;object-position:50% ${+img.crop}%"` : ''}><em>${esc(img.cap || '')}</em></span>`; },
+  // Inside a map (an endgame character): the route's steps are for somewhere else. The area is all there is to say.
+  mapNow() {
+    const a = Xp.area;
+    if (!a || !/^Map/i.test(String(a.id)) || !this.campaignDone()) return null;
+    if (this.flat.some((z) => this.acts[z.act].endless && this.norm(z.name) === this.inZone)) return null; // the quest's own zones keep their steps
+    return a;
+  },
+  mapCard() {
+    const a = this.mapNow(), L = Xp.manual.char || Xp.char?.level;
+    const m = L && a.level ? Xp.mult(L, a.level) : 1;
+    const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}">XP ${Math.round(m * 100)}% (area ${a.level} vs your level ${L})</span>` : '';
+    return `<div class="nx mapnow"><span class="nxl">In a map</span><span class="nxt"><b>${esc(a.name || 'Map')}</b>${a.level ? ` <span class="lv">area level ${a.level}</span>` : ''}${xp}</span></div>`;
+  },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
     const isCur = gi === this.cur;
+    if (isCur && !(Compact.on && this.peek) && this.mapNow()) { // in a map: no steps, no route; just where you are
+      const a = this.mapNow();
+      $('#actSum').innerHTML = '';
+      $('#nowTitle').innerHTML = `${esc(a.name || 'Map')}${a.level ? `<span class="lv">lvl ${a.level}</span>` : ''}<span class="here">IN A MAP</span>`;
+      $('#nextStep').innerHTML = this.mapCard();
+      for (const id of ['route', 'zoneNotes', 'zoneGuide']) $('#' + id).innerHTML = '';
+      $('#routeBox').classList.add('hidden');
+      Fight.draw(); Tips.show(gi, null); Setup.draw(); Wayfinding.draw();
+      return;
+    }
     $('#actSum').innerHTML = this.actSummary(z.act);
     // moved by hand (hotkey, arrows) away from where the game last saw you: offer the way back instead of "you are here"
     const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
@@ -1222,6 +1245,7 @@ const Campaign = {
   // "what do I do now", in large type right under the zone name; a click ticks it, like in the lists below
   drawNext(gi) {
     const el = $('#nextStep'), z = this.flat[gi]; if (!el || !z) return;
+    if (gi === this.cur && !(Compact.on && this.peek) && this.mapNow()) { el.innerHTML = this.mapCard(); return; }
     Fight.draw(); // ticking the boss closes its card
     this.markSteps(gi);
     const peek =Compact.on && this.peek?.gi === gi ? this.peek : null;
@@ -1894,7 +1918,7 @@ const Xp = {
   // a new character has no level until its first level-up; the old one's would be wrong
   forgetLevel() { this.char = null; store.set('xp.char', null); this.manual.char = null; this.render(); },
   onArea(d) { this.area = { level: d.level, id: d.id, name: '' }; this.manual.area = null; this.pendingName = true; store.set('xp.area', this.area); this.render(); },
-  onZoneName(n, quiet) { if (this.area && this.pendingName) { this.area.name = n; this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); } },
+  onZoneName(n, quiet) { if (this.area && this.pendingName) { this.area.name = n; this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); } },
   // short warning when you walk into an area that costs XP
   warn() {
     const L = this.char?.level, A = this.area?.level; if (!L || !A) return;
@@ -2397,14 +2421,33 @@ const Update = {
     $('#updPage').onclick = () => window.api.updatePage();
     $('#updSkip').onclick = () => { if (this.info) window.api.updateSkip(this.info.version); $('#updBox').classList.add('hidden'); $('#btnUpd').classList.add('hidden'); };
     $('#updCheck').onclick = async () => {
-      $('#updCheck').disabled = true; const r = await window.api.updateCheck(); $('#updCheck').disabled = false;
-      if (!r.ok) toast('Could not check for updates: ' + r.error, 4000);
+      if (this.info && !this.info.skipped) { this.open(); return; } // an update is already known: show it
+      const btn = $('#updCheck'); btn.disabled = true; btn.textContent = 'Checking…';
+      const r = await window.api.updateCheck(); btn.disabled = false;
+      if (!r.ok) { this.line('', 'Could not check: ' + r.error + '. Are you online?'); btn.textContent = 'Try again'; }
       else if (r.update) { this.set({ ...r.update, skipped: false }); this.open(); }
-      else toast('✓ You have the latest version (' + r.current + ')');
+      else { this.checked = new Date(); this.paint(); toast('✓ You have the latest version (' + r.current + ')'); }
     };
+    this.paint();
+  },
+  line(cls, text) { const c = $('#updCard'); c.classList.remove('ok', 'new'); if (cls) c.classList.add(cls); $('#updLine').textContent = text; },
+  // the card at the top of Settings: up to date, or the new version with one clear button
+  paint() {
+    const u = this.info && !this.info.skipped ? this.info : null, btn = $('#updCheck');
+    if (u) {
+      $('#updState').textContent = `Version ${u.version} is available`;
+      this.line('new', `You have ${u.current}. Click to update.`);
+      btn.textContent = '⬆ Update'; return;
+    }
+    $('#updState').textContent = this.checked ? 'You are up to date' : 'Updates';
+    $('#updCard .upic').textContent = this.checked ? '✓' : '⬆';
+    const t = this.checked ? ' · checked at ' + this.checked.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+    this.line(this.checked ? 'ok' : '', 'You have version ' + S.version + t);
+    btn.textContent = 'Check for updates';
   },
   set(u) {
     this.info = u || null;
+    this.paint();
     const b = $('#btnUpd');
     if (!u || u.skipped) { b.classList.add('hidden'); return; }
     b.textContent = '⬆ ' + u.version; b.title = `Version ${u.version} is available (you have ${u.current}) — click for details`;

@@ -703,6 +703,24 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 .pchint button { text-shadow: none; padding: 3px 11px; font-size: 12px; font-weight: 700; background: var(--gold); border-color: var(--gold2); color: #1a1208; }
 .pchint button:hover { background: var(--gold2); }
 
+/* inside a map: one quiet line instead of the route's next step */
+#nextStep .nx.mapnow { cursor: default; border-color: var(--line); background: color-mix(in srgb, #1e1a15 var(--solid), transparent); }
+#nextStep .nx.mapnow .nxl { color: var(--muted); }
+#nextStep .nx.mapnow .nxt { font-size: 14px; font-weight: 600; }
+#nextStep .nx.mapnow .lv { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+/* Settings: the update card sits at the very top and says in one line whether you are up to date */
+.updcard { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px; border-color: var(--gold); }
+.updcard .uphead { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 180px; }
+.updcard .upic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #3a2c16; border: 1px solid var(--gold); color: var(--gold2); font-size: 18px; font-weight: 700; }
+.updcard .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.updcard .tx b { font-size: 14.5px; color: var(--gold2); }
+.updcard .tx span { font-size: 12px; opacity: .85; }
+.updcard #updCheck { flex: none; min-height: 34px; padding: 0 16px; font-weight: 700; }
+.updcard.ok .upic { background: #1f3a23; border-color: #4a9a55; color: #8fe39a; }
+.updcard.ok .tx b { color: #8fe39a; }
+.updcard.new { background: #3a2c16; border-color: var(--gold2); }
+.updcard.new .upic { animation: updPulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .updcard.new .upic { animation: none; } }
 #btnUpd.upd { width: auto; padding: 0 8px; background: #5a4220; border-color: var(--gold2); color: var(--gold2); font-weight: 700; animation: updPulse 2.4s ease-in-out infinite; }
 @keyframes updPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(232,194,122,0); } 50% { box-shadow: 0 0 0 3px rgba(232,194,122,.35); } }
 .updbox { position: absolute; top: 44px; left: 8px; right: 8px; z-index: 50; background: #1e1912; border: 1px solid var(--gold2); border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 6px; }
