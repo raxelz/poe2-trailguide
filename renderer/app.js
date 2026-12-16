@@ -2847,6 +2847,10 @@ const CharPage = {
     });
     // a preference here is the same switch as in Settings: it just presses that one
     el.addEventListener('change', (e) => {
+      if (e.target.dataset.act === 'buildsel') {
+        const mine = store.get('homeBuild', {}), v = e.target.value; if (v === '__game') delete mine[Chars.active]; else mine[Chars.active] = v;
+        store.set('homeBuild', mine); this.draw(); return;
+      }
       const k = e.target.dataset.pref;
       if (!['vendorRemind', 'showTips', 'leagueSteps', 'tCompact'].includes(k)) return;
       const box = $('#' + k); box.checked = e.target.checked; box.dispatchEvent(new Event('change'));
@@ -2912,20 +2916,21 @@ const CharPage = {
     else {
       const own = name && store.get('homeBuild', {})[name], mine = own && d.builds.find((b) => b.file === own);
       const pick = name && d.active.find((a) => a.character.toLowerCase() === name.toLowerCase()), sel = mine || (pick && d.builds.find((b) => b.file === pick.file));
+      // the build's name is the picker: one list of every build in the planner (and a way back to the game's own pick)
+      const pickerOf = (cur) => d.builds.length > 1 || !cur
+        ? '<select class="cp-bsel" data-act="buildsel" aria-label="Choose your build">' + (cur ? '' : '<option value="" selected disabled>Choose a build…</option>')
+          + d.builds.map((b) => '<option value="' + esc(b.file) + '"' + (cur && cur.file === b.file ? ' selected' : '') + '>' + esc(b.name) + ' · ' + esc(this.className(b.asc)) + '</option>').join('')
+          + (mine ? '<option value="__game">↩ Use the game’s pick' + (pick && d.builds.find((b) => b.file === pick.file) ? ': ' + esc(d.builds.find((b) => b.file === pick.file).name) : '') + '</option>' : '') + '</select>'
+        : '<div class="cp-bname">' + esc(cur.name) + '</div>';
       if (sel) {
         const gear = this.gearFor(sel, lv), names = this.slotNames(gear);
-        build = '<div class="cp-bhead"><div><div class="cp-bname">' + esc(sel.name) + '</div>'
+        build = '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
           + '<span class="cp-pick' + (mine ? ' mine' : '') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span>'
           + '<div class="cp-meta"><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
           + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
           + (gear.length ? '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Gear' + (lv ? ' for level ' + lv : '') + ' <small>(' + gear.length + ' slots)</small></summary><div class="cp-gear">' + gear.map((g, i) => '<div class="cp-slot"><small>' + esc(names[i]) + '</small><span title="' + esc(g.item) + '">' + esc(g.item) + '</span></div>').join('') + '</div></details>' : '');
-      } else build = '<div class="muted">' + (name ? 'No build is picked for ' + esc(name) + ' yet.' : 'Pick a build in the list below once a character is tracked.') + '</div>';
-      if (d.builds.length) {
-        build += '<details id="cpBuilds"' + (this.open.cpBuilds ? ' open' : '') + '><summary>Change build <small>(' + d.builds.length + ' in the planner)</small></summary><ul class="cp-list">'
-          + d.builds.map((b) => '<li><button class="cp-opt' + (sel && sel.file === b.file ? ' on' : '') + '" data-act="usebuild" data-file="' + esc(b.file) + '" title="Use this build for ' + esc(name || 'your character') + '"><span class="ck">' + (sel && sel.file === b.file ? '✓' : '') + '</span><span class="n">' + esc(b.name) + '</span><small>' + esc(this.className(b.asc)) + '</small></button></li>').join('') + '</ul>'
-          + (mine ? '<div class="cp-note"><button class="cp-link" data-act="gamebuild">Go back to the game\u2019s pick</button></div>' : '')
-          + '<div class="cp-note">The game only saves your pick to its settings file now and then, so it can be out of date. Click a build to say which one you use.</div></details>';
-      }
+      } else build = (name ? '<div class="muted" style="margin-bottom:8px">No build is picked for ' + esc(name) + ' yet.</div>' : '') + (d.builds.length ? pickerOf(null) : '<div class="muted small">The build planner is empty.</div>');
+      if (d.builds.length && sel) build += '<div class="cp-note">The game only saves your pick to its settings file now and then, so it can be out of date: choose your build in the list above.</div>';
     }
 
     // ── preferences: the same switches as in Settings
