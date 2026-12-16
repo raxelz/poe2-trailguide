@@ -38,7 +38,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
   $$('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
   if (b.dataset.tab === 'prices') Prices.ensure();
-  if (b.dataset.tab === 'home') Home.draw();
+  if (b.dataset.tab === 'character') CharPage.draw();
   store.set('tab', b.dataset.tab);
 }));
 
@@ -2726,12 +2726,18 @@ const Compact = {
 };
 
 // ═════════════════════════════════════════════════════════════════════════
-// HOME — the landing page: your character, where you are in the route, the build you picked in the game's build planner, a few preferences
+// CHARACTER — the page about the character you play: who, where you are in the route, the build from the game's build planner, preferences
 // ═════════════════════════════════════════════════════════════════════════
-const Home = {
-  data: null, got: 0, busy: false, sig: '', open: {},
+const CharPage = {
+  data: null, got: 0, busy: false, sig: '', open: { cpGear: true },
+  ICON: {
+    pin: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+    go: 'M5 12h14M13 6l6 6-6 6',
+    out: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  },
+  svg: (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>',
   init() {
-    const el = $('#home');
+    const el = $('#character');
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const a = b.dataset.act;
@@ -2750,7 +2756,7 @@ const Home = {
       const box = $('#' + k); box.checked = e.target.checked; box.dispatchEvent(new Event('change'));
     });
     el.addEventListener('toggle', (e) => { if (e.target.id) this.open[e.target.id] = e.target.open; }, true);
-    setInterval(() => { if ($('#tab-home').classList.contains('on')) this.draw(); }, 2000);
+    setInterval(() => { if ($('#tab-character').classList.contains('on')) this.draw(); }, 2000);
     this.draw();
   },
   // the build planner's files change rarely: look again at most every 20 seconds
@@ -2765,30 +2771,44 @@ const Home = {
     for (const g of b.gear) if (g.item && (!lv || (g.from <= lv && lv <= g.to)) && (!by.has(g.slot) || g.from > by.get(g.slot).from)) by.set(g.slot, g);
     return [...by.values()];
   },
-  slotName: (s) => String(s).replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/_/g, ' '),
+  // "Body Armour 1" -> "Body Armour" when there is no second one
+  slotNames(gear) {
+    const base = (s) => String(s).replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/_/g, ' ');
+    const n = {}; gear.forEach((g) => { const k = base(g.slot).replace(/ \d+$/, ''); n[k] = (n[k] || 0) + 1; });
+    return gear.map((g) => { const k = base(g.slot).replace(/ \d+$/, ''); return n[k] > 1 ? base(g.slot) : k; });
+  },
   className: (a) => String(a).replace(/\d+$/, ''),
+  // the class symbol from the Guides tab; the first letter of the name when the class is not known
+  badge(cls, name) {
+    const c = String(cls || '').toLowerCase();
+    const hit = Builds.CLASSES.find(([n, asc]) => [n, ...asc].some((x) => x.toLowerCase() === c));
+    return hit ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + hit[3] + '"/></svg>' : '<b>' + esc(String(name || '?').charAt(0).toUpperCase()) + '</b>';
+  },
   draw() {
-    const el = $('#home'); if (!el) return;
+    const el = $('#character'); if (!el) return;
     if (!this.busy && (!this.data || Date.now() - this.got > 20000)) this.load();
     const name = Chars.active, c = Chars.list[name] || {}, lv = +(c.level || Xp.char?.level) || 0;
     const z = Campaign.flat[Campaign.cur], t = z ? Campaign.nextTask(Campaign.cur) : null;
     const steps = Campaign.flat.flatMap((x) => x.tasks).filter((x) => !x.optional && !x.league && !x.finale);
     const done = steps.filter((x) => Campaign.done[x.id]).length, pct = steps.length ? Math.round((100 * done) / steps.length) : 0;
-    const pref = (k, label) => `<label class="row"><input type="checkbox" data-pref="${k}"${$('#' + k)?.checked ? ' checked' : ''}> ${label}</label>`;
 
-    let who = '';
-    if (!name) who = '<div class="muted small">No character yet. It appears here after your first level-up shows in the game log.</div>';
-    else {
-      who = `<div class="hname">${esc(name)} <small>${c.cls ? esc(c.cls) : ''}${lv ? ' · Level ' + lv : ''}</small></div>`
-        + (z ? `<div class="hline">You are in <b>${esc(Campaign.acts[z.act].label)}</b> · ${esc(z.name)}</div>` : '')
-        + (t ? `<div class="hline"><span class="muted">Next step:</span> <b>${esc(Campaign.plain(t.text))}</b></div>` : z ? '<div class="hline muted">Everything here is done.</div>' : '')
-        + `<div class="hbar" title="${done} of ${steps.length} steps"><i style="width:${pct}%"></i></div><div class="muted small">${done} of ${steps.length} steps done (${pct}%)</div>`
-        + `<div class="hrow"><button data-act="campaign">Open the Campaign</button></div>`;
+    // ── who you are, where you are, what is next
+    let hero;
+    if (!name) {
+      hero = '<section class="cp-card cp-empty"><span class="cp-badge"><b>?</b></span><div><b>No character yet</b></div><div class="small">It appears here after your first level-up shows in the game log.</div></section>';
+    } else {
+      const others = Object.keys(Chars.list).filter((n) => n !== name && !Chars.list[n].temp);
+      hero = '<section class="cp-card cp-hero">'
+        + '<div class="cp-top"><span class="cp-badge">' + this.badge(c.cls, name) + '</span>'
+        + '<div class="cp-id"><div class="cp-name" title="' + esc(name) + '">' + esc(name) + '</div><div class="cp-sub">' + (lv ? '<span class="cp-pill">Level ' + lv + '</span>' : '') + (c.cls ? '<span>' + esc(c.cls) + '</span>' : '') + '</div></div>'
+        + '<div class="cp-ring" role="img" aria-label="' + pct + ' percent of the steps done" title="' + done + ' of ' + steps.length + ' steps done"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (pct * 1.2566).toFixed(1) + ' 125.7"/></svg><b>' + pct + '%</b></div></div>'
+        + (z ? '<div class="cp-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.ICON.pin + '"/></svg><span><b>' + esc(Campaign.acts[z.act].label) + '</b> · ' + esc(z.name) + '</span></div>' : '')
+        + (z ? '<div class="cp-next"><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '<button class="primary cp-go" data-act="campaign">Open the Campaign ' + this.svg(this.ICON.go) + '</button></div>' : '')
+        + (others.length ? '<div class="cp-chars"><span class="cp-lbl">Switch to</span>' + others.map((n) => '<button class="cp-chip" data-act="switch" data-name="' + esc(n) + '" title="Track ' + esc(n) + '">' + esc(n) + (Chars.list[n].level ? '<small>Lv ' + Chars.list[n].level + '</small>' : '') + '</button>').join('') + '</div>' : '')
+        + '</section>';
     }
-    const others = Object.keys(Chars.list).filter((n) => n !== name && !Chars.list[n].temp);
-    const chars = others.length ? `<details id="hChars"${this.open.hChars ? ' open' : ''}><summary class="small">Other characters (${others.length})</summary><ul class="blist">${others.map((n) => `<li><button class="link" data-act="switch" data-name="${esc(n)}">${Chars.label(n)}</button></li>`).join('')}</ul></details>` : '';
 
-    // the build this character has picked in the game's build planner
+    // ── the build you picked in the game's build planner
     const d = this.data;
     let build = '';
     if (!d) build = '<div class="muted small">Looking for the build planner…</div>';
@@ -2797,27 +2817,27 @@ const Home = {
       const own = name && store.get('homeBuild', {})[name], mine = own && d.builds.find((b) => b.file === own);
       const pick = name && d.active.find((a) => a.character.toLowerCase() === name.toLowerCase()), sel = mine || (pick && d.builds.find((b) => b.file === pick.file));
       if (sel) {
-        const gear = this.gearFor(sel, lv);
-        build = `<div class="hname">${esc(sel.name)} <small>${mine ? 'picked here' : 'picked in the game'}</small></div><div class="hline"><span class="muted">${esc(this.className(sel.asc))}${sel.author ? ' · by ' + esc(sel.author) : ''}${sel.passives ? ' · ' + sel.passives + ' passive points' : ''}</span></div>`
-          + (gear.length ? `<div class="hline"><span class="muted">At your level${lv ? ' (' + lv + ')' : ''}:</span></div><ul class="gear">${gear.map((g) => `<li><span>${esc(this.slotName(g.slot))}</span><span>${esc(g.item)}</span></li>`).join('')}</ul>` : '')
-          + (sel.link ? `<div class="hrow"><button data-act="open" data-url="${esc(sel.link)}">Open the guide ↗</button></div>` : '');
-      } else build = name ? `<div class="muted small">No build is picked for ${esc(name)} in the game\u2019s build planner.</div>` : '';
+        const gear = this.gearFor(sel, lv), names = this.slotNames(gear);
+        build = '<div class="cp-bhead"><div><div class="cp-bname">' + esc(sel.name) + '</div>'
+          + '<span class="cp-pick' + (mine ? ' mine' : '') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span>'
+          + '<div class="cp-meta"><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
+          + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
+          + (gear.length ? '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Gear' + (lv ? ' for level ' + lv : '') + ' <small>(' + gear.length + ' slots)</small></summary><div class="cp-gear">' + gear.map((g, i) => '<div class="cp-slot"><small>' + esc(names[i]) + '</small><span title="' + esc(g.item) + '">' + esc(g.item) + '</span></div>').join('') + '</div></details>' : '');
+      } else build = '<div class="muted">' + (name ? 'No build is picked for ' + esc(name) + ' yet.' : 'Pick a build in the list below once a character is tracked.') + '</div>';
       if (d.builds.length) {
-        build += `<details id="hBuilds"${this.open.hBuilds ? ' open' : ''}><summary class="small">All builds in the planner (${d.builds.length})</summary><ul class="blist">${d.builds.map((b) => `<li class="${sel && sel.file === b.file ? 'on' : ''}"><button class="link" data-act="usebuild" data-file="${esc(b.file)}" title="Use this build for ${esc(name || 'your character')}">${sel && sel.file === b.file ? '✓ ' : ''}${esc(b.name)}</button> <small>${esc(this.className(b.asc))}</small></li>`).join('')}</ul>${mine ? '<div class="hrow"><button data-act="gamebuild">Go back to the game\u2019s pick</button></div>' : ''}</details>`;
+        build += '<details id="cpBuilds"' + (this.open.cpBuilds ? ' open' : '') + '><summary>Change build <small>(' + d.builds.length + ' in the planner)</small></summary><ul class="cp-list">'
+          + d.builds.map((b) => '<li><button class="cp-opt' + (sel && sel.file === b.file ? ' on' : '') + '" data-act="usebuild" data-file="' + esc(b.file) + '" title="Use this build for ' + esc(name || 'your character') + '"><span class="ck">' + (sel && sel.file === b.file ? '✓' : '') + '</span><span class="n">' + esc(b.name) + '</span><small>' + esc(this.className(b.asc)) + '</small></button></li>').join('') + '</ul>'
+          + (mine ? '<div class="cp-note"><button class="cp-link" data-act="gamebuild">Go back to the game\u2019s pick</button></div>' : '')
+          + '<div class="cp-note">The game only saves your pick to its settings file now and then, so it can be out of date. Click a build to say which one you use.</div></details>';
       }
-      build += '<div class="hnote">The game only writes the build you picked to its settings file now and then, so it can be out of date. Click a build in the list to say which one you use.</div>';
     }
 
-    const html = `
-      <div class="checkcard"><div class="sh"><b>Your character</b></div>${who}${chars}</div>
-      <div class="checkcard"><div class="sh"><b>Your build</b></div>${build}</div>
-      <div class="checkcard"><div class="sh"><b>Preferences</b></div>
-        ${pref('vendorRemind', 'Remind me to check vendors every 5 levels')}
-        ${pref('showTips', 'Show beginner tips')}
-        ${pref('leagueSteps', 'Conquerors of Wraeclast league steps')}
-        ${pref('sCompact', 'Show the timer in compact mode')}
-        <div class="hrow"><button data-act="settings">All settings</button></div>
-      </div>`;
+    // ── preferences: the same switches as in Settings
+    const sw = (k, label) => '<label class="cp-sw"><span>' + label + '</span><input type="checkbox" role="switch" data-pref="' + k + '"' + ($('#' + k)?.checked ? ' checked' : '') + '><i></i></label>';
+    const html = hero
+      + '<div class="cp-h"><span>Build</span></div><section class="cp-card">' + build + '</section>'
+      + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
+      + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('sCompact', 'Show the timer in compact mode') + '</section>';
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
   },
 };
@@ -2835,7 +2855,7 @@ const Home = {
   Tips.init();
   Setup.init();
   Wayfinding.init();
-  Home.init();
+  CharPage.init();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
@@ -2876,6 +2896,6 @@ const Home = {
   window.api.onCollapsed(applyCollapsed);
   window.api.onOrbPinned((on) => { orbPinned = on; $$('.mini').forEach((m) => m.classList.toggle('pinned', on)); bubble.title = on ? 'Click to open · right-click to unpin' : 'Click to open · drag to move · right-click to pin'; });
   applyCollapsed(await window.api.isCollapsed()); // in case we started collapsed
-  const last = store.get('tab', 'home');
-  if (last !== 'home') $('#tabs [data-tab="' + last + '"]')?.click();
+  const last = store.get('tab', 'character').replace(/^home$/, 'character');
+  if (last !== 'character') $('#tabs [data-tab="' + last + '"]')?.click();
 })();
