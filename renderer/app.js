@@ -2621,16 +2621,19 @@ const MapRun = {
     if (r?.since) { if (!catchup) r.spent += Date.now() - r.since; r.since = 0; } // (the time the app was closed does not count)
     if (!map) { this.save(); return; }
     if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since) r.since = Date.now(); r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map
-    else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
+    else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, xp: this.xpAt(d.level), ups: 0, upTo: 0, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
     this.save(); this.draw();
   },
   // a finished map goes into the history (the last 40), unless you were barely in it
   hist: store.get('mapHist', []),
   archive(r) {
     if (!r || (r.spent < 10000 && !r.deaths)) return;
-    this.hist.unshift({ id: r.id, name: r.name, level: r.level, spent: r.spent, deaths: r.deaths, at: r.at || Date.now() });
+    this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, at: r.at || Date.now() });
     this.hist.length = Math.min(this.hist.length, 40); store.set('mapHist', this.hist);
   },
+  // what the map was worth to you: the XP % for its area level against your level (the game log has no XP amounts)
+  xpAt(a) { const L = Xp.char?.level; return L && a ? Math.round(Xp.mult(L, a) * 100) : 0; },
+  onLevelUp(d) { const r = this.run; if (r?.since) { r.ups = (r.ups || 0) + 1; r.upTo = d.level; this.save(); this.draw(); } },
   setName(id, name) { if (this.run && this.run.id === id && !this.run.name) { this.run.name = name; this.save(); } },
   tierOf(l) { return l >= 65 && l <= 80 ? 'T' + (l - 64) : l ? 'Area ' + l : ''; },
   // the "Maps" side of the Timer tab: today in one line, then the last maps (the one you are in first)
@@ -2640,10 +2643,10 @@ const MapRun = {
     const rows = live.concat(this.hist.filter((h) => !(this.run && h.at === this.run.at && h.id === this.run.id)));
     const day = new Date().toDateString(), today = rows.filter((h) => new Date(h.at).toDateString() === day);
     const ms = (h) => (h.now ? this.ms() : h.spent), f = (m) => { const s = Math.round(m / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-    const avg = today.length ? today.reduce((a, h) => a + ms(h), 0) / today.length : 0, dead = today.reduce((a, h) => a + h.deaths, 0);
+    const avg = today.length ? today.reduce((a, h) => a + ms(h), 0) / today.length : 0, dead = today.reduce((a, h) => a + h.deaths, 0), ups = today.reduce((a, h) => a + (h.ups || 0), 0);
     el.innerHTML = rows.length
-      ? `<div class="mhsum">Today: <b>${today.length}</b> map${today.length === 1 ? '' : 's'} · average <b>${f(avg)}</b> · <b>${dead}</b> death${dead === 1 ? '' : 's'}</div>
-        <ul class="mhlist">${rows.slice(0, 20).map((h) => `<li${h.now ? ' class="now"' : ''}><span class="mn">${esc(h.name || 'Map')}${h.now ? '<em>now</em>' : ''}</span><span class="mt">${esc(this.tierOf(h.level))}</span><span class="mc">⏱ ${h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))}</span><span class="md${h.deaths ? ' bad' : ''}">💀 ${h.deaths}</span></li>`).join('')}</ul>
+      ? `<div class="mhsum">Today: <b>${today.length}</b> map${today.length === 1 ? '' : 's'} · average <b>${f(avg)}</b> · <b>${dead}</b> death${dead === 1 ? '' : 's'}${ups ? ` · <b>${ups}</b> level-up${ups === 1 ? '' : 's'}` : ''}</div>
+        <ul class="mhlist">${rows.slice(0, 20).map((h) => `<li${h.now ? ' class="now"' : ''}><span class="mn">${esc(h.name || 'Map')}${h.now ? '<em>now</em>' : ''}${h.ups ? `<em class="up" title="You levelled up in this map">▲ Lv ${esc(h.upTo)}</em>` : ''}</span><span class="mx ${h.xp ? Xp.color(h.xp / 100) : ''}" title="XP for this map's area level against your level. The game log has no XP amounts.">${h.xp ? 'XP ' + h.xp + '%' : ''}</span><span class="mt">${esc(this.tierOf(h.level))}</span><span class="mc">⏱ ${h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))}</span><span class="md${h.deaths ? ' bad' : ''}">💀 ${h.deaths}</span></li>`).join('')}</ul>
         <div class="muted small">Read from the game log while the app runs. The clock stops while you are in the hideout. <a href="#" id="mhClear">Clear history</a></div>`
       : '<div class="muted small">No maps yet. Each map you play shows up here with its time and your deaths, read from the game log.</div>';
     const c = $('#mhClear'); if (c) c.onclick = (e) => { e.preventDefault(); this.hist = []; store.set('mapHist', []); this.draw(); };
@@ -3048,7 +3051,7 @@ const CharPage = {
   window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
   window.api.onNamed((d) => { Chars.onLevel({ name: d.name }); MapRun.onDeath(); if (Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); }); // a death names the character as well
   window.api.onReward((d) => { if (d.who) Chars.onLevel({ name: d.who }); });
-  window.api.onLevel((d) => { Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
+  window.api.onLevel((d) => { MapRun.onLevelUp(d); Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   window.api.onLogStatus(showLog);
   window.api.onRouteStep((d) => Campaign.step(d));
   window.api.onClickThrough((on) => { ct = on; sendHotRect(); $('#btnCT').classList.toggle('on', on); document.body.classList.toggle('ct', on); toast(on ? 'Click-through ON — click ⇱ again or press Ctrl+Shift+X to turn off' : 'Click-through OFF'); });

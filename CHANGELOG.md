@@ -7,7 +7,7 @@
 - **The app opens on the tab you used last** (Character the first time).
 
 ### Timer
-- **Map history.** The Timer tab has a switch at the top: **Campaign run** (the speedrun timer, as before) and **Maps**. Maps shows today in one line (maps played, average time, deaths) and a list of your last maps with the tier, the time spent in each and your deaths; the map you are in is at the top with a live clock. It is read from the game log while the app runs, keeps the last 40 maps, and has a Clear history link.
+- **Map history.** The Timer tab has a switch at the top: **Campaign run** (the speedrun timer, as before) and **Maps**. Maps shows today in one line (maps played, average time, deaths) and a list of your last maps with the tier, the XP for that map (its area level against your level, coloured green, amber or red; the game log has no XP amounts), the time spent in each and your deaths, and a ▲ mark when you levelled up in it (the day's line counts level-ups too); the map you are in is at the top with a live clock. It is read from the game log while the app runs, keeps the last 40 maps, and has a Clear history link.
 
 ### Settings
 - **Updates are now the first thing in Settings**, in a card of their own with a big button. It says "You are up to date" (with the time it checked) in green, or "Version X is available" with an **Update** button, instead of a small button hidden in About.
