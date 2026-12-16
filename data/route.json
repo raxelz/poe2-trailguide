@@ -4873,7 +4873,7 @@
   "endless": true,
   "about": [
    "Everything after Act VI: the Atlas and its quests.",
-   "New steps are added here as they are found."
+   "The quest line \"Legacy of the Precursors\" is laid out here from the community databases. Steps marked \"not checked in the game\" are filled in and corrected as you play."
   ],
   "zones": [
    {
@@ -4916,7 +4916,8 @@
        "file": "local-endgame-tower-doryani.webp",
        "cap": "Doryani and the tower you activate",
        "credit": "in-game screenshot"
-      }
+      },
+      "near": "The wiki says this gives an Irradiated Tablet (not checked in the game)"
      },
      {
       "id": "endgame-gateway-travel",
@@ -4936,13 +4937,451 @@
    {
     "id": "ancient-gateway",
     "name": "Ancient Gateway",
-    "level": "65",
     "tags": [],
-    "tasks": [],
+    "tasks": [
+     {
+      "id": "endgame-ancient-gateway-1",
+      "text": "Speak to {npc:Doryani}"
+     },
+     {
+      "id": "endgame-ancient-gateway-2",
+      "needs": [
+       "endgame-ancient-gateway-1"
+      ],
+      "text": "Find and use the four {item:Levers}",
+      "count": 4,
+      "near": "They are spread around the wings of the gateway"
+     },
+     {
+      "id": "endgame-ancient-gateway-3",
+      "needs": [
+       "endgame-ancient-gateway-2"
+      ],
+      "text": "Reach the central platform"
+     },
+     {
+      "id": "endgame-ancient-gateway-4",
+      "needs": [
+       "endgame-ancient-gateway-3"
+      ],
+      "text": "Summon {npc:Doryani} and speak to him"
+     },
+     {
+      "id": "endgame-ancient-gateway-5",
+      "needs": [
+       "endgame-ancient-gateway-4"
+      ],
+      "text": "Activate the {item:Precursor Beacon}"
+     },
+     {
+      "id": "endgame-ancient-gateway-6",
+      "needs": [
+       "endgame-ancient-gateway-5"
+      ],
+      "text": "Enter {loc:Burning Monolith}"
+     }
+    ],
     "notes": [
      {
       "type": "tip",
-      "text": "Steps for this area are not written yet."
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "burning-monolith",
+    "name": "Burning Monolith",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-burning-monolith-7",
+      "text": "Speak to {npc:Doryani}"
+     },
+     {
+      "id": "endgame-burning-monolith-8",
+      "needs": [
+       "endgame-burning-monolith-7"
+      ],
+      "text": "Enter {loc:Western Gateway}",
+      "near": "There are two gateways, a western and an eastern one. The wiki lists the western one first"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "western-gateway",
+    "name": "Western Gateway",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-western-gateway-9",
+      "text": "Use the {item:Lever} and reach the central platform"
+     },
+     {
+      "id": "endgame-western-gateway-10",
+      "needs": [
+       "endgame-western-gateway-9"
+      ],
+      "text": "Defeat {boss:Precursor Separator}",
+      "boss": true
+     },
+     {
+      "id": "endgame-western-gateway-11",
+      "needs": [
+       "endgame-western-gateway-10"
+      ],
+      "text": "Ride the elevator and activate the {item:Precursor Beacon}"
+     },
+     {
+      "id": "endgame-western-gateway-12",
+      "needs": [
+       "endgame-western-gateway-11"
+      ],
+      "text": "Enter {loc:Western Enigma Chamber}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "western-enigma-chamber",
+    "name": "Western Enigma Chamber",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-western-enigma-chamber-13",
+      "text": "Defeat {boss:Count Geonor}",
+      "boss": true
+     },
+     {
+      "id": "endgame-western-enigma-chamber-14",
+      "needs": [
+       "endgame-western-enigma-chamber-13"
+      ],
+      "text": "Pick up the {item:Ancient Crisis Fragment}"
+     },
+     {
+      "id": "endgame-western-enigma-chamber-15",
+      "needs": [
+       "endgame-western-enigma-chamber-14"
+      ],
+      "text": "Create a new {loc:Western Enigma Chamber} map area",
+      "near": "The wiki says a Waystone is used for this (not checked in the game)"
+     },
+     {
+      "id": "endgame-western-enigma-chamber-16",
+      "needs": [
+       "endgame-western-enigma-chamber-15"
+      ],
+      "text": "Return to the {loc:Burning Monolith}, then enter {loc:Eastern Gateway}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "eastern-gateway",
+    "name": "Eastern Gateway",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-eastern-gateway-17",
+      "text": "Use the {item:Lever} and reach the central platform"
+     },
+     {
+      "id": "endgame-eastern-gateway-18",
+      "needs": [
+       "endgame-eastern-gateway-17"
+      ],
+      "text": "Defeat {boss:Precursor Refiner}",
+      "boss": true
+     },
+     {
+      "id": "endgame-eastern-gateway-19",
+      "needs": [
+       "endgame-eastern-gateway-18"
+      ],
+      "text": "Ride the elevator and activate the {item:Precursor Beacon}"
+     },
+     {
+      "id": "endgame-eastern-gateway-20",
+      "needs": [
+       "endgame-eastern-gateway-19"
+      ],
+      "text": "Enter {loc:Eastern Enigma Chamber}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "eastern-enigma-chamber",
+    "name": "Eastern Enigma Chamber",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-eastern-enigma-chamber-21",
+      "text": "Defeat {boss:Doryani}",
+      "boss": true,
+      "near": "Only poe2db lists this fight (not checked in the game)"
+     },
+     {
+      "id": "endgame-eastern-enigma-chamber-22",
+      "needs": [
+       "endgame-eastern-enigma-chamber-21"
+      ],
+      "text": "Pick up the {item:Weathered Crisis Fragment}"
+     },
+     {
+      "id": "endgame-eastern-enigma-chamber-23",
+      "needs": [
+       "endgame-eastern-enigma-chamber-22"
+      ],
+      "text": "Create a new {loc:Eastern Enigma Chamber} map area",
+      "near": "The wiki says a Waystone is used for this (not checked in the game)"
+     },
+     {
+      "id": "endgame-eastern-enigma-chamber-24",
+      "needs": [
+       "endgame-eastern-enigma-chamber-23"
+      ],
+      "text": "Return to the {loc:Burning Monolith}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "burning-monolith-2",
+    "name": "Burning Monolith",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-burning-monolith-2-25",
+      "text": "Activate the {item:Sealed Passageway}",
+      "near": "The wiki says the Crisis Fragments are needed (not checked in the game)"
+     },
+     {
+      "id": "endgame-burning-monolith-2-26",
+      "needs": [
+       "endgame-burning-monolith-2-25"
+      ],
+      "text": "Enter the arena"
+     },
+     {
+      "id": "endgame-burning-monolith-2-27",
+      "needs": [
+       "endgame-burning-monolith-2-26"
+      ],
+      "text": "Defeat {boss:Arbiter of Ash}",
+      "boss": true
+     },
+     {
+      "id": "endgame-burning-monolith-2-28",
+      "needs": [
+       "endgame-burning-monolith-2-27"
+      ],
+      "text": "Investigate the {item:Fourth Edict}"
+     },
+     {
+      "id": "endgame-burning-monolith-2-29",
+      "needs": [
+       "endgame-burning-monolith-2-28"
+      ],
+      "text": "Enter {loc:Origin Tower}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "origin-tower",
+    "name": "Origin Tower",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-origin-tower-30",
+      "text": "Summon {npc:Doryani} and speak to him"
+     },
+     {
+      "id": "endgame-origin-tower-31",
+      "needs": [
+       "endgame-origin-tower-30"
+      ],
+      "text": "Enter {loc:Patriarch Halls}",
+      "near": "The wiki lists the Patriarch Halls before the Matriarch Halls"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "patriarch-halls",
+    "name": "Patriarch Halls",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-patriarch-halls-32",
+      "text": "Defeat {boss:Phyx, Sentinel of the Spark}",
+      "boss": true
+     },
+     {
+      "id": "endgame-patriarch-halls-33",
+      "needs": [
+       "endgame-patriarch-halls-32"
+      ],
+      "text": "Activate the {item:Ancient Curiosity} and pick up the {item:Origin Spark}"
+     },
+     {
+      "id": "endgame-patriarch-halls-34",
+      "needs": [
+       "endgame-patriarch-halls-33"
+      ],
+      "text": "Create a new {loc:Patriarch Halls} map area",
+      "near": "The wiki lists this after the Origin Spark (not checked in the game)"
+     },
+     {
+      "id": "endgame-patriarch-halls-35",
+      "needs": [
+       "endgame-patriarch-halls-34"
+      ],
+      "text": "Enter {loc:Matriarch Halls}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "matriarch-halls",
+    "name": "Matriarch Halls",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-matriarch-halls-36",
+      "text": "Defeat {boss:Phya, Sentinel of the Cradle}",
+      "boss": true
+     },
+     {
+      "id": "endgame-matriarch-halls-37",
+      "needs": [
+       "endgame-matriarch-halls-36"
+      ],
+      "text": "Activate the {item:Ancient Curiosity} and pick up the {item:Origin Cradle}"
+     },
+     {
+      "id": "endgame-matriarch-halls-38",
+      "needs": [
+       "endgame-matriarch-halls-37"
+      ],
+      "text": "Create a new {loc:Matriarch Halls} map area",
+      "near": "The wiki lists this after the Origin Cradle (not checked in the game)"
+     },
+     {
+      "id": "endgame-matriarch-halls-39",
+      "needs": [
+       "endgame-matriarch-halls-38"
+      ],
+      "text": "Return to {loc:Origin Tower}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
+     }
+    ]
+   },
+   {
+    "id": "origin-tower-2",
+    "name": "Origin Tower",
+    "tags": [],
+    "tasks": [
+     {
+      "id": "endgame-origin-tower-2-40",
+      "text": "Return to {npc:Doryani}"
+     },
+     {
+      "id": "endgame-origin-tower-2-41",
+      "needs": [
+       "endgame-origin-tower-2-40"
+      ],
+      "text": "Place the {item:Origin Spark} and the {item:Origin Cradle} in the {item:Precursor Reactor}, then activate it"
+     },
+     {
+      "id": "endgame-origin-tower-2-42",
+      "needs": [
+       "endgame-origin-tower-2-41"
+      ],
+      "text": "Pick up the {item:Origin Core}"
+     },
+     {
+      "id": "endgame-origin-tower-2-43",
+      "needs": [
+       "endgame-origin-tower-2-42"
+      ],
+      "text": "Ascend the tower and place the {item:Origin Core}"
+     },
+     {
+      "id": "endgame-origin-tower-2-44",
+      "needs": [
+       "endgame-origin-tower-2-43"
+      ],
+      "text": "Defeat {boss:Arbiter of Divinity}",
+      "boss": true,
+      "near": "The last boss of the quest, per the wiki"
+     },
+     {
+      "id": "endgame-origin-tower-2-45",
+      "needs": [
+       "endgame-origin-tower-2-44"
+      ],
+      "text": "Speak to {npc:Doryani}, then enter {loc:The Ziggurat Refuge}"
+     },
+     {
+      "id": "endgame-origin-tower-2-46",
+      "needs": [
+       "endgame-origin-tower-2-45"
+      ],
+      "text": "Speak to {npc:Doryani} in {loc:The Ziggurat Refuge}"
+     }
+    ],
+    "notes": [
+     {
+      "type": "tip",
+      "text": "The steps of this part come from the community databases (poe2db, th.gl). They are not checked in the game yet."
      }
     ]
    }
