@@ -24,6 +24,7 @@ function iconHtml(u, name, cls = '') {
 // one capturing listener for every image error (no per-image handlers → nothing to leak)
 document.addEventListener('error', (e) => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
+  const si = img.closest('.cp-si'); if (si) { si.classList.remove('art'); img.remove(); return; } // gear picture not found: the slot's own icon stays
   const pic = img.closest('.pic'); if (pic) { pic.remove(); return; } // a step picture whose file is not there: no box at all
   const ph = document.createElement('span'); ph.className = 'ph ' + (img.className || ''); ph.textContent = initials(img.dataset.name); img.replaceWith(ph);
 }, true);
@@ -2946,7 +2947,7 @@ const CharPage = {
         build = '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
           + '<div class="cp-meta"><span class="cp-pick' + (mine ? ' mine' : '') + '" title="' + (mine ? 'You chose this build here. Pick the game’s own again from the list.' : 'This is the build the game says you use. Its settings file is only saved now and then, so choose another from the list if it is out of date.') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
           + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
-          + (gear.length ? '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv + ' · ' : '') + gear.length + ' slots</small></summary><div class="cp-gear">' + gear.map((g, i) => '<div class="cp-slot" title="' + esc(names[i] + ': ' + g.item) + '"><i class="cp-si">' + this.slotIcon(names[i], g.item) + '</i><div><small>' + esc(names[i]) + '</small><span>' + esc(g.item) + '</span></div></div>').join('') + '</div></details>' : '');
+          + (gear.length ? '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv + ' · ' : '') + gear.length + ' slots</small></summary><div class="cp-gear">' + gear.map((g, i) => '<div class="cp-slot" title="' + esc(names[i] + ': ' + g.item) + '"><i class="cp-si' + (g.art ? ' art' : '') + '">' + this.slotIcon(names[i], g.item) + (g.art ? '<img src="' + esc(iconUrl(g.art)) + '" alt="" loading="lazy">' : '') + '</i><div><small>' + esc(names[i]) + '</small><span>' + esc(g.item) + '</span></div></div>').join('') + '</div></details>' : '');
       } else build = (name ? '<div class="muted" style="margin-bottom:8px">No build is picked for ' + esc(name) + ' yet.</div>' : '') + (d.builds.length ? pickerOf(null) : '<div class="muted small">The build planner is empty.</div>');
     }
 

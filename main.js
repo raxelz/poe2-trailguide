@@ -19,7 +19,7 @@ function serveData(request) {
   }
   return new Response(null, { status: 404 });
 }
-const ICON_HOSTS = ['web.poecdn.com', 'assets.poe.ninja', 'poe.ninja', 'www.pathofexile.com'];
+const ICON_HOSTS = ['web.poecdn.com', 'assets.poe.ninja', 'poe.ninja', 'www.pathofexile.com', 'cdn.poe2db.tw']; // (poe2db: the gear pictures on the Character tab)
 const MIME = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' };
 const iconInflight = new Map();
 function iconKey(u) { const ext = (path.extname(u.pathname).toLowerCase().match(/^\.(png|webp|jpe?g|gif)$/) || ['.png'])[0]; return crypto.createHash('sha1').update(u.pathname).digest('hex').slice(0, 20) + ext; }
@@ -681,6 +681,16 @@ ipcMain.handle('data:get', (_e, name) => {
 // The game's build planner: <Documents>\\My Games\\Path of Exile 2\\BuildPlanner\\*.build (JSON, made by the game or imported from a guide site),
 // and which build each character has picked: poe2_production_Config.ini, "active_builds=[{"character":…,"path":"file:…x.build"}]".
 // Everything in a .build file is somebody else's text: the renderer escapes it.
+// the picture of an item named in a build (data/item-art.json: name -> picture path), or '' when the name is not known
+const GENERIC_GEAR = new Set(['ring', 'belt', 'amulet', 'helm', 'helmet', 'gloves', 'boots', 'body armour', 'weapon', 'shield', 'bow', 'staff', 'wand', 'quiver', 'focus', 'flask', 'charm', 'jewel']);
+let itemArt = null;
+function artFor(name, unique) {
+  if (!itemArt) { try { itemArt = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'item-art.json'), 'utf8')); } catch { itemArt = { bases: {}, uniques: {} }; } }
+  const n = String(name || '').toLowerCase().trim(); if (!n || GENERIC_GEAR.has(n)) return ''; // a bare "Ring" or "Boots" says nothing about which one
+  let p = (unique && itemArt.uniques[n]) || itemArt.bases[n] || itemArt.uniques[n];
+  if (!p) { let best = ''; for (const k in itemArt.bases) if (k.length > best.length && k.length >= 8 && n.includes(k)) best = k; if (best) p = itemArt.bases[best]; } // "Keen Greatsword of the Whale": its base type
+  return p ? 'https://cdn.poe2db.tw/image/Art/2DItems/' + p.split('/').map(encodeURIComponent).join('/') + '.webp' : '';
+}
 function readBuilds() {
   const os = require('os');
   const roots = [path.join(app.getPath('documents'), 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'OneDrive', 'Documents', 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'Documents', 'My Games', 'Path of Exile 2')];
@@ -694,7 +704,7 @@ function readBuilds() {
         const p = path.join(dir, 'BuildPlanner', f), st = fs.statSync(p);
         if (st.size > 2e6) continue;
         const j = JSON.parse(fs.readFileSync(p, 'utf8'));
-        const gear = (Array.isArray(j.inventory_slots) ? j.inventory_slots : []).map((x) => ({ slot: String(x.inventory_id || ''), item: String(x.additional_text || '').split('\n')[0].slice(0, 80), from: +(x.level_interval || [])[0] || 0, to: +(x.level_interval || [])[1] || 100 }));
+        const gear = (Array.isArray(j.inventory_slots) ? j.inventory_slots : []).map((x) => { const item = (String(x.additional_text || '').split('\n')[0] || String(x.unique_name || '')).slice(0, 80); return ({ slot: String(x.inventory_id || ''), item, art: artFor(item, !!x.unique_name), from: +(x.level_interval || [])[0] || 0, to: +(x.level_interval || [])[1] || 100 }); });
         builds.push({ file: f.replace(/\.build$/i, ''), name: String(j.name || f.replace(/\.build$/i, '')).trim().slice(0, 120), author: String(j.author || '').slice(0, 60), link: /^https:\/\//.test(j.link || '') ? j.link : '', asc: String(j.ascendancy || '').slice(0, 40), passives: Array.isArray(j.passives) ? j.passives.length : 0, gear, time: st.mtimeMs });
       } catch {}
     }
