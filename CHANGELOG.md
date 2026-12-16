@@ -8,6 +8,7 @@
 - **The app opens on the tab you used last** (Character the first time).
 
 ### Timer
+- **The map clock keeps counting through a trip to the hideout and back.** Leave a map by portal and come back to it, and the time you were out is added to that map (before, the clock paused while you were out). Time in the hideout after you leave a map for good, and the next map, are not counted in it.
 - **The map clock no longer loses the time so far when the app reloads or restarts in the middle of a map.** It now counts up to the last moment the app saw it running (before, a reload dropped everything since you entered). Going out to the hideout and back in keeps the clock, as before.
 - **Map history.** The Timer tab has a switch at the top: **Campaign run** (the speedrun timer, as before) and **Maps**. Maps shows today in one line (maps played, average time, deaths) and a list of your last maps with the tier, the XP for that map (its area level against your level, coloured green, amber or red; the game log has no XP amounts), the time spent in each and your deaths, and a ▲ mark when you levelled up in it (the day's line counts level-ups too); the map you are in is at the top with a live clock. It is read from the game log while the app runs, keeps the last 40 maps, and has a Clear history link.
 

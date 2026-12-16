@@ -1104,7 +1104,7 @@ const Campaign = {
     const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
     const tier = a.level >= 65 && a.level <= 80 ? `<span title="Worked out from the area level (${a.level}). The game log does not say which modifiers the map has.">Tier ${a.level - 64}</span>` : `<span>Area ${a.level}</span>`;
-    return `<div class="nx mapnow"><span class="mclock" id="mapClock" title="Time spent in this map (stops while you are in the hideout)">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}</div>`;
+    return `<div class="nx mapnow"><span class="mclock" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}</div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
@@ -2619,9 +2619,9 @@ const MapRun = {
   onArea(d, catchup) {
     const map = /^Map/i.test(String(d.id)), r = this.run;
     // The time in the map so far counts. After a reload or restart (catch-up) it counts up to the last moment this app saw it running (the beat), so a reload in the middle of a map does not lose it; the time the app was closed does not count.
-    if (r?.since) { r.spent += Math.max(0, (catchup ? Math.min(r.beat || r.since, Date.now()) : Date.now()) - r.since); r.since = 0; }
+    if (r?.since) { r.spent += Math.max(0, (catchup ? Math.min(r.beat || r.since, Date.now()) : Date.now()) - r.since); r.since = 0; r.left = Date.now(); }
     if (!map) { this.save(); return; }
-    if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since) r.since = Date.now(); r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map
+    if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since) { if (r.left && !catchup) r.spent += Math.max(0, Date.now() - r.left); r.left = 0; r.since = Date.now(); } r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map: the time out (a trip to the hideout) counts too
     else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, xp: this.xpAt(d.level), ups: 0, upTo: 0, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
     this.save(); this.draw();
   },
@@ -2648,7 +2648,7 @@ const MapRun = {
     el.innerHTML = rows.length
       ? `<div class="mhsum">Today: <b>${today.length}</b> map${today.length === 1 ? '' : 's'} · average <b>${f(avg)}</b> · <b>${dead}</b> death${dead === 1 ? '' : 's'}${ups ? ` · <b>${ups}</b> level-up${ups === 1 ? '' : 's'}` : ''}</div>
         <ul class="mhlist">${rows.slice(0, 20).map((h) => `<li${h.now ? ' class="now"' : ''}><span class="mn">${esc(h.name || 'Map')}${h.now ? '<em>now</em>' : ''}${h.ups ? `<em class="up" title="You levelled up in this map">▲ Lv ${esc(h.upTo)}</em>` : ''}</span><span class="mx ${h.xp ? Xp.color(h.xp / 100) : ''}" title="XP for this map's area level against your level. The game log has no XP amounts.">${h.xp ? 'XP ' + h.xp + '%' : ''}</span><span class="mt">${esc(this.tierOf(h.level))}</span><span class="mc">⏱ ${h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))}</span><span class="md${h.deaths ? ' bad' : ''}">💀 ${h.deaths}</span></li>`).join('')}</ul>
-        <div class="muted small">Read from the game log while the app runs. The clock stops while you are in the hideout. <a href="#" id="mhClear">Clear history</a></div>`
+        <div class="muted small">Read from the game log while the app runs. A trip to the hideout and back through the portal counts; time in the hideout after you leave a map for good does not. <a href="#" id="mhClear">Clear history</a></div>`
       : '<div class="muted small">No maps yet. Each map you play shows up here with its time and your deaths, read from the game log.</div>';
     const c = $('#mhClear'); if (c) c.onclick = (e) => { e.preventDefault(); this.hist = []; store.set('mapHist', []); this.draw(); };
   },
