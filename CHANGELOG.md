@@ -15,6 +15,7 @@
 
 ### Campaign
 - **In a map, the route steps step aside, and you get a small run card instead.** Once you have finished Act VI and walk into a map, the Campaign tab shows only the map: its name and area level in the title, and under it **how long you have been in it** (the clock stops while you are in the hideout and carries on when you come back through your portal), **the tier** (worked out from the area level; the game log does not say which modifiers a map has), **how many times you died** there (only shown once it is more than none; deaths from before the app started are counted from the game log), and, if the map costs you experience, how much. A new map starts a new clock. The route comes back in your hideout and in the quest's own zones.
+- **Endgame, Ancient Gateway:** the lever step now reads "Ascend, and pull the three Levers" (it said four, from the community databases) and has pictures of the levers; "Summon Doryani and speak to him" has a picture of the golden beam to click.
 - **In the endgame, the hideout (and maps, and the old towns) count as the EndGame.** Once you have finished Act VI, going to your hideout, a map, Kingsmarch or The Hideaway no longer leaves the Campaign tab on an old act (it used to say Act IV after a visit to Kingsmarch before the hideout): you are shown in the EndGame, on the furthest stop you have reached there. A character still in the campaign is not affected.
 
 ## 0.16.24
