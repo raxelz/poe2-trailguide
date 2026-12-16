@@ -2841,6 +2841,7 @@ const CharPage = {
       const a = b.dataset.act;
       if (a === 'campaign' || a === 'settings') $('#tabs [data-tab="' + a + '"]').click();
       else if (a === 'switch') Chars.switchTo(b.dataset.name);
+      else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
       else if (a === 'open') window.api.open(b.dataset.url);
       else if (a === 'usebuild' || a === 'gamebuild') {
         const mine = store.get('homeBuild', {}); if (a === 'usebuild') mine[Chars.active] = b.dataset.file; else delete mine[Chars.active];
@@ -2896,16 +2897,20 @@ const CharPage = {
   AREA: { w1: '1 / 1 / 5 / 3', w2: '1 / 7 / 5 / 9', helm: '1 / 4 / 3 / 6', body: '3 / 4 / 6 / 6', belt: '6 / 4 / 7 / 6', ring1: '4 / 3 / 5 / 4', amulet: '3 / 6 / 4 / 7', ring2: '4 / 6 / 5 / 7', gloves: '5 / 2 / 7 / 4', boots: '5 / 6 / 7 / 8' },
   LAYOUT_NAME: { w1: 'Weapon', w2: 'Off hand', helm: 'Helm', body: 'Body armour', belt: 'Belt', ring1: 'Ring', ring2: 'Ring', amulet: 'Amulet', gloves: 'Gloves', boots: 'Boots' },
   gearHtml(gear, names, lv) {
-    const slot = {}, rest = [], off = []; this.tips = [];
+    const slot = {}, rest = []; this.tips = [];
     const tipOf = (label, g) => { this.tips.push({ label, name: g ? g.item : '', mods: g ? g.mods || [] : [] }); return this.tips.length - 1; };
+    // weapon sets: Weapon1 + Offhand1 are set I, Weapon2 + Offhand2 set II, Weapon3 + Offhand3 set III
+    const sets = new Set(gear.map((g) => (String(g.slot).toLowerCase().match(/^(?:weapon|offhand)(\d)$/) || [])[1]).filter(Boolean).map(Number));
+    const list = [...sets].sort(), now = sets.has(this.set) ? this.set : list[0];
     gear.forEach((g, i) => {
-      const k = String(g.slot).toLowerCase(), e = { g, label: names[i] };
-      let key = /^weapon1$|^mainhand/.test(k) ? 'w1' : /^(offhand1|weapon2|offhand2)$/.test(k) ? 'off' : /^helm/.test(k) ? 'helm' : /^body/.test(k) ? 'body' : /^gloves/.test(k) ? 'gloves' : /^boots/.test(k) ? 'boots'
+      const k = String(g.slot).toLowerCase(), e = { g, label: names[i] }, ws = k.match(/^(weapon|offhand)(\d)$/);
+      if (ws) { if (+ws[2] === now) slot[ws[1] === 'weapon' ? 'w1' : 'w2'] = e; return; }
+      const key = /^mainhand/.test(k) ? 'w1' : /^helm/.test(k) ? 'helm' : /^body/.test(k) ? 'body' : /^gloves/.test(k) ? 'gloves' : /^boots/.test(k) ? 'boots'
         : /^belt/.test(k) ? 'belt' : /^amulet/.test(k) ? 'amulet' : /^ring1$/.test(k) ? 'ring1' : /^ring2$/.test(k) ? 'ring2' : '';
-      if (key === 'off') { off.push(e); return; }
       if (key && !slot[key]) slot[key] = e; else rest.push(e);
     });
-    if (off.length) { slot.w2 = off[0]; rest.push(...off.slice(1)); }
+    const ROMAN = ['', 'I', 'II', 'III', 'IV'];
+    const tabs = list.length > 1 ? '<div class="cp-sets" role="tablist" aria-label="Weapon set"><span>Weapon set</span>' + list.map((n) => '<button role="tab" aria-selected="' + (n === now) + '" class="' + (n === now ? 'on' : '') + '" data-act="wset" data-n="' + n + '">' + (ROMAN[n] || n) + '</button>').join('') + '</div>' : '';
     const tile = (e, cls, area) => {
       const big = !/^(ring1|ring2|amulet)$/.test(area), name = e ? e.g.item : '';
       return '<div class="cp-eq ' + area + (e ? '' : ' empty') + '" style="grid-area:' + this.AREA[area] + '" ' + 'data-tip="' + (e ? tipOf(e.label, e.g) : tipOf(this.LAYOUT_NAME[area], null)) + '"' + '>'
@@ -2915,7 +2920,7 @@ const CharPage = {
     };
     const main = Object.keys(this.AREA).map((a) => tile(slot[a], '', a)).join('');
     const more = rest.length ? '<div class="cp-eqx">' + rest.map((e) => '<div class="cp-eq small" data-tip="' + tipOf(e.label, e.g) + '"><span class="cp-ph">' + this.slotIcon(e.label, e.g.item) + '</span>' + (e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '') + '</div>').join('') + '</div>' : '';
-    return '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv : '') + '</small></summary><div class="cp-equip">' + main + '</div>' + more + '</details>';
+    return '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv : '') + '</small></summary>' + tabs + '<div class="cp-equip">' + main + '</div>' + more + '</details>';
   },
   // a small picture for each slot (the game's item art is not on this computer), chosen from the slot's name or the item
   SLOT_ICON: {
