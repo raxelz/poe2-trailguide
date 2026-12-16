@@ -24,7 +24,7 @@ function iconHtml(u, name, cls = '') {
 // one capturing listener for every image error (no per-image handlers → nothing to leak)
 document.addEventListener('error', (e) => {
   const img = e.target; if (!(img instanceof HTMLImageElement)) return;
-  if (img.closest('.cp-eq')) { img.remove(); return; } // gear picture not found: the slot's own icon stays
+  if (img.closest('.cp-eq, .cp-gem')) { img.remove(); return; } // gear picture not found: the slot's own icon stays
   const si = img.closest('.cp-si'); if (si) { si.classList.remove('art'); img.remove(); return; } // gear picture not found: the slot's own icon stays
   const pic = img.closest('.pic'); if (pic) { pic.remove(); return; } // a step picture whose file is not there: no box at all
   const ph = document.createElement('span'); ph.className = 'ph ' + (img.className || ''); ph.textContent = initials(img.dataset.name); img.replaceWith(ph);
@@ -2830,7 +2830,7 @@ const Compact = {
 // CHARACTER — the page about the character you play: who, where you are in the route, the build from the game's build planner, preferences
 // ═════════════════════════════════════════════════════════════════════════
 const CharPage = {
-  data: null, got: 0, busy: false, sig: '', open: { cpGear: true },
+  data: null, got: 0, busy: false, sig: '', open: { cpGear: true, cpSkills: true },
   ICON: {
     pin: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
     go: 'M5 12h14M13 6l6 6-6 6',
@@ -2925,6 +2925,15 @@ const CharPage = {
     const more = rest.length ? '<div class="cp-eqx">' + rest.map((e) => '<div class="cp-eq small" data-tip="' + tipOf(e.label, e.g) + '"><span class="cp-ph">' + this.slotIcon(e.label, e.g.item) + '</span>' + (e.g.art ? '<img src="' + esc(iconUrl(e.g.art)) + '" alt="" loading="lazy">' : '') + '</div>').join('') + '</div>' : '';
     return '<details id="cpGear"' + (this.open.cpGear ? ' open' : '') + '><summary>Recommended gear <small>' + (lv ? 'for level ' + lv : '') + '</small></summary>' + tabs + '<div class="cp-equip">' + main + '</div>' + more + '</details>';
   },
+  // the build's skills, each with the support gems it is set up with (the ones that hold at your level, like the gear)
+  skillsHtml(b, lv) {
+    const list = (b.skills || []).filter((s) => !lv || (s.from <= lv && lv <= s.to));
+    if (!list.length) return '';
+    const gem = (g, cls) => '<span class="cp-gem ' + cls + '">' + (g.art ? '<img src="' + esc(iconUrl(g.art)) + '" alt="" loading="lazy">' : '') + '</span>';
+    const rows = list.map((s) => '<li class="cp-sk"><div class="cp-skm">' + gem(s, 'big') + '<b>' + esc(s.name) + '</b></div>'
+      + (s.supports.length ? '<div class="cp-sups">' + s.supports.map((g) => '<span class="cp-sup">' + gem(g, '') + esc(g.name) + '</span>').join('') + '</div>' : '') + '</li>').join('');
+    return '<details id="cpSkills"' + (this.open.cpSkills ? ' open' : '') + '><summary>Skills and support gems <small>' + (lv ? 'for level ' + lv : '') + '</small></summary><ul class="cp-sklist">' + rows + '</ul></details>';
+  },
   // a small picture for each slot (the game's item art is not on this computer), chosen from the slot's name or the item
   SLOT_ICON: {
     weapon: 'M6 18L18 6M15 4h5v5M5 15l4 4M3 21l3-3',
@@ -2994,7 +3003,7 @@ const CharPage = {
         build = '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
           + '<div class="cp-meta"><span class="cp-pick' + (mine ? ' mine' : '') + '" title="' + (mine ? 'You chose this build here. Pick the game’s own again from the list.' : 'This is the build the game says you use. Its settings file is only saved now and then, so choose another from the list if it is out of date.') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
           + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
-          + (gear.length ? this.gearHtml(gear, names, lv) : '');
+          + (gear.length ? this.gearHtml(gear, names, lv) : '') + this.skillsHtml(sel, lv);
       } else build = (name ? '<div class="muted" style="margin-bottom:8px">No build is picked for ' + esc(name) + ' yet.</div>' : '') + (d.builds.length ? pickerOf(null) : '<div class="muted small">The build planner is empty.</div>');
     }
 

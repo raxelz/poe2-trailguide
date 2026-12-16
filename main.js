@@ -692,6 +692,13 @@ function artFor(name, unique) {
   return p ? 'https://cdn.poe2db.tw/image/Art/2DItems/' + p.split('/').map(encodeURIComponent).join('/') + '.webp' : '';
 }
 // the lines under an item's name in a build ("1. +140 to maximum Life"): what the build's author wants on it
+// a skill or support gem named in a build ("Metadata/Items/Gems/SupportGemBrutalityTwo"): its name and picture
+function gemOf(id) {
+  artFor('', false); // loads the data
+  const k = String(id || '').split('/').pop().toLowerCase(), g = (itemArt.gems || {})[k];
+  const name = g ? g[0] : String(id || '').split('/').pop().replace(/^(?:Unique)?(?:SkillGem|SupportGem)/, '').replace(/([a-z])([A-Z])/g, '$1 $2').slice(0, 60);
+  return { name, art: g ? 'https://cdn.poe2db.tw/image/Art/2DItems/' + g[1].split('/').map(encodeURIComponent).join('/') + '.webp' : '' };
+}
 function modsOf(t) { return String(t || '').split(/\r?\n/).slice(1).map((l) => l.replace(/^\s*\d+\.?\s*/, '').trim().slice(0, 120)).filter(Boolean).slice(0, 12); }
 function readBuilds() {
   const os = require('os');
@@ -707,7 +714,8 @@ function readBuilds() {
         if (st.size > 2e6) continue;
         const j = JSON.parse(fs.readFileSync(p, 'utf8'));
         const gear = (Array.isArray(j.inventory_slots) ? j.inventory_slots : []).map((x) => { const item = (String(x.additional_text || '').split('\n')[0] || String(x.unique_name || '')).slice(0, 80); return ({ slot: String(x.inventory_id || ''), item, art: artFor(item, !!x.unique_name), mods: modsOf(x.additional_text), from: +(x.level_interval || [])[0] || 0, to: +(x.level_interval || [])[1] || 100 }); });
-        builds.push({ file: f.replace(/\.build$/i, ''), name: String(j.name || f.replace(/\.build$/i, '')).trim().slice(0, 120), author: String(j.author || '').slice(0, 60), link: /^https:\/\//.test(j.link || '') ? j.link : '', asc: String(j.ascendancy || '').slice(0, 40), passives: Array.isArray(j.passives) ? j.passives.length : 0, gear, time: st.mtimeMs });
+        const skills = (Array.isArray(j.skills) ? j.skills : []).slice(0, 40).map((x) => ({ ...gemOf(x.id), from: +(x.level_interval || [])[0] || 0, to: +(x.level_interval || [])[1] || 100, supports: (Array.isArray(x.support_skills) ? x.support_skills : []).slice(0, 12).map((y) => gemOf(y.id)) }));
+        builds.push({ file: f.replace(/\.build$/i, ''), name: String(j.name || f.replace(/\.build$/i, '')).trim().slice(0, 120), author: String(j.author || '').slice(0, 60), link: /^https:\/\//.test(j.link || '') ? j.link : '', asc: String(j.ascendancy || '').slice(0, 40), passives: Array.isArray(j.passives) ? j.passives.length : 0, gear, skills, time: st.mtimeMs });
       } catch {}
     }
   } catch {}
