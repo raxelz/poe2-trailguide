@@ -2618,7 +2618,8 @@ const MapRun = {
   logMs(t) { const ms = Date.parse(String(t || '').replace(/\//g, '-').replace(' ', 'T')); return Number.isFinite(ms) ? ms : Date.now(); },
   onArea(d, catchup) {
     const map = /^Map/i.test(String(d.id)), r = this.run;
-    if (r?.since) { if (!catchup) r.spent += Date.now() - r.since; r.since = 0; } // (the time the app was closed does not count)
+    // The time in the map so far counts. After a reload or restart (catch-up) it counts up to the last moment this app saw it running (the beat), so a reload in the middle of a map does not lose it; the time the app was closed does not count.
+    if (r?.since) { r.spent += Math.max(0, (catchup ? Math.min(r.beat || r.since, Date.now()) : Date.now()) - r.since); r.since = 0; }
     if (!map) { this.save(); return; }
     if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since) r.since = Date.now(); r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map
     else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, xp: this.xpAt(d.level), ups: 0, upTo: 0, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
@@ -2652,10 +2653,11 @@ const MapRun = {
     const c = $('#mhClear'); if (c) c.onclick = (e) => { e.preventDefault(); this.hist = []; store.set('mapHist', []); this.draw(); };
   },
   onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); this.draw(); } },
+  n: 0,
   save() { store.set('mapRun', this.run); },
   ms() { const r = this.run; return r ? r.spent + (r.since ? Date.now() - r.since : 0) : 0; },
   fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
-  tick() { const e = $('#mapClock'); if (e) e.textContent = '⏱ ' + this.fmt(); const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
+  tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) this.save(); } const e = $('#mapClock'); if (e) e.textContent = '⏱ ' + this.fmt(); const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
 };
 setInterval(() => MapRun.tick(), 1000);
 $$('#tmMode button').forEach((b) => (b.onclick = () => {
