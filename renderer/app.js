@@ -1103,7 +1103,7 @@ const Campaign = {
     const a = this.mapNow(), L = Xp.manual.char || Xp.char?.level;
     const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
-    const off = MapRun.off(), tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="Worked out from the area level in the game log (${a.level + off}${off ? ', minus ' + off : ''}). If your waystone says another tier, click here to shift it by one: the log's area level can be one higher than the monsters' level. This applies to this map and the next ones.">Tier ${a.level - 64}${off ? ' ·&#8209;' + off : ''}</span>` : `<span>Area ${a.level}</span>`;
+    const off = MapRun.plain(a.id) ? MapRun.off() : 0, tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="The game log says area level ${a.level}, which is Tier ${a.level - 64} when nothing adds to it${off ? `; with ${off} level${off > 1 ? 's' : ''} taken off it is Tier ${a.level - 64 - off}` : ''}. Irradiated tablets, cleansed areas and the like can add a level or more, and the log does not show them. If your waystone says another tier, click here to take one more level off (up to 3, then back to none). It applies to the next maps too.">Tier ${a.level - 64 - off}${off ? ' ·&#8209;' + off : ''}</span>` : `<span>Area ${a.level}</span>`;
     const pv = MapRun.avgFor(a.id), avg = pv ? `<span class="mavg" title="Your average for this map: ${MapRun.f(pv.avg)}, from ${pv.n} runs. The clock turns amber when you are past it, red at one and a half times.">avg ${MapRun.f(pv.avg)}</span>` : '';
     return `<div class="nx mapnow"><span class="lml" title="The map you are in">Current</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}${r?.done ? '<span class="mdone" title="You marked this map as done">✓ Done</span>' : ''}<span class="mbtns">${r?.done ? '' : '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>'}<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button></span></div>`;
   },
@@ -2624,7 +2624,7 @@ const MapRun = {
     if (r?.since) { r.spent += Math.max(0, (catchup ? Math.min(r.beat || r.since, Date.now()) : Date.now()) - r.since); r.since = 0; r.left = Date.now(); }
     if (!map) { this.save(); this.drawLast(); return; }
     if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since && !r.done) { if (r.left && !catchup) r.spent += Math.max(0, Date.now() - r.left); r.left = 0; r.since = Date.now(); } if (!r.done) r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map: the time out (a trip to the hideout) counts too
-    else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, xp: this.xpAt(d.level), ups: 0, upTo: 0, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
+    else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, xp: this.xpAt(d.raw ?? d.level), ups: 0, upTo: 0, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
     this.save(); this.draw(); this.drawLast();
   },
   // a finished map goes into the history (the last 40), unless you were barely in it
@@ -2790,12 +2790,11 @@ const MapRun = {
   },
   // the log's area level can be one higher than the waystone's tier suggests (the monsters are one level lower). A click on the tier on the map card shifts it by one, for this map and the next ones.
   off() { return store.get('mapLvOff', 0); },
-  adj(d) { return d && /^Map/i.test(String(d.id)) && !/^Map(Uber|Unique)/i.test(String(d.id)) && this.off() ? { ...d, level: d.level - this.off() } : d; },
+  plain(id) { return /^Map/i.test(String(id)) && !/^Map(Uber|Unique)/i.test(String(id)); }, // the boss and unique maps have fixed levels
+  adj(d) { return d && this.plain(d.id) && this.off() ? { ...d, level: d.level - this.off(), raw: d.level } : d; }, // level: for the tier; raw: what the game generated (XP uses that)
   shift() {
-    const old = this.off(), now = old ? 0 : 1, by = old - now; store.set('mapLvOff', now);
-    const plain = (id) => /^Map/i.test(String(id)) && !/^Map(Uber|Unique)/i.test(String(id)); // the boss and unique maps have fixed levels
-    if (this.run && plain(this.run.id)) { this.run.level += by; this.save(); }
-    if (Xp.area && plain(Xp.area.id)) { Xp.area.level += by; store.set('xp.area', Xp.area); Xp.render(); }
+    const old = this.off(), now = (old + 1) % 4, by = old - now; store.set('mapLvOff', now); // 0, 1, 2, 3 levels of bonus (tablets, cleansed areas...)
+    if (this.run && this.plain(this.run.id)) { this.run.level += by; this.save(); }
     this.draw(); this.drawLast(); if (Campaign.flat.length && Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur);
   },
   // mark as complete: the clock stops, the run goes into the history now (so the averages use it) and stays as it is, even if you go back in
@@ -3214,7 +3213,7 @@ const CharPage = {
   window.api.onCrystals((d) => Trial.onCrystals(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
-  window.api.onArea((d) => { d = MapRun.adj(d); Xp.onArea(d); MapRun.onArea(d, d.catchup); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
+  window.api.onArea((d) => { Xp.onArea(d); MapRun.onArea(MapRun.adj(d), d.catchup); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
   if (cu?.status) showLog(cu.status);
@@ -3222,7 +3221,7 @@ const CharPage = {
     if (cu.level) { Xp.onLevel(cu.level); Chars.onLevel(cu.level); }
     else if (cu.name) { Chars.onLevel({ name: cu.name }); if (Xp.char?.name !== cu.name) Xp.forgetLevel(); }
     else if (cu.fresh) Chars.onFreshLog(); // the log ends at the start of a campaign, with nobody named yet
-    if (cu.area) { const ca = MapRun.adj(cu.area); Xp.onArea(ca); MapRun.onArea(ca, true); Trial.onArea(ca); }
+    if (cu.area) { Xp.onArea(cu.area); MapRun.onArea(MapRun.adj(cu.area), true); Trial.onArea(cu.area); }
     if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); Trial.onZone(cu.zone.zone); }
   }
   // in the background: look through the log of the current campaign run for steps that look done
