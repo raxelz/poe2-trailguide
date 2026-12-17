@@ -929,3 +929,12 @@ body.compact #lastMap { display: none; }
 .pb { font-style: normal; color: var(--gold2); font-size: 11px; }
 .mhfoot { margin-top: 8px; }
 .mht span b { font-size: inherit; font-weight: 700; color: var(--gold2); line-height: inherit; }
+
+/* the endgame numbers under the next step */
+#mapStats { margin: 6px 0 0; } #mapStats.hidden { display: none; }
+#mapStats .msh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; } #mapStats .msh > span { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+#mapStats .mhbtn { padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--gold2); border-radius: 6px; }
+#mapStats .mhtiles { margin: 0; }
+body.compact #mapStats { margin-top: 4px; } body.compact #mapStats .mht { padding: 4px 8px; } body.compact #mapStats .mht > b { font-size: 18px; }
+#mapStats .mhtiles.two { grid-template-columns: repeat(2, 1fr); }
+#mapStats .muted.small { padding: 0 2px; }
