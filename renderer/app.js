@@ -39,10 +39,18 @@ function toast(msg, ms = 2200, act) { // act = { label, fn }: a button in the me
 $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
   $$('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
+  // Regex and Timer are pages of the Tools tab: its button stays lit on all three, and the little switch on each page shows where you are
+  $('#toolsTab').classList.toggle('on', ['tools', 'regex', 'timer'].includes(b.dataset.tab));
+  $$('.toolsnav button').forEach((x) => x.classList.toggle('on', x.dataset.tool === b.dataset.tab));
   if (b.dataset.tab === 'prices') { Prices.ensure(); Prices.freshen(); }
   if (b.dataset.tab === 'character') CharPage.draw();
   store.set('tab', b.dataset.tab);
 }));
+// the switch on the Tools pages, and the cards on its start page
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-tool]'); if (g) { $('#tabs [data-tab="' + g.dataset.tool + '"]')?.click(); return; }
+  const u = e.target.closest('.tcard[data-url]'); if (u) window.api.open(u.dataset.url);
+});
 
 // ═════════════════════════════════════════════════════════════════════════
 // CAMPAIGN

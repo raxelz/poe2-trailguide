@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.27
+
+### Tools
+- **A new Tools tab.** Regex and Timer now live under it, so the tab bar is shorter. Tools opens on a start page with two switches on every page (Overview, Regex, Timer). The start page has cards for the in-app tools and for the sites everyone uses: Craft of Exile, poe.ninja (prices and builds), Mobalytics, PoE2DB, the PoE2 wiki, Maxroll, FilterBlade, Path of Building and the official trade site. They open in your normal browser. Everything that used to open the Timer or Regex tab still does.
+
 ## 0.16.26
 
 ### Look
