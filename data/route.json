@@ -5118,7 +5118,9 @@
      {
       "id": "endgame-eastern-gateway-17",
       "needs": ["endgame-eastern-gateway-16"],
-      "text": "Use the {item:Lever} and reach the central platform"
+      "text": "Find and pull the four {item:Levers}, then reach the central platform",
+      "count": 4,
+      "img": { "file": "local-eastern-gateway-lever.webp", "cap": "A lever in the Eastern Gateway", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-eastern-gateway-18",
