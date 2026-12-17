@@ -955,7 +955,9 @@ const Campaign = {
       out += `<g class="${cls}" data-gi="${z.gi}">
         ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
+        ${town ? '' : `<circle class="rim" cx="${x}" cy="${y}" r="17.4"/>`}${z.gi === this.cur ? `<circle class="halo" cx="${x}" cy="${y}" r="21"/>` : ''}
         ${shape}
+        ${town ? '' : `<circle class="inner" cx="${x}" cy="${y}" r="11.6"/>`}
         ${this.nodeText(z.gi, i, x, town ? y + 3 : y)}
         ${st === 'missed' ? `<g class="miss"><circle cx="${x - 13}" cy="${y + 13}" r="6.5"/><text x="${x - 13}" y="${y + 13.5}">!</text></g>` : ''}
         ${tags.includes('waypoint') ? `<text class="wp" x="${x + 15}" y="${y - 13}">WP</text>` : ''}
