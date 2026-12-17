@@ -3,7 +3,7 @@
 ## 0.16.26
 
 ### Look
-- **A new Fantasy look, in the style of the Path of Exile menu.** Buttons, tabs, boxes and list rows are engraved dark-brown slabs with a thin gold line inside, whatever is selected glows ember orange, the window has a layered metal frame with filigree corners, and the text is the same easy-to-read font as before. The nodes on the campaign path are drawn after the waypoint in the game: a small stone slab around a dark disc with a glowing amber ring, blue when the zone is finished, and a bright cream ring with a halo where you are. Text can no longer be selected by accident (both looks). It is on by default; Settings > Overlay > Look switches back to Minimalist, the look you had before.
+- **A new Fantasy look, in the style of the Path of Exile menu.** Buttons, tabs, boxes and list rows are engraved dark-brown slabs with a thin gold line inside, whatever is selected glows ember orange, the window has a layered metal frame with filigree corners, and the text is the same easy-to-read font as before. The nodes on the campaign path are drawn after the waypoint in the game: a small stone slab around a dark disc with a soft blue-grey ring for a zone still to do, a bright blue ring and a check when it is finished, and a cream ring with a halo where you are. The path lines are blue too, a lighter blue-grey for what is still ahead. Text can no longer be selected by accident (both looks). It is on by default; Settings > Overlay > Look switches back to Minimalist, the look you had before.
 
 ### Mapping
 - **The map card folds away after you mark it done.** About 7 seconds after you pick Success or Failed, the Current / Last card slowly shrinks away (it waits while the mouse is on it). The numbers stay in the line below and in History.
