@@ -951,11 +951,14 @@ const Campaign = {
       const cls = ['node', town ? 'town' : '', pw === 'perm' ? 'perm' : '', st === 'missed' ? 'passed missed' : st, z.gi === this.sel ? 'sel' : '', z.tasks.some((t) => this.hint[t.id] && !this.done[t.id]) ? 'hint' : '', recDone ? 'recdone' : '', zs.complete ? 'complete' : ''].join(' ');
       // towns are drawn as a little house: walls with a pointed roof
       const shape = town ? `<path class="body" d="M${x - 14},${y + 14} V${y - 3} L${x},${y - 17} L${x + 14},${y - 3} V${y + 14} Z"/>` : `<circle class="body" cx="${x}" cy="${y}" r="15"/>`;
+      const sc = (m, k) => `M${x + m * (k ? 17 : 19)},${y} C${x + m * 23},${y} ${x + m * 24},${y - 8} ${x + m * 29},${y - 8} C${x + m * 34},${y - 8} ${x + m * 34},${y - 1} ${x + m * 30},${y - 1} C${x + m * 27.5},${y - 1} ${x + m * 27.5},${y - 5} ${x + m * 30},${y - 5}M${x + m * 23},${y} C${x + m * 24},${y} ${x + m * 25},${y + 7} ${x + m * 29},${y + 7} C${x + m * 33},${y + 7} ${x + m * 33},${y + 1.5} ${x + m * 30},${y + 1.5}`;
+      const orn = `<path class="orn" d="${sc(-1, town)}${sc(1, town)}"/>`;
       const label = z.name.replace(/\s*\((.*?)\)/, ' ·$1').replace(/\s*—.*$/, '').replace(/^The /, '');
       const lines = this.wrapName(label).map((l, n) => `<tspan x="${x}" dy="${n ? 11 : 0}">${esc(l)}</tspan>`).join('');
       out += `<g class="${cls}" data-gi="${z.gi}">
         ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
+        ${orn}
         ${town ? `<g class="rim"><path d="M${x - 19},${y + 17} V${y - 4} L${x},${y - 22} L${x + 19},${y - 4} V${y + 17} Z"/><rect x="${x - 2.4}" y="${y - 24.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 22})"/></g>` : `<g class="rim"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x - 12}" cy="${y - 12}" r="5.4"/><circle cx="${x + 12}" cy="${y - 12}" r="5.4"/><circle cx="${x - 12}" cy="${y + 12}" r="5.4"/><circle cx="${x + 12}" cy="${y + 12}" r="5.4"/><rect x="${x - 2.4}" y="${y - 19.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 17})"/><rect x="${x - 2.4}" y="${y + 14.6}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y + 17})"/></g>`}
         ${shape}
         ${town ? '' : `<circle class="inner" cx="${x}" cy="${y}" r="11.6"/>`}

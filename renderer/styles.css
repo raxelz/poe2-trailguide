@@ -96,7 +96,7 @@ body.compact #actEmpty { display: none; }
 #map .edge { stroke: #6b5530; stroke-width: 2.2; fill: none; stroke-dasharray: 5 4; }
 #map .edge.passed { stroke: #8a7447; stroke-dasharray: none; }
 #map .node { cursor: pointer; }
-#map .rim, #map .inner, #map .halo { display: none; pointer-events: none; } /* the Fantasy look draws these (fantasy.css) */
+#map .rim, #map .inner, #map .halo, #map .orn { display: none; pointer-events: none; } /* the Fantasy look draws these (fantasy.css) */
 #map .node circle.body, #map .node path.body { fill: #2b2318; stroke: #7d6537; stroke-width: 2; stroke-linejoin: round; }
 /* towns are told apart by their house shape only; they use the same colours as every other zone */
 #map .star { fill: var(--gold2); pointer-events: none; filter: drop-shadow(0 0 3px rgba(243,207,122,.7)); }
