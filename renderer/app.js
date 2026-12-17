@@ -39,7 +39,7 @@ function toast(msg, ms = 2200, act) { // act = { label, fn }: a button in the me
 $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
   $$('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
-  if (b.dataset.tab === 'prices') Prices.ensure();
+  if (b.dataset.tab === 'prices') { Prices.ensure(); Prices.freshen(); }
   if (b.dataset.tab === 'character') CharPage.draw();
   store.set('tab', b.dataset.tab);
 }));
@@ -2142,6 +2142,7 @@ const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
 const Prices = {
   ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
+  freshen() { if (this.ready && this.fetchedAt && Date.now() - this.fetchedAt > 864e5) this.load(); },
   async init() {
     const pk = () => { $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
     pk(); this.pk = pk;
@@ -2157,6 +2158,7 @@ const Prices = {
     $('#psearch').oninput = () => this.draw();
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
+    $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
     $('#punit').onclick = () => { this.alt = !this.alt; store.set('palt', this.alt); this.draw(); };
     $$('#pview button').forEach((b) => (b.onclick = () => { this.view = b.dataset.v; $$('#pview button').forEach((x) => x.classList.toggle('on', x === b)); this.draw(); }));
     $('#pstatus').textContent = 'Loading leagues…';
@@ -2171,9 +2173,9 @@ const Prices = {
   },
   icons: new Map(),
   img(u) { return iconUrl(u); },
-  async fetchType(kind, t, league) {
+  async fetchType(kind, t, league, force) {
     const base = kind === 'ex' ? '/exchange/current/overview' : '/stash/current/item/overview';
-    const r = await window.api.ninja(`${base}?league=${encodeURIComponent(league)}&type=${encodeURIComponent(t)}`);
+    const r = await window.api.ninja(`${base}?league=${encodeURIComponent(league)}&type=${encodeURIComponent(t)}`, force);
     if (!r.ok) throw new Error(r.error);
     // poe.ninja lists item names/icons in d.items (and the reference currencies in core.items)
     const d = r.data, core = d.core || {}, all = [...(core.items || []), ...(d.items || [])], names = new Map(all.map((i) => [i.id, i]));
@@ -2186,15 +2188,18 @@ const Prices = {
         ch: sp.totalChange, spark: Array.isArray(sp.data) ? sp.data : [], n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
     }) };
   },
-  async load() {
+  // the lists come from poe.ninja at most once a day (the app keeps them); the refresh button asks sooner, but never more than every 15 minutes
+  async load(force) {
     const league = $('#league').value, sel = $('#ptype').value;
+    if (force || Date.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.seasons = {}; }
     $('#pstatus').textContent = 'Loading…'; this.rows = [];
     try {
       const jobs = sel === 'ALL' ? EXCHANGE_TYPES.map((t) => ['ex', t]) : [sel.split(':')];
       let at = 0;
-      for (const [k, t] of jobs) { const r = await this.fetchType(k, t, league); this.rows.push(...r.rows); at = Math.max(at, r.at || 0); }
+      for (const [k, t] of jobs) { const r = await this.fetchType(k, t, league, force); this.rows.push(...r.rows); at = Math.max(at, r.at || 0); }
+      this.fetchedAt = at || Date.now();
       // base currencies (for cross-rate checks) — cached, so cheap
-      try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); } catch {}
+      try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); } catch {}
       this.rows.sort((a, b) => b.v - a.v);
       this.stat = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`; this.paintStatus(); this.loadSeason(league);
     } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
@@ -3416,3 +3421,6 @@ const CharPage = {
   const last = store.get('tab', 'character').replace(/^home$/, 'character');
   if (last !== 'character') $('#tabs [data-tab="' + last + '"]')?.click();
 })();
+
+// the Prices list is refreshed once a day while the app stays open (it only asks the server when the saved copy is a day old)
+setInterval(() => { if (Prices.ready && $('#tab-prices').classList.contains('on')) Prices.freshen(); }, 30 * 60 * 1000);

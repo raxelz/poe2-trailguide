@@ -552,31 +552,50 @@ function startTail(p) {
 }
 
 // ── poe.ninja (cached, polite) ────────────────────────────────────────────
+// poe.ninja: asked politely. Every answer is kept for 24 hours (and on disk, so it survives a restart): the app refreshes a price list at most once a day,
+// asks the server "has it changed?" first (ETag), sends one request at a time per address, and the manual refresh buttons may go to the server at most every 15 minutes.
 const ninjaCache = new Map(); // url -> { at, etag, data }
-// keep caches small: drop entries older than 2 h and cap the count (oldest first)
+const ninjaPending = new Map(); // url -> the request in flight
+const NINJA_TTL = 24 * 60 * 60 * 1000, NINJA_FORCE_MIN = 15 * 60 * 1000, NINJA_KEEP = 7 * 24 * 60 * 60 * 1000;
+const ninjaFile = () => path.join(app.getPath('userData'), 'ninja-cache.json');
+let ninjaLoaded = false, ninjaSaveT = null;
+function ninjaLoad() {
+  if (ninjaLoaded) return; ninjaLoaded = true;
+  try { for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(ninjaFile(), 'utf8')))) if (v && v.data && Date.now() - v.at < NINJA_KEEP) ninjaCache.set(k, v); } catch {}
+}
+function ninjaSave() {
+  clearTimeout(ninjaSaveT);
+  ninjaSaveT = setTimeout(() => { try { fs.mkdirSync(path.dirname(ninjaFile()), { recursive: true }); fs.writeFileSync(ninjaFile(), JSON.stringify(Object.fromEntries(ninjaCache))); } catch {} }, 3000);
+}
+// keep caches small: drop entries older than maxAge and cap the count (oldest first)
 function prune(map, max = 40, maxAge = 2 * 60 * 60 * 1000) {
   const now = Date.now();
   for (const [k, v] of map) if (now - v.at > maxAge) map.delete(k);
   while (map.size > max) map.delete(map.keys().next().value);
 }
-const NINJA_TTL = 10 * 60 * 1000;
-async function ninjaGet(rel) {
+async function ninjaGet(rel, force) {
+  ninjaLoad();
   const url = settings.ninjaBase.replace(/\/$/, '') + rel;
-  const hit = ninjaCache.get(url);
-  if (hit && Date.now() - hit.at < NINJA_TTL) return { ok: true, data: hit.data, cached: true, at: hit.at };
-  const headers = { 'User-Agent': `PoE2Trailguide/${APP_VERSION}`, Accept: 'application/json' };
-  if (hit && hit.etag) headers['If-None-Match'] = hit.etag;
-  try {
-    const res = await fetch(url, { headers });
-    if (res.status === 304 && hit) { hit.at = Date.now(); return { ok: true, data: hit.data, cached: true, at: hit.at }; }
-    if (!res.ok) return { ok: false, error: `poe.ninja HTTP ${res.status}` };
-    const data = await res.json();
-    ninjaCache.delete(url); ninjaCache.set(url, { at: Date.now(), etag: res.headers.get('etag'), data }); prune(ninjaCache);
-    return { ok: true, data, at: Date.now() };
-  } catch (e) {
-    if (hit) return { ok: true, data: hit.data, cached: true, stale: true, at: hit.at };
-    return { ok: false, error: String(e.message || e) };
-  }
+  const hit = ninjaCache.get(url), age = hit ? Date.now() - hit.at : Infinity;
+  if (hit && age < (force ? NINJA_FORCE_MIN : NINJA_TTL)) return { ok: true, data: hit.data, cached: true, at: hit.at };
+  if (ninjaPending.has(url)) return ninjaPending.get(url);
+  const p = (async () => {
+    const headers = { 'User-Agent': `PoE2Trailguide/${APP_VERSION}`, Accept: 'application/json' };
+    if (hit && hit.etag) headers['If-None-Match'] = hit.etag;
+    try {
+      const res = await fetch(url, { headers });
+      if (res.status === 304 && hit) { hit.at = Date.now(); ninjaSave(); return { ok: true, data: hit.data, cached: true, at: hit.at }; }
+      if (!res.ok) return hit ? { ok: true, data: hit.data, cached: true, stale: true, at: hit.at } : { ok: false, error: `poe.ninja HTTP ${res.status}` };
+      const data = await res.json();
+      ninjaCache.delete(url); ninjaCache.set(url, { at: Date.now(), etag: res.headers.get('etag'), data }); prune(ninjaCache, 80, NINJA_KEEP); ninjaSave();
+      return { ok: true, data, at: Date.now() };
+    } catch (e) {
+      if (hit) return { ok: true, data: hit.data, cached: true, stale: true, at: hit.at };
+      return { ok: false, error: String(e.message || e) };
+    }
+  })().finally(() => ninjaPending.delete(url));
+  ninjaPending.set(url, p);
+  return p;
 }
 
 // ── IPC ───────────────────────────────────────────────────────────────────
@@ -669,7 +688,7 @@ ipcMain.handle('log:areas', (_e, sinceStamp) => {
 ipcMain.handle('log:scan', () => scanRun(tail?.path || settings.logPath).catch((e) => { console.error(e); return []; }));
 ipcMain.handle('log:catchup', () => ({ ...(catchup || {}), status: logStatus }));
 ipcMain.handle('log:start', (_e, p) => { settings.logPath = p; saveSettings(); return (logStatus = startTail(p)); });
-ipcMain.handle('ninja:get', (_e, rel) => ninjaGet(rel));
+ipcMain.handle('ninja:get', (_e, rel, force) => ninjaGet(rel, !!force));
 // data files: a copy in <userData>/data/ overrides the bundled one (lets you update the route for new patches)
 ipcMain.handle('data:get', (_e, name) => {
   if (!/^[a-z]+$/.test(name)) return null;

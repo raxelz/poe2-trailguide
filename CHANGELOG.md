@@ -16,6 +16,8 @@
 
 - **Eastern Gateway: pull four Levers.** The Lever step now says to find and pull the four Levers (a counter, like the Ancient Gateway), with a screenshot.
 
+- **Far fewer requests to poe.ninja.** Prices are fetched at most once a day and kept on disk, so reopening the app does not ask again until a day has passed. When it does ask, it first checks whether anything changed, and it sends one request at a time per list. The Prices tab and the full economy window have a refresh button for when you want newer numbers, and it goes to the server at most every 15 minutes. The Prices tab also refreshes itself when you open it after the saved copy is a day old.
+
 - **Prices: the period is written out and you can order the list.** Each row chart shows its first day and "Today" under it, the change says "in 7 days", and the list has column headings. A new order box next to Search sorts by price, by the biggest gain first, by the biggest fall first, or by the biggest move either way.
 
 - **Prices: a real chart in every row.** The thin line in each row is now a small chart: area under the line, a dot for each day, a dashed line for where the week started, and the day-by-day prices when you point at it.
