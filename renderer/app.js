@@ -1100,6 +1100,7 @@ const Campaign = {
     return a;
   },
   mapCard() {
+    if (MapRun.isFolded()) return ''; // marked done a few seconds ago: the card has folded away (the numbers stay in the line below and in History)
     const a = this.mapNow(), L = Xp.manual.char || Xp.char?.level;
     const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
@@ -2893,7 +2894,7 @@ const MapRun = {
     const endgame = Campaign.flat.length && Campaign.campaignDone(), inMap = !!this.run && /^Map/i.test(String(this.run.id)) && (!!this.run.since || (!!this.run.done && /^Map/i.test(String(Xp.area?.id || ''))));
     const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap ? !!A : S.n > 0); // nothing to say: no line
     el.classList.toggle('hidden', !show);
-    document.body.classList.toggle('mapjoin', show); // the card or the last-map line above and this one are drawn as one box
+    document.body.classList.toggle('mapjoin', show && !this.isFolded()); // the card or the last-map line above and this one are drawn as one box (not once the card has folded away)
     if (!show) return;
     const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).map((p) => '<span>' + p + '</span>').join('') + '</span></div>';
     const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
@@ -2944,9 +2945,10 @@ const MapRun = {
   drawLast() {
     this.drawStats();
     const el = $('#lastMap'); if (!el) return;
-    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map/i.test(String(Xp.area?.id || ''));
+    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map/i.test(String(Xp.area?.id || '')) && !this.isFolded();
     el.classList.toggle('hidden', !show);
     if (!show) return;
+    if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
     const over = r.done || Date.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
     el.innerHTML = '<span class="lml">' + (over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
       + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
@@ -2962,6 +2964,19 @@ const MapRun = {
     this.draw(); this.drawLast(); if (Campaign.flat.length && Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur);
   },
   ask: false, // the Mark done button was clicked: Success / Failed is on offer
+  // 7 seconds after a map is marked done, its card slowly folds away; the numbers stay in the line below it and in History
+  folded: '', foldT: 0, folding: false,
+  key(r) { return r ? r.at + ':' + r.id : ''; },
+  isFolded() { const r = this.run; return !!r && !!r.done && !r.since && !this.ask && this.folded === this.key(r); },
+  scheduleFold() { clearTimeout(this.foldT); this.folded = ''; this.folding = false; const k = this.key(this.run); this.foldT = setTimeout(() => this.fold(k), 7000); },
+  fold(k) {
+    const r = this.run; if (!r || this.key(r) !== k || !r.done || this.ask) return;
+    const els = [$('#lastMap:not(.hidden)'), document.querySelector('#nextStep .nx.mapnow')].filter(Boolean);
+    if (els.some((e) => e.matches(':hover'))) { this.foldT = setTimeout(() => this.fold(k), 3000); return; } // not while the mouse is on it
+    if (!els.length) { this.folded = k; this.drawStats(); return; }
+    this.folding = true; els.forEach((e) => { e.style.maxHeight = e.offsetHeight + 'px'; void e.offsetHeight; e.classList.add('folding'); });
+    this.foldT = setTimeout(() => { this.folding = false; if (this.key(this.run) !== k) return; this.folded = k; this.redrawCard(); }, 1700);
+  },
   doneChip(r) { return !r?.done || this.ask ? '' : r.result === 'fail' ? '<span class="mdone fail" data-mapchange title="You marked this map as failed. Click to change it.">✗ Failed ▾</span>' : r.result === 'win' ? '<span class="mdone" data-mapchange title="You marked this map as a success. Click to change it.">✓ Success ▾</span>' : '<span class="mdone" data-mapchange title="You marked this map as done. Click to say whether it was a success or a failure.">✓ Done ▾</span>'; },
   // the buttons of the map card and of the Current / Last line: Mark done (then Success / Failed / cancel) and History
   btns(r, over) {
@@ -2983,10 +2998,10 @@ const MapRun = {
   complete(result) {
     const r = this.run; if (!r) return;
     r.result = result === 'fail' ? 'fail' : 'win'; this.ask = false;
-    if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); return; } // already done: only the choice changes
+    if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); this.scheduleFold(); return; } // already done: only the choice changes
     if (r.since) { r.spent += Math.max(0, Date.now() - r.since); r.since = 0; }
     r.left = 0; r.done = true; this.archive(r); if (this.hist[0] && this.hist[0].at === r.at && this.hist[0].id === r.id) r.arch = true;
-    this.save(); this.redrawCard();
+    this.save(); this.redrawCard(); this.scheduleFold();
   },
   onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); this.draw(); } },
   n: 0,

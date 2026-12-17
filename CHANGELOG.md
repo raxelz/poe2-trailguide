@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.26
+
+### Mapping
+- **The map card folds away after you mark it done.** About 7 seconds after you pick Success or Failed, the Current / Last card slowly shrinks away (it waits while the mouse is on it). The numbers stay in the line below and in History.
+
 ## 0.16.25
 
 ### Character
