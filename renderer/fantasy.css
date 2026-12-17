@@ -58,8 +58,8 @@ body.fantasy #bar .brand { font-family: var(--serif); font-weight: 600; letter-s
    The ring is blue-grey for a zone still to do, blue once it is finished, and bright blue-white with a halo and a pulse where you are. Towns keep their little house. */
 body.fantasy #map .rim, body.fantasy #map .inner, body.fantasy #map .halo { display: block; fill: none; }
 /* the filigree: a small gold scroll on each side of a node, in the same fine line as the corners of the window */
-body.fantasy #map .orn { display: block; fill: none; stroke: #a08a52; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
-body.fantasy #map .node.cur .orn { stroke: #e8cf8a; }
+body.fantasy #map .orn { display: block; } body.fantasy #map .orn circle, body.fantasy #map .orn path { fill: none; stroke: #b69c58; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+body.fantasy #map .node.cur .orn circle, body.fantasy #map .node.cur .orn path { stroke: #f0d890; }
 /* the stone slab around the disc (a stone house for towns), with a fine dark outline and a small diamond in the colour of the state on its top and bottom */
 body.fantasy #map .rim circle, body.fantasy #map .rim path { fill: url(#wpStone); stroke: #4a4740; stroke-width: .8; stroke-linejoin: round; }
 body.fantasy #map .rim rect { fill: #8fa6b6; stroke: #0b0906; stroke-width: .6; }
