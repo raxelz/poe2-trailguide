@@ -957,3 +957,4 @@ button { border-color: var(--gold); } button:hover { border-color: var(--gold2);
 #nextStep .nx.mapnow .lml, #lastMap .lml, #mapStats .msl { flex: 0 0 auto; min-width: 66px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 #mapStats .msl.long { min-width: 0; }
 #mapStats .msv { font-size: 13px; } #nextStep .nx.mapnow .mclock, #lastMap .mc { font-size: 13px; font-weight: 600; }
+#nextStep .nx.mapnow .tierfix { cursor: pointer; border-bottom: 1px dotted var(--muted); }

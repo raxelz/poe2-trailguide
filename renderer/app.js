@@ -1103,7 +1103,7 @@ const Campaign = {
     const a = this.mapNow(), L = Xp.manual.char || Xp.char?.level;
     const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
-    const tier = a.level >= 65 && a.level <= 80 ? `<span title="Worked out from the area level (${a.level}). The game log does not say which modifiers the map has.">Tier ${a.level - 64}</span>` : `<span>Area ${a.level}</span>`;
+    const off = MapRun.off(), tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="Worked out from the area level in the game log (${a.level + off}${off ? ', minus ' + off : ''}). If your waystone says another tier, click here to shift it by one: the log's area level can be one higher than the monsters' level. This applies to this map and the next ones.">Tier ${a.level - 64}${off ? ' ·&#8209;' + off : ''}</span>` : `<span>Area ${a.level}</span>`;
     const pv = MapRun.avgFor(a.id), avg = pv ? `<span class="mavg" title="Your average for this map: ${MapRun.f(pv.avg)}, from ${pv.n} runs. The clock turns amber when you are past it, red at one and a half times.">avg ${MapRun.f(pv.avg)}</span>` : '';
     return `<div class="nx mapnow"><span class="lml" title="The map you are in">Current</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}${r?.done ? '<span class="mdone" title="You marked this map as done">✓ Done</span>' : ''}<span class="mbtns">${r?.done ? '' : '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>'}<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button></span></div>`;
   },
@@ -2788,6 +2788,16 @@ const MapRun = {
       + (r.done ? '<span class="mdone">✓ Done</span>' : '') + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
       + '<span class="mbtns">' + (over ? '' : '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>') + hist + '</span>';
   },
+  // the log's area level can be one higher than the waystone's tier suggests (the monsters are one level lower). A click on the tier on the map card shifts it by one, for this map and the next ones.
+  off() { return store.get('mapLvOff', 0); },
+  adj(d) { return d && /^Map/i.test(String(d.id)) && !/^Map(Uber|Unique)/i.test(String(d.id)) && this.off() ? { ...d, level: d.level - this.off() } : d; },
+  shift() {
+    const old = this.off(), now = old ? 0 : 1, by = old - now; store.set('mapLvOff', now);
+    const plain = (id) => /^Map/i.test(String(id)) && !/^Map(Uber|Unique)/i.test(String(id)); // the boss and unique maps have fixed levels
+    if (this.run && plain(this.run.id)) { this.run.level += by; this.save(); }
+    if (Xp.area && plain(Xp.area.id)) { Xp.area.level += by; store.set('xp.area', Xp.area); Xp.render(); }
+    this.draw(); this.drawLast(); if (Campaign.flat.length && Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur);
+  },
   // mark as complete: the clock stops, the run goes into the history now (so the averages use it) and stays as it is, even if you go back in
   complete() {
     const r = this.run; if (!r || r.done) return;
@@ -2816,7 +2826,7 @@ tmShow(store.get('timerMode', 'run'), false);
 // until you have picked one, the Timer tab opens on your maps once the campaign is done (the campaign timer has nothing left to show)
 $('#tabs [data-tab="timer"]').addEventListener('click', () => { if (store.get('timerMode', null) === null && Campaign.campaignDone()) tmShow('maps', false); });
 $('#tmMaps').addEventListener('click', (e) => { const b = e.target.closest?.('#mhRange [data-r]'), v = e.target.closest?.('#mhView [data-v]'); if (b) { store.set('mapRange', b.dataset.r); MapRun.draw(); } if (v) { store.set('mhView', v.dataset.v); MapRun.draw(); } });
-document.addEventListener('click', (e) => { if (e.target.closest?.('[data-mapdone]')) { e.stopPropagation(); MapRun.complete(); } });
+document.addEventListener('click', (e) => { if (e.target.closest?.('[data-tierfix]')) MapRun.shift(); if (e.target.closest?.('[data-mapdone]')) { e.stopPropagation(); MapRun.complete(); } });
 // "Map history" in the map card: the full window, on the Timer tab, on Maps
 document.addEventListener('click', (e) => {
   if (!e.target.closest?.('[data-maphist]')) return;
@@ -3204,7 +3214,7 @@ const CharPage = {
   window.api.onCrystals((d) => Trial.onCrystals(d));
   window.api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   window.api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
-  window.api.onArea((d) => { Xp.onArea(d); MapRun.onArea(d, d.catchup); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
+  window.api.onArea((d) => { d = MapRun.adj(d); Xp.onArea(d); MapRun.onArea(d, d.catchup); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await window.api.logCatchup();
   if (cu?.status) showLog(cu.status);
@@ -3212,7 +3222,7 @@ const CharPage = {
     if (cu.level) { Xp.onLevel(cu.level); Chars.onLevel(cu.level); }
     else if (cu.name) { Chars.onLevel({ name: cu.name }); if (Xp.char?.name !== cu.name) Xp.forgetLevel(); }
     else if (cu.fresh) Chars.onFreshLog(); // the log ends at the start of a campaign, with nobody named yet
-    if (cu.area) { Xp.onArea(cu.area); MapRun.onArea(cu.area, true); Trial.onArea(cu.area); }
+    if (cu.area) { const ca = MapRun.adj(cu.area); Xp.onArea(ca); MapRun.onArea(ca, true); Trial.onArea(ca); }
     if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); Trial.onZone(cu.zone.zone); }
   }
   // in the background: look through the log of the current campaign run for steps that look done
