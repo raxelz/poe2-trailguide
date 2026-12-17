@@ -2733,9 +2733,10 @@ const MapRun = {
     if (!show) return;
     const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).join('<i>·</i>') + '</span></div>';
     const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
-    const cur = !inMap && S.n ? row('Today', 'Your maps today: the average time and deaths a map, with the totals in brackets. Click to open the history.', [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
+    const small = Compact.on; // the small window: only the top numbers
+    const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
     // in a map: the statistics for this kind of map (the same map, or else the same tier), under the card that shows the run you are in
-    const tier = this.tierOf(this.run?.level), name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = esc((name + ' ' + tier).trim()) + ' statistics',
+    const tier = this.tierOf(this.run?.level), name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = esc((name + ' ' + tier).trim()) + (small ? '' : ' statistics'),
       map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', [b(A.n) + ' run' + (A.n === 1 ? '' : 's'), 'avg ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap))], true) : row(label, 'Click to open the history.', ['<span class="muted">first time in this kind of map, no average yet</span>'], true);
     el.innerHTML = cur + map;
   },
@@ -2958,6 +2959,7 @@ const Compact = {
     if (on === this.on) return;
     this.on = on;
     document.body.classList.toggle('compact', on);
+    MapRun.drawStats();
     const b = $('#btnCompact'), key = (S.hotkeys?.compact || '').replace(/Control/g, 'Ctrl').replace('Down', '↓');
     b.textContent = on ? '⊞' : '⊟';
     b.title = (on ? 'Show the full window' : 'Compact mode: just the zone and your next step') + (key ? ` (${key})` : '');
