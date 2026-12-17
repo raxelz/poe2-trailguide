@@ -2677,17 +2677,21 @@ const MapRun = {
       const s = by[t].slice(0, 10), n = s.length, dpm = s.reduce((a, h) => a + (h.deaths || 0), 0) / n;
       return { t, n, time: s.reduce((a, h) => a + h.spent, 0) / n, dpm, xp: L ? Math.round(Xp.mult(L, 64 + t) * 100) : 0, v: n < 2 ? '' : dpm <= 0.5 ? 'good' : dpm <= 1.2 ? 'warn' : 'bad' };
     });
-    const good = rows.filter((r) => r.v === 'good'), full = good.filter((r) => !r.xp || r.xp >= 100), sweet = (full.length ? full : good)[0] || null; // the highest comfortable tier (rows are highest first)
+    // XP counts too: of the comfortable tiers, those with full XP at your level come first (the highest of them wins); with none, the one with the most XP
+    const pct = (t) => (L ? Math.round(Xp.mult(L, 64 + t) * 100) : 0), fullT = []; for (let t = 1; t <= 16; t++) if (L && pct(t) >= 100) fullT.push(t);
+    const good = rows.filter((r) => r.v === 'good'), full = good.filter((r) => !r.xp || r.xp >= 100), sweet = (full.length ? full : good.slice().sort((a, b) => b.xp - a.xp || b.t - a.t))[0] || null; // rows are highest first
     const r1 = (v) => Math.round(v * 10) / 10, dm = (v) => r1(v) + (r1(v) === 1 ? ' death a map' : ' deaths a map'), byT = (t) => rows.find((r) => r.t === t);
+    const fullTxt = L >= 55 && fullT.length ? ' At level ' + L + ', <b>T' + fullT[0] + '–T' + fullT[fullT.length - 1] + '</b> give full XP.' : '';
     let line = '';
     if (sweet) {
-      const up = byT(sweet.t + 1);
-      line = 'Best tier for your gear: <b>T' + sweet.t + '</b> <span class="muted">(' + dm(sweet.dpm) + ', ' + this.f(sweet.time) + ' average)</span>.'
-        + (sweet.t >= 16 ? '' : !up ? ' Try <b>T' + (sweet.t + 1) + '</b> next.' : up.n < 2 ? ' T' + up.t + ': only one run so far.' : up.v === 'good' ? '' : ' T' + up.t + ' was harder (' + dm(up.dpm) + ').')
-        + (sweet.xp && sweet.xp < 100 ? ' At your level it gives ' + sweet.xp + '% XP.' : '');
+      const up = byT(sweet.t + 1), nx = sweet.t + 1, nxXp = pct(nx);
+      line = 'Best tier for your gear: <b>T' + sweet.t + '</b> <span class="muted">(' + dm(sweet.dpm) + ', ' + this.f(sweet.time) + ' average' + (sweet.xp ? ', ' + sweet.xp + '% XP' : '') + ')</span>.'
+        + (sweet.t >= 16 ? '' : nxXp && nxXp < sweet.xp ? ' <b>T' + nx + '</b> would cut your XP to ' + nxXp + '%.' : !up ? ' Try <b>T' + nx + '</b> next' + (nxXp ? ' (' + nxXp + '% XP)' : '') + '.' : up.n < 2 ? ' T' + up.t + ': only one run so far.' : up.v === 'good' ? '' : ' T' + up.t + ' was harder (' + dm(up.dpm) + ').')
+        + (sweet.xp && sweet.xp < 100 ? ' At your level it only gives ' + sweet.xp + '% XP.' : '') + fullTxt;
     } else {
       const hard = rows.filter((r) => r.n >= 2).sort((a, b) => a.t - b.t)[0];
-      if (hard) line = 'No tier is comfortable yet: <b>T' + hard.t + '</b> costs ' + dm(hard.dpm) + '.' + (hard.t > 1 ? ' Try <b>T' + (hard.t - 1) + '</b>.' : '');
+      if (hard) line = 'No tier is comfortable yet: <b>T' + hard.t + '</b> costs ' + dm(hard.dpm) + '.' + (hard.t > 1 ? ' Try <b>T' + (hard.t - 1) + '</b>.' : '') + fullTxt;
+      else if (fullTxt) line = fullTxt.trim() + ' Play a few maps and this shows which one suits your gear.';
     }
     return { rows, sweet, line };
   },
