@@ -57,7 +57,10 @@ body.fantasy #bar .brand { font-family: var(--serif); font-weight: 600; letter-s
 /* the campaign path: the nodes are drawn after the waypoint in the game, in our own way: a round stone slab with four small lobes around a dark disc with a glowing rune ring.
    The ring is blue-grey for a zone still to do, blue once it is finished, and bright blue-white with a halo and a pulse where you are. Towns keep their little house. */
 body.fantasy #map .rim, body.fantasy #map .inner, body.fantasy #map .halo { display: block; fill: none; }
-body.fantasy #map .rim circle, body.fantasy #map .rim path { fill: url(#wpStone); stroke: #4a4740; stroke-width: 1; stroke-linejoin: round; }
+/* the outer hairline ring (a house outline for towns) with a small diamond on it, in the colour of the state: the same line art as the medallions on the Character tab */
+body.fantasy #map .rim circle, body.fantasy #map .rim path { fill: color-mix(in srgb, #120e0a var(--solid), transparent); stroke: #8fa6b6; stroke-width: 1; stroke-linejoin: round; stroke-opacity: .75; } body.fantasy #map .rim rect { fill: #8fa6b6; stroke: none; }
+body.fantasy #map .node.done .rim circle, body.fantasy #map .node.done .rim path, body.fantasy #map .node.recdone .rim circle, body.fantasy #map .node.recdone .rim path { stroke: #3fb0c8; stroke-opacity: .9; } body.fantasy #map .node.done .rim rect, body.fantasy #map .node.recdone .rim rect { fill: #3fb0c8; }
+body.fantasy #map .node.cur .rim circle, body.fantasy #map .node.cur .rim path { stroke: #c4f4ff; stroke-opacity: 1; } body.fantasy #map .node.cur .rim rect { fill: #c4f4ff; }
 body.fantasy #map .inner { r: 8.8px; stroke-width: .7; stroke: #8fa6b6; opacity: .55; }
 body.fantasy #map .halo { r: 22px; stroke: rgba(150, 228, 245, .5); stroke-width: 1.8; filter: drop-shadow(0 0 5px rgba(120, 220, 245, .6)); }
 body.fantasy #map .node circle.body { r: 12.8px; fill: #131920; stroke: #8fa6b6; stroke-width: 1.5; filter: drop-shadow(0 0 3px rgba(143, 166, 182, .5)); }
