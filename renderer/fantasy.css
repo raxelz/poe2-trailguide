@@ -62,11 +62,11 @@ body.fantasy #map .inner { r: 8.8px; stroke-width: .7; stroke: #8fa6b6; opacity:
 body.fantasy #map .halo { r: 22px; stroke: rgba(150, 228, 245, .5); stroke-width: 1.8; filter: drop-shadow(0 0 5px rgba(120, 220, 245, .6)); }
 body.fantasy #map .node circle.body { r: 12.8px; fill: #131920; stroke: #8fa6b6; stroke-width: 1.5; filter: drop-shadow(0 0 3px rgba(143, 166, 182, .5)); }
 body.fantasy #map .node path.body { fill: #131920; stroke: #8fa6b6; stroke-width: 1.5; filter: drop-shadow(0 0 3px rgba(143, 166, 182, .5)); }
-body.fantasy #map .node.done circle.body, body.fantasy #map .node.recdone circle.body, body.fantasy #map .node.done path.body, body.fantasy #map .node.recdone path.body { fill: #0e1a22; stroke: #3fb0c8; filter: drop-shadow(0 0 3px rgba(63, 176, 200, .75)); }
+body.fantasy #map .node.done circle.body, body.fantasy #map .node.recdone circle.body, body.fantasy #map .node.done path.body, body.fantasy #map .node.recdone path.body { fill: #a9b6be; stroke: #3fb0c8; filter: drop-shadow(0 0 3px rgba(63, 176, 200, .75)); }
 body.fantasy #map .node.done .inner, body.fantasy #map .node.recdone .inner { stroke: #3fb0c8; }
 body.fantasy #map .node.cur circle.body, body.fantasy #map .node.cur path.body { fill: #123240; stroke: #c4f4ff; stroke-width: 1.9; filter: drop-shadow(0 0 4px rgba(150, 230, 255, .85)); }
 body.fantasy #map .node.cur .inner { stroke: #c4f4ff; opacity: .7; }
-body.fantasy #map .node.cur.complete circle.body, body.fantasy #map .node.cur.recdone circle.body, body.fantasy #map .node.cur.complete path.body, body.fantasy #map .node.cur.recdone path.body { fill: #123240; stroke: #c4f4ff; filter: drop-shadow(0 0 4px rgba(150, 230, 255, .85)); }
+body.fantasy #map .node.cur.complete circle.body, body.fantasy #map .node.cur.recdone circle.body, body.fantasy #map .node.cur.complete path.body, body.fantasy #map .node.cur.recdone path.body { fill: #bccad2; stroke: #8fe0f3; filter: drop-shadow(0 0 4px rgba(150, 230, 255, .85)); }
 body.fantasy #map .node.cur.complete .inner, body.fantasy #map .node.cur.recdone .inner { stroke: #c4f4ff; }
 body.fantasy #map .node.cur.complete .halo, body.fantasy #map .node.cur.recdone .halo { stroke: rgba(150, 228, 245, .5); filter: drop-shadow(0 0 5px rgba(120, 220, 245, .6)); }
 body.fantasy #map .pulse { stroke: #aeeaf7; }
@@ -74,11 +74,12 @@ body.fantasy #map .node.cur.complete .pulse, body.fantasy #map .node.cur.recdone
 body.fantasy #map .edge { stroke: #7f97a6; stroke-width: 1.4; }
 body.fantasy #map .edge.passed { stroke: #3fb0c8; stroke-width: 1.7; }
 body.fantasy #map .num { font: 700 14px var(--serif); fill: #dbe7ee; }
-body.fantasy #map .node.done .num { fill: #a6ecfa; font-size: 18px; }
+body.fantasy #map .node.done .num { fill: #13566b; font-size: 18px; }
 body.fantasy #map .node.cur .num { fill: #fff; }
+body.fantasy #map .node.cur.complete .num { fill: #13566b; }
 body.fantasy #map .cnt { font-family: var(--serif); }
 body.fantasy #map .cnt.rec { fill: #dbe7ee; } body.fantasy #map .cnt.opt { fill: #d2b4f5; }
-body.fantasy #map .node.recdone .cnt.rec { fill: #a6ecfa; }
+body.fantasy #map .node.recdone .cnt.rec { fill: #13566b; } body.fantasy #map .node.recdone .cnt.opt { fill: #6a3fa0; }
 body.fantasy #map .label { fill: #f1e8d0; font-family: var(--serif); font-size: 10.5px; stroke: #000; stroke-width: 2.8px; stroke-opacity: .8; paint-order: stroke; stroke-linejoin: round; }
 body.fantasy #map .node.cur .label { fill: #eaf8ff; font-weight: 700; }
 /* the lists that open from a drop-down are drawn by the system and ignore the see-through colours: give them a solid dark slab and light text */
