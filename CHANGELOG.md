@@ -16,6 +16,8 @@
 
 - **Eastern Gateway: pull four Levers.** The Lever step now says to find and pull the four Levers (a counter, like the Ancient Gateway), with a screenshot.
 
+- **Prices: the period is written out and you can order the list.** Each row chart shows its first day and "Today" under it, the change says "in 7 days", and the list has column headings. A new order box next to Search sorts by price, by the biggest gain first, by the biggest fall first, or by the biggest move either way.
+
 - **Prices: a real chart in every row.** The thin line in each row is now a small chart: area under the line, a dot for each day, a dashed line for where the week started, and the day-by-day prices when you point at it.
 
 - **Prices: a real chart, tips and the season day.** Click an item for a full price chart: pick 7 days, 14 days, 30 days or the whole season, see the dates and the high and low, and point at it for the price on any day (the little bars are how much traded). Under it are tips: worth converting, worth keeping, near its high or low. They use this league\’s chart and what past leagues usually did (Exalted slides against Divine, Divine slides against Mirror). The status line says which day of the season it is, and a box explains what usually happens at that stage. The tips are rules of thumb, not promises.

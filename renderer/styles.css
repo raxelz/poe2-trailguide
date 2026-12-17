@@ -1023,3 +1023,9 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 /* the chart in each price row */
 #ptable td.cht { width: 118px; padding: 2px 4px; } #ptable .rowchart { display: block; margin: 0 auto; } #ptable .rowchart .rb { stroke: rgba(200, 170, 110, 0.35); stroke-width: 1; stroke-dasharray: 3 3; }
 @media (max-width: 440px) { #ptable td.cht { width: 80px; } #ptable .rowchart { width: 76px; } }
+
+/* price list: the order box, the column headings and the period under each chart */
+#tab-prices .prow { display: flex; gap: 6px; } #tab-prices .prow #psearch { flex: 1 1 auto; min-width: 0; } #tab-prices .prow #psort { flex: 0 0 auto; width: auto; max-width: 46%; }
+#ptable thead th { padding: 2px 4px; font-size: 10.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; text-align: left; cursor: default; } #ptable thead th:nth-child(3) { text-align: center; } #ptable thead th:nth-child(n+4) { text-align: right; }
+#ptable .rowchart .rd { fill: var(--muted); font-size: 9px; } #ptable td.ch small { font-size: 9px; white-space: nowrap; }
+#ptable td.ch { width: 56px; }

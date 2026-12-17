@@ -2155,6 +2155,7 @@ const Prices = {
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
     $('#league').onchange = () => { S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
     $('#psearch').oninput = () => this.draw();
+    $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#punit').onclick = () => { this.alt = !this.alt; store.set('palt', this.alt); this.draw(); };
     $$('#pview button').forEach((b) => (b.onclick = () => { this.view = b.dataset.v; $$('#pview button').forEach((x) => x.classList.toggle('on', x === b)); this.draw(); }));
@@ -2218,17 +2219,23 @@ const Prices = {
     const d = r.spark || [], pts = []; let lastPct = null;
     d.forEach((p, i) => { if (p != null && isFinite(p)) { pts.push({ i, p }); lastPct = p; } });
     if (pts.length < 2 || !(r.v > 0) || 1 + lastPct / 100 <= 0) return '';
-    const base = r.v / (1 + lastPct / 100), n = d.length, W = 112, H = 40, px = 4, py = 5, up = lastPct >= pts[0].p;
+    const base = r.v / (1 + lastPct / 100), n = d.length, W = 112, H = 52, px = 4, py = 5, up = lastPct >= pts[0].p;
     const vals = pts.map((q) => base * (1 + q.p / 100)), mn = Math.min(...vals, base), mx = Math.max(...vals, base), k = mx - mn || 1;
-    const X = (i) => px + (i / Math.max(1, n - 1)) * (W - px * 2), Y = (v) => py + (1 - (v - mn) / k) * (H - py * 2);
+    const X = (i) => px + (i / Math.max(1, n - 1)) * (W - px * 2), Y = (v) => py + (1 - (v - mn) / k) * (H - 12 - py * 2);
     const line = pts.map((q, j) => X(q.i).toFixed(1) + ',' + Y(vals[j]).toFixed(1)).join(' '), col = up ? '#6cbf6a' : '#d2553f', by = Y(base).toFixed(1);
-    const area = 'M' + X(pts[0].i).toFixed(1) + ',' + (H - py) + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts[pts.length - 1].i).toFixed(1) + ',' + (H - py) + ' Z';
+    const bot = H - 12 - py, area = 'M' + X(pts[0].i).toFixed(1) + ',' + bot + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts[pts.length - 1].i).toFixed(1) + ',' + bot + ' Z', d0 = new Date(Date.now() - (n - 1) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     const day = (q) => new Date(Date.now() - (n - 1 - q.i) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     const tip = 'Last 7 days (in ' + (this.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + this.fmt(this.val(vals[j]))).join('\n') + '\nClick the row for the full chart.';
     const last = pts[pts.length - 1];
-    return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/></svg>';
+    return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/>' + '<text x="' + px + '" y="' + (H - 2) + '" class="rd">' + d0 + '</text><text x="' + (W - px) + '" y="' + (H - 2) + '" class="rd" text-anchor="end">Today</text></svg>';
   },
-  filtered() { const q = $('#psearch').value.trim().toLowerCase(); return q ? this.rows.filter((r) => (r.name + ' ' + r.sub).toLowerCase().includes(q)) : this.rows; },
+  // search, then the order chosen: price, or by the 7-day change (items with no change come last)
+  filtered() {
+    const q = $('#psearch').value.trim().toLowerCase(), by = $('#psort')?.value || 'price', rows = q ? this.rows.filter((r) => (r.name + ' ' + r.sub).toLowerCase().includes(q)) : this.rows;
+    if (by === 'price') return rows;
+    const key = (r) => (r.ch == null || !isFinite(r.ch) ? null : by === 'gain' ? r.ch : by === 'loss' ? -r.ch : Math.abs(r.ch));
+    return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
+  },
   draw() {
     const uic = this.icons.get(this.uid);
     $('#punit').innerHTML = '⇄ ' + (uic ? iconHtml(uic, this.uname, 'ui') : esc(this.uname || 'unit'));
@@ -2252,7 +2259,7 @@ const Prices = {
       <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
       <td class="cht">${this.rowChart(r)}</td>
       <td class="v">${this.money(r.v)}</td>
-      <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}" title="Change over the last 7 days. Click the row for the full chart.">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%<small>7d</small>' : ''}</td>
+      <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}" title="Change over the last 7 days. Click the row for the full chart.">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%<small>in 7 days</small>' : ''}</td>
     </tr>`).join('') || `<tr><td class="muted">${this.rows.length ? 'No match.' : ''}</td></tr>`;
     $$('#ptable tr[data-id]').forEach((tr) => (tr.onclick = () => this.pick(tr.dataset.id)));
   },
