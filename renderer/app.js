@@ -934,7 +934,8 @@ const Campaign = {
       const r = Math.floor(i / cols), c = i % cols, cc = r % 2 ? cols - 1 - c : c;
       return { x: padX + cc * colW, y: padY + r * rowH };
     });
-    let out = '';
+    // the stone of the Fantasy look's waypoint nodes (fantasy.css)
+    let out = `<defs><linearGradient id="wpStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aaa493"/><stop offset=".55" stop-color="#6c675b"/><stop offset="1" stop-color="#3f3b34"/></linearGradient></defs>`;
     for (let i = 0; i < zones.length - 1; i++) {
       const a = pos[i], b = pos[i + 1];
       const d = a.y === b.y ? `M${a.x},${a.y} L${b.x},${b.y}` : `M${a.x},${a.y} C${a.x + (a.x > W / 2 ? 46 : -46)},${a.y} ${b.x + (b.x > W / 2 ? 46 : -46)},${b.y} ${b.x},${b.y}`;
@@ -955,7 +956,7 @@ const Campaign = {
       out += `<g class="${cls}" data-gi="${z.gi}">
         ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
-        ${town ? '' : `<circle class="rim" cx="${x}" cy="${y}" r="17.4"/>`}${z.gi === this.cur ? `<circle class="halo" cx="${x}" cy="${y}" r="21"/>` : ''}
+        ${town ? '' : `<g class="rim"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x - 12}" cy="${y - 12}" r="5.4"/><circle cx="${x + 12}" cy="${y - 12}" r="5.4"/><circle cx="${x - 12}" cy="${y + 12}" r="5.4"/><circle cx="${x + 12}" cy="${y + 12}" r="5.4"/></g>`}${z.gi === this.cur ? `<circle class="halo" cx="${x}" cy="${y}" r="21"/>` : ''}
         ${shape}
         ${town ? '' : `<circle class="inner" cx="${x}" cy="${y}" r="11.6"/>`}
         ${this.nodeText(z.gi, i, x, town ? y + 3 : y)}

@@ -54,28 +54,31 @@ body.fantasy :is(.mht b, .mhlist .mn) { color: #f0dc9c; }
 body.fantasy .mhlist .mn { font-family: var(--serif); letter-spacing: 0; font-size: 13px; }
 body.fantasy #bar .brand { font-family: var(--serif); font-weight: 600; letter-spacing: .03em; }
 
-/* the campaign path: the nodes look like the waypoints in the game. A dark disc in a thick gold bezel with a thin dark rim and an inner line;
-   a finished zone is green; where you are gets a bright ring and a soft halo */
+/* the campaign path: the nodes are drawn after the waypoint in the game, in our own way: a round stone slab with four small lobes, a dark disc with a glowing rune ring
+   (blue; green once the zone is finished; bright where you are). Towns keep their little house. */
 body.fantasy #map .rim, body.fantasy #map .inner, body.fantasy #map .halo { display: block; fill: none; }
-body.fantasy #map .rim { stroke: #0a0705; stroke-width: 1.6; }
-body.fantasy #map .inner { stroke: rgba(160, 130, 70, .55); stroke-width: 1; }
-body.fantasy #map .halo { stroke: rgba(240, 222, 168, .55); stroke-width: 3; }
-body.fantasy #map .node circle.body, body.fantasy #map .node path.body { fill: #261c12; stroke: #a8893f; stroke-width: 3; }
-body.fantasy #map .node.done circle.body, body.fantasy #map .node.done path.body, body.fantasy #map .node.recdone circle.body, body.fantasy #map .node.recdone path.body { fill: #14230f; stroke: #5f9a52; stroke-width: 3; }
-body.fantasy #map .node.done .inner, body.fantasy #map .node.recdone .inner { stroke: rgba(95, 154, 82, .5); }
-body.fantasy #map .node.cur circle.body, body.fantasy #map .node.cur path.body { fill: #3d2a10; stroke: #f0e0b0; stroke-width: 3.6; }
-body.fantasy #map .node.cur.complete circle.body, body.fantasy #map .node.cur.complete path.body, body.fantasy #map .node.cur.recdone circle.body, body.fantasy #map .node.cur.recdone path.body { fill: #14230f; stroke: #8fd081; stroke-width: 3.6; }
-body.fantasy #map .node.cur .inner { stroke: rgba(240, 224, 176, .6); }
-body.fantasy #map .node.cur .halo { filter: drop-shadow(0 0 4px rgba(240, 220, 160, .5)); }
-body.fantasy #map .node.cur.complete .halo { stroke: rgba(143, 208, 129, .5); }
-body.fantasy #map .edge { stroke: #7a6238; stroke-width: 2.4; }
-body.fantasy #map .edge.passed { stroke: #b49a58; stroke-width: 2.6; }
-body.fantasy #map .num { font: 700 13px var(--serif); fill: #ead9a3; }
-body.fantasy #map .node.done .num { fill: #86c878; font-size: 17px; }
+body.fantasy #map .rim circle { fill: url(#wpStone); stroke: #0b0906; stroke-width: 1.5; }
+body.fantasy #map .inner { r: 8.6px; stroke-width: 1; stroke: #3fb0c8; opacity: .55; }
+body.fantasy #map .halo { r: 22px; stroke: rgba(150, 228, 245, .5); stroke-width: 3; filter: drop-shadow(0 0 5px rgba(120, 220, 245, .6)); }
+body.fantasy #map .node circle.body { r: 12.6px; fill: #0e171a; stroke: #3fb0c8; stroke-width: 2.4; filter: drop-shadow(0 0 3px rgba(63, 176, 200, .7)); }
+body.fantasy #map .node path.body { fill: #0e171a; stroke: #3fb0c8; stroke-width: 2.4; filter: drop-shadow(0 0 3px rgba(63, 176, 200, .6)); }
+body.fantasy #map .node.done circle.body, body.fantasy #map .node.recdone circle.body, body.fantasy #map .node.done path.body, body.fantasy #map .node.recdone path.body { fill: #0e2014; stroke: #5fd06a; filter: drop-shadow(0 0 3px rgba(95, 208, 106, .7)); }
+body.fantasy #map .node.done .inner, body.fantasy #map .node.recdone .inner { stroke: #5fd06a; }
+body.fantasy #map .node.cur circle.body, body.fantasy #map .node.cur path.body { fill: #153840; stroke: #c4f4ff; stroke-width: 2.8; filter: drop-shadow(0 0 4px rgba(150, 230, 255, .8)); }
+body.fantasy #map .node.cur .inner { stroke: #c4f4ff; opacity: .7; }
+body.fantasy #map .node.cur.complete circle.body, body.fantasy #map .node.cur.recdone circle.body, body.fantasy #map .node.cur.complete path.body, body.fantasy #map .node.cur.recdone path.body { fill: #15361d; stroke: #a6f0ac; filter: drop-shadow(0 0 4px rgba(120, 230, 130, .8)); }
+body.fantasy #map .node.cur.complete .halo, body.fantasy #map .node.cur.recdone .halo { stroke: rgba(140, 235, 150, .5); filter: drop-shadow(0 0 5px rgba(100, 220, 120, .6)); }
+body.fantasy #map .pulse { stroke: #aeeaf7; }
+body.fantasy #map .edge { stroke: #6e5a32; stroke-width: 2.4; }
+body.fantasy #map .edge.passed { stroke: #c9a95c; stroke-width: 3; }
+body.fantasy #map .num { font: 700 14px var(--serif); fill: #d6f3f8; }
+body.fantasy #map .node.done .num { fill: #8fe39a; font-size: 18px; }
+body.fantasy #map .node.cur .num { fill: #fff; }
 body.fantasy #map .cnt { font-family: var(--serif); }
-body.fantasy #map .label { fill: #e9dfc2; font-family: var(--serif); font-size: 10.5px; stroke: #000; stroke-width: 2.6px; stroke-opacity: .75; paint-order: stroke; stroke-linejoin: round; }
-body.fantasy #map .node.cur .label { fill: #f6e8b8; }
-
+body.fantasy #map .cnt.rec { fill: #d6f3f8; } body.fantasy #map .cnt.opt { fill: #d2b4f5; }
+body.fantasy #map .node.recdone .cnt.rec { fill: #8fe39a; }
+body.fantasy #map .label { fill: #f1e8d0; font-family: var(--serif); font-size: 10.5px; stroke: #000; stroke-width: 2.8px; stroke-opacity: .8; paint-order: stroke; stroke-linejoin: round; }
+body.fantasy #map .node.cur .label { fill: #fff6d8; font-weight: 700; }
 /* the lists that open from a drop-down are drawn by the system and ignore the see-through colours: give them a solid dark slab and light text */
 body.fantasy select { color-scheme: dark; }
 body.fantasy option, body.fantasy optgroup { background: #1b140d; color: #e6d9ae; font-family: var(--serif); }
