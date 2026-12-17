@@ -975,3 +975,4 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 /* Success / Failed */
 .mdone.fail { color: var(--red); } .mhlist .mn em.fail { color: var(--red); }
 .mhbtn.mwin { color: var(--green) !important; } .mhbtn.mfail { color: var(--red) !important; }
+.mdone[data-mapchange], .mhlist .mn em[data-flip] { cursor: pointer; }
