@@ -16,6 +16,8 @@
 
 - **Eastern Gateway: pull four Levers.** The Lever step now says to find and pull the four Levers (a counter, like the Ancient Gateway), with a screenshot.
 
+- **Prices: a real chart, tips and the season day.** Click an item for a full price chart: pick 7 days, 14 days, 30 days or the whole season, see the dates and the high and low, and point at it for the price on any day (the little bars are how much traded). Under it are tips: worth converting, worth keeping, near its high or low. They use this league\’s chart and what past leagues usually did (Exalted slides against Divine, Divine slides against Mirror). The status line says which day of the season it is, and a box explains what usually happens at that stage. The tips are rules of thumb, not promises.
+
 - **Map names are gold** in the Mapping lists, and **By map has three tidy columns:** ⏱ average / best time, 💀 average / total deaths, and the success rate.
 
 - **Alternating rows in Regex and Prices.** Each group in Regex and each row in Prices alternates between a darker and a lighter background, with a clearer outline, like the Mapping lists.

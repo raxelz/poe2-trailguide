@@ -2140,7 +2140,7 @@ const STASH_TYPES = ['UniqueWeapons', 'UniqueArmours', 'UniqueAccessories', 'Uni
 const PRETTY = { Abyss: 'Abyssal Bones', UncutGems: 'Uncut Gems', LineageSupportGems: 'Lineage Supports', SoulCores: 'Soul Cores', Ritual: 'Omens', Delirium: 'Liquid Emotions', Breach: 'Catalysts', UniqueSanctumRelics: 'Unique Relics', UniqueTablets: 'Unique Tablets', PrecursorTablets: 'Precursor Tablets' };
 const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
 const Prices = {
-  ready: false, rows: [], unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
+  ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
   async init() {
     const pk = () => { $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
@@ -2176,12 +2176,13 @@ const Prices = {
     if (!r.ok) throw new Error(r.error);
     // poe.ninja lists item names/icons in d.items (and the reference currencies in core.items)
     const d = r.data, core = d.core || {}, all = [...(core.items || []), ...(d.items || [])], names = new Map(all.map((i) => [i.id, i]));
+    for (const it of all) this.nm[it.id] = it.name;
     for (const it of all) if (it.image) this.icons.set(it.id, it.image);
     if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; }
     return { at: r.at, rows: (d.lines || []).map((l) => {
       const ci = names.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};
       return { id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
-        ch: sp.totalChange, spark: Array.isArray(sp.data) ? sp.data : [], n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate };
+        ch: sp.totalChange, spark: Array.isArray(sp.data) ? sp.data : [], n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
     }) };
   },
   async load() {
@@ -2194,8 +2195,8 @@ const Prices = {
       // base currencies (for cross-rate checks) — cached, so cheap
       try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); } catch {}
       this.rows.sort((a, b) => b.v - a.v);
-      $('#pstatus').textContent = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`;
-    } catch (e) { $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
+      this.stat = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`; this.paintStatus(); this.loadSeason(league);
+    } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
     this.draw();
   },
   fmt(v) { if (v == null || !isFinite(v)) return '—'; if (v >= 100) return Math.round(v).toLocaleString(); if (v >= 1) return v.toFixed(2).replace(/\.?0+$/, ''); if (v >= 0.01) return v.toFixed(3).replace(/\.?0+$/, ''); return v.toPrecision(2); },
@@ -2210,7 +2211,7 @@ const Prices = {
     const mn = Math.min(...d), mx = Math.max(...d), w = 54, h = 14, k = mx - mn || 1;
     const pts = d.map((y, i) => `${((i / (d.length - 1)) * w).toFixed(1)},${(h - ((y - mn) / k) * h).toFixed(1)}`).join(' ');
     const up = d[d.length - 1] >= d[0];
-    return `<svg class="spark" width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${up ? '#6cbf6a' : '#d2553f'}" stroke-width="1.4"/></svg>`;
+    return `<svg class="spark" width="${w}" height="${h}"><title>Last 7 days. Click the row for the full chart.</title><polyline points="${pts}" fill="none" stroke="${up ? '#6cbf6a' : '#d2553f'}" stroke-width="1.4"/></svg>`;
   },
   filtered() { const q = $('#psearch').value.trim().toLowerCase(); return q ? this.rows.filter((r) => (r.name + ' ' + r.sub).toLowerCase().includes(q)) : this.rows; },
   draw() {
@@ -2222,7 +2223,8 @@ const Prices = {
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
     const al = this.view === 'alerts';
     $('#palerts').classList.toggle('hidden', !al); $('#psearch').classList.toggle('hidden', al); $('#pstatus').classList.toggle('hidden', al);
-    if (al) { $('#pcompare').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return this.drawAlerts(); }
+    $('#pseason').classList.toggle('hidden', al || !this.seasonHtml);
+    if (al) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return this.drawAlerts(); }
     $('#pstatus').classList.remove('hidden');
     this.drawCompare();
 
@@ -2234,7 +2236,7 @@ const Prices = {
       <td class="ic">${iconHtml(r.icon, r.name)}</td>
       <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
       <td class="v">${this.money(r.v)}${this.spark(r.spark)}</td>
-      <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%' : ''}</td>
+      <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}" title="Change over the last 7 days. Click the row for the full chart.">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%<small>7d</small>' : ''}</td>
     </tr>`).join('') || `<tr><td class="muted">${this.rows.length ? 'No match.' : ''}</td></tr>`;
     $$('#ptable tr[data-id]').forEach((tr) => (tr.onclick = () => this.pick(tr.dataset.id)));
   },
@@ -2275,12 +2277,139 @@ const Prices = {
   },
   drawCompare() {
     const el = $('#pcompare'), [a, b] = this.picks;
-    if (!a) { el.classList.add('hidden'); return; }
+    if (!a) { el.classList.add('hidden'); $('#pdetail').classList.add('hidden'); return; }
     el.classList.remove('hidden');
     el.innerHTML = `<span class="x" title="clear">✕</span>` + (b
       ? `<div class="cmp">${iconHtml(a.icon, a.name)} 1 <b>${esc(a.name)}</b> = <b>${this.fmt(a.v / b.v)}</b> ${iconHtml(b.icon, b.name)} ${esc(b.name)}</div><span class="muted small">1 ${esc(b.name)} = ${this.fmt(b.v / a.v)} ${esc(a.name)}</span>`
       : `<div class="cmp">${iconHtml(a.icon, a.name)} <b>${esc(a.name)}</b> selected — click a second row to compare</div>`);
     $('.x', el).onclick = () => { this.picks = []; this.draw(); };
+    this.drawDetail();
+  },
+  paintStatus() { $('#pstatus').textContent = (this.stat || '') + (this.seasonTxt ? ' · ' + this.seasonTxt : ''); },
+  // how old the league is: poe.ninja keeps a daily price history from the first day of a league, so the oldest day in it is the start
+  async loadSeason(league) {
+    this.seasonTxt = ''; this.seasonHtml = ''; $('#pseason').innerHTML = '';
+    if (/^(HC )?(Standard|Hardcore)$/i.test(league)) { this.paintStatus(); this.draw(); return; }
+    let se = this.seasons[league];
+    if (se === undefined) {
+      se = null;
+      try {
+        const r = await window.api.ninja('/exchange/current/details?league=' + encodeURIComponent(league) + '&type=Currency&id=exalted-orb');
+        const ts = r && r.ok ? (r.data.pairs || []).flatMap((p) => (p.history || []).map((h) => Date.parse(h.timestamp))).filter((x) => x > 0) : [];
+        if (ts.length) { const t0 = Math.min(...ts); se = { start: t0, day: Math.max(1, Math.floor((Date.now() - t0) / 864e5) + 1) }; }
+      } catch {}
+      this.seasons[league] = se;
+    }
+    if ($('#league').value !== league || !se) { this.paintStatus(); return; }
+    const when = new Date(se.start).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    this.seasonTxt = 'season day ' + se.day; this.season = se; this.seasonHtml = this.seasonBox(se, when);
+    $('#pseason').innerHTML = this.seasonHtml; this.paintStatus(); $('#pseason').classList.toggle('hidden', this.view === 'alerts');
+  },
+  seasonBox(se, when) {
+    const d = se.day, stage = d <= 7 ? ['First week', 'Prices swing a lot while few players trade. Exalted and Chaos fall fastest, because they drop in the biggest numbers. Do not hold a pile of them: spend them, or convert them into Divines. One day\u2019s price means little.']
+      : d <= 28 ? ['Weeks 2 to 4', 'Exalted keeps sliding against Divine as more of them enter the game; most of the fall is over by about week 4. Divines and rare items settle. Selling extra Exalted early beats waiting.']
+        : d <= 70 ? ['Mid season', 'Prices move slowly now. Divine is what to store value in. Items that few people have (Mirror level) tend to creep up as currency piles up.']
+          : ['Late season', 'Prices are steady and trades are fewer. Expect gentle drifts, and a rush of selling near the end as players quit.'];
+    return '<details><summary><b>Season day ' + d + '</b> <small>(since ' + esc(when) + ') · ' + stage[0] + ': what usually happens</small></summary><div class="small">' + stage[1] + '<div class="muted">A rule of thumb from past leagues, not a promise. The chart and tips below use this league\u2019s own prices. Click an item in the list to see them.</div></div></details>';
+  },
+  // the history of one item (every day of the league), cached
+  async hist(r) {
+    if (!r || !r.det || !r.ty) return null;
+    const league = $('#league').value, key = league + '|' + r.ty + '|' + r.det; if (this.hc.has(key)) return this.hc.get(key);
+    const res = await window.api.ninja('/exchange/current/details?league=' + encodeURIComponent(league) + '&type=' + encodeURIComponent(r.ty) + '&id=' + encodeURIComponent(r.det));
+    const out = res && res.ok ? (res.data.pairs || []).map((p) => ({ id: p.id, pts: (p.history || []).map((h) => ({ t: Date.parse(h.timestamp), v: h.rate, vol: h.volumePrimaryValue || 0 })).filter((x) => x.t > 0 && x.v > 0).sort((a, b) => a.t - b.t) })).filter((p) => p.pts.length) : [];
+    if (res && res.ok) this.hc.set(key, out);
+    return res && res.ok ? out : null;
+  },
+  // the price series in the unit you chose (falls back to the currency it trades most against)
+  seriesFor(h, wantId) {
+    return h.find((p) => p.id === wantId) || h.slice().sort((a, b) => b.pts.length - a.pts.length || b.pts.reduce((x, y) => x + y.vol, 0) - a.pts.reduce((x, y) => x + y.vol, 0))[0] || null;
+  },
+  async drawDetail() {
+    const box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null;
+    if (!r || this.view === 'alerts') { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    if (!r.det || !r.ty) { box.innerHTML = '<div class="muted small">The full chart is for items on the currency exchange. For this one, the small line in the list is the last 7 days.</div>'; return; }
+    const token = (this.dtok = (this.dtok || 0) + 1); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';
+    let h = null; try { h = await this.hist(r); } catch {}
+    if (token !== this.dtok || this.picks[0] !== r) return;
+    if (!h || !h.length) { box.innerHTML = '<div class="muted small">No price history for ' + esc(r.name) + ' yet.</div>'; return; }
+    const want = this.alt && this.secondaryId ? this.secondaryId : this.primaryId, S = this.seriesFor(h, want), ref = this.seriesFor(h, this.primaryId);
+    this.paintDetail(r, S, ref); $('#pdetail').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  },
+  paintDetail(r, S, ref) {
+    const box = $('#pdetail'), range = store.get('prange', '14'), N = range === 'all' ? S.pts.length : Math.min(+range, S.pts.length);
+    const pts = S.pts.slice(-N), fmtD = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), nm = (id) => this.nm[id] || id, ic = this.icons.get(S.id);
+    const first = pts[0], last = pts[pts.length - 1], chg = first && first.v ? ((last.v - first.v) / first.v) * 100 : 0;
+    const hi = pts.reduce((a, p) => (p.v > a.v ? p : a), pts[0]), lo = pts.reduce((a, p) => (p.v < a.v ? p : a), pts[0]);
+    const btn = [['7', '7 days'], ['14', '14 days'], ['30', '30 days'], ['all', 'Season']].map(([v, l]) => '<button data-pr="' + v + '"' + (v === range ? ' class="on"' : '') + '>' + l + '</button>').join('');
+    const whole = range === 'all' || N < +range, days = pts.length;
+    const T = this.tips(r, S, ref), unitTxt = (ic ? iconHtml(ic, nm(S.id), 'ui') : '') + ' ' + esc(nm(S.id));
+    box.innerHTML = '<div class="pdh"><span class="x" title="Close">\u2715</span>' + iconHtml(r.icon, r.name) + '<b>' + esc(r.name) + '</b> <span class="muted small">in ' + unitTxt + '</span></div>'
+      + '<div class="pdr"><div class="seg" id="prange">' + btn + '</div></div>'
+      + '<div class="pdp muted small">' + fmtD(first.t) + ' \u2013 ' + fmtD(last.t) + ' \u00b7 ' + days + ' day' + (days === 1 ? '' : 's') + (whole && range !== 'all' ? ' (all the league has so far)' : whole ? ' (the whole season so far)' : '') + '</div>'
+      + '<div class="pdc">' + this.chart(pts, S.id) + '<div class="pdtip"></div></div>'
+      + '<div class="pds small"><span>Now <b>' + this.fmt(last.v) + '</b></span><span>High <b>' + this.fmt(hi.v) + '</b> <i>' + fmtD(hi.t) + '</i></span><span>Low <b>' + this.fmt(lo.v) + '</b> <i>' + fmtD(lo.t) + '</i></span><span class="' + (chg > 0 ? 'up' : chg < 0 ? 'down' : '') + '">' + (chg > 0 ? '+' : '') + Math.round(chg) + '% over this period</span></div>'
+      + (T.items.length ? '<div class="pdt"><div class="pdv ' + T.cls + '">' + T.chip + '</div><ul>' + T.items.map((x) => '<li>' + x + '</li>').join('') + '</ul><div class="muted small">Rules of thumb from this league\u2019s chart and past leagues. Not a promise.</div></div>' : '');
+    $('.x', box).onclick = () => { this.picks = []; this.draw(); };
+    $$('#prange button', box).forEach((b) => (b.onclick = () => { store.set('prange', b.dataset.pr); this.paintDetail(r, S, ref); }));
+    this.chartHover(box, pts, S.id);
+  },
+  chart(pts, uid) {
+    const W = 560, H = 170, L = 46, R = 8, T = 8, B = 20, vh = 22, w = W - L - R, h = H - T - B;
+    let mn = Math.min(...pts.map((p) => p.v)), mx = Math.max(...pts.map((p) => p.v)); const pad = (mx - mn) * 0.08 || mx * 0.05 || 1; mn = Math.max(0, mn - pad); mx += pad;
+    const X = (i) => L + (pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * w), Y = (v) => T + h - ((v - mn) / (mx - mn)) * (h - vh * 0.4), mv = Math.max(...pts.map((p) => p.vol)) || 1;
+    const up = pts[pts.length - 1].v >= pts[0].v, col = up ? '#6cbf6a' : '#d2553f', line = pts.map((p, i) => X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ');
+    const ticks = [0, 0.5, 1].map((k) => { const v = mn + (mx - mn) * k, y = Y(v); return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="pg"/><text x="' + (L - 5) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + this.fmt(v) + '</text>'; }).join('');
+    const nx = Math.min(5, pts.length), xl = Array.from({ length: nx }, (_, k) => Math.round((k / Math.max(1, nx - 1)) * (pts.length - 1))).filter((v, i, a) => a.indexOf(v) === i).map((i) => '<text x="' + X(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + (i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle') + '">' + new Date(pts[i].t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</text>').join('');
+    const bw = Math.max(2, Math.min(18, w / pts.length - 2)), bars = pts.map((p, i) => { const bh = Math.max(1, (p.vol / mv) * vh); return '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + (T + h - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" class="pv"/>'; }).join('');
+    const area = 'M' + X(0).toFixed(1) + ',' + (T + h) + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts.length - 1).toFixed(1) + ',' + (T + h) + ' Z';
+    return '<svg class="pchart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" data-l="' + L + '" data-w="' + w + '">' + ticks + bars + '<path d="' + area + '" fill="' + col + '" opacity=".14"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' + pts.map((p, i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="' + (pts.length > 40 ? 0 : 2.6) + '" fill="' + col + '"/>').join('') + '<line class="pcx" x1="0" x2="0" y1="' + T + '" y2="' + (T + h) + '" style="display:none"/>' + xl + '</svg>';
+  },
+  chartHover(box, pts, uid) {
+    const svg = $('.pchart', box), tip = $('.pdtip', box); if (!svg) return;
+    const show = (e) => {
+      const rc = svg.getBoundingClientRect(), L = +svg.dataset.l, w = +svg.dataset.w, px = ((e.clientX - rc.left) / rc.width) * 560;
+      const i = Math.max(0, Math.min(pts.length - 1, Math.round(((px - L) / w) * (pts.length - 1)))), p = pts[i], prev = pts[i - 1], x = L + (pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * w);
+      const cx = $('.pcx', svg); cx.setAttribute('x1', x); cx.setAttribute('x2', x); cx.style.display = '';
+      const d = prev ? ((p.v - prev.v) / prev.v) * 100 : null;
+      tip.innerHTML = '<b>' + new Date(p.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + '</b> \u00b7 ' + this.fmt(p.v) + (d != null ? ' <span class="' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + (d > 0 ? '+' : '') + d.toFixed(1) + '% on the day before</span>' : '') + ' \u00b7 traded ' + this.fmt(p.vol);
+      tip.classList.add('on');
+    };
+    svg.onmousemove = show; svg.onmouseleave = () => { $('.pcx', svg).style.display = 'none'; tip.classList.remove('on'); };
+  },
+  // tips: is it worth converting, keeping or selling? From the chart of this league and what community guides report about past leagues
+  tips(r, S, ref) {
+    const nm = (id) => this.nm[id] || id, pts = S.pts, n = pts.length, cur = pts[n - 1].v, ago = (k) => pts[Math.max(0, n - 1 - k)].v, pc = (k) => (n > 1 ? ((cur - ago(k)) / ago(k)) * 100 : 0);
+    const hi = Math.max(...pts.map((p) => p.v)), lo = Math.min(...pts.map((p) => p.v)), pos = hi > lo ? (cur - lo) / (hi - lo) : 0.5;
+    const d3 = pc(3), d7 = pc(7), early = this.season ? this.season.day <= 28 : false, day = this.season ? this.season.day : 0;
+    const vols = pts.slice(-8).map((p) => p.vol), avgV = vols.slice(0, -1).reduce((a, b) => a + b, 0) / Math.max(1, vols.length - 1), thin = vols.length >= 4 && vols[vols.length - 1] < avgV * 0.3;
+    const id = r.id, base = ['exalted', 'chaos', 'alch', 'regal', 'transmute', 'aug', 'chance'].includes(id), pct = (v) => (v > 0 ? '+' : '') + Math.round(v) + '%', unit = nm(S.id);
+    const out = [], icon = (t) => t; let chip = 'Nothing to say yet', cls = '';
+    if (base) {
+      out.push('<b>' + esc(r.name) + '</b> is a working currency: more of it drops than of the higher ones, so it usually <b>loses value against Divine Orbs</b> over a league, most of all in the first weeks. Do not sit on a big stack; convert what you will not spend.');
+      chip = 'Worth converting'; cls = 'warn';
+      if (n >= 3 && d3 > 15) { out.push('It is <b class="up">up ' + Math.round(d3) + '%</b> in 3 days against ' + esc(unit) + ' (a bounce). A good moment to convert.'); }
+      else if (n >= 3 && d3 < -15) { out.push('It has <b class="down">fallen ' + Math.abs(Math.round(d3)) + '%</b> in 3 days against ' + esc(unit) + ' and is still sliding. Waiting costs you; convert soon.'); }
+      if (!early && day && n >= 7 && Math.abs(d7) < 8) { out.push('This late in the season it has settled (' + pct(d7) + ' this week), so holding what you need is fine.'); chip = 'Fine to hold'; cls = ''; }
+    } else if (id === 'divine') {
+      out.push('<b>Divine Orbs</b> are the store of value: they hold their worth against Exalted and Chaos far better. They usually lose value against Mirror of Kalandra over a league, so for a long hold the very top items do better, but they are hard to trade.');
+      chip = 'Worth keeping'; cls = 'good';
+      if (n >= 3 && d3 > 10) out.push('Up ' + Math.round(d3) + '% in 3 days against ' + esc(unit) + ': selling a few for Exalted now gets a good price.');
+    } else if (id === 'mirror') {
+      out.push('<b>Mirror of Kalandra</b> tends to <b>climb against Divine</b> as the league goes on and more currency enters the game. A long-term hold, but only a few trade, so selling can take time and the price you see is rough.');
+      chip = 'Hold'; cls = 'good';
+    } else if (n >= 4) {
+      if (pos >= 0.85 && n >= 5) { chip = 'Near its high'; cls = 'warn'; out.push('Close to its highest price this league (' + this.fmt(hi) + '). If you do not need it, selling is good value.'); }
+      else if (pos <= 0.15 && n >= 5) { chip = 'Near its low'; cls = 'good'; out.push('Close to its lowest price this league (' + this.fmt(lo) + '). Cheap to buy, and not a good time to sell.'); }
+      else if (d3 <= -15) { chip = 'Falling'; cls = 'warn'; out.push('Down ' + Math.abs(Math.round(d3)) + '% in 3 days. To sell, sooner is better; to buy, wait a few days.'); }
+      else if (d3 >= 15) { chip = 'Rising'; cls = ''; out.push('Up ' + Math.round(d3) + '% in 3 days. Selling into a rise often pays; buying now is chasing the price.'); }
+      else { chip = 'Steady'; cls = ''; out.push('Moving gently (' + pct(d7) + ' this week). No rush either way.'); }
+    }
+    if (n >= 5 && !base && id !== 'divine' && id !== 'mirror' && day && day <= 7) out.push('It is only day ' + day + ' of the season: prices swing a lot and few trades back them.');
+    if (thin) out.push('Far fewer trades than usual today, so today\u2019s price may not be real. Check again tomorrow before a big sale.');
+    if (n < 3) out.push('Only ' + n + ' day' + (n === 1 ? '' : 's') + ' of history, too little for a trend.');
+    return { chip, cls, items: out };
   },
   heatColor(ch) {
     if (ch == null) return 'rgba(80,72,60,.6)';

@@ -1005,3 +1005,17 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 #ptable tr:nth-child(even) td { background: color-mix(in srgb, #2b2317 var(--solid), transparent); }
 #ptable td:first-child { border-left: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px 0 0 8px; padding-left: 8px; } #ptable td:last-child { border-right: 1px solid rgba(200, 170, 110, 0.42); border-radius: 0 8px 8px 0; padding-right: 8px; }
 #ptable tr.pick td { background: color-mix(in srgb, #3a2c16 var(--solid), transparent); border-color: var(--gold); }
+
+/* prices: the season line, the chart and the tips */
+#pseason { margin: 4px 0 6px; padding: 6px 10px; border: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px; background: color-mix(in srgb, #14110d var(--solid), transparent); font-size: 12.5px; }
+#pseason summary { cursor: pointer; } #pseason summary b { color: var(--gold2); } #pseason summary small { color: var(--muted); font-size: 11.5px; } #pseason .small { margin-top: 5px; line-height: 1.45; }
+#ptable td.ch small { display: block; font-size: 9.5px; color: var(--muted); letter-spacing: .04em; }
+#pdetail { margin: 6px 0; padding: 8px 10px; border: 1px solid var(--gold); border-radius: 8px; background: color-mix(in srgb, #0d0b08 var(--solid), transparent); }
+#pdetail .pdh { display: flex; align-items: center; gap: 8px; font-size: 14px; } #pdetail .pdh b { color: var(--gold2); } #pdetail .pdh img { width: 24px; height: 24px; object-fit: contain; } #pdetail .x { margin-left: auto; order: 9; cursor: pointer; color: var(--muted); }
+#pdetail .pdr { margin: 6px 0 2px; } #pdetail .pdr .seg { margin: 0; } #pdetail .pdr button { min-height: 24px; padding: 2px 6px; font-size: 12px; }
+#pdetail .pdp { margin: 4px 0 2px; }
+#pdetail .pdc { position: relative; } #pdetail .pchart { display: block; width: 100%; height: 170px; } #pdetail .pchart text { fill: var(--muted); font-size: 10.5px; } #pdetail .pchart .pg { stroke: rgba(200, 170, 110, 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; } #pdetail .pchart .pv { fill: rgba(200, 170, 110, 0.28); } #pdetail .pchart .pcx { stroke: var(--gold2); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+#pdetail .pdtip { min-height: 18px; font-size: 12px; color: var(--muted); } #pdetail .pdtip.on { color: var(--text); } #pdetail .pdtip b { color: var(--gold2); }
+#pdetail .pds { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; } #pdetail .pds i { font-style: normal; color: var(--muted); } #pdetail .pds b { color: var(--gold2); }
+#pdetail .pdt { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(200, 170, 110, 0.25); } #pdetail .pdt ul { margin: 6px 0 4px; padding-left: 18px; font-size: 12.5px; line-height: 1.45; } #pdetail .pdt li { margin-bottom: 3px; }
+#pdetail .pdv { display: inline-block; padding: 2px 10px; border: 1px solid var(--gold); border-radius: 999px; font-weight: 700; font-size: 12.5px; color: var(--gold2); } #pdetail .pdv.good { color: var(--green); border-color: var(--green); } #pdetail .pdv.warn { color: #e0a64a; border-color: #e0a64a; }
