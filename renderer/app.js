@@ -3349,7 +3349,7 @@ const CharPage = {
         + '<div class="cp-ring" role="img" aria-label="' + pct + ' percent of the steps done" title="' + done + ' of ' + steps.length + ' steps done"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (pct * 1.2566).toFixed(1) + ' 125.7"/></svg><b>' + pct + '%</b></div></div>'
         + (z ? '<div class="cp-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.ICON.pin + '"/></svg><span><b>' + esc(Campaign.acts[z.act].label) + '</b> · ' + esc(z.name) + '</span></div>' : '')
         + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '')
-        + (others.length ? '<div class="cp-chars"><span class="cp-lbl">Switch to</span>' + others.map((n) => '<button class="cp-chip" data-act="switch" data-name="' + esc(n) + '" title="Track ' + esc(n) + '">' + esc(n) + (Chars.list[n].level ? '<small>Lv ' + Chars.list[n].level + '</small>' : '') + '</button>').join('') + '</div>' : '')
+        + (others.length ? '<div class="cp-chars"><span class="cp-lbl">Switch character</span>' + others.map((n) => '<button class="cp-chip" data-act="switch" data-name="' + esc(n) + '" title="Track ' + esc(n) + ' instead"><span class="sw" aria-hidden="true">⇄</span><b>' + esc(n) + '</b>' + (Chars.list[n].level ? '<small>Lv ' + Chars.list[n].level + '</small>' : '') + '</button>').join('') + '</div>' : '')
         + '</section>';
     }
 

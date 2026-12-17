@@ -830,11 +830,12 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #character .cp-next > svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--gold2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #character .cp-next small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .09em; color: var(--gold); }
 #character .cp-next p { margin: 1px 0 0; font-size: 13px; font-weight: 600; line-height: 1.3; }
-#character .cp-chars { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
-#character .cp-lbl { font-size: 11px; color: var(--muted); margin-right: 2px; }
-#character .cp-chip { padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); background: rgb(0 0 0 / .2); font-size: 12px; }
+#character .cp-chars { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
+#character .cp-lbl { flex: 0 0 100%; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); }
+#character .cp-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--gold); background: color-mix(in srgb, #2a2012 var(--solid), transparent); color: var(--gold2); font-size: 13px; cursor: pointer; }
+#character .cp-chip b { font-weight: 700; } #character .cp-chip .sw { font-size: 15px; line-height: 1; }
 #character .cp-chip small { color: var(--muted); margin-left: 4px; }
-#character .cp-chip:hover { border-color: var(--gold); }
+#character .cp-chip:hover { border-color: var(--gold2); background: color-mix(in srgb, #3a2c16 var(--solid), transparent); }
 /* the build */
 #character .cp-bhead { display: flex; align-items: flex-start; gap: 8px; }
 #character .cp-bmain { flex: 1; min-width: 0; }
