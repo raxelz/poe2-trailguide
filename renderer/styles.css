@@ -960,7 +960,7 @@ button { border-color: var(--gold); } button:hover { border-color: var(--gold2);
 #nextStep .nx.mapnow .tierfix { cursor: pointer; border-bottom: 1px dotted var(--muted); }
 
 /* the three rows under the next step (card / ongoing or last map / today): same side padding, same label width, same space between the numbers */
-#nextStep .nx.mapnow, #lastMap, #mapStats { padding-left: 10px; padding-right: 10px; }
-#nextStep .nx.mapnow, #lastMap { gap: 2px 12px; }
-#nextStep .nx.mapnow .lml, #lastMap .lml, #mapStats .msl:not(.long) { flex: 0 0 66px; min-width: 66px; }
-#mapStats .msr { gap: 12px; } #mapStats .msv { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; } #mapStats .msv i { display: none; }
+#nextStep .nx.mapnow, #lastMap, #mapStats { padding-left: 8px; padding-right: 8px; }
+#nextStep .nx.mapnow, #lastMap { gap: 2px 8px; }
+#nextStep .nx.mapnow .lml, #lastMap .lml, #mapStats .msl:not(.long) { flex: 0 0 60px; min-width: 60px; }
+#mapStats .msr { gap: 8px; } #mapStats .msv { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; } #mapStats .msv i { display: none; }
