@@ -2724,21 +2724,18 @@ const MapRun = {
     const dead = set.reduce((a, h) => a + (h.deaths || 0), 0);
     return { what: same.length ? (r.name || 'this map') : this.tierOf(r.level) + ' maps', n: set.length, avg: set.reduce((a, h) => a + h.spent, 0) / set.length, dead, perMap: dead / set.length, best: Math.min(...set.map((h) => h.spent)) };
   },
-  // under the next step, in the endgame. Outside a map: today's three numbers. In a map: only the averages for this kind of map. A click opens the history.
+  // under the next step, in the endgame, two compact lines. Current: today's maps. Map statistic (inside a map): the averages for this kind of map. A click anywhere on it opens the history.
   drawStats() {
     const el = $('#mapStats'); if (!el) return;
     const endgame = Campaign.flat.length && Campaign.campaignDone(), inMap = !!this.run?.since && /^Map/i.test(String(this.run.id));
-    const S = endgame && !inMap ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap || (!!S && S.n > 0));
+    const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap || S.n > 0);
     el.classList.toggle('hidden', !show);
     if (!show) return;
-    const btn = '<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">Map history ›</button>', f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
-    if (!inMap) { el.innerHTML = '<div class="msh"><span>Mapping today</span>' + btn + '</div>' + this.tilesHtml(S); return; }
-    if (!A) { el.innerHTML = '<div class="msh"><span>This map</span>' + btn + '</div><div class="muted small">The first time in this kind of map, so there is no average yet.</div>'; return; }
-    const tile = (label, val, l1, l2) => '<div class="mht"><small>' + label + '</small><b>' + val + '</b><span>' + (l1 || '&nbsp;') + '</span><span>' + (l2 || '&nbsp;') + '</span></div>';
-    el.innerHTML = '<div class="msh"><span>Your average in ' + esc(A.what) + '</span>' + btn + '</div><div class="mhtiles two">'
-      + tile('Average time', f(A.avg), '<b>' + A.n + '</b> run' + (A.n === 1 ? '' : 's'), 'best <b>' + f(A.best) + '</b>')
-      + tile('Deaths a map', r1(A.perMap), '<b>' + A.dead + '</b> in total', '')
-      + '</div>';
+    const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts) => '<div class="msr" title="' + esc(tip) + '"><span class="msl">' + label + '</span><span class="msv">' + parts.filter(Boolean).join('<i>·</i>') + '</span></div>';
+    const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
+    const cur = S.n ? row('Current', 'Your maps today: the average time and deaths a map, with the totals in brackets. Click to open the history.', [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
+    const map = !inMap ? '' : A ? row('Map statistic', 'Your earlier runs of ' + A.what + ' (up to 10): average time, best time, runs, deaths a map (total in brackets). Click to open the history.', ['avg ' + b(f(A.avg)), 'best ' + b(f(A.best)), b(A.n) + ' run' + (A.n === 1 ? '' : 's'), '💀 ' + b(r1(A.perMap)) + '/map ' + tot(A.dead), /maps$/.test(A.what) ? '<span class="muted">' + esc(A.what) + '</span>' : '']) : row('Map statistic', 'Click to open the history.', ['<span class="muted">first time in this kind of map</span>']);
+    el.innerHTML = cur + map;
   },
   // the "Mapping (Tablets)" side of the Timer tab. Top: which view (Maps, By map, By tier) and which range (Today, All). Then four numbers, the tier advice, and one list at a time.
   draw() {

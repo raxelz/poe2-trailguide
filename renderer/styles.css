@@ -930,11 +930,10 @@ body.compact #lastMap { display: none; }
 .mhfoot { margin-top: 8px; }
 .mht span b { font-size: inherit; font-weight: 700; color: var(--gold2); line-height: inherit; }
 
-/* the endgame numbers under the next step */
-#mapStats { margin: 6px 0 0; } #mapStats.hidden { display: none; }
-#mapStats .msh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; } #mapStats .msh > span { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-#mapStats .mhbtn { padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--gold2); border-radius: 6px; }
-#mapStats .mhtiles { margin: 0; }
-body.compact #mapStats { margin-top: 4px; } body.compact #mapStats .mht { padding: 4px 8px; } body.compact #mapStats .mht > b { font-size: 18px; }
-#mapStats .mhtiles.two { grid-template-columns: repeat(2, 1fr); }
-#mapStats .muted.small { padding: 0 2px; }
+/* the endgame numbers under the next step: two compact lines, the whole box opens the history */
+#mapStats { margin: 6px 0 0; padding: 3px 8px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, #1e1a15 var(--solid), transparent); font-size: 11.5px; cursor: pointer; } #mapStats.hidden { display: none; } #mapStats:hover { border-color: var(--gold); }
+#mapStats .msr { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; } #mapStats .msr + .msr { border-top: 1px solid var(--line); }
+#mapStats .msl { flex: 0 0 74px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+#mapStats .ot { color: var(--muted); }
+#mapStats .msv { flex: 1; color: var(--muted); line-height: 1.5; font-variant-numeric: tabular-nums; } #mapStats .msv b { color: var(--gold2); font-weight: 700; } #mapStats .msv i { font-style: normal; margin: 0 3px; opacity: .5; } #mapStats .msv .tr { margin-left: 3px; }
+body.compact #mapStats { margin-top: 4px; }
