@@ -57,14 +57,14 @@ body.fantasy #bar .brand { font-family: var(--serif); font-weight: 600; letter-s
 /* the campaign path: the nodes are drawn after the waypoint in the game, in our own way: a round stone slab with four small lobes around a dark disc with a glowing rune ring.
    The ring is amber for a zone still to do, blue once it is finished, and bright cream with a halo where you are. Towns keep their little house. */
 body.fantasy #map .rim, body.fantasy #map .inner, body.fantasy #map .halo { display: block; fill: none; }
-body.fantasy #map .rim circle { fill: url(#wpStone); stroke: #0b0906; stroke-width: 1.5; }
-body.fantasy #map .inner { r: 8.6px; stroke-width: 1; stroke: #c9a24e; opacity: .55; }
-body.fantasy #map .halo { r: 22px; stroke: rgba(255, 232, 176, .5); stroke-width: 3; filter: drop-shadow(0 0 5px rgba(255, 215, 130, .55)); }
-body.fantasy #map .node circle.body { r: 12.6px; fill: #1a130b; stroke: #c9a24e; stroke-width: 2.4; filter: drop-shadow(0 0 3px rgba(201, 162, 78, .65)); }
-body.fantasy #map .node path.body { fill: #1a130b; stroke: #c9a24e; stroke-width: 2.4; filter: drop-shadow(0 0 3px rgba(201, 162, 78, .6)); }
+body.fantasy #map .rim circle { fill: url(#wpStone); stroke: #0b0906; stroke-width: 1; }
+body.fantasy #map .inner { r: 8.8px; stroke-width: .7; stroke: #c9a24e; opacity: .55; }
+body.fantasy #map .halo { r: 22px; stroke: rgba(255, 232, 176, .5); stroke-width: 1.8; filter: drop-shadow(0 0 5px rgba(255, 215, 130, .55)); }
+body.fantasy #map .node circle.body { r: 12.8px; fill: #1a130b; stroke: #c9a24e; stroke-width: 1.5; filter: drop-shadow(0 0 3px rgba(201, 162, 78, .65)); }
+body.fantasy #map .node path.body { fill: #1a130b; stroke: #c9a24e; stroke-width: 1.5; filter: drop-shadow(0 0 3px rgba(201, 162, 78, .6)); }
 body.fantasy #map .node.done circle.body, body.fantasy #map .node.recdone circle.body, body.fantasy #map .node.done path.body, body.fantasy #map .node.recdone path.body { fill: #0e1a22; stroke: #3fb0c8; filter: drop-shadow(0 0 3px rgba(63, 176, 200, .75)); }
 body.fantasy #map .node.done .inner, body.fantasy #map .node.recdone .inner { stroke: #3fb0c8; }
-body.fantasy #map .node.cur circle.body, body.fantasy #map .node.cur path.body { fill: #3a2a10; stroke: #ffe7a8; stroke-width: 2.8; filter: drop-shadow(0 0 4px rgba(255, 220, 140, .8)); }
+body.fantasy #map .node.cur circle.body, body.fantasy #map .node.cur path.body { fill: #3a2a10; stroke: #ffe7a8; stroke-width: 1.9; filter: drop-shadow(0 0 4px rgba(255, 220, 140, .8)); }
 body.fantasy #map .node.cur .inner { stroke: #ffe7a8; opacity: .7; }
 body.fantasy #map .node.cur.complete circle.body, body.fantasy #map .node.cur.recdone circle.body, body.fantasy #map .node.cur.complete path.body, body.fantasy #map .node.cur.recdone path.body { fill: #123240; stroke: #c4f4ff; filter: drop-shadow(0 0 4px rgba(150, 230, 255, .85)); }
 body.fantasy #map .node.cur.complete .inner, body.fantasy #map .node.cur.recdone .inner { stroke: #c4f4ff; }
