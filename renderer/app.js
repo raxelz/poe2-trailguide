@@ -956,7 +956,7 @@ const Campaign = {
       out += `<g class="${cls}" data-gi="${z.gi}">
         ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
-        ${town ? '' : `<g class="rim"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x - 12}" cy="${y - 12}" r="5.4"/><circle cx="${x + 12}" cy="${y - 12}" r="5.4"/><circle cx="${x - 12}" cy="${y + 12}" r="5.4"/><circle cx="${x + 12}" cy="${y + 12}" r="5.4"/></g>`}${z.gi === this.cur ? `<circle class="halo" cx="${x}" cy="${y}" r="21"/>` : ''}
+        ${town ? `<g class="rim"><path d="M${x - 19},${y + 17} V${y - 4} L${x},${y - 22} L${x + 19},${y - 4} V${y + 17} Z"/></g>` : `<g class="rim"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x - 12}" cy="${y - 12}" r="5.4"/><circle cx="${x + 12}" cy="${y - 12}" r="5.4"/><circle cx="${x - 12}" cy="${y + 12}" r="5.4"/><circle cx="${x + 12}" cy="${y + 12}" r="5.4"/></g>`}${z.gi === this.cur ? `<circle class="halo" cx="${x}" cy="${y}" r="21"/>` : ''}
         ${shape}
         ${town ? '' : `<circle class="inner" cx="${x}" cy="${y}" r="11.6"/>`}
         ${this.nodeText(z.gi, i, x, town ? y + 3 : y)}
@@ -3343,13 +3343,14 @@ const CharPage = {
       hero = '<section class="cp-card cp-empty"><span class="cp-badge"><b>?</b></span><div><b>No character yet</b></div><div class="small">It appears here after your first level-up shows in the game log.</div></section>';
     } else {
       const others = Object.keys(Chars.list).filter((n) => n !== name && !Chars.list[n].temp);
-      hero = '<section class="cp-card cp-hero">'
+      hero = '<section class="cp-card cp-hero' + (others.length ? ' has-sw' : '') + '"><div class="cp-main">'
         + '<div class="cp-top"><span class="cp-badge">' + this.badge(c.cls, name) + '</span>'
         + '<div class="cp-id"><div class="cp-name" title="' + esc(name) + '">' + esc(name) + '</div><div class="cp-sub">' + (lv ? '<span class="cp-pill">Level ' + lv + '</span>' : '') + (c.cls ? '<span>' + esc(c.cls) + '</span>' : '') + '</div></div>'
         + '<div class="cp-ring" role="img" aria-label="' + pct + ' percent of the steps done" title="' + done + ' of ' + steps.length + ' steps done"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (pct * 1.2566).toFixed(1) + ' 125.7"/></svg><b>' + pct + '%</b></div></div>'
         + (z ? '<div class="cp-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.ICON.pin + '"/></svg><span><b>' + esc(Campaign.acts[z.act].label) + '</b> · ' + esc(z.name) + '</span></div>' : '')
-        + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '')
-        + (others.length ? '<div class="cp-chars"><span class="cp-lbl">Switch character</span>' + others.map((n) => '<button class="cp-chip" data-act="switch" data-name="' + esc(n) + '" title="Track ' + esc(n) + ' instead"><span class="sw" aria-hidden="true">⇄</span><b>' + esc(n) + '</b>' + (Chars.list[n].level ? '<small>Lv ' + Chars.list[n].level + '</small>' : '') + '</button>').join('') + '</div>' : '')
+        + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '') + '</div>'
+        // the other characters sit in a column on the right (about a third of the card); it scrolls when there are many
+        + (others.length ? '<div class="cp-chars"><span class="cp-lbl"><span aria-hidden="true">⇄</span> Switch character</span>' + others.map((n) => { const o = Chars.list[n]; return '<button class="cp-chip" data-act="switch" data-name="' + esc(n) + '" title="Track ' + esc(n) + ' instead"><span class="cw"><b>' + esc(n) + '</b><small>' + (o.level ? 'Lv ' + o.level : '') + (o.level && o.cls ? ' · ' : '') + esc(o.cls || '') + '</small></span></button>'; }).join('') + '</div>' : '')
         + '</section>';
     }
 

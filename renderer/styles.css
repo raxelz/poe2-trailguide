@@ -830,11 +830,16 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #character .cp-next > svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--gold2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #character .cp-next small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .09em; color: var(--gold); }
 #character .cp-next p { margin: 1px 0 0; font-size: 13px; font-weight: 600; line-height: 1.3; }
-#character .cp-chars { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
-#character .cp-lbl { flex: 0 0 100%; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); }
-#character .cp-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--gold); background: color-mix(in srgb, #2a2012 var(--solid), transparent); color: var(--gold2); font-size: 13px; cursor: pointer; }
-#character .cp-chip b { font-weight: 700; } #character .cp-chip .sw { font-size: 15px; line-height: 1; }
-#character .cp-chip small { color: var(--muted); margin-left: 4px; }
+/* the other characters: a column on the right, about a third of the card, one button each (it scrolls when there are many) */
+#character .cp-hero.has-sw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(132px, 36%); gap: 12px; }
+#character .cp-main { min-width: 0; }
+#character .cp-chars { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-height: 176px; overflow-y: auto; padding-left: 10px; border-left: 1px solid var(--line); scrollbar-width: thin; }
+#character .cp-lbl { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); }
+#character .cp-chip { display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--gold); background: color-mix(in srgb, #2a2012 var(--solid), transparent); color: var(--gold2); text-align: left; cursor: pointer; }
+#character .cp-chip .cb { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--gold); } #character .cp-chip .cb svg { width: 14px; height: 14px; fill: currentColor; } #character .cp-chip .cb b { font-size: 12px; }
+#character .cp-chip .cw { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; } #character .cp-chip .cw b { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#character .cp-chip .cw small { font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#character .cp-chip .sw { flex: none; font-size: 15px; line-height: 1; }
 #character .cp-chip:hover { border-color: var(--gold2); background: color-mix(in srgb, #3a2c16 var(--solid), transparent); }
 /* the build */
 #character .cp-bhead { display: flex; align-items: flex-start; gap: 8px; }
