@@ -57,7 +57,7 @@ body.fantasy #bar .brand { font-family: var(--serif); font-weight: 600; letter-s
 /* the campaign path: the nodes are drawn after the waypoint in the game, in our own way: a round stone slab with four small lobes around a dark disc with a glowing rune ring.
    The ring is amber for a zone still to do, blue once it is finished, and bright cream with a halo where you are. Towns keep their little house. */
 body.fantasy #map .rim, body.fantasy #map .inner, body.fantasy #map .halo { display: block; fill: none; }
-body.fantasy #map .rim circle { fill: url(#wpStone); stroke: #0b0906; stroke-width: 1; }
+body.fantasy #map .rim circle { fill: url(#wpStone); stroke: #8b8678; stroke-width: 1; }
 body.fantasy #map .inner { r: 8.8px; stroke-width: .7; stroke: #c9a24e; opacity: .55; }
 body.fantasy #map .halo { r: 22px; stroke: rgba(255, 232, 176, .5); stroke-width: 1.8; filter: drop-shadow(0 0 5px rgba(255, 215, 130, .55)); }
 body.fantasy #map .node circle.body { r: 12.8px; fill: #1a130b; stroke: #c9a24e; stroke-width: 1.5; filter: drop-shadow(0 0 3px rgba(201, 162, 78, .65)); }
