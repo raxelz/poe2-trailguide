@@ -1860,9 +1860,9 @@ const Timer = {
     $('#mtDelta').innerHTML = r && pbc != null ? `<span class="${total - pbc <= 0 ? 'ahead' : 'behind'}">${this.fmt(total - pbc, true)}</span>` : '';
     $('#miniTimer').classList.toggle('running', !!r && r.end == null && !paused);
     $('#miniTimer').classList.toggle('paused', paused);
-    // compact mode shows the same as one line. A stopped run stays up, so you can read your time
+    // compact mode shows the same as one line, only while a run is going (or paused). A finished run is not kept up there: its time is in the toast and on the Timer tab
     const done = !!r && r.end != null;
-    $('#compactTimer').classList.toggle('hidden', !r || !store.get('timer.compact', true));
+    $('#compactTimer').classList.toggle('hidden', !r || done || !store.get('timer.compact', true));
     $('#compactTimer').classList.toggle('done', done);
     $('#ctStop').classList.toggle('hidden', done);
     $('#ctPlay').title = done ? 'Start a new run' : 'Pause / resume';
