@@ -10,6 +10,8 @@
 
 - **Eastern Gateway starts with Ascend to the next level**, with a screenshot of the platform. The Lever step comes after it.
 
+- **Eastern Gateway: the Precursor Beacon step has a screenshot.**
+
 - **Eastern Gateway: the boss step.** After the levers, walk onto the newly risen platform in the center of the map and defeat the Precursor Refiner (screenshot added).
 
 - **Eastern Gateway: pull four Levers.** The Lever step now says to find and pull the four Levers (a counter, like the Ancient Gateway), with a screenshot.

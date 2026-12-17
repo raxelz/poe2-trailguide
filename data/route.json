@@ -5140,7 +5140,8 @@
       "needs": [
        "endgame-eastern-gateway-18"
       ],
-      "text": "Ride the elevator and activate the {item:Precursor Beacon}"
+      "text": "Ride the elevator and activate the {item:Precursor Beacon}",
+      "img": { "file": "local-eastern-gateway-beacon.webp", "cap": "The Precursor Beacon: click the golden beam", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-eastern-gateway-20",
