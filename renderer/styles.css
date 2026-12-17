@@ -976,3 +976,6 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 .mdone.fail { color: var(--red); } .mhlist .mn em.fail { color: var(--red); }
 .mhbtn.mwin { color: var(--green) !important; } .mhbtn.mfail { color: var(--red) !important; }
 .mdone[data-mapchange], .mhlist .mn em[data-flip] { cursor: pointer; }
+/* the mark can be clicked: it looks like a button (gold border, a small arrow) */
+.mdone[data-mapchange] { border: 1px solid var(--gold); border-radius: 6px; padding: 1px 8px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, #3a2c16 var(--solid), transparent); white-space: nowrap; } .mdone[data-mapchange]:hover { border-color: var(--gold2); background: color-mix(in srgb, #5a4120 var(--chosen), transparent); }
+.mhlist .mn em[data-flip] { border-bottom: 1px dotted currentColor; padding: 0 2px; } .mhlist .mn em[data-flip]:hover { background: color-mix(in srgb, #5a4120 var(--chosen), transparent); border-radius: 4px; }

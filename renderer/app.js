@@ -2799,7 +2799,7 @@ const MapRun = {
     this.draw(); this.drawLast(); if (Campaign.flat.length && Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur);
   },
   ask: false, // the Mark done button was clicked: Success / Failed is on offer
-  doneChip(r) { return !r?.done ? '' : r.result === 'fail' ? '<span class="mdone fail" data-mapchange title="You marked this map as failed. Click to change it.">✗ Failed</span>' : r.result === 'win' ? '<span class="mdone" data-mapchange title="You marked this map as a success. Click to change it.">✓ Success</span>' : '<span class="mdone" data-mapchange title="You marked this map as done. Click to say whether it was a success or a failure.">✓ Done</span>'; },
+  doneChip(r) { return !r?.done ? '' : r.result === 'fail' ? '<span class="mdone fail" data-mapchange title="You marked this map as failed. Click to change it.">✗ Failed ▾</span>' : r.result === 'win' ? '<span class="mdone" data-mapchange title="You marked this map as a success. Click to change it.">✓ Success ▾</span>' : '<span class="mdone" data-mapchange title="You marked this map as done. Click to say whether it was a success or a failure.">✓ Done ▾</span>'; },
   // the buttons of the map card and of the Current / Last line: Mark done (then Success / Failed / cancel) and History
   btns(r, over) {
     const hist = '<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button>';
