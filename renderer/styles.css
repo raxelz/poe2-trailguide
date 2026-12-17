@@ -968,3 +968,10 @@ button { border-color: var(--gold); } button:hover { border-color: var(--gold2);
 /* one component: the card (or the last-map line) and the numbers line under it share one box */
 body.mapjoin #lastMap, body.mapjoin #nextStep .nx.mapnow { border-bottom-left-radius: 0; border-bottom-right-radius: 0; margin-bottom: 0; }
 body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; } body.mapjoin #mapStats:hover { border-color: var(--line); background: color-mix(in srgb, #2a2318 var(--solid), transparent); }
+
+/* tighter: the labels take only the room they need; the clock has no minimum width */
+#nextStep .nx.mapnow .lml, #lastMap .lml, #mapStats .msl:not(.long) { flex: none; min-width: 0; }
+#nextStep .nx.mapnow .mclock { min-width: 0; }
+/* Success / Failed */
+.mdone.fail { color: var(--red); } .mhlist .mn em.fail { color: var(--red); }
+.mhbtn.mwin { color: var(--green) !important; } .mhbtn.mfail { color: var(--red) !important; }
