@@ -2645,7 +2645,7 @@ const MapRun = {
   avgFor(id) { const t = this.hist.filter((h) => h.id === id && h.spent >= 30000); return t.length >= 2 ? { avg: t.reduce((a, h) => a + h.spent, 0) / t.length, n: t.length } : null; },
   // the clock turns amber once this map takes longer than your average for it, red at one and a half times
   paceClass(id) { const p = this.avgFor(id), m = this.ms(); return !p ? '' : m > p.avg * 1.5 ? 'slow' : m > p.avg ? 'late' : ''; },
-  // the "Maps" side of the Timer tab: a summary of today (or all), the last maps (the one you are in first), and a table by map
+  // the "Mapping (Tablets)" side of the Timer tab: a summary of today (or all), the last maps (the one you are in first), and a table by map
   draw() {
     this.drawLast();
     const el = $('#tmMaps'); if (!el || el.classList.contains('hidden')) return;
