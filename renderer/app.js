@@ -2213,6 +2213,21 @@ const Prices = {
     const up = d[d.length - 1] >= d[0];
     return `<svg class="spark" width="${w}" height="${h}"><title>Last 7 days. Click the row for the full chart.</title><polyline points="${pts}" fill="none" stroke="${up ? '#6cbf6a' : '#d2553f'}" stroke-width="1.4"/></svg>`;
   },
+  // a small real chart in the row: the last 7 days as prices (poe.ninja gives them as % change from the first day, so the prices are worked out from today's price), the start level dashed, the days in the tooltip
+  rowChart(r) {
+    const d = r.spark || [], pts = []; let lastPct = null;
+    d.forEach((p, i) => { if (p != null && isFinite(p)) { pts.push({ i, p }); lastPct = p; } });
+    if (pts.length < 2 || !(r.v > 0) || 1 + lastPct / 100 <= 0) return '';
+    const base = r.v / (1 + lastPct / 100), n = d.length, W = 112, H = 40, px = 4, py = 5, up = lastPct >= pts[0].p;
+    const vals = pts.map((q) => base * (1 + q.p / 100)), mn = Math.min(...vals, base), mx = Math.max(...vals, base), k = mx - mn || 1;
+    const X = (i) => px + (i / Math.max(1, n - 1)) * (W - px * 2), Y = (v) => py + (1 - (v - mn) / k) * (H - py * 2);
+    const line = pts.map((q, j) => X(q.i).toFixed(1) + ',' + Y(vals[j]).toFixed(1)).join(' '), col = up ? '#6cbf6a' : '#d2553f', by = Y(base).toFixed(1);
+    const area = 'M' + X(pts[0].i).toFixed(1) + ',' + (H - py) + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts[pts.length - 1].i).toFixed(1) + ',' + (H - py) + ' Z';
+    const day = (q) => new Date(Date.now() - (n - 1 - q.i) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const tip = 'Last 7 days (in ' + (this.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + this.fmt(this.val(vals[j]))).join('\n') + '\nClick the row for the full chart.';
+    const last = pts[pts.length - 1];
+    return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/></svg>';
+  },
   filtered() { const q = $('#psearch').value.trim().toLowerCase(); return q ? this.rows.filter((r) => (r.name + ' ' + r.sub).toLowerCase().includes(q)) : this.rows; },
   draw() {
     const uic = this.icons.get(this.uid);
@@ -2235,7 +2250,8 @@ const Prices = {
     $('#ptable tbody').innerHTML = rows.map((r) => `<tr data-id="${esc(r.id + '|' + r.name)}" class="${this.picks.some((p) => p.id === r.id && p.name === r.name) ? 'pick' : ''}">
       <td class="ic">${iconHtml(r.icon, r.name)}</td>
       <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
-      <td class="v">${this.money(r.v)}${this.spark(r.spark)}</td>
+      <td class="cht">${this.rowChart(r)}</td>
+      <td class="v">${this.money(r.v)}</td>
       <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}" title="Change over the last 7 days. Click the row for the full chart.">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%<small>7d</small>' : ''}</td>
     </tr>`).join('') || `<tr><td class="muted">${this.rows.length ? 'No match.' : ''}</td></tr>`;
     $$('#ptable tr[data-id]').forEach((tr) => (tr.onclick = () => this.pick(tr.dataset.id)));

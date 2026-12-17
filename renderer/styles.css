@@ -1019,3 +1019,7 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 #pdetail .pds { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; } #pdetail .pds i { font-style: normal; color: var(--muted); } #pdetail .pds b { color: var(--gold2); }
 #pdetail .pdt { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(200, 170, 110, 0.25); } #pdetail .pdt ul { margin: 6px 0 4px; padding-left: 18px; font-size: 12.5px; line-height: 1.45; } #pdetail .pdt li { margin-bottom: 3px; }
 #pdetail .pdv { display: inline-block; padding: 2px 10px; border: 1px solid var(--gold); border-radius: 999px; font-weight: 700; font-size: 12.5px; color: var(--gold2); } #pdetail .pdv.good { color: var(--green); border-color: var(--green); } #pdetail .pdv.warn { color: #e0a64a; border-color: #e0a64a; }
+
+/* the chart in each price row */
+#ptable td.cht { width: 118px; padding: 2px 4px; } #ptable .rowchart { display: block; margin: 0 auto; } #ptable .rowchart .rb { stroke: rgba(200, 170, 110, 0.35); stroke-width: 1; stroke-dasharray: 3 3; }
+@media (max-width: 440px) { #ptable td.cht { width: 80px; } #ptable .rowchart { width: 76px; } }
