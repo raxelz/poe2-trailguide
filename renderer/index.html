@@ -28,6 +28,7 @@
     <button data-tab="campaign">Campaign</button>
     <button data-tab="guides">Guides</button>
     <button data-tab="timer" id="timerTab">Timer</button>
+    <button data-tab="mapping" id="mappingTab">Mapping</button>
     <button data-tab="regex">Regex</button>
     <button data-tab="prices">Prices</button>
     <button data-tab="settings" title="Settings">⚙</button>
@@ -125,7 +126,6 @@
 
     <!-- SPEEDRUN TIMER -->
     <section id="tab-timer" class="tab">
-      <div class="seg" id="tmMode"><button data-m="run" class="on">Campaign run</button><button data-m="maps">Mapping (Tablets)</button></div>
       <div id="tmRun">
       <div class="tclock"><div id="tTotal">0:00:00</div><div id="tState" class="muted small"></div></div>
       <table id="tSplits"><thead><tr><th></th><th>Segment</th><th>Split</th><th>vs PB</th></tr></thead><tbody></tbody></table>
@@ -136,8 +136,10 @@
       <div class="muted small" id="tPbInfo"></div>
       <div class="muted small" style="margin-top:6px">Press <b>▶ Start</b> (or your start hotkey) to begin. While it runs, it splits by itself when you enter each new act (read from the game log) and finishes at your first endgame map. Collapse (◉) while on this tab to shrink the overlay into a small timer. <a href="#" id="tClearPb">Clear personal best</a></div>
       </div>
-      <div id="tmMaps" class="hidden"></div>
     </section>
+
+    <!-- MAPPING: the maps you played (times, deaths, success, best tier) -->
+    <section id="tab-mapping" class="tab"><div id="tmMaps"></div></section>
 
     <!-- REGEX -->
     <section id="tab-regex" class="tab">

@@ -16,6 +16,8 @@
 
 - **Eastern Gateway: pull four Levers.** The Lever step now says to find and pull the four Levers (a counter, like the Ancient Gateway), with a screenshot.
 
+- **Mapping is its own tab.** The Timer tab is only the campaign timer again, and the maps you played (times, deaths, success, best tier) moved to a new Mapping tab next to it.
+
 - **Success rate:** the Mapping (Tablets) tab shows how many of the maps you marked Success or Failed were a success. There is a Success tile (once you have marked a map), a Success column in By map and By tier, and the line inside a map shows the rate for that kind of map. A tier with a low success rate (under 75% risky, under 50% too hard, from 2 marked runs) is no longer called the best tier.
 
 - **Collapsing gives the round icon again.** Collapsing the window with the Timer tab open (where your maps are) turned it into the small speedrun timer. It now does that only while a campaign run is actually going; otherwise you get the icon.

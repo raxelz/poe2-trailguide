@@ -908,7 +908,7 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #lastMap .mc { font-variant-numeric: tabular-nums; } #lastMap .md.bad { color: var(--red); } #lastMap .mhbtn { margin-left: 0; padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--gold2); border-radius: 6px; }
 #tmMaps .mhsum.sub { margin: -4px 0 8px; font-size: 12px; color: var(--muted); } #tmMaps .mhsum.sub b { color: var(--text); font-weight: 600; }
 #tmMaps details { margin: 6px 0 8px; } #tmMaps details > summary { cursor: pointer; font-size: 13px; font-weight: 600; } #tmMaps details > summary small { color: var(--muted); font-weight: 400; }
-.mhlist.mhby li { grid-template-columns: 1fr 36px 56px 56px 48px 54px; }
+.mhlist.mhby li { grid-template-columns: 1fr 32px 52px 48px 40px 52px; }
 .mhlist .mb { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 #tmMaps .mhbar { display: flex; gap: 8px; margin: 0 0 8px; align-items: center; } #tmMaps .mhbar .seg { margin: 0; } #tmMaps #mhView { flex: 1; } #tmMaps #mhRange { width: 130px; } #tmMaps .mhbar button { min-height: 26px; padding: 0 10px; font-size: 12px; }
@@ -917,7 +917,7 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 .tr { font-style: normal; font-size: 11px; font-weight: 700; margin-left: 4px; font-variant-numeric: tabular-nums; } .tr.good { color: var(--green); } .tr.bad { color: var(--red); }
 .mhsum .tr { font-size: 12px; }
 .mhtier { margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--gold); border-radius: 8px; font-size: 13px; background: color-mix(in srgb, #3a2c16 var(--solid), transparent); } .mhtier b { color: var(--gold2); }
-.mhlist.mhtierl li { grid-template-columns: 40px 48px 1fr 78px 60px 46px; } .mhlist.mhtierl li.sweet { border-color: var(--gold); } .mhlist.mhtierl .md.good { color: var(--green); } .mhlist.mhtierl .md.warn { color: var(--gold2); } .mhlist.mhtierl .md.bad { color: var(--red); }
+.mhlist.mhtierl li { grid-template-columns: 40px 44px 1fr 54px 56px 44px; } .mhlist.mhtierl li.sweet { border-color: var(--gold); } .mhlist.mhtierl .md.good { color: var(--green); } .mhlist.mhtierl .md.warn { color: var(--gold2); } .mhlist.mhtierl .md.bad { color: var(--red); }
 
 /* Mapping (Tablets) layout: view switch, four numbers, tier advice, one list with a header row */
 .mhtiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
@@ -983,3 +983,6 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 /* success rate */
 .mhtiles.four { grid-template-columns: repeat(4, 1fr); } .mhtiles.four .mht b { font-size: 20px; }
 .mhlist .ms { font-variant-numeric: tabular-nums; color: var(--muted); } .mhlist .ms.good { color: var(--green); } .mhlist .ms.warn { color: var(--gold2); } .mhlist .ms.bad { color: var(--red); }
+
+.mhtiles.four { gap: 4px; } .mhtiles.four .mht { padding: 6px 6px; } .mhtiles.four .mht span { font-size: 11px; }
+#tmMaps .mhbar button { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
