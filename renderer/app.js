@@ -951,9 +951,10 @@ const Campaign = {
       const cls = ['node', town ? 'town' : '', pw === 'perm' ? 'perm' : '', st === 'missed' ? 'passed missed' : st, z.gi === this.sel ? 'sel' : '', z.tasks.some((t) => this.hint[t.id] && !this.done[t.id]) ? 'hint' : '', recDone ? 'recdone' : '', zs.complete ? 'complete' : ''].join(' ');
       // towns are drawn as a little house: walls with a pointed roof
       const shape = town ? `<path class="body" d="M${x - 14},${y + 14} V${y - 3} L${x},${y - 17} L${x + 14},${y - 3} V${y + 14} Z"/>` : `<circle class="body" cx="${x}" cy="${y}" r="15"/>`;
-      // the filigree is part of the node: a fine ring inlaid in the slab, with a small scroll curling out of it on each side (a town: from the walls of the house)
-      const sc = (m, r) => `M${x + m * r},${y} C${x + m * (r + 3.5)},${y} ${x + m * (r + 4.5)},${y - 6} ${x + m * (r + 8)},${y - 6} C${x + m * (r + 11.5)},${y - 6} ${x + m * (r + 11.5)},${y - 1.2} ${x + m * (r + 8.8)},${y - 1.2} C${x + m * (r + 7)},${y - 1.2} ${x + m * (r + 7)},${y - 3.8} ${x + m * (r + 8.6)},${y - 3.8}M${x + m * (r + 3.5)},${y} C${x + m * (r + 4.5)},${y} ${x + m * (r + 5.5)},${y + 5} ${x + m * (r + 8.5)},${y + 5} C${x + m * (r + 11)},${y + 5} ${x + m * (r + 11)},${y + 1.4} ${x + m * (r + 8.8)},${y + 1.4}`;
-      const orn = `<g class="orn">${town ? '' : `<circle cx="${x}" cy="${y}" r="21.2"/>`}<path d="${sc(-1, town ? 19 : 21.2)}${sc(1, town ? 19 : 21.2)}"/></g>`;
+      // the filigree is etched into the stone: a groove running round the slab, small rings (with a dot) in the lobes, a fine house outline for a town;
+      // drawn twice, a dark groove and a light edge a hair below it, so it reads as carved
+      const groove = town ? `<path d="M${x - 16.4},${y + 15} V${y - 3.2} L${x},${y - 19.2} L${x + 16.4},${y - 3.2} V${y + 15} Z"/>` : `<circle cx="${x}" cy="${y}" r="15.4"/>${[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => `<circle cx="${x + sx * 12.2}" cy="${y + sy * 12.2}" r="2.9"/><circle class="dot" cx="${x + sx * 12.2}" cy="${y + sy * 12.2}" r=".9"/>`).join('')}`;
+      const orn = `<g class="orn"><g class="hi" transform="translate(.5 .7)">${groove}</g><g class="lo">${groove}</g></g>`;
       const label = z.name.replace(/\s*\((.*?)\)/, ' ·$1').replace(/\s*—.*$/, '').replace(/^The /, '');
       const lines = this.wrapName(label).map((l, n) => `<tspan x="${x}" dy="${n ? 11 : 0}">${esc(l)}</tspan>`).join('');
       out += `<g class="${cls}" data-gi="${z.gi}">
