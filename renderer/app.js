@@ -2731,7 +2731,7 @@ const MapRun = {
     const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap || S.n > 0);
     el.classList.toggle('hidden', !show);
     if (!show) return;
-    const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).join('<i>·</i>') + '</span></div>';
+    const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).map((p) => '<span>' + p + '</span>').join('') + '</span></div>';
     const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
     const small = Compact.on; // the small window: only the top numbers
     const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
