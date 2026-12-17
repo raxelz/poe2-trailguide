@@ -3213,6 +3213,10 @@ const CharPage = {
       const a = b.dataset.act;
       if (a === 'campaign' || a === 'settings') $('#tabs [data-tab="' + a + '"]').click();
       else if (a === 'switch') Chars.switchTo(b.dataset.name);
+      else if (a === 'cycle') { // the next or the previous character, round and round
+        const names = Object.keys(Chars.list).filter((n) => !Chars.list[n].temp), i = names.indexOf(Chars.active);
+        if (names.length > 1) Chars.switchTo(names[(i + +b.dataset.dir + names.length) % names.length]);
+      }
       else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
       else if (a === 'open') window.api.open(b.dataset.url);
       else if (a === 'usebuild' || a === 'gamebuild') {
@@ -3349,8 +3353,8 @@ const CharPage = {
         + '<div class="cp-ring" role="img" aria-label="' + pct + ' percent of the steps done" title="' + done + ' of ' + steps.length + ' steps done"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (pct * 1.2566).toFixed(1) + ' 125.7"/></svg><b>' + pct + '%</b></div></div>'
         + (z ? '<div class="cp-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.ICON.pin + '"/></svg><span><b>' + esc(Campaign.acts[z.act].label) + '</b> · ' + esc(z.name) + '</span></div>' : '')
         + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '') + '</div>'
-        // the other characters sit in a column on the right (about a third of the card); it scrolls when there are many
-        + (others.length ? '<div class="cp-chars"><span class="cp-lbl"><span aria-hidden="true">⇄</span> Switch character</span>' + others.map((n) => { const o = Chars.list[n]; return '<button class="cp-chip" data-act="switch" data-name="' + esc(n) + '" title="Track ' + esc(n) + ' instead"><span class="cw"><b>' + esc(n) + '</b><small>' + (o.level ? 'Lv ' + o.level : '') + (o.level && o.cls ? ' · ' : '') + esc(o.cls || '') + '</small></span></button>'; }).join('') + '</div>' : '')
+        // the other characters sit in a column on the right (about a third of the card): a medallion with the class symbol each, and arrows to cycle through all of them
+        + (others.length ? '<div class="cp-chars"><div class="cp-lbl"><span><span aria-hidden="true">⇄</span> Switch character</span><span class="cp-cyc"><button data-act="cycle" data-dir="-1" title="Previous character" aria-label="Previous character">‹</button><button data-act="cycle" data-dir="1" title="Next character" aria-label="Next character">›</button></span></div><div class="cp-medals">' + others.map((n) => { const o = Chars.list[n]; return '<button class="cp-medal" data-act="switch" data-name="' + esc(n) + '" title="' + esc(n) + (o.level ? ' · Lv ' + o.level : '') + (o.cls ? ' · ' + esc(o.cls) : '') + ' (click to switch)"><span class="mb">' + this.badge(o.cls, n) + '</span><b>' + esc(n) + '</b><small>' + (o.level ? 'Lv ' + o.level : '') + '</small></button>'; }).join('') + '</div></div>': '')
         + '</section>';
     }
 

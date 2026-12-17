@@ -86,3 +86,5 @@ body.fantasy #map .node.cur .label { fill: #eaf8ff; font-weight: 700; }
 body.fantasy select { color-scheme: dark; }
 body.fantasy option, body.fantasy optgroup { background: #1b140d; color: #e6d9ae; font-family: var(--serif); }
 body.fantasy option:checked, body.fantasy option:hover { background: #8a3d12; color: #fff0cc; }
+
+body.fantasy #character .cp-cyc button { border-radius: 3px; background: var(--slab); border-color: #080604; box-shadow: var(--edge); }
