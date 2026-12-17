@@ -1105,7 +1105,7 @@ const Campaign = {
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
     const tier = a.level >= 65 && a.level <= 80 ? `<span title="Worked out from the area level (${a.level}). The game log does not say which modifiers the map has.">Tier ${a.level - 64}</span>` : `<span>Area ${a.level}</span>`;
     const pv = MapRun.avgFor(a.id), avg = pv ? `<span class="mavg" title="Your average for this map: ${MapRun.f(pv.avg)}, from ${pv.n} runs. The clock turns amber when you are past it, red at one and a half times.">avg ${MapRun.f(pv.avg)}</span>` : '';
-    return `<div class="nx mapnow"><span class="lml" title="The map you are in">Current</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">Map history ›</button></div>`;
+    return `<div class="nx mapnow"><span class="lml" title="The map you are in">Current</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}${r?.done ? '<span class="mdone" title="You marked this map as done">✓ Done</span>' : ''}<span class="mbtns">${r?.done ? '' : '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>'}<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button></span></div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
@@ -2623,15 +2623,15 @@ const MapRun = {
     // The time in the map so far counts. After a reload or restart (catch-up) it counts up to the last moment this app saw it running (the beat), so a reload in the middle of a map does not lose it; the time the app was closed does not count.
     if (r?.since) { r.spent += Math.max(0, (catchup ? Math.min(r.beat || r.since, Date.now()) : Date.now()) - r.since); r.since = 0; r.left = Date.now(); }
     if (!map) { this.save(); this.drawLast(); return; }
-    if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since) { if (r.left && !catchup) r.spent += Math.max(0, Date.now() - r.left); r.left = 0; r.since = Date.now(); } r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map: the time out (a trip to the hideout) counts too
+    if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since && !r.done) { if (r.left && !catchup) r.spent += Math.max(0, Date.now() - r.left); r.left = 0; r.since = Date.now(); } if (!r.done) r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map: the time out (a trip to the hideout) counts too
     else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, xp: this.xpAt(d.level), ups: 0, upTo: 0, spent: 0, since: catchup ? this.logMs(d.time) : Date.now(), at: catchup ? this.logMs(d.time) : Date.now(), deaths: d.deaths || 0 }; }
     this.save(); this.draw(); this.drawLast();
   },
   // a finished map goes into the history (the last 40), unless you were barely in it
   hist: store.get('mapHist', []),
   archive(r) {
-    if (!r || (r.spent < 10000 && !r.deaths)) return;
-    this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, at: r.at || Date.now() });
+    if (!r || r.arch || (r.spent < 10000 && !r.deaths)) return;
+    this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, done: !!r.done, at: r.at || Date.now() });
     this.hist.length = Math.min(this.hist.length, 150); store.set('mapHist', this.hist);
   },
   // what the map was worth to you: the XP % for its area level against your level (the game log has no XP amounts)
@@ -2727,7 +2727,7 @@ const MapRun = {
   // under the next step, in the endgame, two compact lines. Current: today's maps. Map statistic (inside a map): the averages for this kind of map. A click anywhere on it opens the history.
   drawStats() {
     const el = $('#mapStats'); if (!el) return;
-    const endgame = Campaign.flat.length && Campaign.campaignDone(), inMap = !!this.run?.since && /^Map/i.test(String(this.run.id));
+    const endgame = Campaign.flat.length && Campaign.campaignDone(), inMap = !!this.run && /^Map/i.test(String(this.run.id)) && (!!this.run.since || (!!this.run.done && /^Map/i.test(String(Xp.area?.id || ''))));
     const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap || S.n > 0);
     el.classList.toggle('hidden', !show);
     if (!show) return;
@@ -2758,7 +2758,7 @@ const MapRun = {
       let last = '';
       list = '<ul class="mhlist"><li class="hd"><span>Map</span><span>Tier</span><span>Time</span><span>Deaths</span></li>' + rows.slice(0, 25).map((h) => {
         const tr = this.rowTrend(h), dl = range === 'all' ? day0(h) : '', head = dl && dl !== last ? '<li class="day">' + esc(dl) + '</li>' : ''; last = dl || last;
-        return head + '<li' + (h.now ? ' class="now"' : '') + '><span class="mn">' + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
+        return head + '<li' + (h.now ? ' class="now"' : '') + '><span class="mn">' + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.done ? '<em class="up" title="You marked this map as done">✓</em>' : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
       }).join('') + '</ul>'
         + (fast ? '<div class="mhsum sub">Fastest <b>' + esc(fast.name || 'Map') + ' ' + f(fast.spent) + '</b>' + (slow && slow !== fast ? ' · slowest <b>' + esc(slow.name || 'Map') + ' ' + f(slow.spent) + '</b>' : '') + '</div>' : '');
     } else if (view === 'map') {
@@ -2775,14 +2775,25 @@ const MapRun = {
       : '<div class="muted small">No maps yet. Each map you play shows up here with its time and your deaths, read from the game log.</div>';
     const c = $('#mhClear'); if (c) c.onclick = (e) => { e.preventDefault(); this.hist = []; store.set('mapHist', []); this.draw(); };
   },
-  // between maps (after the campaign, outside a map): the map you just left, under the next step, with the way to the history
+  // outside a map (after the campaign), under the next step: the map you left that is not done yet (ongoing, with a Mark complete button), or the last one you finished
   drawLast() {
     this.drawStats();
     const el = $('#lastMap'); if (!el) return;
-    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map/i.test(String(Xp.area?.id || '')) && !Compact.on;
+    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map/i.test(String(Xp.area?.id || ''));
     el.classList.toggle('hidden', !show);
     if (!show) return;
-    el.innerHTML = '<span class="lml">Last map</span><b>' + esc(r.name || 'Map') + '</b><span class="mc">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>' + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '') + '<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">Map history ›</button>';
+    const hist = '<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button>', over = r.done || Date.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
+    el.innerHTML = '<span class="lml">' + (over ? 'Last map' : 'Ongoing') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
+      + (r.done ? '<span class="mdone">✓ Done</span>' : '') + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
+      + '<span class="mbtns">' + (over ? '' : '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>') + hist + '</span>';
+  },
+  // mark as complete: the clock stops, the run goes into the history now (so the averages use it) and stays as it is, even if you go back in
+  complete() {
+    const r = this.run; if (!r || r.done) return;
+    if (r.since) { r.spent += Math.max(0, Date.now() - r.since); r.since = 0; }
+    r.left = 0; r.done = true; this.archive(r); if (this.hist[0] && this.hist[0].at === r.at && this.hist[0].id === r.id) r.arch = true;
+    this.save(); this.draw(); this.drawLast();
+    if (Campaign.flat.length && Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur);
   },
   onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); this.draw(); } },
   n: 0,
@@ -2804,6 +2815,7 @@ tmShow(store.get('timerMode', 'run'), false);
 // until you have picked one, the Timer tab opens on your maps once the campaign is done (the campaign timer has nothing left to show)
 $('#tabs [data-tab="timer"]').addEventListener('click', () => { if (store.get('timerMode', null) === null && Campaign.campaignDone()) tmShow('maps', false); });
 $('#tmMaps').addEventListener('click', (e) => { const b = e.target.closest?.('#mhRange [data-r]'), v = e.target.closest?.('#mhView [data-v]'); if (b) { store.set('mapRange', b.dataset.r); MapRun.draw(); } if (v) { store.set('mhView', v.dataset.v); MapRun.draw(); } });
+document.addEventListener('click', (e) => { if (e.target.closest?.('[data-mapdone]')) { e.stopPropagation(); MapRun.complete(); } });
 // "Map history" in the map card: the full window, on the Timer tab, on Maps
 document.addEventListener('click', (e) => {
   if (!e.target.closest?.('[data-maphist]')) return;
