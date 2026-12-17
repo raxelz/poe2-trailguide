@@ -2717,8 +2717,8 @@ const MapRun = {
     const tile = (label, val, lines, tip) => '<div class="mht"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><small>' + label + '</small><b>' + val + '</b>' + [0, 1].map((i) => '<span>' + (lines[i] || '&nbsp;') + '</span>').join('') + '</div>';
     const tiles = '<div class="mhtiles">'
       + tile('Maps', n, [ups ? ups + ' level-up' + (ups === 1 ? '' : 's') : '', perHour ? r1(perHour) + ' an hour' : ''], 'Maps an hour: from the first map you entered to the end of the last one, the time between maps counts')
-      + tile('Average time', f(total / n), [f(total) + ' in total', st.t.trim()])
-      + tile('Deaths a map', r1(dead / n), [dead + ' in total', st.d.trim()])
+      + tile('Average time', f(total / n), ['<b>' + f(total) + '</b> in total', st.t.trim()])
+      + tile('Deaths a map', r1(dead / n), ['<b>' + dead + '</b> in total', st.d.trim()])
       + '</div>';
     const day0 = (h) => { const d = new Date(h.at), t = new Date(); return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === new Date(t.getTime() - 864e5).toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); };
     let list = '';

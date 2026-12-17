@@ -928,3 +928,4 @@ body.compact #lastMap { display: none; }
 .mhlist .mn em.xpw { color: var(--gold2); } .mhlist .mn em.xpw.bad { color: var(--red); } .mhlist .mn em.xpw.good { color: var(--green); }
 .pb { font-style: normal; color: var(--gold2); font-size: 11px; }
 .mhfoot { margin-top: 8px; }
+.mht span b { font-size: inherit; font-weight: 700; color: var(--gold2); line-height: inherit; }
