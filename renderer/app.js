@@ -2678,16 +2678,16 @@ const MapRun = {
       return { t, n, time: s.reduce((a, h) => a + h.spent, 0) / n, dpm, xp: L ? Math.round(Xp.mult(L, 64 + t) * 100) : 0, v: n < 2 ? '' : dpm <= 0.5 ? 'good' : dpm <= 1.2 ? 'warn' : 'bad' };
     });
     const good = rows.filter((r) => r.v === 'good'), full = good.filter((r) => !r.xp || r.xp >= 100), sweet = (full.length ? full : good)[0] || null; // the highest comfortable tier (rows are highest first)
-    const r1 = (v) => Math.round(v * 10) / 10, byT = (t) => rows.find((r) => r.t === t);
+    const r1 = (v) => Math.round(v * 10) / 10, dm = (v) => r1(v) + (r1(v) === 1 ? ' death a map' : ' deaths a map'), byT = (t) => rows.find((r) => r.t === t);
     let line = '';
     if (sweet) {
       const up = byT(sweet.t + 1);
-      line = 'Best tier for your gear: <b>T' + sweet.t + '</b> <span class="muted">(' + r1(sweet.dpm) + ' deaths a map, ' + this.f(sweet.time) + ' average)</span>.'
-        + (sweet.t >= 16 ? '' : !up ? ' Try <b>T' + (sweet.t + 1) + '</b> next.' : up.n < 2 ? ' T' + up.t + ': only one run so far.' : up.v === 'good' ? '' : ' T' + up.t + ' was harder (' + r1(up.dpm) + ' deaths a map).')
+      line = 'Best tier for your gear: <b>T' + sweet.t + '</b> <span class="muted">(' + dm(sweet.dpm) + ', ' + this.f(sweet.time) + ' average)</span>.'
+        + (sweet.t >= 16 ? '' : !up ? ' Try <b>T' + (sweet.t + 1) + '</b> next.' : up.n < 2 ? ' T' + up.t + ': only one run so far.' : up.v === 'good' ? '' : ' T' + up.t + ' was harder (' + dm(up.dpm) + ').')
         + (sweet.xp && sweet.xp < 100 ? ' At your level it gives ' + sweet.xp + '% XP.' : '');
     } else {
       const hard = rows.filter((r) => r.n >= 2).sort((a, b) => a.t - b.t)[0];
-      if (hard) line = 'No tier is comfortable yet: <b>T' + hard.t + '</b> costs ' + r1(hard.dpm) + ' deaths a map.' + (hard.t > 1 ? ' Try <b>T' + (hard.t - 1) + '</b>.' : '');
+      if (hard) line = 'No tier is comfortable yet: <b>T' + hard.t + '</b> costs ' + dm(hard.dpm) + '.' + (hard.t > 1 ? ' Try <b>T' + (hard.t - 1) + '</b>.' : '');
     }
     return { rows, sweet, line };
   },
