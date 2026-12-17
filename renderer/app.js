@@ -2638,6 +2638,8 @@ const MapRun = {
   xpAt(a) { const L = Xp.char?.level; return L && a ? Math.round(Xp.mult(L, a) * 100) : 0; },
   onLevelUp(d) { const r = this.run; if (r?.since) { r.ups = (r.ups || 0) + 1; r.upTo = d.level; this.save(); this.draw(); } },
   setName(id, name) { if (this.run && this.run.id === id && !this.run.name) { this.run.name = name; this.save(); this.drawStats(); } },
+  // how many of the runs you marked were a success (runs marked only as done, or not at all, do not count)
+  rate(arr) { const w = arr.filter((h) => h.result === 'win').length, m = w + arr.filter((h) => h.result === 'fail').length; return { w, m, pct: m ? Math.round((w / m) * 100) : null }; },
   tierOf(l) { return l >= 65 && l <= 80 ? 'T' + (l - 64) : l ? 'Area ' + l : ''; },
   // m:ss (h:mm:ss past an hour)
   f(ms) { const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
@@ -2674,8 +2676,10 @@ const MapRun = {
     const L = Xp.char?.level, by = {};
     this.hist.filter((h) => h.spent >= 30000 && h.level >= 65 && h.level <= 80).forEach((h) => (by[h.level - 64] ||= []).push(h));
     const rows = Object.keys(by).map(Number).sort((a, b) => b - a).map((t) => {
-      const s = by[t].slice(0, 10), n = s.length, dpm = s.reduce((a, h) => a + (h.deaths || 0), 0) / n;
-      return { t, n, time: s.reduce((a, h) => a + h.spent, 0) / n, dpm, xp: L ? Math.round(Xp.mult(L, 64 + t + MapRun.off()) * 100) : 0, v: n < 2 ? '' : dpm <= 0.5 ? 'good' : dpm <= 1.2 ? 'warn' : 'bad' };
+      const s = by[t].slice(0, 10), n = s.length, dpm = s.reduce((a, h) => a + (h.deaths || 0), 0) / n, sr = MapRun.rate(s);
+      // too many failed maps worsen the verdict (with at least 2 marked runs): under 50% is too hard, under 75% is risky
+      const dv = n < 2 ? '' : dpm <= 0.5 ? 'good' : dpm <= 1.2 ? 'warn' : 'bad', v = !dv ? '' : sr.m >= 2 && sr.pct < 50 ? 'bad' : sr.m >= 2 && sr.pct < 75 && dv === 'good' ? 'warn' : dv;
+      return { t, n, time: s.reduce((a, h) => a + h.spent, 0) / n, dpm, xp: L ? Math.round(Xp.mult(L, 64 + t + MapRun.off()) * 100) : 0, sr, v };
     });
     // XP counts too: of the comfortable tiers, those with full XP at your level come first (the highest of them wins); with none, the one with the most XP
     const pct = (t) => (L ? Math.round(Xp.mult(L, 64 + t + MapRun.off()) * 100) : 0), fullT = []; for (let t = 1; t <= 16; t++) if (L && pct(t) >= 100) fullT.push(t);
@@ -2685,12 +2689,12 @@ const MapRun = {
     let line = '';
     if (sweet) {
       const up = byT(sweet.t + 1), nx = sweet.t + 1, nxXp = pct(nx);
-      line = 'Best tier for your gear: <b>T' + sweet.t + '</b> <span class="muted">(' + dm(sweet.dpm) + ', ' + this.f(sweet.time) + ' average' + (sweet.xp ? ', ' + sweet.xp + '% XP' : '') + ')</span>.'
-        + (sweet.t >= 16 ? '' : nxXp && nxXp < sweet.xp ? ' <b>T' + nx + '</b> would cut your XP to ' + nxXp + '%.' : !up ? ' Try <b>T' + nx + '</b> next' + (nxXp ? ' (' + nxXp + '% XP)' : '') + '.' : up.n < 2 ? ' T' + up.t + ': only one run so far.' : up.v === 'good' ? '' : ' T' + up.t + ' was harder (' + dm(up.dpm) + ').')
+      line = 'Best tier for your gear: <b>T' + sweet.t + '</b> <span class="muted">(' + dm(sweet.dpm) + ', ' + this.f(sweet.time) + ' average' + (sweet.sr.m >= 2 ? ', ' + sweet.sr.pct + '% success' : '') + (sweet.xp ? ', ' + sweet.xp + '% XP' : '') + ')</span>.'
+        + (sweet.t >= 16 ? '' : nxXp && nxXp < sweet.xp ? ' <b>T' + nx + '</b> would cut your XP to ' + nxXp + '%.' : !up ? ' Try <b>T' + nx + '</b> next' + (nxXp ? ' (' + nxXp + '% XP)' : '') + '.' : up.n < 2 ? ' T' + up.t + ': only one run so far.' : up.v === 'good' ? '' : ' T' + up.t + ' was harder (' + dm(up.dpm) + (up.sr.m >= 2 && up.sr.pct < 75 ? ', ' + up.sr.pct + '% success' : '') + ').')
         + (sweet.xp && sweet.xp < 100 ? ' At your level it only gives ' + sweet.xp + '% XP.' : '') + fullTxt;
     } else {
       const hard = rows.filter((r) => r.n >= 2).sort((a, b) => a.t - b.t)[0];
-      if (hard) line = 'No tier is comfortable yet: <b>T' + hard.t + '</b> costs ' + dm(hard.dpm) + '.' + (hard.t > 1 ? ' Try <b>T' + (hard.t - 1) + '</b>.' : '') + fullTxt;
+      if (hard) line = 'No tier is comfortable yet: <b>T' + hard.t + '</b> costs ' + dm(hard.dpm) + (hard.sr.m >= 2 && hard.sr.pct < 75 ? ' and only ' + hard.sr.pct + '% succeed' : '') + '.' + (hard.t > 1 ? ' Try <b>T' + (hard.t - 1) + '</b>.' : '') + fullTxt;
       else if (fullTxt) line = fullTxt.trim() + ' Play a few maps and this shows which one suits your gear.';
     }
     return { rows, sweet, line };
@@ -2709,12 +2713,14 @@ const MapRun = {
   // three tiles: how many maps, the average time (the total small under it), the deaths a map (the total small under it)
   tilesHtml(S) {
     const { n, total, dead, ups, perHour, st } = S, f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
+    const sr = this.rate(S.rows.filter((h) => !h.now)); // the Success tile only shows once you have marked a map
     // a tile: the number big, then up to two small lines under it
     const tile = (label, val, lines, tip) => '<div class="mht"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><small>' + label + '</small><b>' + val + '</b>' + [0, 1].map((i) => '<span>' + (lines[i] || '&nbsp;') + '</span>').join('') + '</div>';
-    return '<div class="mhtiles">'
+    return '<div class="mhtiles' + (sr.m ? ' four' : '') + '">'
       + tile('Maps', n, [ups ? ups + ' level-up' + (ups === 1 ? '' : 's') : '', perHour ? r1(perHour) + ' an hour' : ''], 'Maps an hour: from the first map you entered to the end of the last one, the time between maps counts')
-      + tile('Average time', f(total / n), ['<b>' + f(total) + '</b> in total', st.t.trim()])
-      + tile('Deaths a map', r1(dead / n), ['<b>' + dead + '</b> in total', st.d.trim()])
+      + tile('Average time', f(total / n), ['<b>' + f(total) + '</b>' + (sr.m ? '' : ' in total'), st.t.trim()], sr.m ? 'Average time. The small number under it is the total time of these maps.' : '')
+      + tile('Deaths a map', r1(dead / n), ['<b>' + dead + '</b>' + (sr.m ? ' total' : ' in total'), st.d.trim()])
+      + (sr.m ? tile('Success', sr.pct + '%', ['<b>' + sr.w + '</b> of ' + sr.m + ' marked'], 'Maps you marked as a success, out of the ones you marked Success or Failed') : '')
       + '</div>';
   },
   // your average in the kind of map you are in: earlier runs of the same map (the last 10), or else of the same tier
@@ -2722,7 +2728,7 @@ const MapRun = {
     const r = this.run, ok = this.hist.filter((h) => h.spent >= 30000 && !(h.at === r.at && h.id === r.id)), same = ok.filter((h) => h.id === r.id);
     const set = (same.length ? same : ok.filter((h) => h.level === r.level)).slice(0, 10); if (!set.length) return null;
     const dead = set.reduce((a, h) => a + (h.deaths || 0), 0);
-    return { what: same.length ? (r.name || 'this map') : this.tierOf(r.level) + ' maps', n: set.length, avg: set.reduce((a, h) => a + h.spent, 0) / set.length, dead, perMap: dead / set.length, best: Math.min(...set.map((h) => h.spent)) };
+    return { what: same.length ? (r.name || 'this map') : this.tierOf(r.level) + ' maps', n: set.length, avg: set.reduce((a, h) => a + h.spent, 0) / set.length, dead, perMap: dead / set.length, best: Math.min(...set.map((h) => h.spent)), sr: this.rate(set) };
   },
   // under the next step, in the endgame, two compact lines. Current: today's maps. Map statistic (inside a map): the averages for this kind of map. A click anywhere on it opens the history.
   drawStats() {
@@ -2738,7 +2744,7 @@ const MapRun = {
     const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
     // in a map: the statistics for this kind of map (the same map, or else the same tier), under the card that shows the run you are in
     const tier = this.tierOf(this.run?.level), name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = esc((name + ' ' + tier).trim()) + (small ? '' : ' statistics'),
-      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', [b(A.n) + ' run' + (A.n === 1 ? '' : 's'), 'avg ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap))], true) : '';
+      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', [b(A.n) + ' run' + (A.n === 1 ? '' : 's'), 'avg ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : ''], true) : '';
     el.innerHTML = cur + map;
   },
   // the "Mapping (Tablets)" side of the Timer tab. Top: which view (Maps, By map, By tier) and which range (Today, All). Then four numbers, the tier advice, and one list at a time.
@@ -2748,7 +2754,7 @@ const MapRun = {
     const range = store.get('mapRange', 'today'), view = store.get('mhView', 'maps'), f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
     const S = this.stats(range), { everyone, rows, ms, n, total, dead, ups, perHour, st } = S;
     const done = rows.filter((h) => !h.now && h.spent >= 30000), fast = done.length >= 2 ? done.reduce((a, h) => (h.spent < a.spent ? h : a)) : null, slow = done.length >= 2 ? done.reduce((a, h) => (h.spent > a.spent ? h : a)) : null;
-    const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); });
+    const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); });
     const tg = this.tiers();
     const groups = Object.values(by).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
     const tab = (id, key, items, cur) => '<div class="seg" id="' + id + '">' + items.map(([v, label]) => '<button data-' + key + '="' + v + '"' + (v === cur ? ' class="on"' : '') + '>' + label + '</button>').join('') + '</div>';
@@ -2764,10 +2770,10 @@ const MapRun = {
       }).join('') + '</ul>'
         + (fast ? '<div class="mhsum sub">Fastest <b>' + esc(fast.name || 'Map') + ' ' + f(fast.spent) + '</b>' + (slow && slow !== fast ? ' · slowest <b>' + esc(slow.name || 'Map') + ' ' + f(slow.spent) + '</b>' : '') + '</div>' : '');
     } else if (view === 'map') {
-      list = '<ul class="mhlist mhby"><li class="hd"><span>Map</span><span>Runs</span><span>Average</span><span>Best</span><span>Deaths</span></li>' + groups.map((g) => '<li><span class="mn">' + esc(g.name) + '</span><span class="mt">×' + g.n + '</span><span class="mc">' + f(g.total / g.n) + '</span><span class="mb" title="Fastest run (30 seconds or more)">' + (g.best < Infinity ? f(g.best) : '') + '</span><span class="md' + (g.dead ? ' bad' : '') + '">' + g.dead + '</span></li>').join('') + '</ul>';
+      list = '<ul class="mhlist mhby"><li class="hd"><span>Map</span><span>Runs</span><span>Average</span><span>Best</span><span>Deaths</span><span>Success</span></li>' + groups.map((g) => '<li><span class="mn">' + esc(g.name) + '</span><span class="mt">×' + g.n + '</span><span class="mc">' + f(g.total / g.n) + '</span><span class="mb" title="Fastest run (30 seconds or more)">' + (g.best < Infinity ? f(g.best) : '') + '</span><span class="md' + (g.dead ? ' bad' : '') + '">' + g.dead + '</span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>').join('') + '</ul>';
     } else {
       list = tg.rows.length
-        ? '<ul class="mhlist mhtierl"><li class="hd"><span>Tier</span><span>Runs</span><span>Average</span><span>Deaths a map</span><span>XP</span></li>' + tg.rows.map((r) => '<li' + (r === tg.sweet ? ' class="sweet"' : '') + '><span class="mn">T' + r.t + (r === tg.sweet ? ' ★' : '') + '</span><span class="mt">' + (r.n < 2 ? '1 run' : '×' + r.n) + '</span><span class="mc">' + f(r.time) + '</span><span class="md ' + r.v + '" title="Up to 0.5 is comfortable, up to 1.2 risky, more is too hard for now.">' + r1(r.dpm) + '</span><span class="mx ' + (r.xp ? Xp.color(r.xp / 100) : '') + '" title="XP for this tier at your level">' + (r.xp ? r.xp + '%' : '') + '</span></li>').join('') + '</ul><div class="muted small">All your maps count here, whatever Today or All says: up to 10 per tier, newest first. The app cannot see the numbers on your gear, so it goes by how your maps went. Swap your gear and it follows.</div>'
+        ? '<ul class="mhlist mhtierl"><li class="hd"><span>Tier</span><span>Runs</span><span>Average</span><span>Deaths/map</span><span>Success</span><span>XP</span></li>' + tg.rows.map((r) => '<li' + (r === tg.sweet ? ' class="sweet"' : '') + '><span class="mn">T' + r.t + (r === tg.sweet ? ' ★' : '') + '</span><span class="mt">' + (r.n < 2 ? '1 run' : '×' + r.n) + '</span><span class="mc">' + f(r.time) + '</span><span class="md ' + r.v + '" title="Up to 0.5 is comfortable, up to 1.2 risky, more is too hard for now. Under 75% success counts as risky, under 50% as too hard.">' + r1(r.dpm) + '</span><span class="ms' + (r.sr.m ? (r.sr.pct < 50 ? ' bad' : r.sr.pct < 75 ? ' warn' : ' good') : '') + '" title="' + (r.sr.m ? r.sr.w + ' of ' + r.sr.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (r.sr.m ? r.sr.pct + '%' : '–') + '</span><span class="mx ' + (r.xp ? Xp.color(r.xp / 100) : '') + '" title="XP for this tier at your level">' + (r.xp ? r.xp + '%' : '') + '</span></li>').join('') + '</ul><div class="muted small">All your maps count here, whatever Today or All says: up to 10 per tier, newest first. The app cannot see the numbers on your gear, so it goes by how your maps went. Swap your gear and it follows.</div>'
         : '<div class="muted small">Play a few maps (30 seconds or more) and each tier shows up here.</div>';
     }
     el.innerHTML = everyone.length
