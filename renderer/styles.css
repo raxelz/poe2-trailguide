@@ -920,9 +920,9 @@ body.compact #lastMap { display: none; }
 .mhlist.mhtierl li { grid-template-columns: 52px 52px 1fr 92px 52px; } .mhlist.mhtierl li.sweet { border-color: var(--gold); } .mhlist.mhtierl .md.good { color: var(--green); } .mhlist.mhtierl .md.warn { color: var(--gold2); } .mhlist.mhtierl .md.bad { color: var(--red); }
 
 /* Mapping (Tablets) layout: view switch, four numbers, tier advice, one list with a header row */
-.mhtiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 8px; }
+.mhtiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 8px; }
 .mht { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
-.mht small { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; } .mht b { font-size: 18px; color: var(--gold2); font-variant-numeric: tabular-nums; line-height: 1.2; } .mht span { font-size: 11px; color: var(--muted); min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mht span .tr { margin-left: 0; }
+.mht small { color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; } .mht b { font-size: 22px; color: var(--gold2); font-variant-numeric: tabular-nums; line-height: 1.2; } .mht span { font-size: 11px; color: var(--muted); min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .mht span .tr { margin-left: 0; }
 .mhlist li.hd { border: 0; padding: 0 10px 0; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; } .mhlist li.hd span:nth-child(n+2) { white-space: nowrap; }
 .mhlist li.day { display: block; border: 0; padding: 6px 2px 0; font-size: 11.5px; font-weight: 700; color: var(--gold2); }
 .mhlist .mn em.xpw { color: var(--gold2); } .mhlist .mn em.xpw.bad { color: var(--red); } .mhlist .mn em.xpw.good { color: var(--green); }

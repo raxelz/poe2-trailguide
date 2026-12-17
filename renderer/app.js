@@ -2713,12 +2713,12 @@ const MapRun = {
     const groups = Object.values(by).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
     const tab = (id, key, items, cur) => '<div class="seg" id="' + id + '">' + items.map(([v, label]) => '<button data-' + key + '="' + v + '"' + (v === cur ? ' class="on"' : '') + '>' + label + '</button>').join('') + '</div>';
     const bar = '<div class="mhbar">' + tab('mhView', 'v', [['maps', 'Maps'], ['map', 'By map'], ['tier', 'By tier']], view) + tab('mhRange', 'r', [['today', 'Today'], ['all', 'All']], range) + '</div>';
-    const tile = (label, val, extra, tip) => '<div class="mht"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><small>' + label + '</small><b>' + val + '</b><span>' + (extra || '&nbsp;') + '</span></div>';
+    // a tile: the number big, then up to two small lines under it
+    const tile = (label, val, lines, tip) => '<div class="mht"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><small>' + label + '</small><b>' + val + '</b>' + [0, 1].map((i) => '<span>' + (lines[i] || '&nbsp;') + '</span>').join('') + '</div>';
     const tiles = '<div class="mhtiles">'
-      + tile('Maps', n, ups ? ups + ' level-up' + (ups === 1 ? '' : 's') : '')
-      + tile('Average time', f(total / n), st.t.trim())
-      + tile('Deaths', dead, st.d.trim())
-      + tile('Time in maps', f(total), perHour ? r1(perHour) + ' maps an hour' : '', 'From the first map you entered to the end of the last one, the time between maps counts')
+      + tile('Maps', n, [ups ? ups + ' level-up' + (ups === 1 ? '' : 's') : '', perHour ? r1(perHour) + ' an hour' : ''], 'Maps an hour: from the first map you entered to the end of the last one, the time between maps counts')
+      + tile('Average time', f(total / n), [f(total) + ' in total', st.t.trim()])
+      + tile('Deaths', dead, [r1(dead / n) + ' a map', st.d.trim()])
       + '</div>';
     const day0 = (h) => { const d = new Date(h.at), t = new Date(); return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === new Date(t.getTime() - 864e5).toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); };
     let list = '';
