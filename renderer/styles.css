@@ -937,3 +937,5 @@ body.compact #lastMap { display: none; }
 #mapStats .ot { color: var(--muted); }
 #mapStats .msv { flex: 1; color: var(--muted); line-height: 1.5; font-variant-numeric: tabular-nums; } #mapStats .msv b { color: var(--gold2); font-weight: 700; } #mapStats .msv i { font-style: normal; margin: 0 3px; opacity: .5; } #mapStats .msv .tr { margin-left: 3px; }
 body.compact #mapStats { margin-top: 4px; }
+#mapStats .msl.long { flex: none; color: var(--text); }
+#nextStep .nx.mapnow .lml { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }

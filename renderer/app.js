@@ -1105,7 +1105,7 @@ const Campaign = {
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
     const tier = a.level >= 65 && a.level <= 80 ? `<span title="Worked out from the area level (${a.level}). The game log does not say which modifiers the map has.">Tier ${a.level - 64}</span>` : `<span>Area ${a.level}</span>`;
     const pv = MapRun.avgFor(a.id), avg = pv ? `<span class="mavg" title="Your average for this map: ${MapRun.f(pv.avg)}, from ${pv.n} runs. The clock turns amber when you are past it, red at one and a half times.">avg ${MapRun.f(pv.avg)}</span>` : '';
-    return `<div class="nx mapnow"><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">Map history ›</button></div>`;
+    return `<div class="nx mapnow"><span class="lml" title="The map you are in">Current</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">Map history ›</button></div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
@@ -2731,10 +2731,12 @@ const MapRun = {
     const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap || S.n > 0);
     el.classList.toggle('hidden', !show);
     if (!show) return;
-    const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts) => '<div class="msr" title="' + esc(tip) + '"><span class="msl">' + label + '</span><span class="msv">' + parts.filter(Boolean).join('<i>·</i>') + '</span></div>';
+    const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).join('<i>·</i>') + '</span></div>';
     const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
-    const cur = S.n ? row('Current', 'Your maps today: the average time and deaths a map, with the totals in brackets. Click to open the history.', [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
-    const map = !inMap ? '' : A ? row('Map statistic', 'Your earlier runs of ' + A.what + ' (up to 10): average time, best time, runs, deaths a map (total in brackets). Click to open the history.', ['avg ' + b(f(A.avg)), 'best ' + b(f(A.best)), b(A.n) + ' run' + (A.n === 1 ? '' : 's'), '💀 ' + b(r1(A.perMap)) + '/map ' + tot(A.dead), /maps$/.test(A.what) ? '<span class="muted">' + esc(A.what) + '</span>' : '']) : row('Map statistic', 'Click to open the history.', ['<span class="muted">first time in this kind of map</span>']);
+    const cur = !inMap && S.n ? row('Today', 'Your maps today: the average time and deaths a map, with the totals in brackets. Click to open the history.', [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
+    // in a map: the statistics for this kind of map (the same map, or else the same tier), under the card that shows the run you are in
+    const tier = this.tierOf(this.run?.level), name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = esc((name + ' ' + tier).trim()) + ' statistics',
+      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', [b(A.n) + ' run' + (A.n === 1 ? '' : 's'), 'avg ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap))], true) : row(label, 'Click to open the history.', ['<span class="muted">first time in this kind of map, no average yet</span>'], true);
     el.innerHTML = cur + map;
   },
   // the "Mapping (Tablets)" side of the Timer tab. Top: which view (Maps, By map, By tier) and which range (Today, All). Then four numbers, the tier advice, and one list at a time.
