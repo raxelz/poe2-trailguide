@@ -2501,7 +2501,7 @@ window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);
 $('#btnHide').onclick = () => window.api.minimize(); // the hotkey (Ctrl+Shift+Space) and the tray icon still show/hide it without the taskbar
 // timer view when a run is going (running or paused) from any tab, or when collapsing from the timer tab
-$('#btnMin').onclick = () => { const timer = !!(Timer.run && Timer.run.end == null) || $('#tab-timer').classList.contains('on'); window.api.collapse(true, timer ? 'timer' : 'orb'); };
+$('#btnMin').onclick = () => { const timer = !!(Timer.run && Timer.run.end == null); /* the small timer only while a campaign run is going; the Timer tab being open (maps live there now) does not count */ window.api.collapse(true, timer ? 'timer' : 'orb'); };
 // The orb: click = open the overlay; press and move = drag (unless pinned); right-click = menu (pin/unpin).
 const bubble = $('#bubble');
 let orbPress = null, orbPinned = false;
