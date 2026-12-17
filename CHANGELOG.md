@@ -16,7 +16,7 @@
 
 - **Eastern Gateway: pull four Levers.** The Lever step now says to find and pull the four Levers (a counter, like the Ancient Gateway), with a screenshot.
 
-- **Map names are gold** in the Mapping lists, and **By map shows the average deaths a map** (the total in brackets).
+- **Map names are gold** in the Mapping lists, and **By map shows the average deaths a map and the total** in two clear columns (Avg 💀, Total 💀).
 
 - **Alternating rows in Regex and Prices.** Each group in Regex and each row in Prices alternates between a darker and a lighter background, with a clearer outline, like the Mapping lists.
 
