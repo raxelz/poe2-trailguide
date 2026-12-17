@@ -5118,7 +5118,7 @@
      {
       "id": "endgame-eastern-gateway-17",
       "needs": ["endgame-eastern-gateway-16"],
-      "text": "Find and pull the four {item:Levers}, then reach the central platform",
+      "text": "Find and pull the four {item:Levers}",
       "count": 4,
       "img": [
        { "file": "local-eastern-gateway-lever.webp", "cap": "A lever in the Eastern Gateway", "credit": "in-game screenshot" },
@@ -5131,8 +5131,9 @@
       "needs": [
        "endgame-eastern-gateway-17"
       ],
-      "text": "Defeat {boss:Precursor Refiner}",
-      "boss": true
+      "text": "Walk onto the newly risen platform in the center of the map and defeat {boss:Precursor Refiner}",
+      "boss": true,
+      "img": { "file": "local-eastern-gateway-refiner.webp", "cap": "The Precursor Refiner fight on the central platform", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-eastern-gateway-19",
