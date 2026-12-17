@@ -75,3 +75,8 @@ body.fantasy #map .node.done .num { fill: #86c878; font-size: 17px; }
 body.fantasy #map .cnt { font-family: var(--serif); }
 body.fantasy #map .label { fill: #e9dfc2; font-family: var(--serif); font-size: 10.5px; stroke: #000; stroke-width: 2.6px; stroke-opacity: .75; paint-order: stroke; stroke-linejoin: round; }
 body.fantasy #map .node.cur .label { fill: #f6e8b8; }
+
+/* the lists that open from a drop-down are drawn by the system and ignore the see-through colours: give them a solid dark slab and light text */
+body.fantasy select { color-scheme: dark; }
+body.fantasy option, body.fantasy optgroup { background: #1b140d; color: #e6d9ae; font-family: var(--serif); }
+body.fantasy option:checked, body.fantasy option:hover { background: #8a3d12; color: #fff0cc; }
