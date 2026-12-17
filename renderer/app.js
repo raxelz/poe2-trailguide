@@ -2784,7 +2784,7 @@ const MapRun = {
     el.classList.toggle('hidden', !show);
     if (!show) return;
     const hist = '<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button>', over = r.done || Date.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
-    el.innerHTML = '<span class="lml">' + (over ? 'Last map' : 'Ongoing') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
+    el.innerHTML = '<span class="lml">' + (over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
       + (r.done ? '<span class="mdone">✓ Done</span>' : '') + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
       + '<span class="mbtns">' + (over ? '' : '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>') + hist + '</span>';
   },
