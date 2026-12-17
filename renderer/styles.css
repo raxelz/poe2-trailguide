@@ -937,16 +937,23 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #mapStats .ot { color: var(--muted); }
 #mapStats .msv { flex: 1; color: var(--muted); line-height: 1.5; font-variant-numeric: tabular-nums; } #mapStats .msv b { color: var(--gold2); font-weight: 700; } #mapStats .msv i { font-style: normal; margin: 0 3px; opacity: .5; } #mapStats .msv .tr { margin-left: 3px; }
 body.compact #mapStats { margin-top: 4px; }
-#mapStats .msl.long { flex: none; color: var(--text); }
+#mapStats .msl.long { flex: none; }
 #nextStep .nx.mapnow .lml { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 
 /* mark as complete: the buttons sit together on the right, with a completed or out-of-the-map note */
 .mbtns { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .mdone { color: var(--green); font-weight: 700; } .mout { color: var(--muted); font-size: 12px; font-style: italic; }
-.mdonebtn { border-color: var(--green) !important; color: var(--green) !important; }
 
 /* tighter: the map card, the ongoing-map row and the numbers box take as little height as they can */
 #nextStep .nx.mapnow { padding: 4px 10px; gap: 2px 12px; }
 #lastMap { margin: 4px 0 0; padding: 3px 10px; gap: 2px 10px; }
 #mapStats { margin: 3px 0 0; padding: 1px 8px; } #mapStats .msr { padding: 1px 0; }
 #nextStep .nx.mapnow .mhbtn, #lastMap .mhbtn { padding: 1px 8px; font-size: 11.5px; }
+
+/* one look: every button has the gold border (the chosen one is filled), the rows under the next step share one font size and one label style */
+button { border-color: var(--gold); } button:hover { border-color: var(--gold2); }
+.mhbtn, .mdonebtn { border: 1px solid var(--gold) !important; color: var(--gold2) !important; background: color-mix(in srgb, #3a2c16 var(--solid), transparent) !important; font-size: 12px !important; font-weight: 600 !important; padding: 1px 9px !important; border-radius: 6px !important; }
+#nextStep .nx.mapnow, #lastMap, #mapStats { font-size: 13px; }
+#nextStep .nx.mapnow .lml, #lastMap .lml, #mapStats .msl { flex: 0 0 auto; min-width: 66px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+#mapStats .msl.long { min-width: 0; }
+#mapStats .msv { font-size: 13px; } #nextStep .nx.mapnow .mclock, #lastMap .mc { font-size: 13px; font-weight: 600; }
