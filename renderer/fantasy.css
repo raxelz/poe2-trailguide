@@ -71,8 +71,8 @@ body.fantasy #map .node.cur.complete .inner, body.fantasy #map .node.cur.recdone
 body.fantasy #map .node.cur.complete .halo, body.fantasy #map .node.cur.recdone .halo { stroke: rgba(150, 228, 245, .5); filter: drop-shadow(0 0 5px rgba(120, 220, 245, .6)); }
 body.fantasy #map .pulse { stroke: #ffe7a8; }
 body.fantasy #map .node.cur.complete .pulse, body.fantasy #map .node.cur.recdone .pulse { stroke: #aeeaf7; }
-body.fantasy #map .edge { stroke: #c9a24e; stroke-width: 1.4; }
-body.fantasy #map .edge.passed { stroke: #c9a24e; stroke-width: 1.7; }
+body.fantasy #map .edge { stroke: #3fb0c8; stroke-width: 1.4; }
+body.fantasy #map .edge.passed { stroke: #3fb0c8; stroke-width: 1.7; }
 body.fantasy #map .num { font: 700 14px var(--serif); fill: #f0dca0; }
 body.fantasy #map .node.done .num { fill: #a6ecfa; font-size: 18px; }
 body.fantasy #map .node.cur .num { fill: #fff; }
