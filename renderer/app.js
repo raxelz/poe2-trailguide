@@ -1103,7 +1103,7 @@ const Campaign = {
     const a = this.mapNow(), L = Xp.manual.char || Xp.char?.level;
     const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
-    const off = MapRun.plain(a.id) ? MapRun.off() : 0, tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="The game log says area level ${a.level}, which is Tier ${a.level - 64} when nothing adds to it${off ? `; with ${off} level${off > 1 ? 's' : ''} taken off it is Tier ${a.level - 64 - off}` : ''}. Irradiated tablets, cleansed areas and the like can add a level or more, and the log does not show them. If your waystone says another tier, click here to take one more level off (up to 3, then back to none). It applies to the next maps too.">Tier ${a.level - 64 - off}${off ? ' ·&#8209;' + off : ''}</span>` : `<span>Area ${a.level}</span>`;
+    const off = MapRun.plain(a.id) ? MapRun.off() : 0, tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="The game log says area level ${a.level}. Your waystones have been one tier below that map level plus 64 (a Tier 6 waystone opened level 71), so this is Tier ${a.level - 64 - off}${off === 1 ? '' : ` (${off} level${off === 1 ? '' : 's'} taken off the log's level)`}. If a map is not that tier, click here to change it by one level (0 to 3). It applies to the next maps too.">Tier ${a.level - 64 - off}${off === 1 ? '' : ' · −' + off}</span>` : `<span>Area ${a.level}</span>`;
     const pv = MapRun.avgFor(a.id), avg = pv ? `<span class="mavg" title="Your average for this map: ${MapRun.f(pv.avg)}, from ${pv.n} runs. The clock turns amber when you are past it, red at one and a half times.">avg ${MapRun.f(pv.avg)}</span>` : '';
     return `<div class="nx mapnow"><span class="lml" title="The map you are in">Current</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}${r?.done ? '<span class="mdone" title="You marked this map as done">✓ Done</span>' : ''}<span class="mbtns">${r?.done ? '' : '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>'}<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button></span></div>`;
   },
@@ -2675,10 +2675,10 @@ const MapRun = {
     this.hist.filter((h) => h.spent >= 30000 && h.level >= 65 && h.level <= 80).forEach((h) => (by[h.level - 64] ||= []).push(h));
     const rows = Object.keys(by).map(Number).sort((a, b) => b - a).map((t) => {
       const s = by[t].slice(0, 10), n = s.length, dpm = s.reduce((a, h) => a + (h.deaths || 0), 0) / n;
-      return { t, n, time: s.reduce((a, h) => a + h.spent, 0) / n, dpm, xp: L ? Math.round(Xp.mult(L, 64 + t) * 100) : 0, v: n < 2 ? '' : dpm <= 0.5 ? 'good' : dpm <= 1.2 ? 'warn' : 'bad' };
+      return { t, n, time: s.reduce((a, h) => a + h.spent, 0) / n, dpm, xp: L ? Math.round(Xp.mult(L, 64 + t + MapRun.off()) * 100) : 0, v: n < 2 ? '' : dpm <= 0.5 ? 'good' : dpm <= 1.2 ? 'warn' : 'bad' };
     });
     // XP counts too: of the comfortable tiers, those with full XP at your level come first (the highest of them wins); with none, the one with the most XP
-    const pct = (t) => (L ? Math.round(Xp.mult(L, 64 + t) * 100) : 0), fullT = []; for (let t = 1; t <= 16; t++) if (L && pct(t) >= 100) fullT.push(t);
+    const pct = (t) => (L ? Math.round(Xp.mult(L, 64 + t + MapRun.off()) * 100) : 0), fullT = []; for (let t = 1; t <= 16; t++) if (L && pct(t) >= 100) fullT.push(t);
     const good = rows.filter((r) => r.v === 'good'), full = good.filter((r) => !r.xp || r.xp >= 100), sweet = (full.length ? full : good.slice().sort((a, b) => b.xp - a.xp || b.t - a.t))[0] || null; // rows are highest first
     const r1 = (v) => Math.round(v * 10) / 10, dm = (v) => r1(v) + (r1(v) === 1 ? ' death a map' : ' deaths a map'), byT = (t) => rows.find((r) => r.t === t);
     const fullTxt = L >= 55 && fullT.length ? ' At level ' + L + ', <b>T' + fullT[0] + '–T' + fullT[fullT.length - 1] + '</b> give full XP.' : '';
@@ -2790,7 +2790,7 @@ const MapRun = {
       + '<span class="mbtns">' + (over ? '' : '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>') + hist + '</span>';
   },
   // the log's area level can be one higher than the waystone's tier suggests (the monsters are one level lower). A click on the tier on the map card shifts it by one, for this map and the next ones.
-  off() { return store.get('mapLvOff', 0); },
+  off() { return store.get('mapLvOff', 1); }, // levels the log's area level is above the waystone's: your Tier 6 waystone logged level 71, so 1 until you say otherwise
   plain(id) { return /^Map/i.test(String(id)) && !/^Map(Uber|Unique)/i.test(String(id)); }, // the boss and unique maps have fixed levels
   adj(d) { return d && this.plain(d.id) && this.off() ? { ...d, level: d.level - this.off(), raw: d.level } : d; }, // level: for the tier; raw: what the game generated (XP uses that)
   shift() {
@@ -2813,6 +2813,11 @@ const MapRun = {
   fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
   tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
 };
+// one time: the maps saved before this with level 71 or more were saved with the log's level; take the usual extra level off them (a level 71 map was a Tier 6 waystone)
+if (!store.get('mapLvFix', false)) {
+  const fix = (h) => { if (h && MapRun.plain(h.id) && h.level >= 71) h.level -= 1; };
+  MapRun.hist.forEach(fix); fix(MapRun.run); store.set('mapHist', MapRun.hist); MapRun.save(); store.set('mapLvFix', true);
+}
 setInterval(() => MapRun.tick(), 1000);
 // the Timer tab: the campaign run, or the maps you played (saved only when you pick one yourself)
 const tmShow = (m, keep) => {
