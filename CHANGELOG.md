@@ -16,6 +16,8 @@
 
 - **Eastern Gateway: pull four Levers.** The Lever step now says to find and pull the four Levers (a counter, like the Ancient Gateway), with a screenshot.
 
+- **Easier to read tables.** The rows in the Mapping lists alternate between a darker and a lighter background, and their outline is clearer.
+
 - **Mapping is its own tab.** The Timer tab is only the campaign timer again, and the maps you played (times, deaths, success, best tier) moved to a new Mapping tab next to it.
 
 - **Success rate:** the Mapping (Tablets) tab shows how many of the maps you marked Success or Failed were a success. There is a Success tile (once you have marked a map), a Success column in By map and By tier, and the line inside a map shows the rate for that kind of map. A tier with a low success rate (under 75% risky, under 50% too hard, from 2 marked runs) is no longer called the best tier.

@@ -986,3 +986,9 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 
 .mhtiles.four { gap: 4px; } .mhtiles.four .mht { padding: 6px 6px; } .mhtiles.four .mht span { font-size: 11px; }
 #tmMaps .mhbar button { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+
+/* table rows: every other row a little lighter, and a clearer outline */
+.mhlist li:not(.hd):not(.day) { border-color: rgba(200, 170, 110, 0.42); background: color-mix(in srgb, #14110d var(--solid), transparent); }
+.mhlist li:not(.hd):not(.day):nth-child(even) { background: color-mix(in srgb, #2b2317 var(--solid), transparent); }
+.mhlist li.now:not(.hd):not(.day) { border-color: var(--gold); background: color-mix(in srgb, #3a2c16 var(--solid), transparent); }
+.mhlist.mhtierl li.sweet:not(.hd) { border-color: var(--gold); }
