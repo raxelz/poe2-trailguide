@@ -2501,11 +2501,15 @@ const Prices = {
 // ═════════════════════════════════════════════════════════════════════════
 // SETTINGS, HEADER
 // ═════════════════════════════════════════════════════════════════════════
+// the look: Fantasy (the Path of Exile menu style, fantasy.css) or Classic
+const applyLook = () => document.body.classList.toggle('fantasy', store.get('look', 'fantasy') === 'fantasy');
+applyLook();
 async function initSettings() {
   S = await window.api.getSettings();
   $('#ver').textContent = 'v' + S.version;
   $('#logPath').value = S.logPath || '';
   const seeThrough = (v) => document.documentElement.style.setProperty('--alpha', v);
+  $('#look').value = store.get('look', 'fantasy'); $('#look').onchange = () => { store.set('look', $('#look').value); applyLook(); };
   $('#opacity').value = S.opacity || 0.94;
   seeThrough(S.opacity || 0.94);
   $('#ninjaBase').value = S.ninjaBase || '';
