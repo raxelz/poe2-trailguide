@@ -956,7 +956,7 @@ const Campaign = {
       out += `<g class="${cls}" data-gi="${z.gi}">
         ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
-        ${town ? `<g class="rim"><path d="M${x - 20},${y + 18} V${y - 5} L${x},${y - 23} L${x + 20},${y - 5} V${y + 18} Z"/><rect x="${x - 2.4}" y="${y - 25.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 23})"/></g>` : `<g class="rim"><circle cx="${x}" cy="${y}" r="18"/><rect x="${x - 2.4}" y="${y - 20.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 18})"/><rect x="${x - 2.4}" y="${y + 15.6}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y + 18})"/></g>`}
+        ${town ? `<g class="rim"><path d="M${x - 19},${y + 17} V${y - 4} L${x},${y - 22} L${x + 19},${y - 4} V${y + 17} Z"/><rect x="${x - 2.4}" y="${y - 24.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 22})"/></g>` : `<g class="rim"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x - 12}" cy="${y - 12}" r="5.4"/><circle cx="${x + 12}" cy="${y - 12}" r="5.4"/><circle cx="${x - 12}" cy="${y + 12}" r="5.4"/><circle cx="${x + 12}" cy="${y + 12}" r="5.4"/><rect x="${x - 2.4}" y="${y - 19.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 17})"/><rect x="${x - 2.4}" y="${y + 14.6}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y + 17})"/></g>`}
         ${shape}
         ${town ? '' : `<circle class="inner" cx="${x}" cy="${y}" r="11.6"/>`}
         ${this.nodeText(z.gi, i, x, town ? y + 3 : y)}
