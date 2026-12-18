@@ -3,7 +3,7 @@
 ## 0.16.28
 
 ### Prices
-- **Search now looks in every category.** Before, the search box only filtered the list on screen, so an item from another category (for example the Idol of Ralakesh while viewing Currency) never showed up. Now it searches all categories at once and shows the category under each result. The other lists are fetched once and kept, so poe.ninja is still asked at most once a day per list. Several words work too: every word has to match. If nothing matches, the list says so and points you to the in-game price check, because poe.ninja does not track rare items.
+- **Search now looks in every category.** Before, the search box only filtered the list on screen, so an item from another category (for example the Idol of Ralakesh while viewing Currency) never showed up. Now it searches all categories at once and shows the category under each result. The search waits until you stop typing (300 ms) before it does anything, and only reaches for the other lists from three letters on, so typing never sends a request per key. Lists already on screen are reused, and the others come from the app’s own saved copy; poe.ninja is asked only when that copy is over a day old, and then at most once per list. Several words work too: every word has to match. If nothing matches, the list says so and points you to the in-game price check, because poe.ninja does not track rare items.
 
 ## 0.16.27
 

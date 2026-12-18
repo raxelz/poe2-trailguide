@@ -2172,7 +2172,8 @@ const Prices = {
     $('#ptype').value = store.get('ptype', 'ex:Currency');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
     $('#league').onchange = () => { S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
-    $('#psearch').oninput = () => { const q = $('#psearch').value.trim(); if (q.length >= 2) this.loadAll($('#league').value); this.draw(); };
+    // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on
+    $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.draw(); }, 300); };
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
@@ -2260,7 +2261,9 @@ const Prices = {
     const mine = (this.all = { league, rows: [], done: 0, total: jobs.length });
     for (const [k, t] of jobs) {
       if (this.all !== mine) return;
-      try { mine.rows.push(...(await this.fetchType(k, t, league, false)).rows); } catch {}
+      // lists already on screen are reused as they are; the others come from the app's own copy (kept up to a day, and asked of poe.ninja only when older)
+      const have = this.rows.filter((r) => r.cat === pretty(t));
+      try { mine.rows.push(...(have.length ? have : (await this.fetchType(k, t, league, false)).rows)); } catch {}
       mine.done++;
       if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts') this.draw();
     }
