@@ -3276,13 +3276,12 @@ const MapRun = {
     this.foldT = setTimeout(() => { this.folding = false; if (this.key(this.run) !== k) return; this.folded = k; this.redrawCard(); }, 1700);
   },
   doneChip(r) { return !r?.done || this.ask ? '' : r.result === 'fail' ? '<span class="mdone fail" data-mapchange title="You marked this map as failed. Click to change it.">✗ Failed ▾</span>' : r.result === 'win' ? '<span class="mdone" data-mapchange title="You marked this map as a success. Click to change it.">✓ Success ▾</span>' : '<span class="mdone" data-mapchange title="You marked this map as done. Click to say whether it was a success or a failure.">✓ Done ▾</span>'; },
-  // the buttons of the map card and of the Current / Last line: Mark done (then Success / Failed / cancel) and History
+  // the buttons of the map card and of the Current / Last line: Mark done (then Success / Failed / cancel)
   btns(r, over) {
-    const hist = '<button class="mhbtn" data-maphist title="Every map you played: time, XP and deaths">History</button>';
-    if (!r || (!r.done && over)) return hist;
+    if (!r || (!r.done && over)) return '';
     if (this.ask) return '<button class="mhbtn mwin" data-mapres="win" title="You beat the map">✓ Success</button><button class="mhbtn mfail" data-mapres="fail" title="You died out, ran out of time or gave up">✗ Failed</button><button class="mhbtn" data-mapcancel title="' + (r.done ? 'Keep it as it is' : 'Not done yet') + '">×</button>';
-    if (r.done) return hist;
-    return '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>' + hist;
+    if (r.done) return '';
+    return '<button class="mhbtn mdonebtn" data-mapdone title="Stops the clock and saves this map in your history as done">✓ Mark done</button>';
   },
   // a click on the ✓ / ✗ of a map in the list: success becomes failed and the other way round
   flip(key) {
