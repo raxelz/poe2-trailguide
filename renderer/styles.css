@@ -1374,3 +1374,38 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 /* the medal names need room: in a narrow window they are in the tooltip, and the goals above name the next ones */
 #character .cp-md small { display: none; }
 @container (min-width: 560px) { #character .cp-md small { display: block; } }
+
+/* BADGES: six shapes, from a plain medallion to a sunburst, each in its own metal (bronze, silver, gold, sapphire, ruby, and the bright gold of a legend) */
+#character .bd-defs { position: absolute; width: 0; height: 0; }
+#character .cp-md .o { display: none; }
+#character .cp-md { gap: 0; }
+#character .cp-md .bd { width: 46px; height: 50px; overflow: visible; }
+#character .bd .f { stroke-width: 1.4; stroke-linejoin: round; }
+#character .bd .in { fill: none; stroke-width: 1; stroke-linejoin: round; }
+#character .bd .ic path { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* earned: filled with metal, a dark edge, a bright line inside, and the picture cut into it */
+#character .bd.got { filter: drop-shadow(0 2px 2px rgb(0 0 0 / .8)); }
+#character .bd.got .f { stroke: #2a1a07; }
+#character .bd.got .in { stroke: rgb(255 255 255 / .55); }
+#character .bd.got .ic path { stroke: #2a1a07; filter: drop-shadow(0 1px 0 rgb(255 255 255 / .45)); }
+#character .bd.cat0 { --g: 243 207 122; --e: #4a2f08; } #character .bd.cat1 { --g: 200 215 235; --e: #2a3140; } #character .bd.cat2 { --g: 255 150 80; --e: #521d08; }
+#character .bd.cat3 { --g: 120 190 255; --e: #0f2a4a; } #character .bd.cat4 { --g: 255 130 160; --e: #4d0f22; } #character .bd.cat5 { --g: 205 160 255; --e: #2f1458; }
+#character .bd.got .f { stroke: var(--e); }
+#character .bd.got:is(.lv2, .lv3, .lv4) { filter: drop-shadow(0 2px 2px rgb(0 0 0 / .8)) drop-shadow(0 0 5px rgb(var(--g) / .45)); }
+#character .bd.got.lv5 { filter: drop-shadow(0 2px 2px rgb(0 0 0 / .8)) drop-shadow(0 0 9px rgb(var(--g) / .8)); animation: bdGlow 2.6s ease-in-out infinite; }
+@keyframes bdGlow { 50% { filter: drop-shadow(0 2px 2px rgb(0 0 0 / .8)) drop-shadow(0 0 14px rgb(var(--g) / 1)); } }
+/* the next one: an empty frame in gold line, its picture lit */
+#character .bd.next .f { fill: rgb(0 0 0 / .45); stroke: rgb(var(--g)); stroke-width: 1.6; }
+#character .bd.next .in { stroke: rgb(var(--g) / .3); }
+#character .bd.next .ic path { stroke: rgb(var(--g)); }
+/* not yet: a dim dashed frame */
+#character .bd.lock .f { fill: rgb(0 0 0 / .4); stroke: rgb(var(--g) / .38); stroke-dasharray: 3 2.500; }
+#character .bd.lock .in { stroke: transparent; }
+#character .bd.lock .ic path { stroke: rgb(var(--g) / .38); }
+#character .cp-md b { margin-top: 2px; font-size: 11px; font-weight: 700; color: var(--gold2); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgb(0 0 0 / .9); }
+#character .cp-md.lock b { color: #7d6c45; }
+#character .cp-md .pg { display: block; width: 34px; height: 3px; margin-top: 2px; border-radius: 99px; background: #2d2519; overflow: hidden; }
+#character .cp-md .pg u { display: block; height: 100%; background: var(--gold2); text-decoration: none; }
+#character .cp-md.got:hover .bd { transform: translateY(-2px) scale(1.06); transition: transform .15s; }
+#character .cp-md .bd { transition: transform .15s; }
+@media (prefers-reduced-motion: reduce) { #character .bd.got.lv5 { animation: none; } }

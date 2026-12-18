@@ -3723,20 +3723,20 @@ const CharPage = {
   // the things to earn: each kind has levels, in order. cur is where you are on that kind of thing.
   achievements(S) {
     const kinds = [
-      { k: 'Maps', cur: S.n, show: (v) => v, steps: [[1, 'First Steps', 'Play your first map'], [10, 'Waystone Walker', 'Play 10 maps'], [25, 'Cartographer', 'Play 25 maps'], [50, 'Pathfinder', 'Play 50 maps'], [100, 'Centurion', 'Play 100 maps'], [250, 'Atlas Master', 'Play 250 maps']], left: (d) => d + (d === 1 ? ' map' : ' maps') },
-      { k: 'Flawless', cur: S.flawless, show: (v) => v, steps: [[1, 'Flawless', 'Win a map without dying'], [5, 'Untouchable', 'Win 5 maps without dying'], [15, 'Ghost', 'Win 15 maps without dying'], [40, 'Immortal', 'Win 40 maps without dying']], left: (d) => d + (d === 1 ? ' flawless win' : ' flawless wins') },
-      { k: 'Streak', cur: S.best, show: (v) => v, steps: [[3, 'On a Roll', 'Win 3 maps in a row'], [5, 'Hot Streak', 'Win 5 maps in a row'], [10, 'Unstoppable', 'Win 10 maps in a row'], [20, 'Legend', 'Win 20 maps in a row']], left: (d) => d + (d === 1 ? ' more win' : ' more wins') + ' in a row' },
-      { k: 'Tier', cur: S.topTier, show: (v) => (v ? 'T' + v : '–'), steps: [[5, 'Rising', 'Clear a tier 5 map'], [10, 'High Tier', 'Clear a tier 10 map'], [15, 'Apex', 'Clear a tier 15 map'], [16, 'Summit', 'Clear a tier 16 map']], tag: (v) => 'T' + v, left: (d, need) => 'a clear at T' + need },
-      { k: 'Favorites', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Favorite a map'], [3, 'Connoisseur', 'Favorite 3 maps'], [6, 'Curator', 'Favorite 6 maps']], left: (d) => d + (d === 1 ? ' more favorite' : ' more favorites') },
-      { k: 'Time', cur: S.time / 3600000, show: (v) => this.long(v * 3600000), steps: [[1, 'Hour of Power', 'Spend 1 hour in maps'], [5, 'Marathon', 'Spend 5 hours in maps'], [20, 'Dedicated', 'Spend 20 hours in maps'], [50, 'No Life', 'Spend 50 hours in maps']], tag: (v) => v + 'h', left: (d) => this.long(d * 3600000) + ' more' },
+      { k: 'Maps', ic: 'map', cur: S.n, show: (v) => v, steps: [[1, 'First Steps', 'Play your first map'], [10, 'Waystone Walker', 'Play 10 maps'], [25, 'Cartographer', 'Play 25 maps'], [50, 'Pathfinder', 'Play 50 maps'], [100, 'Centurion', 'Play 100 maps'], [250, 'Atlas Master', 'Play 250 maps']], left: (d) => d + (d === 1 ? ' map' : ' maps') },
+      { k: 'Flawless', ic: 'shield', cur: S.flawless, show: (v) => v, steps: [[1, 'Flawless', 'Win a map without dying'], [5, 'Untouchable', 'Win 5 maps without dying'], [15, 'Ghost', 'Win 15 maps without dying'], [40, 'Immortal', 'Win 40 maps without dying']], left: (d) => d + (d === 1 ? ' flawless win' : ' flawless wins') },
+      { k: 'Streak', ic: 'flame', cur: S.best, show: (v) => v, steps: [[3, 'On a Roll', 'Win 3 maps in a row'], [5, 'Hot Streak', 'Win 5 maps in a row'], [10, 'Unstoppable', 'Win 10 maps in a row'], [20, 'Legend', 'Win 20 maps in a row']], left: (d) => d + (d === 1 ? ' more win' : ' more wins') + ' in a row' },
+      { k: 'Tier', ic: 'mountain', cur: S.topTier, show: (v) => (v ? 'T' + v : '–'), steps: [[5, 'Rising', 'Clear a tier 5 map'], [10, 'High Tier', 'Clear a tier 10 map'], [15, 'Apex', 'Clear a tier 15 map'], [16, 'Summit', 'Clear a tier 16 map']], tag: (v) => 'T' + v, left: (d, need) => 'a clear at T' + need },
+      { k: 'Favorites', ic: 'star', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Favorite a map'], [3, 'Connoisseur', 'Favorite 3 maps'], [6, 'Curator', 'Favorite 6 maps']], left: (d) => d + (d === 1 ? ' more favorite' : ' more favorites') },
+      { k: 'Time', ic: 'hourglass', cur: S.time / 3600000, show: (v) => this.long(v * 3600000), steps: [[1, 'Hour of Power', 'Spend 1 hour in maps'], [5, 'Marathon', 'Spend 5 hours in maps'], [20, 'Dedicated', 'Spend 20 hours in maps'], [50, 'No Life', 'Spend 50 hours in maps']], tag: (v) => v + 'h', left: (d) => this.long(d * 3600000) + ' more' },
     ];
     let got = 0, total = 0; const next = [], shelf = [];
-    for (const kd of kinds) {
+    for (const [ci, kd] of kinds.entries()) {
       let first = true; const row = [];
-      for (const [need, name, desc] of kd.steps) {
+      for (const [i, [need, name, desc]] of kd.steps.entries()) {
         total++; const g = kd.cur >= need, isNext = !g && first;
         if (g) got++; else if (first) { first = false; next.push({ name, desc, cur: kd.cur, need, p: kd.cur / need, kd }); }
-        row.push({ need, name, desc, got: g, next: isNext, p: Math.min(1, kd.cur / need), tag: kd.tag ? kd.tag(need) : String(need) });
+        row.push({ ci, ic: kd.ic, lv: Math.round((i * 5) / Math.max(1, kd.steps.length - 1)), need, name, desc, got: g, next: isNext, p: Math.min(1, kd.cur / need), tag: kd.tag ? kd.tag(need) : String(need) });
       }
       shelf.push({ k: kd.k, row });
     }
@@ -3762,6 +3762,25 @@ const CharPage = {
     cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   },
   ico: (n) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CharPage.HOF[n] + '"/></svg>',
+  // six badge shapes (in a 48 × 52 box) from the simplest to the grandest, and the metal each is made of
+  BADGE: [
+    'M24 4a20 20 0 1 0 .01 0z',
+    'M24 3l18 10.500v24L24 48 6 37.500v-24z',
+    'M7 8h34v18c0 11-8 18-17 22-9-4-17-11-17-22z',
+    'M7 13l6-8 5 6 6-9 6 9 5-6 6 8v14c0 11-8 17-17 21-9-4-17-10-17-21z',
+    'M24 2l19 14-7 30H12L5 16z',
+    'M24 1l4.500 14L41 7l-5.500 13.500L49 26l-13.500 5.500L41 45l-12.500-8L24 51l-4.500-14L7 45l5.500-13.500L-1 26l13.500-5.500L7 7l12.500 8z',
+  ],
+  // one colour for each kind of trophy (Maps gold, Flawless steel, Streak ember, Tier sapphire, Favorites ruby, Time amethyst): the shape says how far you got
+  BADGE_METAL: [['#ffe9a0', '#b27a1c'], ['#f1f4f8', '#7c8594'], ['#ffc27a', '#c4491a'], ['#9fdcff', '#2a64ad'], ['#ffa3b3', '#a42846'], ['#e3c4ff', '#6a3aa8']],
+  // the gradients are drawn once for all the badges
+  badgeDefs() { return '<svg class="bd-defs" width="0" height="0" aria-hidden="true"><defs>' + this.BADGE_METAL.map((m, i) => '<linearGradient id="bdm' + i + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + m[0] + '"/><stop offset="1" stop-color="' + m[1] + '"/></linearGradient>').join('') + '</defs></svg>'; },
+  trophy(m) {
+    const shape = this.BADGE[m.lv], st = m.got ? 'got' : m.next ? 'next' : 'lock';
+    return '<svg class="bd lv' + m.lv + ' cat' + m.ci + ' ' + st + '" viewBox="-2 0 52 52" aria-hidden="true"><path class="f" d="' + shape + '"' + (m.got ? ' fill="url(#bdm' + m.ci + ')"' : '') + '/>'
+      + '<path class="in" d="' + shape + '" transform="translate(24 26) scale(.78) translate(-24 -26)"/>'
+      + '<g class="ic" transform="translate(12 14)"><path d="' + this.HOF[m.ic] + '"/></g></svg>';
+  },
   statsHtml() {
     const S = this.numbers(), A = this.achievements(S), f = (ms) => MapRun.f(ms), r1 = (v) => Math.round(v * 10) / 10, R = A.rank;
     // what to do next: the streak, then the day, then the goal that is nearest
@@ -3800,7 +3819,7 @@ const CharPage = {
     const favs = '<div class="cp-sub2">Favorite maps</div>' + (S.favs.length
       ? '<div class="cp-favs">' + S.favs.map((x) => '<span class="cp-fav" title="' + esc(x.name) + '"><i>★</i><b>' + esc(x.name) + '</b><small>' + (x.n ? '×' + x.n + (x.best < Infinity ? ' · best ' + f(x.best) : '') + (x.m ? ' · ' + Math.round((100 * x.w) / x.m) + '%' : '') : 'not played yet') + '</small></span>').join('') + '</div>'
       : '<div class="muted small">Press the ★ on a map card to keep the maps you love here.</div>');
-    const shelf = '<div class="cp-sub2">Trophies <small>' + A.got + ' of ' + A.total + '</small></div><div class="cp-shelf">' + A.shelf.map((r) => '<div class="cp-row' + (r.row.every((m) => m.got) ? ' all' : '') + '"><span class="cp-rl">' + r.k + '<em>' + r.row.filter((m) => m.got).length + ' / ' + r.row.length + '</em></span><div class="cp-meds">' + r.row.map((m) => '<span class="cp-md ' + (m.got ? 'got' : m.next ? 'next' : 'lock') + '" style="--p:' + Math.round(m.p * 100) + '" title="' + esc(m.name + ': ' + m.desc) + (m.got ? ' (earned)' : '') + '"><span class="o"><b>' + esc(m.tag) + '</b></span><small>' + esc(m.name) + '</small></span>').join('') + '</div></div>').join('') + '</div>';
+    const shelf = '<div class="cp-sub2">Trophies <small>' + A.got + ' of ' + A.total + '</small></div>' + this.badgeDefs() + '<div class="cp-shelf">' + A.shelf.map((r) => '<div class="cp-row' + (r.row.every((m) => m.got) ? ' all' : '') + '"><span class="cp-rl">' + r.k + '<em>' + r.row.filter((m) => m.got).length + ' / ' + r.row.length + '</em></span><div class="cp-meds">' + r.row.map((m) => '<span class="cp-md ' + (m.got ? 'got' : m.next ? 'next' : 'lock') + '" title="' + esc(m.name + ': ' + m.desc) + (m.got ? ' (earned)' : '') + '">' + this.trophy(m) + '<b>' + esc(m.tag) + '</b>' + (m.next ? '<i class="pg"><u style="width:' + Math.round(m.p * 100) + '%"></u></i>' : '') + '<small>' + esc(m.name) + '</small></span>').join('') + '</div></div>').join('') + '</div>';
     return '<section class="cp-card cp-stats">' + banner + tiles + goals + (pbs ? '<div class="cp-sub2">Personal bests</div><div class="cp-pbs">' + pbs + '</div>' : '') + favs + shelf + '</section>';
   },
   draw() {
