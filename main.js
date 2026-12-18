@@ -757,12 +757,12 @@ function readBuilds() {
 }
 // import a build file (.build, as Maxroll and Mobalytics export it) into the game's BuildPlanner folder, where the game and this app both read it.
 // Pure on purpose (the folders and the file system come in as arguments), so it can be tried without the app.
+const looksLikeBuild = (j) => !!(j && typeof j === 'object' && !Array.isArray(j) && (Array.isArray(j.skills) || Array.isArray(j.inventory_slots) || Array.isArray(j.passives)) && (j.ascendancy || j.name));
 function importBuildFile(roots, fileName, text, fs, path) {
   text = String(text || '').replace(/^\uFEFF/, '');
   if (text.length > 2e6) return { ok: false, error: 'That file is too big for a build (over 2 MB).' };
   let j; try { j = JSON.parse(text); } catch { return { ok: false, error: 'That is not a build file: it could not be read.' }; }
-  const looks = j && typeof j === 'object' && !Array.isArray(j) && (Array.isArray(j.skills) || Array.isArray(j.inventory_slots) || Array.isArray(j.passives)) && (j.ascendancy || j.name);
-  if (!looks) return { ok: false, error: 'That does not look like a Path of Exile 2 build file (no skills, gear or passives in it).' };
+  if (!looksLikeBuild(j)) return { ok: false, error: 'That does not look like a Path of Exile 2 build file (no skills, gear or passives in it).' };
   const dir = roots.find((d) => fs.existsSync(path.join(d, 'BuildPlanner')) || fs.existsSync(d));
   if (!dir) return { ok: false, error: 'The game\u2019s folder was not found (Documents\\My Games\\Path of Exile 2). Start the game once, then try again.' };
   const planner = path.join(dir, 'BuildPlanner');
@@ -781,7 +781,11 @@ ipcMain.handle('builds:import', async (_e, given) => {
   try {
     let name, text;
     if (given && typeof given.text === 'string') { name = String(given.name || ''); text = given.text; }
-    else {
+    else if (given && typeof given.download === 'string') { // a file in the Downloads folder, by its name only
+      const f = path.basename(given.download); if (!/\.build$/i.test(f)) return { ok: false, error: 'That is not a build file.' };
+      const p = path.join(app.getPath('downloads'), f); if (fs.statSync(p).size > 2e6) return { ok: false, error: 'That file is too big for a build (over 2 MB).' };
+      name = f; text = fs.readFileSync(p, 'utf8');
+    } else {
       const r = await dialog.showOpenDialog(win, { title: 'Choose a build file', filters: [{ name: 'Path of Exile 2 build', extensions: ['build', 'json'] }], properties: ['openFile'] });
       if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
       const p = r.filePaths[0]; if (fs.statSync(p).size > 2e6) return { ok: false, error: 'That file is too big for a build (over 2 MB).' };
@@ -791,6 +795,35 @@ ipcMain.handle('builds:import', async (_e, given) => {
     return importBuildFile([path.join(app.getPath('documents'), 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'OneDrive', 'Documents', 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'Documents', 'My Games', 'Path of Exile 2')], name, text, fs, path);
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
 });
+// build files that land in the Downloads folder (Mobalytics' "Download Build File", for example): listed in the Build card, and announced when one arrives
+function peekBuild(p) {
+  try {
+    const st = fs.statSync(p); if (!st.isFile() || st.size > 2e6) return null;
+    const j = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '')); if (!looksLikeBuild(j)) return null;
+    return { file: path.basename(p), name: String(j.name || path.basename(p, '.build')).slice(0, 120), asc: String(j.ascendancy || '').slice(0, 40), time: st.mtimeMs };
+  } catch { return null; }
+}
+ipcMain.handle('builds:downloads', () => {
+  try {
+    const dir = app.getPath('downloads'), out = [];
+    for (const f of fs.readdirSync(dir)) { if (!/\.build$/i.test(f)) continue; const b = peekBuild(path.join(dir, f)); if (b && Date.now() - b.time < 14 * 864e5) out.push(b); }
+    return out.sort((a, b) => b.time - a.time).slice(0, 5);
+  } catch { return []; }
+});
+function watchDownloads() {
+  const dir = app.getPath('downloads'), timers = {}, told = new Set();
+  try {
+    const w = fs.watch(dir, (_e, name) => {
+      if (!name || !/\.build$/i.test(name)) return; // a browser writes a temporary name first and renames it when the download is done
+      clearTimeout(timers[name]);
+      timers[name] = setTimeout(() => {
+        const b = peekBuild(path.join(dir, name)), key = b && b.file + b.time;
+        if (b && Date.now() - b.time < 60000 && !told.has(key)) { told.add(key); if (win && !win.isDestroyed()) win.webContents.send('build-found', b); }
+      }, 1200);
+    });
+    w.on('error', () => {});
+  } catch {}
+}
 ipcMain.handle('builds:get', () => { try { return readBuilds(); } catch { return { dir: '', builds: [], active: [] }; } });
 ipcMain.handle('data:folder', () => { const d = path.join(app.getPath('userData'), 'data'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); return d; });
 ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text)); return true; });
@@ -879,7 +912,7 @@ else {
     createWindow();
     buildTray();
     const fails = registerHotkeys();
-    watchSource();
+    watchSource(); watchDownloads();
     win.webContents.once('did-finish-load', () => {
       if (fails.length) win.webContents.send('toast', 'Hotkey taken by another app: ' + fails.join(', '));
       const logs = findLogs(), saved = logs.find((l) => l.p.toLowerCase() === (settings.logPath || '').replace(/\\/g, '/').toLowerCase());

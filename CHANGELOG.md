@@ -4,6 +4,7 @@
 
 ### Character
 - **Import a build file.** On the Character tab, the Build card now says what to do. With no build yet, it shows a plain box: "No build picked for <name> yet", a short explanation, a **Choose a build file…** button and a note that you can also drop the file anywhere on the page; builds the game already has are listed below it. With a build picked, a labelled **Import** button sits beside the build’s name. It takes a `.build` file as Maxroll and Mobalytics export it, checks that it is a build, copies it into the game’s build planner folder (so the game lists it too) and picks it for your character. No more finding the folder in Explorer. A file with the same name but different content gets a number after the name instead of overwriting yours; the same file again is not copied twice. Anything that is not a build is refused with a plain message.
+- **Build files you download are picked up by themselves.** When a `.build` file lands in your Downloads folder (for example from Mobalytics’ **Download Build File** button), the app shows a message with **Add to my builds**, and the Build card lists recent downloads under **Found in your Downloads** with an **Add** button each, so you never need the file picker. Files that are not builds are ignored, and so are the temporary names a browser uses while a download is still running.
 - A file dropped anywhere else on the window no longer makes the window try to open it.
 
 ## 0.16.28

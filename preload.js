@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('api', {
   data: (name) => ipcRenderer.invoke('data:get', name),
   builds: () => ipcRenderer.invoke('builds:get'),
   buildImport: (given) => ipcRenderer.invoke('builds:import', given),
+  buildDownloads: () => ipcRenderer.invoke('builds:downloads'),
+  onBuildFound: on('build-found'),
   openDataFolder: () => ipcRenderer.invoke('data:folder'),
   ninja: (rel, force) => ipcRenderer.invoke('ninja:get', rel, !!force),
   copy: (t) => ipcRenderer.invoke('clip:write', t),

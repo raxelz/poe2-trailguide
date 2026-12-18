@@ -3259,13 +3259,15 @@ const CharPage = {
         if (names.length > 1) Chars.switchTo(names[(i + +b.dataset.dir + names.length) % names.length]);
       }
       else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
-      else if (a === 'importbuild') this.importBuild();
+      else if (a === 'importbuild') this.importBuild(b.dataset.dl ? { download: b.dataset.dl } : undefined);
       else if (a === 'open') window.api.open(b.dataset.url);
       else if (a === 'usebuild' || a === 'gamebuild') {
         const mine = store.get('homeBuild', {}); if (a === 'usebuild') mine[Chars.active] = b.dataset.file; else delete mine[Chars.active];
         store.set('homeBuild', mine); this.draw();
       }
     });
+    // a build file just downloaded (from Mobalytics, say): offer it at once
+    window.api.onBuildFound && window.api.onBuildFound((b) => { this.load(); toast('Build file downloaded: “' + b.name + '”', 15000, { label: 'Add to my builds', fn: () => this.importBuild({ download: b.file }) }); });
     // a file dropped anywhere else must not make the window open it
     addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => e.preventDefault());
     // drop a build file anywhere on the page to import it
@@ -3303,6 +3305,12 @@ const CharPage = {
     setInterval(() => { if ($('#tab-character').classList.contains('on')) this.draw(); }, 2000);
     this.draw();
   },
+  // build files waiting in the Downloads folder that are not in the planner yet, each with an Add button
+  foundHtml(d) {
+    const have = (x) => d.builds.some((b) => b.name === x.name && b.asc === x.asc), list = (this.dl || []).filter((x) => !have(x));
+    if (!list.length) return '';
+    return '<div class="cp-found"><div class="cp-fl">Found in your Downloads</div>' + list.map((x) => '<div class="cp-frow"><span><b>' + esc(x.name) + '</b><small>' + esc(this.className(x.asc)) + ' · ' + new Date(x.time).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</small></span><button class="cp-btn main" data-act="importbuild" data-dl="' + esc(x.file) + '">Add</button></div>').join('') + '</div>';
+  },
   // bring a build file into the game's BuildPlanner folder (a file you pick, or one dropped on the page) and use it for this character
   async importBuild(given) {
     const r = await window.api.buildImport(given);
@@ -3316,6 +3324,7 @@ const CharPage = {
   async load() {
     this.busy = true;
     try { this.data = window.api.builds ? await window.api.builds() : { builds: [], active: [] }; } catch { this.data = { builds: [], active: [] }; }
+    try { this.dl = (window.api.buildDownloads && await window.api.buildDownloads()) || []; } catch { this.dl = []; }
     this.got = Date.now(); this.busy = false; this.draw();
   },
   // what the build says to wear at your level: the newest entry of each slot whose level range holds it
@@ -3436,12 +3445,12 @@ const CharPage = {
         : '<div class="cp-bname">' + esc(cur.name) + '</div>';
       if (sel) {
         const gear = this.gearFor(sel, lv), names = this.slotNames(gear);
-        build = '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
+        build = this.foundHtml(d) + '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
           + '<div class="cp-meta"><span class="cp-pick' + (mine ? ' mine' : '') + '" title="' + (mine ? 'You chose this build here. Pick the game’s own again from the list.' : 'This is the build the game says you use. Its settings file is only saved now and then, so choose another from the list if it is out of date.') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
           + '<button class="cp-btn" data-act="importbuild" title="Add another build: pick a .build file, or drop one on this page. It is copied into the game’s build planner folder.">' + this.svg(this.ICON.dl) + 'Import</button>'
           + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
           + (gear.length ? this.gearHtml(gear, names, lv) : '') + this.skillsHtml(sel, lv);
-      } else build = '<div class="cp-empty"><span class="cp-eic">' + this.svg(this.ICON.dl) + '</span><b>' + (name ? 'No build picked for ' + esc(name) + ' yet' : 'No build yet') + '</b><p>Add a build file and this page shows the gear and skills it wants at your level. Maxroll and Mobalytics guides offer one to download.</p><button class="cp-btn main" data-act="importbuild" title="It is copied into the game’s build planner folder, so the game lists it too.">' + this.svg(this.ICON.dl) + 'Choose a build file…</button><small>or drop the file anywhere on this page</small></div>'
+      } else build = this.foundHtml(d) + '<div class="cp-empty"><span class="cp-eic">' + this.svg(this.ICON.dl) + '</span><b>' + (name ? 'No build picked for ' + esc(name) + ' yet' : 'No build yet') + '</b><p>Add a build file and this page shows the gear and skills it wants at your level. Maxroll and Mobalytics guides offer one to download.</p><button class="cp-btn main" data-act="importbuild" title="It is copied into the game’s build planner folder, so the game lists it too.">' + this.svg(this.ICON.dl) + 'Choose a build file…</button><small>or drop the file anywhere on this page</small></div>'
         + (d.builds.length ? '<div class="cp-or"><span>or use one the game already has</span></div>' + pickerOf(null) : '');
     }
 
