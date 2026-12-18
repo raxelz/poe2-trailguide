@@ -3720,67 +3720,88 @@ const CharPage = {
     const favs = Object.entries(MR.favs).map(([id, name]) => ({ id, name: (by[id] && by[id].name) || name, n: by[id] ? by[id].n : 0, best: by[id] ? by[id].best : Infinity, w: by[id] ? by[id].w : 0, m: by[id] ? by[id].m : 0 }));
     return { n, fin, sr, time, dead, flawless, streak, best, fastest, longest, hardest, most, today, bestDay, topTier, favs, ups: H.reduce((a, h) => a + (h.ups || 0), 0) };
   },
-  // the things to earn: each has levels (a few to reach, in order). cur is where you are on that kind of thing.
+  // the things to earn: each kind has levels, in order. cur is where you are on that kind of thing.
   achievements(S) {
     const kinds = [
-      { k: 'maps', cur: S.n, show: (v) => v, steps: [[1, 'First Steps', 'Play your first map'], [10, 'Waystone Walker', 'Play 10 maps'], [25, 'Cartographer', 'Play 25 maps'], [50, 'Pathfinder', 'Play 50 maps'], [100, 'Centurion', 'Play 100 maps'], [250, 'Atlas Master', 'Play 250 maps']], left: (d) => d + (d === 1 ? ' map' : ' maps') },
-      { k: 'flawless', cur: S.flawless, show: (v) => v, steps: [[1, 'Flawless', 'Win a map without dying'], [5, 'Untouchable', 'Win 5 maps without dying'], [15, 'Ghost', 'Win 15 maps without dying'], [40, 'Immortal', 'Win 40 maps without dying']], left: (d) => d + (d === 1 ? ' flawless win' : ' flawless wins') },
-      { k: 'streak', cur: S.best, show: (v) => v, steps: [[3, 'On a Roll', 'Win 3 maps in a row'], [5, 'Hot Streak', 'Win 5 maps in a row'], [10, 'Unstoppable', 'Win 10 maps in a row'], [20, 'Legend', 'Win 20 maps in a row']], left: (d) => d + (d === 1 ? ' more win' : ' more wins') + ' in a row' },
-      { k: 'tier', cur: S.topTier, show: (v) => (v ? 'T' + v : '–'), steps: [[5, 'Rising', 'Clear a tier 5 map'], [10, 'High Tier', 'Clear a tier 10 map'], [15, 'Apex', 'Clear a tier 15 map'], [16, 'Summit', 'Clear a tier 16 map']], left: (d, need) => 'a clear at T' + need },
-      { k: 'fav', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Favorite a map'], [3, 'Connoisseur', 'Favorite 3 maps'], [6, 'Curator', 'Favorite 6 maps']], left: (d) => d + (d === 1 ? ' more favorite' : ' more favorites') },
-      { k: 'time', cur: S.time / 3600000, show: (v) => this.long(v * 3600000), steps: [[1, 'Hour of Power', 'Spend 1 hour in maps'], [5, 'Marathon', 'Spend 5 hours in maps'], [20, 'Dedicated', 'Spend 20 hours in maps'], [50, 'No Life', 'Spend 50 hours in maps']], left: (d) => this.long(d * 3600000) + ' more' },
+      { k: 'Maps', cur: S.n, show: (v) => v, steps: [[1, 'First Steps', 'Play your first map'], [10, 'Waystone Walker', 'Play 10 maps'], [25, 'Cartographer', 'Play 25 maps'], [50, 'Pathfinder', 'Play 50 maps'], [100, 'Centurion', 'Play 100 maps'], [250, 'Atlas Master', 'Play 250 maps']], left: (d) => d + (d === 1 ? ' map' : ' maps') },
+      { k: 'Flawless', cur: S.flawless, show: (v) => v, steps: [[1, 'Flawless', 'Win a map without dying'], [5, 'Untouchable', 'Win 5 maps without dying'], [15, 'Ghost', 'Win 15 maps without dying'], [40, 'Immortal', 'Win 40 maps without dying']], left: (d) => d + (d === 1 ? ' flawless win' : ' flawless wins') },
+      { k: 'Streak', cur: S.best, show: (v) => v, steps: [[3, 'On a Roll', 'Win 3 maps in a row'], [5, 'Hot Streak', 'Win 5 maps in a row'], [10, 'Unstoppable', 'Win 10 maps in a row'], [20, 'Legend', 'Win 20 maps in a row']], left: (d) => d + (d === 1 ? ' more win' : ' more wins') + ' in a row' },
+      { k: 'Tier', cur: S.topTier, show: (v) => (v ? 'T' + v : '–'), steps: [[5, 'Rising', 'Clear a tier 5 map'], [10, 'High Tier', 'Clear a tier 10 map'], [15, 'Apex', 'Clear a tier 15 map'], [16, 'Summit', 'Clear a tier 16 map']], tag: (v) => 'T' + v, left: (d, need) => 'a clear at T' + need },
+      { k: 'Favorites', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Favorite a map'], [3, 'Connoisseur', 'Favorite 3 maps'], [6, 'Curator', 'Favorite 6 maps']], left: (d) => d + (d === 1 ? ' more favorite' : ' more favorites') },
+      { k: 'Time', cur: S.time / 3600000, show: (v) => this.long(v * 3600000), steps: [[1, 'Hour of Power', 'Spend 1 hour in maps'], [5, 'Marathon', 'Spend 5 hours in maps'], [20, 'Dedicated', 'Spend 20 hours in maps'], [50, 'No Life', 'Spend 50 hours in maps']], tag: (v) => v + 'h', left: (d) => this.long(d * 3600000) + ' more' },
     ];
-    const got = [], next = [];
+    let got = 0, total = 0; const next = [], shelf = [];
     for (const kd of kinds) {
-      let first = true;
+      let first = true; const row = [];
       for (const [need, name, desc] of kd.steps) {
-        if (kd.cur >= need) got.push({ name, desc });
-        else if (first) { first = false; next.push({ name, desc, cur: kd.cur, need, p: kd.cur / need, kd }); }
+        total++; const g = kd.cur >= need, isNext = !g && first;
+        if (g) got++; else if (first) { first = false; next.push({ name, desc, cur: kd.cur, need, p: kd.cur / need, kd }); }
+        row.push({ need, name, desc, got: g, next: isNext, p: Math.min(1, kd.cur / need), tag: kd.tag ? kd.tag(need) : String(need) });
       }
+      shelf.push({ k: kd.k, row });
     }
     next.sort((a, b) => b.p - a.p);
-    return { got, next: next.slice(0, 3), total: kinds.reduce((a, kd) => a + kd.steps.length, 0) };
+    // your rank: the highest title for the number of maps you have played, and how far it is to the next one
+    const mk = kinds[0].steps, earned = mk.filter(([need]) => S.n >= need), nx = mk.find(([need]) => S.n < need), last = earned[earned.length - 1], prev = last ? last[0] : 0;
+    const rank = { name: last ? last[1] : 'Newcomer', next: nx ? nx[1] : '', left: nx ? nx[0] - S.n : 0, p: nx ? (S.n - prev) / (nx[0] - prev) : 1 };
+    return { got, next: next.slice(0, 3), total, shelf, rank };
   },
+  // each picture is a path in a 24 × 24 box, drawn as a line
+  HOF: {
+    trophy: 'M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8',
+    map: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14',
+    check: 'M12 3a9 9 0 100 18 9 9 0 000-18zM8 12.5l3 3 5-6',
+    clock: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
+    skull: 'M12 3a8 8 0 00-5 14v3h10v-3a8 8 0 00-5-14zM9.5 12h.01M14.5 12h.01M10 17v3M14 17v3',
+    shield: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2.200 2.200L15 10',
+    bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
+    hourglass: 'M7 3h10M7 21h10M8 3c0 5 4 5 4 9s-4 4-4 9M16 3c0 5-4 5-4 9s4 4 4 9',
+    star: 'M12 3.500l2.700 5.600 6.100.8-4.500 4.300 1.100 6.100L12 17.300l-5.400 3 1.100-6.100L3.200 9.900l6.100-.8z',
+    mountain: 'M3 20l6-11 4 6 3-4 5 9z',
+    flame: 'M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z',
+    cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  },
+  ico: (n) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + CharPage.HOF[n] + '"/></svg>',
   statsHtml() {
-    const S = this.numbers(), A = this.achievements(S), f = (ms) => MapRun.f(ms), r1 = (v) => Math.round(v * 10) / 10;
-    const tile = (label, val, sub, tip) => '<div class="cp-t"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><small>' + label + '</small><b>' + val + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
-    const tiles = '<div class="cp-tiles">'
-      + tile('Maps played', S.n, S.today ? S.today + ' today' : '')
-      + tile('Finished', S.fin, S.sr.m ? S.sr.w + ' won · ' + (S.sr.m - S.sr.w) + ' lost' : 'marked done', 'Maps you marked as done (Success or Failed)')
-      + tile('Success', S.sr.m ? S.sr.pct + '%' : '–', S.sr.m ? 'of ' + S.sr.m + ' marked' : 'mark a map', 'Maps you marked Success, out of the ones you marked Success or Failed')
-      + tile('Time in maps', S.n ? this.long(S.time) : '–', S.n ? 'avg ' + f(S.time / S.n) : '')
-      + tile('Deaths', S.dead, S.n ? r1(S.dead / S.n) + ' a map' : '')
-      + tile('Flawless', S.flawless, 'won, no deaths', 'Maps you won without dying')
-      + '</div>';
-    const nm = (h) => esc(h.name || 'Map') + (h.level ? ' <small>' + esc(MapRun.tierOf(h.level)) + '</small>' : '');
-    const rec = (label, val) => val ? '<li><span>' + label + '</span><b>' + val + '</b></li>' : '';
-    const records = '<ul class="cp-rec">'
-      + rec('Fastest map', S.fastest && nm(S.fastest) + ' <i>' + f(S.fastest.spent) + '</i>')
-      + rec('Longest map', S.longest && S.longest !== S.fastest && nm(S.longest) + ' <i>' + f(S.longest.spent) + '</i>')
-      + rec('Toughest map', S.hardest && nm(S.hardest) + ' <i>' + S.hardest.deaths + (S.hardest.deaths === 1 ? ' death' : ' deaths') + '</i>')
-      + rec('Most played', S.most && esc(S.most.name) + ' <i>×' + S.most.n + '</i>')
-      + rec('Highest tier cleared', S.topTier && 'T' + S.topTier)
-      + rec('Best win streak', S.best && S.best + (S.streak ? ' <i>now ' + S.streak + '</i>' : ''))
-      + rec('Best day', S.bestDay && S.bestDay + (S.bestDay === 1 ? ' map' : ' maps'))
-      + rec('Level-ups in maps', S.ups)
-      + rec('Speedrun best', Timer.pb && Timer.pb.total ? Timer.fmt(Timer.pb.total) : '')
-      + '</ul>';
-    const favs = S.favs.length
-      ? '<div class="cp-sub2">Favorite maps</div><div class="cp-favs">' + S.favs.map((x) => '<span class="cp-fav" title="' + esc(x.name) + '"><i>★</i><b>' + esc(x.name) + '</b><small>' + (x.n ? '×' + x.n + (x.best < Infinity ? ' · best ' + f(x.best) : '') + (x.m ? ' · ' + Math.round((100 * x.w) / x.m) + '%' : '') : 'not played yet') + '</small></span>').join('') + '</div>'
-      : '<div class="cp-sub2">Favorite maps</div><div class="muted small">Press the ★ on a map card to keep the maps you love here.</div>';
-    // a push to keep going: the streak, then the day, then the goal that is nearest
+    const S = this.numbers(), A = this.achievements(S), f = (ms) => MapRun.f(ms), r1 = (v) => Math.round(v * 10) / 10, R = A.rank;
+    // what to do next: the streak, then the day, then the goal that is nearest
     const nudge = [];
-    if (!S.n) nudge.push('Enter your first map: your numbers, records and achievements start here.');
+    if (!S.n) nudge.push('Enter your first map: your numbers, records and trophies start here.');
     else {
       if (S.streak >= 2) nudge.push('<b>' + S.streak + ' wins in a row.</b> Keep it going!');
       if (S.today && S.bestDay > S.today) nudge.push('<b>' + (S.bestDay - S.today) + ' more map' + (S.bestDay - S.today === 1 ? '' : 's') + '</b> to match your best day (' + S.bestDay + ').');
       else if (S.today > 1 && S.today === S.bestDay) nudge.push('<b>Your best day so far: ' + S.today + ' maps.</b> One more and it grows!');
       const n0 = A.next[0]; if (n0) nudge.push('<b>' + n0.kd.left(Math.ceil(n0.need - n0.cur), n0.need) + '</b> to ' + esc(n0.name) + '.');
     }
-    const goals = A.next.length ? '<div class="cp-sub2">Next goals</div><ul class="cp-goals">' + A.next.map((g) => '<li title="' + esc(g.desc) + '"><span><b>' + esc(g.name) + '</b><small>' + esc(g.desc) + '</small></span><em>' + g.kd.show(Math.floor(g.cur * 10) / 10 === g.cur ? g.cur : Math.floor(g.cur * 10) / 10) + ' / ' + g.kd.show(g.need) + '</em><div class="cp-bar"><i style="width:' + Math.round(g.p * 100) + '%"></i></div></li>').join('') + '</ul>' : '';
-    const got = '<div class="cp-sub2">Achievements <small>' + A.got.length + ' of ' + A.total + '</small></div>'
-      + (A.got.length ? '<div class="cp-ach">' + A.got.map((g) => '<span class="cp-a" title="' + esc(g.desc) + '"><i>★</i>' + esc(g.name) + '</span>').join('') + '</div>' : '<div class="muted small">Your first achievement is a map away.</div>');
-    return '<section class="cp-card cp-stats">' + (nudge.length ? '<div class="cp-nudge">' + nudge.slice(0, 2).map((x) => '<p>' + x + '</p>').join('') + '</div>' : '') + tiles + goals + records + favs + got + '</section>';
+    const ring = '<div class="cp-ring" role="img" aria-label="' + Math.round(R.p * 100) + ' percent of the way to ' + esc(R.next) + '" title="' + (R.next ? R.left + ' more map' + (R.left === 1 ? '' : 's') + ' to ' + esc(R.next) : 'Top rank') + '"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (R.p * 125.7).toFixed(1) + ' 125.7"/></svg><b>' + (R.next ? Math.round(R.p * 100) + '%' : '★') + '</b></div>';
+    const banner = '<div class="cp-rank"><span class="cp-rk">' + this.ico('trophy') + '</span><div class="cp-rkt"><small>Your rank</small><b>' + esc(R.name) + '</b>' + nudge.slice(0, 2).map((x) => '<p>' + x + '</p>').join('') + '</div>' + ring + '</div>';
+    const tile = (cls, icon, label, val, sub, tip) => '<div class="cp-t ' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + this.ico(icon) + '<small>' + label + '</small><b>' + val + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
+    const tiles = '<div class="cp-tiles">'
+      + tile('', 'map', 'Maps played', S.n, S.today ? S.today + ' today' : '')
+      + tile('', 'check', 'Finished', S.fin, S.sr.m ? S.sr.w + ' won · ' + (S.sr.m - S.sr.w) + ' lost' : 'marked done', 'Maps you marked as done (Success or Failed)')
+      + tile(S.sr.m ? (S.sr.pct >= 75 ? 'good' : S.sr.pct >= 50 ? 'warn' : 'bad') : '', 'shield', 'Success', S.sr.m ? S.sr.pct + '%' : '–', S.sr.m ? 'of ' + S.sr.m + ' marked' : 'mark a map', 'Maps you marked Success, out of the ones you marked Success or Failed')
+      + tile('', 'clock', 'Time in maps', S.n ? this.long(S.time) : '–', S.n ? 'avg ' + f(S.time / S.n) : '')
+      + tile('', 'skull', 'Deaths', S.dead, S.n ? r1(S.dead / S.n) + ' a map' : '')
+      + tile('', 'star', 'Flawless', S.flawless, 'won, no deaths', 'Maps you won without dying')
+      + '</div>';
+    const goals = A.next.length ? '<div class="cp-sub2">Next goals</div><ul class="cp-goals">' + A.next.map((g) => '<li title="' + esc(g.desc) + '"><span><b>' + esc(g.name) + '</b><small>' + esc(g.desc) + '</small></span><em>' + g.kd.show(Math.floor(g.cur * 10) / 10) + ' / ' + g.kd.show(g.need) + '</em><div class="cp-bar"><i style="width:' + Math.round(g.p * 100) + '%"></i></div></li>').join('') + '</ul>' : '';
+    const nm = (h) => esc(h.name || 'Map') + (h.level ? ' <small>' + esc(MapRun.tierOf(h.level)) + '</small>' : '');
+    const best = (icon, label, val, sub) => val ? '<div class="cp-pb">' + this.ico(icon) + '<small>' + label + '</small><b>' + val + '</b><span>' + (sub || '&nbsp;') + '</span></div>' : '';
+    const pbs = [
+      best('bolt', 'Fastest map', S.fastest && f(S.fastest.spent), S.fastest && nm(S.fastest)),
+      best('hourglass', 'Longest map', S.longest && S.longest !== S.fastest && f(S.longest.spent), S.longest && nm(S.longest)),
+      best('skull', 'Toughest map', S.hardest && S.hardest.deaths + (S.hardest.deaths === 1 ? ' death' : ' deaths'), S.hardest && nm(S.hardest)),
+      best('star', 'Most played', S.most && '×' + S.most.n, S.most && esc(S.most.name)),
+      best('mountain', 'Highest tier', S.topTier && 'T' + S.topTier, S.topTier ? 'cleared' : ''),
+      best('flame', 'Best streak', S.best && S.best + (S.best === 1 ? ' win' : ' wins'), S.best && S.streak ? 'now ' + S.streak : 'in a row'),
+      best('cal', 'Best day', S.bestDay && S.bestDay + (S.bestDay === 1 ? ' map' : ' maps'), S.today ? 'today ' + S.today : ''),
+      best('bolt', 'Speedrun best', Timer.pb && Timer.pb.total >= 60000 ? Timer.fmt(Timer.pb.total) : '', 'whole campaign'),
+    ].join('');
+    const favs = '<div class="cp-sub2">Favorite maps</div>' + (S.favs.length
+      ? '<div class="cp-favs">' + S.favs.map((x) => '<span class="cp-fav" title="' + esc(x.name) + '"><i>★</i><b>' + esc(x.name) + '</b><small>' + (x.n ? '×' + x.n + (x.best < Infinity ? ' · best ' + f(x.best) : '') + (x.m ? ' · ' + Math.round((100 * x.w) / x.m) + '%' : '') : 'not played yet') + '</small></span>').join('') + '</div>'
+      : '<div class="muted small">Press the ★ on a map card to keep the maps you love here.</div>');
+    const shelf = '<div class="cp-sub2">Trophies <small>' + A.got + ' of ' + A.total + '</small></div><div class="cp-shelf">' + A.shelf.map((r) => '<div class="cp-row"><span class="cp-rl">' + r.k + '</span><div class="cp-meds">' + r.row.map((m) => '<span class="cp-md ' + (m.got ? 'got' : m.next ? 'next' : 'lock') + '" style="--p:' + Math.round(m.p * 100) + '" title="' + esc(m.name + ': ' + m.desc) + (m.got ? ' (earned)' : '') + '"><span class="o"><b>' + esc(m.tag) + '</b></span><small>' + esc(m.name) + '</small></span>').join('') + '</div></div>').join('') + '</div>';
+    return '<section class="cp-card cp-stats">' + banner + tiles + goals + (pbs ? '<div class="cp-sub2">Personal bests</div><div class="cp-pbs">' + pbs + '</div>' : '') + favs + shelf + '</section>';
   },
   draw() {
     const el = $('#character'); if (!el) return;
@@ -3835,7 +3856,7 @@ const CharPage = {
     // ── preferences: the same switches as in Settings
     const sw = (k, label) => '<label class="cp-sw"><span>' + label + '</span><input type="checkbox" role="switch" data-pref="' + k + '"' + ($('#' + k)?.checked ? ' checked' : '') + '><i></i></label>';
     const html = hero
-      + '<div class="cp-h"><span>Statistics</span><button class="cp-link" data-act="mapping">Mapping →</button></div>' + this.statsHtml()
+      + '<div class="cp-h"><span>Hall of Fame</span><button class="cp-link" data-act="mapping">Mapping →</button></div>' + this.statsHtml()
       + '<div class="cp-h"><span>Build</span></div><section class="cp-card">' + build + '</section>'
       + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
       + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
