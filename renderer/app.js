@@ -2171,7 +2171,7 @@ const Prices = {
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
     $('#ptype').value = store.get('ptype', 'ex:Currency');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
-    $('#league').onchange = () => { S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
+    $('#league').onchange = () => { this.all = { league: '', rows: [], done: 0, total: 0 }; S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
     // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on
     $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.draw(); }, 300); };
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
@@ -2221,6 +2221,7 @@ const Prices = {
       this.rows.sort((a, b) => b.v - a.v);
       this.stat = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`; this.paintStatus(); this.loadSeason(league);
     } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
+    if ($('#psearch').value.trim().length >= 3) this.loadAll(league);
     this.draw();
   },
   fmt(v) { if (v == null || !isFinite(v)) return '—'; if (v >= 100) return Math.round(v).toLocaleString(); if (v >= 1) return v.toFixed(2).replace(/\.?0+$/, ''); if (v >= 0.01) return v.toFixed(3).replace(/\.?0+$/, ''); return v.toPrecision(2); },
