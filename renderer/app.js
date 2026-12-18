@@ -3282,10 +3282,33 @@ const MapRun = {
   complete(result) {
     const r = this.run; if (!r) return;
     r.result = result === 'fail' ? 'fail' : 'win'; this.ask = false;
-    if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); this.scheduleFold(); return; } // already done: only the choice changes
+    if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); this.scheduleFold(); requestAnimationFrame(() => this.doneFx(r)); return; } // already done: only the choice changes
     if (r.since) { r.spent += Math.max(0, Date.now() - r.since); r.since = 0; }
     r.left = 0; r.done = true; this.archive(r); if (this.hist[0] && this.hist[0].at === r.at && this.hist[0].id === r.id) r.arch = true;
-    this.save(); this.redrawCard(); this.scheduleFold();
+    this.save(); this.redrawCard(); this.scheduleFold(); requestAnimationFrame(() => this.doneFx(r));
+  },
+  // the reward for marking a map done: a banner across the card says how it went, with a burst of confetti for a success
+  // (a new best time and a death-free run get their own words), or a quiet red shake for a failure
+  doneFx(r) {
+    if (!r || document.hidden || document.body.classList.contains('collapsed') || Juice.reduced()) return;
+    const win = r.result !== 'fail', t = this.f(r.spent);
+    const earlier = this.hist.filter((x) => x.id === r.id && x.at !== r.at && x.spent >= 30000), best = earlier.length ? Math.min(...earlier.map((x) => x.spent)) : 0;
+    const text = !win ? '✗ Map failed · ' + t : best && r.spent >= 30000 && r.spent < best ? '★ New best time · ' + t : r.spent >= 30000 && !r.deaths ? '✓ Flawless · ' + t : '✓ Map complete · ' + t;
+    const gold = win && /^★/.test(text);
+    for (const c of [$('#lastMap:not(.hidden)'), document.querySelector('#nextStep .nx.mapnow')]) {
+      if (!c) continue;
+      c.querySelectorAll('.mbanner, .mconf').forEach((x) => x.remove());
+      c.classList.remove('fxwin', 'fxfail'); void c.offsetWidth; c.classList.add(win ? 'fxwin' : 'fxfail');
+      const b = document.createElement('span'); b.className = 'mbanner' + (win ? '' : ' bad') + (gold ? ' gold' : ''); b.textContent = text; b.setAttribute('aria-hidden', 'true'); c.appendChild(b);
+      let conf = null;
+      if (win) {
+        conf = document.createElement('span'); conf.className = 'mconf'; conf.setAttribute('aria-hidden', 'true');
+        const cols = gold ? ['#ffd966', '#fff3c4', '#ffb347', '#ffe9a0'] : ['#9af09a', '#ffd966', '#fff3c4', '#7fe0f5', '#6cbf6a'];
+        conf.innerHTML = Array.from({ length: gold ? 26 : 18 }, (_, i) => { const a = (Math.random() < 0.5 ? -38 : 142) + Math.random() * 76, d = 60 + Math.random() * 130; return '<i style="--a:' + a.toFixed(0) + 'deg;--d:' + d.toFixed(0) + 'px;--c:' + cols[i % cols.length] + ';--s:' + (4 + Math.random() * 5).toFixed(1) + 'px;--t:' + (Math.random() * 0.18).toFixed(2) + 's"></i>'; }).join('');
+        c.appendChild(conf);
+      }
+      setTimeout(() => { c.classList.remove('fxwin', 'fxfail'); b.remove(); if (conf) conf.remove(); }, 2300);
+    }
   },
   onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); this.draw(); } },
   n: 0,

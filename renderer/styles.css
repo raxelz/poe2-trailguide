@@ -1196,3 +1196,17 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 body.compact #nextStep :is(.nx, .nx.mapnow), body.compact :is(#lastMap, #mapStats) { padding-left: 6px; padding-right: 6px; }
 body.compact #compactTimer { padding-left: 7px; padding-right: 7px; }
 .mfavx:not(.on), .mhbtn.mfav:not(.on) { opacity: .55; } .mfavx:not(.on):hover, .mhbtn.mfav:not(.on):hover { opacity: 1; }
+
+/* ── marking a map done: a banner across the card, confetti for a success, a quiet red shake for a failure ── */
+#nextStep .nx.mapnow.fxwin, #lastMap.fxwin { animation: doneWin 1.6s ease; }
+@keyframes doneWin { 0% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } 20% { box-shadow: 0 0 22px 4px rgba(139, 224, 138, .7); border-color: #9af09a; background-color: rgba(60, 120, 56, .45); } 100% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } }
+#nextStep .nx.mapnow.fxfail, #lastMap.fxfail { animation: doneFail .9s ease; }
+@keyframes doneFail { 0%, 100% { transform: none; } 15% { transform: translateX(-5px); } 30% { transform: translateX(5px); } 45% { transform: translateX(-3px); } 60% { transform: translateX(3px); } 0% { box-shadow: 0 0 0 0 rgba(224, 96, 80, 0); } 25% { box-shadow: 0 0 16px 2px rgba(224, 96, 80, .55); border-color: #e06050; } 100% { box-shadow: 0 0 0 0 rgba(224, 96, 80, 0); } }
+.mbanner { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 0 8px; text-align: center; font-size: 15px; font-weight: 700; letter-spacing: .04em; color: #c8f7c0; background: linear-gradient(90deg, rgba(24, 58, 26, .94), rgba(36, 80, 38, .94), rgba(24, 58, 26, .94)); text-shadow: 0 0 10px rgba(154, 240, 154, .8); pointer-events: none; animation: bannerIn 2.2s ease both; }
+.mbanner.gold { color: #ffe9a0; background: linear-gradient(90deg, rgba(70, 48, 12, .95), rgba(110, 78, 20, .95), rgba(70, 48, 12, .95)); text-shadow: 0 0 10px rgba(255, 217, 102, .9); }
+.mbanner.bad { color: #ffc4b8; background: linear-gradient(90deg, rgba(64, 22, 18, .94), rgba(90, 30, 24, .94), rgba(64, 22, 18, .94)); text-shadow: none; font-weight: 600; }
+@keyframes bannerIn { 0% { opacity: 0; transform: scale(.7); } 12% { opacity: 1; transform: scale(1.08); } 20% { transform: scale(1); } 78% { opacity: 1; } 100% { opacity: 0; } }
+.mconf { position: absolute; left: 50%; top: 55%; width: 0; height: 0; z-index: 5; pointer-events: none; }
+.mconf i { position: absolute; left: 0; top: 0; width: var(--s); height: calc(var(--s) * 1.6); background: var(--c); border-radius: 1px; opacity: 0; animation: confBurst 1.25s cubic-bezier(.15, .7, .3, 1) var(--t) both; }
+@keyframes confBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) rotate(540deg) translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { #nextStep .nx.mapnow.fxwin, #lastMap.fxwin, #nextStep .nx.mapnow.fxfail, #lastMap.fxfail, .mbanner, .mconf i { animation: none !important; } .mbanner, .mconf { display: none; } }
