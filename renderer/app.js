@@ -2266,7 +2266,7 @@ const Prices = {
       const have = this.rows.filter((r) => r.cat === pretty(t));
       try { mine.rows.push(...(have.length ? have : (await this.fetchType(k, t, league, false)).rows)); } catch {}
       mine.done++;
-      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts') this.draw();
+      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts' && this.view !== 'saved') this.draw();
     }
   },
   // search, then the order chosen: price, or by the 7-day change (items with no change come last)
@@ -2292,10 +2292,10 @@ const Prices = {
     $('#ptable').classList.toggle('hidden', this.view !== 'list');
     $('#pheat').classList.toggle('hidden', this.view !== 'heat');
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
-    const al = this.view === 'alerts';
-    $('#palerts').classList.toggle('hidden', !al); $('#psearch').classList.toggle('hidden', al); $('#pstatus').classList.toggle('hidden', al);
-    $('#pseason').classList.toggle('hidden', al || !this.seasonHtml);
-    if (al) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return this.drawAlerts(); }
+    const al = this.view === 'alerts', sv = this.view === 'saved', away = al || sv; // these two pages have no price list, search or season box
+    $('#palerts').classList.toggle('hidden', !al); $('#psaved').classList.toggle('hidden', !sv); $('#psearch').classList.toggle('hidden', away); $('.prow', $('#tab-prices')).classList.toggle('hidden', away); $('#pstatus').classList.toggle('hidden', away);
+    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
+    if (away) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
     $('#pstatus').classList.remove('hidden');
     this.drawCompare();
 
@@ -2347,6 +2347,73 @@ const Prices = {
     })));
     this.alT = setTimeout(() => { if ($('#tab-prices').classList.contains('on')) this.drawAlerts(); }, 15000);
   },
+  // 📋 Saved: paste an item copied in the game (Ctrl+C over it) and it is kept and drawn the way the game shows it,
+  // with a note you can edit (what it sold for, where it is listed…). The raw text is stored, so nothing is lost.
+  saved: store.get('saved.items', []), svOpen: null,
+  svSave() { store.set('saved.items', this.saved); },
+  // the item text as a card: name in the rarity's colour, then each block of the copied text (properties, requirements, mods)
+  itemHtml(text) {
+    const clean = (s) => s.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2').replace(/(\d)\((?:-?[\d.]+)-(?:-?[\d.]+)\)/g, '$1').replace(/(\d)\(-?[\d.]+\)/g, '$1').trim();
+    const secs = String(text).replace(/\r/g, '').split(/\n-{4,}\n?/).map((s) => s.split('\n').map((l) => l.trim()).filter(Boolean)).filter((s) => s.length);
+    return secs.slice(1).map((sec) => '<div class="si-sec">' + sec.map((line) => {
+      if (/^\{.*\}$/.test(line)) return ''; // the headers of the advanced copy (Ctrl+Alt+C): "Prefix Modifier …"
+      let s = clean(line), tag = '', m;
+      if ((m = s.match(/ \((implicit|enchant|rune|desecrated|fractured|crafted|augmented)\)$/))) { s = s.slice(0, -m[0].length); tag = m[1]; }
+      if (/^(Corrupted|Unidentified|Mirrored|Split)$/.test(s)) return `<div class="si-bad">${esc(s)}</div>`;
+      if (/^(Note|Place into|Right click|Can be|This item|Travel to|Shift click)/i.test(s)) return `<div class="si-flav">${esc(s)}</div>`;
+      if ((m = s.match(/^([A-Za-z' ]+): (.+)$/))) return `<div class="si-p">${esc(m[1])}: <b>${esc(m[2])}</b></div>`;
+      return `<div class="si-m ${tag === 'augmented' ? '' : tag}">${esc(s)}</div>`;
+    }).join('') + '</div>').join('');
+  },
+  // the name lines and rarity of the copied text
+  itemHead(text) {
+    const head = String(text).replace(/\r/g, '').split(/\n-{4,}\n?/)[0].split('\n').map((l) => l.trim()).filter(Boolean);
+    const rarity = (head.find((l) => /^Rarity:/.test(l)) || '').replace(/^Rarity:\s*/, '');
+    const names = head.filter((l) => !/^(Item Class|Rarity):/.test(l)).map((l) => l.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2'));
+    return { rarity, name: names[0] || 'Item', base: names[1] || '' };
+  },
+  svAdd(text) {
+    text = String(text || '').replace(/\r/g, '').trim();
+    if (!/^(Item Class|Rarity):/m.test(text)) return false;
+    const old = this.saved.findIndex((x) => x.text === text);
+    if (old >= 0) { const [x] = this.saved.splice(old, 1); x.at = Date.now(); this.saved.unshift(x); this.svOpen = x.id; toast('That item is already saved', 3000); }
+    else { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now() }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Saved', 2000); }
+    this.svSave(); return true;
+  },
+  drawSaved() {
+    const box = $('#psaved');
+    if (!box.firstChild) {
+      box.innerHTML = `<div class="alhead">Keep the items you want to remember, like a rare you sold or one you want to price later. In the game, point at an item and press <b>Ctrl+C</b>, then paste it here.</div>
+        <textarea id="svpaste" rows="2" placeholder="Paste an item here (Ctrl+V)" spellcheck="false"></textarea>
+        <div class="row"><button id="svclip" title="Paste whatever you last copied">📋 Paste from clipboard</button><input id="svq" type="search" placeholder="Find a saved item" class="hidden"></div>
+        <div id="svmsg" class="small err hidden"></div><div id="svlist"></div>`;
+      const take = (t) => { const ok = this.svAdd(t); $('#svmsg').classList.toggle('hidden', ok || !String(t).trim()); $('#svmsg').textContent = ok || !String(t).trim() ? '' : 'That does not look like an item copied in the game. Point at an item in the game, press Ctrl+C, then paste.'; if (ok) { $('#svpaste').value = ''; this.drawSaved(); } };
+      $('#svpaste').oninput = () => take($('#svpaste').value);
+      $('#svclip').onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch {} if (!t) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; } take(t); };
+      $('#svq').oninput = () => this.drawSaved();
+    }
+    const q = $('#svq'), list = $('#svlist'); q.classList.toggle('hidden', this.saved.length < 5);
+    const w = q.value.trim().toLowerCase();
+    const rows = this.saved.filter((x) => !w || (x.text + ' ' + x.note).toLowerCase().includes(w)).sort((a, b) => (b.fav - a.fav) || b.at - a.at);
+    list.innerHTML = rows.length ? rows.map((x) => {
+      const h = this.itemHead(x.text), cls = 'r-' + (h.rarity || 'normal').toLowerCase().replace(/[^a-z]/g, '');
+      return `<details class="sv ${cls}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
+        <summary><span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${x.note ? `<small class="svnote">${esc(x.note)}</small>` : ''}</span>
+          <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Remove from favourites' : 'Favourite: keep it at the top'}">${x.fav ? '★' : '☆'}</button><button data-a="del" title="Remove from the list">✕</button></summary>
+        <div class="svb"><div class="sv-card">${this.itemHtml(x.text)}</div>
+          <input class="svnoteIn" value="${esc(x.note)}" maxlength="120" placeholder="Note: what it sold for, where it is listed…"></div></details>`;
+    }).join('') : `<div class="muted alempty">${this.saved.length ? 'No match.' : 'Nothing saved yet.'}</div>`;
+    list.querySelectorAll('.sv').forEach((d) => {
+      const x = this.saved.find((s) => s.id === d.dataset.id);
+      d.querySelectorAll('summary button').forEach((b) => (b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (b.dataset.a === 'fav') x.fav = !x.fav; else this.saved.splice(this.saved.indexOf(x), 1);
+        this.svSave(); this.drawSaved();
+      }));
+      d.ontoggle = () => { if (d.open) this.svOpen = x.id; else if (this.svOpen === x.id) this.svOpen = null; };
+      d.querySelector('.svnoteIn').onchange = (e) => { x.note = e.target.value.trim(); this.svSave(); this.drawSaved(); };
+    });
+  },
   drawCompare() {
     const el = $('#pcompare'), [a, b] = this.picks;
     if (!a) { el.classList.add('hidden'); $('#pdetail').classList.add('hidden'); return; }
@@ -2375,7 +2442,7 @@ const Prices = {
     if ($('#league').value !== league || !se) { this.paintStatus(); return; }
     const when = new Date(se.start).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     this.seasonTxt = 'season day ' + se.day; this.season = se; this.seasonHtml = this.seasonBox(se, when);
-    $('#pseason').innerHTML = this.seasonHtml; this.paintStatus(); $('#pseason').classList.toggle('hidden', this.view === 'alerts');
+    $('#pseason').innerHTML = this.seasonHtml; this.paintStatus(); $('#pseason').classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
   },
   seasonBox(se, when) {
     const d = se.day, stage = d <= 7 ? ['First week', 'Prices swing a lot while few players trade. Exalted and Chaos fall fastest, because they drop in the biggest numbers. Do not hold a pile of them: spend them, or convert them into Divines. One day\u2019s price means little.']
@@ -2399,7 +2466,7 @@ const Prices = {
   },
   async drawDetail() {
     const box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null;
-    if (!r || this.view === 'alerts') { box.classList.add('hidden'); return; }
+    if (!r || this.view === 'alerts' || this.view === 'saved') { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     if (!r.det || !r.ty) { box.innerHTML = '<div class="muted small">The full chart is for items on the currency exchange. For this one, the small line in the list is the last 7 days.</div>'; return; }
     const token = (this.dtok = (this.dtok || 0) + 1); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';

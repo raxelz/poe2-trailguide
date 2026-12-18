@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.31
+
+### Market
+- **A place to keep items: Market → 📋 Saved.** In the game, point at an item and press Ctrl+C, then paste it into the box (or press "Paste from clipboard"). It is kept and drawn the way the game shows it: the name in its rarity colour, the properties, requirements and mods. Add a note to each (what it sold for, where it is listed), mark favourites with the star (they stay at the top) and remove what you no longer need. It works for rare items too, which poe.ninja does not price. The game does not write shop sales to its log, so nothing is added by itself. The Market buttons now sit on two rows to make room for the new one.
+
 ## 0.16.30
 
 ### Feel
