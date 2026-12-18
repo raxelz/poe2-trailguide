@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.30
+
+### Feel
+- **Ticking a step off now feels good.** Whether you click it or the game log ticks it by itself, a step that turns done gets a short flourish: its circle flips over from the number to a tick with a ring and a few sparks, and the row flashes green and settles. A finished map node pops, flashes and sends out a ring. The count ("3 of 8 done") bumps. When the last step of a zone is ticked, the whole list glows once. The permanent-buff lists get a popping tick too. If the game log ticks many steps at once (catching up), the first few play one after another and the rest just appear. Nothing plays when you open a zone that is already ticked, or when the overlay is collapsed. It is switched off if Windows is set to reduce motion.
+
 ## 0.16.29
 
 ### Character

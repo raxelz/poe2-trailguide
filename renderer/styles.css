@@ -1087,3 +1087,37 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 #character .cp-frow b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 #character .cp-frow small { font-size: 11px; opacity: .7; }
 #character .cp-frow .cp-btn.main { padding: 6px 14px; font-size: 12px; }
+
+/* ── juice: a step that turns done gets a short flourish (see Juice in app.js) ─────────────────────────────── */
+/* the circle flips over from its number to a tick (edge-on in the middle, where the two faces swap), with a ring that spreads */
+#route li.just { animation: tkRow 1.2s ease var(--d, 0s) both; }
+@keyframes tkRow { 0% { background-color: rgba(108, 191, 106, .32); transform: translateX(3px); } 30% { transform: translateX(0); } 100% { background-color: transparent; } }
+#route li.just::before { animation: tkFlip .8s cubic-bezier(.3, 1.35, .5, 1) var(--d, 0s) both; }
+@keyframes tkFlip {
+  0%   { transform: perspective(80px) rotateY(0) scale(1); content: counter(t); background: #1e1912; border-color: #6b5530; color: var(--gold2); box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); }
+  38%  { transform: perspective(80px) rotateY(90deg) scale(1.3); content: counter(t); background: #1e1912; border-color: #6b5530; color: var(--gold2); }
+  39%  { transform: perspective(80px) rotateY(-90deg) scale(1.3); content: "✓"; background: #3f7a3b; border-color: #9af09a; color: #f0fff0; }
+  68%  { transform: perspective(80px) rotateY(0) scale(1.22); content: "✓"; background: #3f7a3b; border-color: #9af09a; color: #f0fff0; box-shadow: 0 0 0 0 rgba(139, 224, 138, .75); }
+  100% { transform: perspective(80px) rotateY(0) scale(1); content: "✓"; background: #29402a; border-color: #4e7a4c; color: var(--green); box-shadow: 0 0 0 11px rgba(139, 224, 138, 0); }
+}
+/* six sparks fly out from the circle */
+.tkburst { position: absolute; left: 15px; top: 18px; width: 0; height: 0; pointer-events: none; z-index: 2; }
+.tkburst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--gold2); opacity: 0; animation: tkDot .62s ease-out calc(var(--d, 0s) + .3s) both; box-shadow: 0 0 5px currentColor; color: var(--gold2); }
+.tkburst i:nth-child(even) { background: #9af09a; color: #9af09a; }
+@keyframes tkDot { 0% { opacity: 1; transform: rotate(var(--a)) translateX(10px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(27px) scale(.25); } }
+/* the permanent-buff lists: the tick pops */
+.blist li.just::before { animation: tkPop .6s cubic-bezier(.3, 1.6, .5, 1) var(--d, 0s) both; }
+@keyframes tkPop { 0% { transform: scale(.4) rotate(-40deg); box-shadow: 0 0 0 0 rgba(139, 224, 138, .7); } 55% { transform: scale(1.35) rotate(6deg); } 100% { transform: scale(1) rotate(0); box-shadow: 0 0 0 10px rgba(139, 224, 138, 0); } }
+.blist li.just { animation: tkRow 1.2s ease var(--d, 0s) both; }
+/* a map node that is finished: it pops, flashes, and a ring leaves it */
+#map .node.just .body, #map .node.just .inner, #map .node.just .num { transform-box: fill-box; transform-origin: center; animation: tkNode .85s cubic-bezier(.3, 1.5, .5, 1) var(--d, 0s) both; }
+@keyframes tkNode { 0% { transform: scale(.72); filter: brightness(2.4); } 55% { transform: scale(1.22); filter: brightness(1.5); } 100% { transform: scale(1); filter: brightness(1); } }
+#map .tkring { fill: none; stroke: #9af09a; pointer-events: none; animation: tkRing .9s ease-out calc(var(--d, 0s) + .12s) both; }
+@keyframes tkRing { 0% { r: 14px; opacity: .95; stroke-width: 3px; } 100% { r: 36px; opacity: 0; stroke-width: .5px; } }
+/* the count */
+#routeN.bump { display: inline-block; animation: tkBump .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes tkBump { 0% { transform: scale(1); } 40% { transform: scale(1.35); color: var(--gold2); } 100% { transform: scale(1); } }
+/* every step of the zone done: the whole list glows once */
+#routeBox.celebrate { animation: tkCele 1.6s ease; }
+@keyframes tkCele { 0% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } 25% { box-shadow: 0 0 22px 3px rgba(139, 224, 138, .55); } 100% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } }
+@media (prefers-reduced-motion: reduce) { #route li.just, #route li.just::before, .blist li.just, .blist li.just::before, #map .node.just *, .tkburst, #map .tkring, #routeN.bump, #routeBox.celebrate { animation: none !important; } }
