@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.29
+
+### Character
+- **Import a build file.** The Build card on the Character tab has an **Import a build file →** button, and you can also drop a file on the page. It takes a `.build` file as Maxroll and Mobalytics export it, checks that it is a build, copies it into the game’s build planner folder (so the game lists it too) and picks it for your character. No more finding the folder in Explorer. A file with the same name but different content gets a number after the name instead of overwriting yours; the same file again is not copied twice. Anything that is not a build is refused with a plain message.
+- A file dropped anywhere else on the window no longer makes the window try to open it.
+
 ## 0.16.28
 
 ### Market

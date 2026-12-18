@@ -3258,11 +3258,23 @@ const CharPage = {
         if (names.length > 1) Chars.switchTo(names[(i + +b.dataset.dir + names.length) % names.length]);
       }
       else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
+      else if (a === 'importbuild') this.importBuild();
       else if (a === 'open') window.api.open(b.dataset.url);
       else if (a === 'usebuild' || a === 'gamebuild') {
         const mine = store.get('homeBuild', {}); if (a === 'usebuild') mine[Chars.active] = b.dataset.file; else delete mine[Chars.active];
         store.set('homeBuild', mine); this.draw();
       }
+    });
+    // a file dropped anywhere else must not make the window open it
+    addEventListener('dragover', (e) => e.preventDefault()); addEventListener('drop', (e) => e.preventDefault());
+    // drop a build file anywhere on the page to import it
+    let depth = 0; const hasFile = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+    el.addEventListener('dragenter', (e) => { if (hasFile(e)) { depth++; el.classList.add('dropping'); } });
+    el.addEventListener('dragleave', (e) => { if (hasFile(e) && --depth <= 0) { depth = 0; el.classList.remove('dropping'); } });
+    el.addEventListener('dragover', (e) => { if (hasFile(e)) e.preventDefault(); });
+    el.addEventListener('drop', async (e) => {
+      if (!hasFile(e)) return; e.preventDefault(); depth = 0; el.classList.remove('dropping');
+      for (const f of [...e.dataTransfer.files].slice(0, 5)) { if (f.size > 2e6) { toast('“' + f.name + '” is too big for a build file.', 4000); continue; } await this.importBuild({ name: f.name, text: await f.text() }); }
     });
     // a preference here is the same switch as in Settings: it just presses that one
     el.addEventListener('change', (e) => {
@@ -3289,6 +3301,15 @@ const CharPage = {
     el.addEventListener('toggle', (e) => { if (e.target.id) this.open[e.target.id] = e.target.open; }, true);
     setInterval(() => { if ($('#tab-character').classList.contains('on')) this.draw(); }, 2000);
     this.draw();
+  },
+  // bring a build file into the game's BuildPlanner folder (a file you pick, or one dropped on the page) and use it for this character
+  async importBuild(given) {
+    const r = await window.api.buildImport(given);
+    if (!r || r.canceled) return;
+    if (!r.ok) { toast(r.error || 'The build could not be imported.', 6000); return; }
+    if (Chars.active) { const mine = store.get('homeBuild', {}); mine[Chars.active] = r.file; store.set('homeBuild', mine); }
+    await this.load();
+    toast(r.existed ? '“' + r.name + '” was already in the build planner' + (Chars.active ? '; it is now picked for ' + Chars.active + '.' : '.') : 'Imported “' + r.name + '”' + (Chars.active ? ' and picked it for ' + Chars.active + '.' : '.') + ' The game shows it in its build planner too.', 5000);
   },
   // the build planner's files change rarely: look again at most every 20 seconds
   async load() {
@@ -3424,7 +3445,7 @@ const CharPage = {
     // ── preferences: the same switches as in Settings
     const sw = (k, label) => '<label class="cp-sw"><span>' + label + '</span><input type="checkbox" role="switch" data-pref="' + k + '"' + ($('#' + k)?.checked ? ' checked' : '') + '><i></i></label>';
     const html = hero
-      + '<div class="cp-h"><span>Build</span></div><section class="cp-card">' + build + '</section>'
+      + '<div class="cp-h"><span>Build</span><button class="cp-link" data-act="importbuild" title="Pick a .build file (from Maxroll or Mobalytics, for example), or drop one on this page. It is copied into the game\u2019s build planner folder.">Import a build file →</button></div><section class="cp-card">' + build + '</section>'
       + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
       + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }

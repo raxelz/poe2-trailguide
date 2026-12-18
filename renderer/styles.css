@@ -1054,3 +1054,7 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 .tcard .tc-i { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--gold); background: color-mix(in srgb, #2b2318 var(--solid), transparent); color: var(--gold2); font: 800 13px "Segoe UI", sans-serif; }
 .tcard .tc-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; } .tcard .tc-t b { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tcard .tc-t small { font-size: 11px; color: var(--muted); }
 .tcard .tc-go { flex: none; color: var(--gold2); font-size: 15px; }
+
+/* a build file is being dragged over the Character page */
+#character.dropping { outline: 2px dashed var(--gold2); outline-offset: -6px; }
+#character.dropping::after { content: 'Drop the build file to import it'; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 16px; border: 1px solid var(--gold); border-radius: 6px; background: var(--solid-bg, #15120e); color: var(--gold2); font-weight: 600; pointer-events: none; z-index: 50; }

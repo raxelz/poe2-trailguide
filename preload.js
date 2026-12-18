@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('api', {
   startLog: (p) => ipcRenderer.invoke('log:start', p),
   data: (name) => ipcRenderer.invoke('data:get', name),
   builds: () => ipcRenderer.invoke('builds:get'),
+  buildImport: (given) => ipcRenderer.invoke('builds:import', given),
   openDataFolder: () => ipcRenderer.invoke('data:folder'),
   ninja: (rel, force) => ipcRenderer.invoke('ninja:get', rel, !!force),
   copy: (t) => ipcRenderer.invoke('clip:write', t),

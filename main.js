@@ -755,6 +755,42 @@ function readBuilds() {
   builds.sort((a, b) => b.time - a.time);
   return { dir, builds, active };
 }
+// import a build file (.build, as Maxroll and Mobalytics export it) into the game's BuildPlanner folder, where the game and this app both read it.
+// Pure on purpose (the folders and the file system come in as arguments), so it can be tried without the app.
+function importBuildFile(roots, fileName, text, fs, path) {
+  text = String(text || '').replace(/^\uFEFF/, '');
+  if (text.length > 2e6) return { ok: false, error: 'That file is too big for a build (over 2 MB).' };
+  let j; try { j = JSON.parse(text); } catch { return { ok: false, error: 'That is not a build file: it could not be read.' }; }
+  const looks = j && typeof j === 'object' && !Array.isArray(j) && (Array.isArray(j.skills) || Array.isArray(j.inventory_slots) || Array.isArray(j.passives)) && (j.ascendancy || j.name);
+  if (!looks) return { ok: false, error: 'That does not look like a Path of Exile 2 build file (no skills, gear or passives in it).' };
+  const dir = roots.find((d) => fs.existsSync(path.join(d, 'BuildPlanner')) || fs.existsSync(d));
+  if (!dir) return { ok: false, error: 'The game\u2019s folder was not found (Documents\\My Games\\Path of Exile 2). Start the game once, then try again.' };
+  const planner = path.join(dir, 'BuildPlanner');
+  const stem = (String(fileName || '').replace(/^.*[\\/]/, '').replace(/\.(build|json)$/i, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim() || String(j.name || 'Imported build').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').trim() || 'Imported build').slice(0, 80);
+  const safe = (s) => (/^(con|prn|aux|nul|comd|lptd)$/i.test(s) ? 'Build ' + s : s).replace(/[. ]+$/, '') || 'Imported build'; // Windows does not allow these names
+  fs.mkdirSync(planner, { recursive: true });
+  for (let n = 1; n < 100; n++) {
+    const file = n === 1 ? safe(stem) : safe(stem) + ' (' + n + ')', p = path.join(planner, file + '.build');
+    if (fs.existsSync(p)) { let same = false; try { same = fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, '') === text; } catch {} if (same) return { ok: true, file, name: String(j.name || file).slice(0, 120), existed: true }; continue; }
+    fs.writeFileSync(p, text, 'utf8');
+    return { ok: true, file, name: String(j.name || file).slice(0, 120) };
+  }
+  return { ok: false, error: 'Too many builds with this name already.' };
+}
+ipcMain.handle('builds:import', async (_e, given) => {
+  try {
+    let name, text;
+    if (given && typeof given.text === 'string') { name = String(given.name || ''); text = given.text; }
+    else {
+      const r = await dialog.showOpenDialog(win, { title: 'Choose a build file', filters: [{ name: 'Path of Exile 2 build', extensions: ['build', 'json'] }], properties: ['openFile'] });
+      if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
+      const p = r.filePaths[0]; if (fs.statSync(p).size > 2e6) return { ok: false, error: 'That file is too big for a build (over 2 MB).' };
+      name = path.basename(p); text = fs.readFileSync(p, 'utf8');
+    }
+    const os = require('os');
+    return importBuildFile([path.join(app.getPath('documents'), 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'OneDrive', 'Documents', 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'Documents', 'My Games', 'Path of Exile 2')], name, text, fs, path);
+  } catch (e) { return { ok: false, error: String(e.message || e) }; }
+});
 ipcMain.handle('builds:get', () => { try { return readBuilds(); } catch { return { dir: '', builds: [], active: [] }; } });
 ipcMain.handle('data:folder', () => { const d = path.join(app.getPath('userData'), 'data'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); return d; });
 ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text)); return true; });
