@@ -3315,9 +3315,10 @@ const CharPage = {
   // the way to add a build: get the file from a guide, it turns up here by itself (the file picker is the last resort)
   importPanel(d, title, closable) {
     this.panel = true;
-    const list = this.dlList(d);
+    const list = this.dlList(d), cls = Builds.mine(), ent = cls && Builds.CLASSES.find((c) => c[0] === cls); // the guides for your class, when the game log has named it
+    const url = MOBA + (ent ? ent[2] : ''), label = ent ? 'Mobalytics: ' + ent[0] + ' builds' : 'Open Mobalytics builds';
     return '<div class="cp-imp">' + (closable ? '<button class="cp-x" data-act="closeimp" aria-label="Close" title="Close">✕</button>' : '') + '<b class="cp-it">' + title + '</b>'
-      + '<ol class="cp-steps"><li><span>Open a build guide and press <b>Download Build File</b> (on Mobalytics it is under “Build Planner Export”).</span><button class="cp-btn" data-act="open" data-url="https://mobalytics.gg/poe-2" title="Opens in your browser">Open Mobalytics ' + this.svg(this.ICON.out) + '</button></li>'
+      + '<ol class="cp-steps"><li><span>Open a build guide and press <b>Download Build File</b> (on Mobalytics it is under “Build Planner Export”).</span><button class="cp-btn" data-act="open" data-url="' + esc(url) + '" title="Opens in your browser">' + label + ' ' + this.svg(this.ICON.out) + '</button></li>'
       + '<li><span>The file turns up here by itself. Press <b>Add</b>.</span></li></ol>'
       + (list.length ? '<div class="cp-found"><div class="cp-fl">Found in your Downloads</div>' + this.dlRows(list) + '</div>' : '<div class="cp-wait"><i></i>Waiting for a download…</div>')
       + '<div class="cp-alt">Have the file somewhere else? <button class="cp-link" data-act="pickbuild">Choose a file…</button> or drop it on this page.</div></div>';
