@@ -95,7 +95,6 @@ body.fantasy select { color-scheme: dark; }
 body.fantasy option, body.fantasy optgroup { background: #1b140d; color: #e6d9ae; font-family: var(--serif); }
 body.fantasy option:checked, body.fantasy option:hover { background: #8a3d12; color: #fff0cc; }
 
-body.fantasy #character .cp-cyc button { border-radius: 3px; background: var(--slab); border-color: #080604; box-shadow: var(--edge); }
 
 /* Tools: the cards are engraved slabs; the symbol sits in a fine double ring like the character medallions */
 body.fantasy .tcard { background: var(--slab2); border: 1px solid #080604; border-radius: 3px; box-shadow: var(--edge-soft); }

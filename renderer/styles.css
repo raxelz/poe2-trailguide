@@ -868,22 +868,6 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #character .cp-next > svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--gold2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #character .cp-next small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .09em; color: var(--gold); }
 #character .cp-next p { margin: 1px 0 0; font-size: 13px; font-weight: 600; line-height: 1.3; }
-/* the other characters: a column on the right, about a third of the card, one button each (it scrolls when there are many) */
-#character .cp-hero.has-sw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(132px, 36%); gap: 12px; }
-#character .cp-main { min-width: 0; }
-#character .cp-chars { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-height: 176px; overflow-y: auto; overflow-x: hidden; padding-left: 10px; border-left: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: #6e5a32 transparent; }
-#character .cp-lbl { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold2); }
-#character .cp-cyc { display: inline-flex; gap: 4px; } #character .cp-cyc button { width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 1px solid var(--gold); background: color-mix(in srgb, #2a2012 var(--solid), transparent); color: var(--gold2); font-size: 15px; line-height: 1; cursor: pointer; } #character .cp-cyc button:hover { border-color: var(--gold2); background: color-mix(in srgb, #3a2c16 var(--solid), transparent); }
-/* one medallion per other character: the class symbol in fine gold line art inside a hairline double ring with two small diamonds, like the corners of the window frame */
-#character .cp-medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 12px 4px; padding: 6px 0 2px; }
-#character .cp-medal { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 0 0 2px; border: 0; border-radius: 8px; background: none; color: var(--text); cursor: pointer; }
-#character .cp-medal .mb { position: relative; display: grid; place-items: center; width: 40px; height: 40px; margin: 3px 0 5px; border-radius: 50%; border: 1px solid #a08a52; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, #2c2113 var(--solid), transparent), color-mix(in srgb, #120d07 var(--solid), transparent)); box-shadow: 0 0 0 3px transparent, 0 0 0 4px rgb(160 138 82 / .6); color: var(--gold2); transition: box-shadow .15s, border-color .15s; }
-#character .cp-medal .mb::before, #character .cp-medal .mb::after { content: ""; position: absolute; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; background: #a08a52; transform: rotate(45deg); }
-#character .cp-medal .mb::before { top: -7.5px; } #character .cp-medal .mb::after { bottom: -7.5px; }
-#character .cp-medal .mb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; } #character .cp-medal .mb b { font: 600 16px Georgia, serif; }
-#character .cp-medal > b { max-width: 100%; font-size: 11.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#character .cp-medal small { font-size: 10.5px; color: var(--muted); }
-#character .cp-medal:hover .mb { border-color: var(--gold2); box-shadow: 0 0 0 3px transparent, 0 0 0 4px rgb(243 207 122 / .85), 0 0 12px rgb(243 207 122 / .35); } #character .cp-medal:hover .mb::before, #character .cp-medal:hover .mb::after { background: var(--gold2); } #character .cp-medal:hover > b { color: var(--gold2); }
 /* the build */
 #character .cp-bhead { display: flex; align-items: flex-start; gap: 8px; }
 #character .cp-bmain { flex: 1; min-width: 0; }
@@ -1320,9 +1304,6 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 #character .cp-next { border-radius: 0 9px 9px 0; background: var(--slab-sh), rgb(0 0 0 / .2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), inset 0 -3px 8px rgb(0 0 0 / .45), 0 1px 0 rgb(0 0 0 / .5); }
 #character .cp-next p { text-shadow: 0 1px 0 rgb(0 0 0 / .8); }
 #character .cp-next > svg { stroke: #ffe08a; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .9)); }
-#character .cp-medal .mb { background: var(--slab-sh), radial-gradient(circle at 50% 30%, #2c2113, #120d07); box-shadow: 0 0 0 3px transparent, 0 0 0 4px rgb(160 138 82 / .7), inset 0 2px 5px rgb(0 0 0 / .6); }
-#character .cp-medal .mb svg { stroke: #ffe08a; stroke-width: 1.5; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .9)); }
-#character .cp-medal > b { text-shadow: 0 1px 0 rgb(0 0 0 / .85); }
 #character .cp-bsel { background-color: rgb(0 0 0 / .34); border-color: var(--slab-edge); box-shadow: inset 0 2px 5px rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .06); text-shadow: 0 1px 0 rgb(0 0 0 / .8); }
 #character summary { text-shadow: 0 1px 0 rgb(0 0 0 / .85); color: #ffe9a8; }
 #character summary small { color: #b9a77c; font-weight: 400; }
@@ -1413,3 +1394,40 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 /* ── the three pages of the Character tab ── */
 #character .cp-tabs { margin: 0 0 2px; position: sticky; top: 0; z-index: 3; }
 #character .cp-tabs button { min-height: 28px; padding: 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+
+/* ── the Characters page: a bigger emblem for the selected character, and the roster ── */
+#character .cp-hero { --cc: 217 164 65; background: radial-gradient(90% 120% at 0% 0%, rgb(var(--cc) / .22), transparent 62%), var(--slab-sh), var(--panel); border-color: color-mix(in srgb, rgb(var(--cc)) 55%, #000); }
+#character .cp-hero .cp-badge { width: 58px; height: 58px; border: 2px solid rgb(var(--cc)); background: radial-gradient(circle at 50% 35%, rgb(var(--cc) / .32), #15100a 72%); box-shadow: 0 0 0 3px rgb(var(--cc) / .16), 0 0 22px rgb(var(--cc) / .42), inset 0 0 14px rgb(0 0 0 / .7); }
+#character .cp-hero .cp-badge svg { width: 32px; height: 32px; stroke: rgb(var(--cc)); filter: drop-shadow(0 1px 0 rgb(0 0 0 / .9)) drop-shadow(0 0 7px rgb(var(--cc) / .6)); }
+#character .cp-hero .cp-badge b { font-size: 26px; color: rgb(var(--cc)); }
+#character .cp-name { font-size: 18px; }
+#character .cp-h small { margin-left: 4px; padding: 0 6px; border-radius: 99px; background: rgb(0 0 0 / .35); color: var(--muted); font-size: 10.5px; letter-spacing: 0; }
+
+#character .cp-roster { display: flex; flex-direction: column; gap: 6px; }
+#character .cp-rc { --cc: 217 164 65; position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 8px 12px 8px 8px; text-align: left; color: var(--text); cursor: pointer; overflow: hidden;
+  border: 1px solid var(--slab-edge); border-radius: 8px; box-shadow: var(--slab-fx);
+  background: linear-gradient(90deg, rgb(var(--cc) / .13), transparent 55%), var(--slab-sh), color-mix(in srgb, #17120c var(--solid), transparent); transition: border-color .15s, box-shadow .15s, transform .15s; }
+#character .cp-rc::after { content: ""; position: absolute; right: -16px; top: -16px; width: 56px; height: 56px; transform: rotate(45deg); background: linear-gradient(135deg, rgb(var(--cc) / .28), transparent 60%); pointer-events: none; }
+#character .cp-rc:hover { border-color: rgb(var(--cc) / .85); box-shadow: var(--slab-fx), 0 0 16px rgb(var(--cc) / .22); transform: translateY(-1px); }
+#character .cp-rc:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+#character .cp-rc.on { border-color: var(--gold2); box-shadow: var(--slab-fx), 0 0 0 1px rgb(243 207 122 / .45), 0 0 20px rgb(var(--cc) / .35); background: linear-gradient(90deg, rgb(var(--cc) / .26), rgb(var(--cc) / .04) 70%), var(--slab-sh), color-mix(in srgb, #1d160c var(--solid), transparent); }
+/* the portrait: a framed panel with the class symbol on its own colour, double border and small diamonds at the corners */
+#character .cp-rc .pt { position: relative; flex: none; display: grid; place-items: center; width: 54px; height: 60px; border-radius: 4px; border: 1px solid rgb(var(--cc) / .9); box-shadow: 0 0 0 3px #0e0a06, 0 0 0 4px rgb(var(--cc) / .45), inset 0 0 14px rgb(0 0 0 / .75);
+  background: radial-gradient(90% 70% at 50% 28%, rgb(var(--cc) / .5), rgb(var(--cc) / .08) 70%), linear-gradient(180deg, #2a2014, #0f0b07); }
+#character .cp-rc .pt::before, #character .cp-rc .pt::after { content: ""; position: absolute; left: 50%; width: 6px; height: 6px; margin-left: -3px; background: rgb(var(--cc)); border: 1px solid #0e0a06; transform: rotate(45deg); }
+#character .cp-rc .pt::before { top: -6px; } #character .cp-rc .pt::after { bottom: -6px; }
+#character .cp-rc .pt svg { width: 30px; height: 30px; fill: none; stroke: rgb(var(--cc)); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .9)) drop-shadow(0 0 6px rgb(var(--cc) / .65)); }
+#character .cp-rc .pt b { font: 700 24px Georgia, serif; color: rgb(var(--cc)); }
+#character .cp-rc .ri { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#character .cp-rc .ri b { font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #f1d58f; text-shadow: 0 1px 0 rgb(0 0 0 / .95); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#character .cp-rc.on .ri b { color: #ffe9a8; }
+#character .cp-rc .ri em { font-style: normal; font-size: 12px; color: var(--muted); }
+#character .cp-rc .ri em i { font-style: normal; color: rgb(var(--cc)); font-weight: 600; filter: brightness(1.25); }
+#character .cp-rc .wh { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 11px; color: #9c8f73; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#character .cp-rc .wh svg { flex: none; width: 12px; height: 12px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#character .cp-rc .pb { display: block; height: 4px; margin-top: 3px; border-radius: 4px; background: rgb(0 0 0 / .5); box-shadow: inset 0 1px 2px rgb(0 0 0 / .8); overflow: hidden; }
+#character .cp-rc .pb u { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, rgb(var(--cc) / .65), rgb(var(--cc))); box-shadow: 0 0 8px rgb(var(--cc) / .6); }
+#character .cp-rc .sel { position: relative; z-index: 1; flex: none; align-self: flex-start; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--gold2); background: linear-gradient(180deg, rgb(243 207 122 / .3), rgb(150 100 20 / .35)); color: #ffe9a8; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 0 rgb(0 0 0 / .8); }
+#character .cp-rc .go { position: relative; z-index: 1; flex: none; font-size: 22px; line-height: 1; color: rgb(var(--cc)); opacity: .5; transition: opacity .15s, transform .15s; }
+#character .cp-rc:hover .go { opacity: 1; transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) { #character .cp-rc, #character .cp-rc .go { transition: none; } #character .cp-rc:hover { transform: none; } }

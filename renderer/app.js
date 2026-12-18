@@ -3527,10 +3527,7 @@ const CharPage = {
       const a = b.dataset.act;
       if (a === 'campaign' || a === 'settings' || a === 'mapping') $('#tabs [data-tab="' + a + '"]').click();
       else if (a === 'switch') Chars.switchTo(b.dataset.name);
-      else if (a === 'cycle') { // the next or the previous character, round and round
-        const names = Object.keys(Chars.list).filter((n) => !Chars.list[n].temp), i = names.indexOf(Chars.active);
-        if (names.length > 1) Chars.switchTo(names[(i + +b.dataset.dir + names.length) % names.length]);
-      }
+      else if (a === 'newchar') Chars.newCharacter();
       else if (a === 'ctab') { this.tab = b.dataset.t; store.set('charTab', this.tab); this.draw(); el.scrollTop = 0; }
       else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
       else if (a === 'importbuild') this.importBuild({ download: b.dataset.dl });
@@ -3822,6 +3819,30 @@ const CharPage = {
     const shelf = '<div class="cp-sub2">Trophies <small>' + A.got + ' of ' + A.total + '</small></div>' + this.badgeDefs() + '<div class="cp-shelf">' + A.shelf.map((r) => '<div class="cp-row' + (r.row.every((m) => m.got) ? ' all' : '') + '"><span class="cp-rl">' + r.k + '<em>' + r.row.filter((m) => m.got).length + ' / ' + r.row.length + '</em></span><div class="cp-meds">' + r.row.map((m) => '<span class="cp-md ' + (m.got ? 'got' : m.next ? 'next' : 'lock') + '" title="' + esc(m.name + ': ' + m.desc) + (m.got ? ' (earned)' : '') + '">' + this.trophy(m) + '<b>' + esc(m.tag) + '</b>' + (m.next ? '<i class="pg"><u style="width:' + Math.round(m.p * 100) + '%"></u></i>' : '') + '<small>' + esc(m.name) + '</small></span>').join('') + '</div></div>').join('') + '</div>';
     return '<section class="cp-card cp-stats">' + banner + tiles + goals + (pbs ? '<div class="cp-sub2">Personal bests</div><div class="cp-pbs">' + pbs + '</div>' : '') + favs + shelf + '</section>';
   },
+  // one colour for each class (r, g, b): it tints the emblem frames and the glow
+  TINT: { Warrior: '224 100 64', Mercenary: '196 168 92', Ranger: '112 186 92', Huntress: '66 190 172', Sorceress: '92 152 242', Witch: '176 106 232', Monk: '242 192 84', Druid: '128 194 112', Shadow: '146 126 206', Duelist: '226 116 96' },
+  tint(cls) { const c = String(cls || '').toLowerCase(), hit = Builds.CLASSES.find(([n, asc]) => [n, ...asc].some((x) => x.toLowerCase() === c)); return (hit && this.TINT[hit[0]]) || '217 164 65'; },
+  // where a character is in the campaign, and how far: the live one from the Campaign, the others from the progress saved when you switched away
+  whereIs(n) {
+    const snap = n === Chars.active ? Campaign.snapshot() : Chars.progress[n]; if (!snap) return null;
+    const z = Campaign.flat[snap.cur]; if (!z) return null;
+    const steps = Campaign.flat.flatMap((x) => x.tasks).filter((x) => !x.optional && !x.league && !x.finale);
+    return { act: Campaign.acts[z.act].label, zone: z.name, pct: steps.length ? Math.round((100 * steps.filter((x) => (snap.done || {})[x.id]).length) / steps.length) : 0 };
+  },
+  roster() {
+    const names = Object.keys(Chars.list).filter((n) => !Chars.list[n].temp || n === Chars.active).sort((a, b) => (b === Chars.active) - (a === Chars.active) || (Chars.list[b].seen || 0) - (Chars.list[a].seen || 0));
+    const row = (n) => {
+      const o = Chars.list[n], on = n === Chars.active, w = this.whereIs(n), cls = o.cls ? this.className(o.cls) : '';
+      return '<button class="cp-rc' + (on ? ' on' : '') + '" style="--cc:' + this.tint(o.cls) + '" data-act="switch" data-name="' + esc(n) + '" aria-pressed="' + on + '" title="' + esc(n) + (on ? ' (selected)' : ' (click to switch)') + '">'
+        + '<span class="pt">' + this.badge(o.cls, n) + '</span>'
+        + '<span class="ri"><b>' + esc(n) + '</b>'
+        + '<em>' + (o.level ? 'Level ' + o.level : 'New') + (cls ? ' <i>' + esc(cls) + '</i>' : '') + '</em>'
+        + (w ? '<span class="wh">' + this.svg(this.ICON.pin) + esc(w.act) + ' · ' + esc(w.zone) + '</span><span class="pb" title="' + w.pct + '% of the campaign steps done"><u style="width:' + w.pct + '%"></u></span>' : '<span class="wh">No steps yet</span>') + '</span>'
+        + (on ? '<span class="sel">Selected</span>' : '<span class="go" aria-hidden="true">›</span>')
+        + '</button>';
+    };
+    return '<div class="cp-h"><span>Your characters <small>' + names.length + '</small></span><button class="cp-link" data-act="newchar">＋ New character</button></div><div class="cp-roster">' + names.map(row).join('') + '</div>';
+  },
   draw() {
     const el = $('#character'); if (!el) return;
     if (!this.busy && (!this.data || Date.now() - this.got > 20000)) this.load();
@@ -3835,15 +3856,12 @@ const CharPage = {
     if (!name) {
       hero = '<section class="cp-card cp-empty"><span class="cp-badge"><b>?</b></span><div><b>No character yet</b></div><div class="small">It appears here after your first level-up shows in the game log.</div></section>';
     } else {
-      const others = Object.keys(Chars.list).filter((n) => n !== name && !Chars.list[n].temp);
-      hero = '<section class="cp-card cp-hero' + (others.length ? ' has-sw' : '') + '"><div class="cp-main">'
+      hero = '<section class="cp-card cp-hero" style="--cc:' + this.tint(c.cls) + '"><div class="cp-main">'
         + '<div class="cp-top"><span class="cp-badge">' + this.badge(c.cls, name) + '</span>'
         + '<div class="cp-id"><div class="cp-name" title="' + esc(name) + '">' + esc(name) + '</div><div class="cp-sub">' + (lv ? '<span class="cp-pill">Level ' + lv + '</span>' : '') + (c.cls ? '<span>' + esc(c.cls) + '</span>' : '') + '</div></div>'
         + '<div class="cp-ring" role="img" aria-label="' + pct + ' percent of the steps done" title="' + done + ' of ' + steps.length + ' steps done"><svg viewBox="0 0 50 50"><circle class="t" cx="25" cy="25" r="20"/><circle class="v" cx="25" cy="25" r="20" stroke-dasharray="' + (pct * 1.2566).toFixed(1) + ' 125.7"/></svg><b>' + pct + '%</b></div></div>'
         + (z ? '<div class="cp-where"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + this.ICON.pin + '"/></svg><span><b>' + esc(Campaign.acts[z.act].label) + '</b> · ' + esc(z.name) + '</span></div>' : '')
         + (z ? '<button class="cp-next" data-act="campaign" title="Open the Campaign"><span><small>' + (t ? 'NEXT STEP' : 'ALL DONE HERE') + '</small>' + (t ? '<p>' + esc(Campaign.plain(t.text)) + '</p>' : '') + '</span>' + this.svg(this.ICON.go) + '</button>' : '') + '</div>'
-        // the other characters sit in a column on the right (about a third of the card): a medallion with the class symbol each, and arrows to cycle through all of them
-        + (others.length ? '<div class="cp-chars"><div class="cp-lbl"><span><span aria-hidden="true">⇄</span> Switch character</span><span class="cp-cyc"><button data-act="cycle" data-dir="-1" title="Previous character" aria-label="Previous character">‹</button><button data-act="cycle" data-dir="1" title="Next character" aria-label="Next character">›</button></span></div><div class="cp-medals">' + others.map((n) => { const o = Chars.list[n]; return '<button class="cp-medal" data-act="switch" data-name="' + esc(n) + '" title="' + esc(n) + (o.level ? ' · Lv ' + o.level : '') + (o.cls ? ' · ' + esc(o.cls) : '') + ' (click to switch)"><span class="mb">' + this.badge(o.cls, n) + '</span><b>' + esc(n) + '</b><small>' + (o.level ? 'Lv ' + o.level : '') + '</small></button>'; }).join('') + '</div></div>': '')
         + '</section>';
     }
 
@@ -3879,7 +3897,7 @@ const CharPage = {
     const bar = '<div class="seg cp-tabs" role="tablist" aria-label="Character">' + tabs.map((x) => '<button role="tab" aria-selected="' + (x[0] === at) + '" class="' + (x[0] === at ? 'on' : '') + '" data-act="ctab" data-t="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
     const page = at === 'build' ? '<section class="cp-card">' + build + '</section>'
       : at === 'fame' ? '<div class="cp-h"><span>Your mapping</span><button class="cp-link" data-act="mapping">Mapping →</button></div>' + this.statsHtml()
-      : hero + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
+      : hero + this.roster() + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
         + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
     const html = bar + page;
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
