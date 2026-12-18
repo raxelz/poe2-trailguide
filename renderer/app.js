@@ -3259,7 +3259,10 @@ const CharPage = {
         if (names.length > 1) Chars.switchTo(names[(i + +b.dataset.dir + names.length) % names.length]);
       }
       else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
-      else if (a === 'importbuild') this.importBuild(b.dataset.dl ? { download: b.dataset.dl } : undefined);
+      else if (a === 'importbuild') this.importBuild({ download: b.dataset.dl });
+      else if (a === 'addbuild') { this.impOpen = true; this.pollDl(true); this.draw(); }
+      else if (a === 'closeimp') { this.impOpen = false; this.draw(); }
+      else if (a === 'pickbuild') this.importBuild();
       else if (a === 'open') window.api.open(b.dataset.url);
       else if (a === 'usebuild' || a === 'gamebuild') {
         const mine = store.get('homeBuild', {}); if (a === 'usebuild') mine[Chars.active] = b.dataset.file; else delete mine[Chars.active];
@@ -3302,20 +3305,36 @@ const CharPage = {
     el.addEventListener('mouseleave', () => tip.classList.add('hidden'));
     el.addEventListener('scroll', () => tip.classList.add('hidden'), true);
     el.addEventListener('toggle', (e) => { if (e.target.id) this.open[e.target.id] = e.target.open; }, true);
-    setInterval(() => { if ($('#tab-character').classList.contains('on')) this.draw(); }, 2000);
+    setInterval(() => { if ($('#tab-character').classList.contains('on')) { this.pollDl(); this.draw(); } }, 2000);
     this.draw();
   },
   // build files waiting in the Downloads folder that are not in the planner yet, each with an Add button
-  foundHtml(d) {
-    const have = (x) => d.builds.some((b) => b.name === x.name && b.asc === x.asc), list = (this.dl || []).filter((x) => !have(x));
-    if (!list.length) return '';
-    return '<div class="cp-found"><div class="cp-fl">Found in your Downloads</div>' + list.map((x) => '<div class="cp-frow"><span><b>' + esc(x.name) + '</b><small>' + esc(this.className(x.asc)) + ' · ' + new Date(x.time).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</small></span><button class="cp-btn main" data-act="importbuild" data-dl="' + esc(x.file) + '">Add</button></div>').join('') + '</div>';
+  dlList(d) { const have = (x) => d.builds.some((b) => b.name === x.name && b.asc === x.asc); return (this.dl || []).filter((x) => !have(x)); },
+  dlRows(list) { return list.map((x) => '<div class="cp-frow"><span><b>' + esc(x.name) + '</b><small>' + esc(this.className(x.asc)) + ' · ' + new Date(x.time).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</small></span><button class="cp-btn main" data-act="importbuild" data-dl="' + esc(x.file) + '">Add</button></div>').join(''); },
+  foundHtml(d) { const list = this.dlList(d); return list.length ? '<div class="cp-found"><div class="cp-fl">Found in your Downloads</div>' + this.dlRows(list) + '</div>' : ''; },
+  // the way to add a build: get the file from a guide, it turns up here by itself (the file picker is the last resort)
+  importPanel(d, title, closable) {
+    this.panel = true;
+    const list = this.dlList(d);
+    return '<div class="cp-imp">' + (closable ? '<button class="cp-x" data-act="closeimp" aria-label="Close" title="Close">✕</button>' : '') + '<b class="cp-it">' + title + '</b>'
+      + '<ol class="cp-steps"><li><span>Open a build guide and press <b>Download Build File</b> (on Mobalytics it is under “Build Planner Export”).</span><button class="cp-btn" data-act="open" data-url="https://mobalytics.gg/poe-2" title="Opens in your browser">Open Mobalytics ' + this.svg(this.ICON.out) + '</button></li>'
+      + '<li><span>The file turns up here by itself. Press <b>Add</b>.</span></li></ol>'
+      + (list.length ? '<div class="cp-found"><div class="cp-fl">Found in your Downloads</div>' + this.dlRows(list) + '</div>' : '<div class="cp-wait"><i></i>Waiting for a download…</div>')
+      + '<div class="cp-alt">Have the file somewhere else? <button class="cp-link" data-act="pickbuild">Choose a file…</button> or drop it on this page.</div></div>';
+  },
+  // look in Downloads again (only while the add panel is on screen), and redraw when something new arrived
+  async pollDl(force) {
+    if (this.polling || !window.api.buildDownloads || !(force || this.panel)) return;
+    this.polling = true;
+    try { const l = (await window.api.buildDownloads()) || []; if (JSON.stringify(l) !== JSON.stringify(this.dl)) { this.dl = l; this.draw(); } } catch {}
+    this.polling = false;
   },
   // bring a build file into the game's BuildPlanner folder (a file you pick, or one dropped on the page) and use it for this character
   async importBuild(given) {
     const r = await window.api.buildImport(given);
     if (!r || r.canceled) return;
     if (!r.ok) { toast(r.error || 'The build could not be imported.', 6000); return; }
+    this.impOpen = false;
     if (Chars.active) { const mine = store.get('homeBuild', {}); mine[Chars.active] = r.file; store.set('homeBuild', mine); }
     await this.load();
     toast(r.existed ? '“' + r.name + '” was already in the build planner' + (Chars.active ? '; it is now picked for ' + Chars.active + '.' : '.') : 'Imported “' + r.name + '”' + (Chars.active ? ' and picked it for ' + Chars.active + '.' : '.') + ' The game shows it in its build planner too.', 5000);
@@ -3430,7 +3449,7 @@ const CharPage = {
     }
 
     // ── the build you picked in the game's build planner
-    const d = this.data;
+    const d = this.data; this.panel = false;
     let build = '';
     if (!d) build = '<div class="muted small">Looking for the build planner…</div>';
     else if (!d.dir) build = '<div class="muted small">The game\u2019s build planner folder was not found (<code>Documents\\My Games\\Path of Exile 2\\BuildPlanner</code>).</div>';
@@ -3445,12 +3464,12 @@ const CharPage = {
         : '<div class="cp-bname">' + esc(cur.name) + '</div>';
       if (sel) {
         const gear = this.gearFor(sel, lv), names = this.slotNames(gear);
-        build = this.foundHtml(d) + '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
+        build = (this.impOpen ? this.importPanel(d, 'Add a build', true) : this.foundHtml(d)) + '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
           + '<div class="cp-meta"><span class="cp-pick' + (mine ? ' mine' : '') + '" title="' + (mine ? 'You chose this build here. Pick the game’s own again from the list.' : 'This is the build the game says you use. Its settings file is only saved now and then, so choose another from the list if it is out of date.') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
-          + '<button class="cp-btn" data-act="importbuild" title="Add another build: pick a .build file, or drop one on this page. It is copied into the game’s build planner folder.">' + this.svg(this.ICON.dl) + 'Import</button>'
+          + '<button class="cp-btn" data-act="addbuild" title="Add another build">' + this.svg(this.ICON.dl) + 'Import</button>'
           + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
           + (gear.length ? this.gearHtml(gear, names, lv) : '') + this.skillsHtml(sel, lv);
-      } else build = this.foundHtml(d) + '<div class="cp-empty"><span class="cp-eic">' + this.svg(this.ICON.dl) + '</span><b>' + (name ? 'No build picked for ' + esc(name) + ' yet' : 'No build yet') + '</b><p>Add a build file and this page shows the gear and skills it wants at your level. Maxroll and Mobalytics guides offer one to download.</p><button class="cp-btn main" data-act="importbuild" title="It is copied into the game’s build planner folder, so the game lists it too.">' + this.svg(this.ICON.dl) + 'Choose a build file…</button><small>or drop the file anywhere on this page</small></div>'
+      } else build = this.importPanel(d, name ? 'No build picked for ' + esc(name) + ' yet' : 'No build yet', false)
         + (d.builds.length ? '<div class="cp-or"><span>or use one the game already has</span></div>' + pickerOf(null) : '');
     }
 
