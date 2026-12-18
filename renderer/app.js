@@ -2416,13 +2416,14 @@ const Prices = {
     const sums = {}; for (const x of this.saved) if (x.price && x.price.n > 0) sums[x.price.cur] = (sums[x.price.cur] || 0) + x.price.n;
     const tot = $('#svtotal'), keys = Object.keys(sums); tot.classList.toggle('hidden', !keys.length);
     tot.textContent = keys.length ? 'Sold so far: ' + keys.map((k) => Math.round(sums[k] * 100) / 100 + ' ' + curName(k)).join(' + ') + ' (' + this.saved.filter((x) => x.price && x.price.n > 0).length + ' items)' : '';
+    if (!this.svNames && !this.svKick) { this.svKick = true; this.svNameList().then(() => this.view === 'saved' && this.drawSaved()); } // the pictures come from the same file as the names
     list.innerHTML = rows.length ? rows.map((x) => {
-      const h = this.itemHead(x.text), cls = 'r-' + (h.rarity || 'normal').toLowerCase().replace(/[^a-z]/g, '');
+      const h = this.itemHead(x.text), pic = this.svPic(h), cls = 'r-' + (h.rarity || 'normal').toLowerCase().replace(/[^a-z]/g, '');
       const sold = priceTxt(x.price), note = [sold, x.note].filter(Boolean).join(' · ');
       return `<details class="sv ${cls}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
-        <summary><span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${note ? `<small class="svnote">${esc(note)}</small>` : ''}</span>
-          <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Unpin' : 'Pin to the top of the list'}">${x.fav ? '★' : '☆'}</button><button data-a="del" title="Remove from the list">✕</button></summary>
-        <div class="svb"><div class="sv-card">${this.itemHtml(x.text)}</div>
+        <summary>${pic ? `<img class="svpic" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${note ? `<small class="svnote">${esc(note)}</small>` : ''}</span>
+          <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Unpin' : 'Pin to the top of the list'}">${x.fav ? '★' : '☆'}</button><button data-a="edit" title="Change this item">✎</button><button data-a="del" title="Remove from the list">✕</button></summary>
+        <div class="svb"><div class="sv-card">${pic ? `<img class="svbig" src="${esc(pic)}" alt="" loading="lazy">` : ''}${this.itemHtml(x.text)}</div>
           <div class="svprice"><label>Sold for</label><input class="svpn" type="number" min="0" step="any" value="${x.price && x.price.n > 0 ? x.price.n : ''}" placeholder="amount"><select class="svpc">${this.SV_CUR.map((c) => `<option value="${c[0]}"${(x.price ? x.price.cur : 'divine') === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div>
           <input class="svnoteIn" value="${esc(x.note)}" maxlength="120" placeholder="Note: where it was listed, who bought it…"></div></details>`;
     }).join('') : `<div class="muted alempty">${this.saved.length ? 'No match.' : 'No favorites yet.'}</div>`;
@@ -2430,6 +2431,7 @@ const Prices = {
       const x = this.saved.find((s) => s.id === d.dataset.id);
       d.querySelectorAll('summary button').forEach((b) => (b.onclick = (e) => {
         e.preventDefault(); e.stopPropagation();
+        if (b.dataset.a === 'edit') { this.svForm(x.id); return; }
         if (b.dataset.a === 'fav') x.fav = !x.fav; else this.saved.splice(this.saved.indexOf(x), 1);
         this.svSave(); this.drawSaved();
       }));
@@ -2445,7 +2447,27 @@ const Prices = {
     const a = (await window.api.data('item-art')) || {}, small = /^(of|the|and|for|to|in|on|a)$/;
     const tc = (k) => k.split(' ').map((w, i) => (i && small.test(w) ? w : w.replace(/(^|-)([a-z])/g, (m, p, c) => p + c.toUpperCase()))).join(' ');
     const bases = Object.keys(a.bases || {}).map(tc).sort(), uniques = Object.keys(a.uniques || {}).map(tc).sort();
-    return (this.svNames = { bases: [...new Set(bases)], uniques: [...new Set(uniques)] });
+    return (this.svNames = { bases: [...new Set(bases)], uniques: [...new Set(uniques)], art: { bases: a.bases || {}, uniques: a.uniques || {} } });
+  },
+  // the picture of an item: a unique by its name, anything else by its base type (a magic item's name has the base inside it)
+  svPic(h) {
+    const A = this.svNames && this.svNames.art; if (!A) return '';
+    const n = h.name.toLowerCase(), b = h.base.toLowerCase();
+    let p = (h.rarity === 'Unique' && A.uniques[n]) || A.bases[b] || A.bases[n] || A.uniques[n];
+    if (!p) { let best = ''; for (const k in A.bases) if (k.length > best.length && k.length >= 8 && (n.includes(k) || b.includes(k))) best = k; if (best) p = A.bases[best]; }
+    return p ? iconUrl('https://cdn.poe2db.tw/image/Art/2DItems/' + p.split('/').map(encodeURIComponent).join('/') + '.webp') : '';
+  },
+  // an item's text back as the form's fields (for editing): the lines of every block after the name, in order
+  svFields(text) {
+    const clean = (s) => s.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2').replace(/(\d)\((?:-?[\d.]+)-(?:-?[\d.]+)\)/g, '$1').replace(/(\d)\(-?[\d.]+\)/g, '$1').trim();
+    const h = this.itemHead(text), f = { rarity: h.rarity || 'Rare', name: h.base ? h.name : '', base: h.base || h.name, ilvl: 0, mods: [] };
+    if (!h.base && h.rarity === 'Unique') { f.name = h.name; f.base = ''; }
+    for (const sec of String(text).replace(/\r/g, '').split(/\n-{4,}\n?/).slice(1)) for (const raw of sec.split('\n')) {
+      const l = clean(raw.trim()).replace(/ \(augmented\)$/, ''), m = l.match(/^Item Level: (\d+)/);
+      if (!l || /^\{.*\}$/.test(l)) continue;
+      if (m) f.ilvl = +m[1]; else f.mods.push(l);
+    }
+    return f;
   },
   // properties that are not mods
   SV_PROPS: ['Spirit: #', 'Armour: #', 'Evasion: #', 'Energy Shield: #', 'Physical Damage: #-#', 'Critical Hit Chance: #%', 'Attacks per Second: #', 'Reload Time: # sec', 'Block chance: #%', 'Quality: +#%', 'Requires: Level #', 'Charm Slots: #'],
@@ -2493,16 +2515,22 @@ const Prices = {
     box.addEventListener('mousedown', (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); pick(+d.dataset.i); } });
   },
   // the "build one by hand" form: which item it was, its mods, what it sold for
-  svForm() {
-    const f = $('#svform');
-    if (!f.classList.contains('hidden')) { f.classList.add('hidden'); return; }
+  svForm(editId) {
+    const f = $('#svform'), ed = editId ? this.saved.find((x) => x.id === editId) : null;
+    if (!ed && !f.classList.contains('hidden')) { f.classList.add('hidden'); return; }
     f.innerHTML = `<div class="svf">
       <div class="row"><select id="sfr" title="Rarity"><option>Rare</option><option>Unique</option><option>Magic</option><option>Normal</option></select><input id="sfn" list="svnames" placeholder="Item name, e.g. Mind Crusher" maxlength="80" autocomplete="off"><datalist id="svnames"></datalist></div>
       <div class="row"><input id="sfb" list="svbases" placeholder="What it is, e.g. Rattling Sceptre" maxlength="80" autocomplete="off"><datalist id="svbases"></datalist><input id="sfi" type="number" min="1" max="100" placeholder="Item level"></div>
       <div class="svta"><textarea id="sfm" rows="4" placeholder="Properties and mods, one per line. Start typing a mod, e.g. &quot;max mana&quot;, and pick it from the list&#10;e.g.&#10;Spirit: 123&#10;+122 to maximum Mana" spellcheck="false" autocomplete="off"></textarea><div id="sfsug" class="hidden"></div></div>
       <div class="row svprice"><label>Sold for</label><input id="sfp" type="number" min="0" step="any" placeholder="amount" title="Leave empty if it has not sold"><select id="sfc">${this.SV_CUR.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
-      <div class="row"><button id="sfok" class="main">Add to favorites</button><button id="sfno">Cancel</button><span id="sfmsg" class="small err"></span></div></div>`;
+      <div class="row"><button id="sfok" class="main">${ed ? 'Save changes' : 'Add to favorites'}</button><button id="sfno">Cancel</button><span id="sfmsg" class="small err"></span></div></div>`;
     f.classList.remove('hidden'); $('#sfn').focus();
+    if (ed) { // editing: the fields start as the item is now
+      const v = this.svFields(ed.text); if (![...$('#sfr').options].some((o) => o.value === v.rarity)) $('#sfr').add(new Option(v.rarity));
+      $('#sfr').value = v.rarity; $('#sfn').value = v.name; $('#sfb').value = v.base; $('#sfi').value = v.ilvl || ''; $('#sfm').value = v.mods.join(String.fromCharCode(10));
+      if (ed.price) { $('#sfp').value = ed.price.n; $('#sfc').value = ed.price.cur; }
+      f.scrollIntoView({ block: 'nearest' });
+    }
     // the names to pick from: every base item and unique the app knows (data/item-art.json), and what poe.ninja prices
     this.svNameList().then((L) => {
       const opt = (arr) => arr.map((n) => `<option value="${esc(n)}">`).join('');
@@ -2522,7 +2550,9 @@ const Prices = {
       if (!name && !base) { $('#sfmsg').textContent = 'Give the item a name or say what it is.'; return; }
       const mods = $('#sfm').value.split('\n').map((l) => l.trim()).filter(Boolean), n = parseFloat($('#sfp').value);
       const text = this.svText({ rarity: $('#sfr').value, name, base, ilvl: parseInt($('#sfi').value) || 0, mods });
-      this.svAdd(text, { manual: true, price: n > 0 ? { n, cur: $('#sfc').value } : null });
+      const price = n > 0 ? { n, cur: $('#sfc').value } : null;
+      if (ed) { ed.text = text; ed.price = price; ed.manual = true; this.svOpen = ed.id; this.svSave(); toast('Changed', 2000); }
+      else this.svAdd(text, { manual: true, price });
       f.classList.add('hidden'); this.drawSaved();
     };
   },
