@@ -1965,7 +1965,7 @@ const Xp = {
     $('#xpArea').textContent = A ? `${this.area?.name && !this.manual.area ? this.area.name + ' · ' : ''}Lv ${A}` : 'enter an area';
     // your level, next to the XP badge in compact mode (the full window has it by your character's name)
     $('#lvPill').innerHTML = `${LV_ICON}<span>${esc(this.char?.level)}</span>`;
-    $('#lvTip').innerHTML = `<b>Your level: ${esc(this.char?.level)}</b><p class="go">Click to open your characters.</p>`;
+    $('#lvTip').innerHTML = `<b>Your level: ${esc(this.char?.level)}</b><p class="go">Click to open your Character page.</p>`;
     $('#lvPill').classList.toggle('hidden', !this.char?.level);
     const pill = $('#xpPill');
     if (!L || !A) { $('#xpPct').textContent = '—'; $('#xpCard').className = 'xpcard'; $('#xpVerdict').textContent = ''; pill.classList.add('hidden'); this.renderTables(L); return; }
@@ -3057,12 +3057,12 @@ const MapRun = {
     this.save(); this.draw(); this.drawLast();
     if (!catchup && this.isFav(d.id) && !(r && r.id === d.id && String(r.seed) === String(d.seed))) setTimeout(() => this.favFx(d.id, false), 600); // a map you like: the card shines once as you walk in
   },
-  // a finished map goes into the history (the last 40), unless you were barely in it
+  // a finished map goes into the history (the last 1000), unless you were barely in it
   hist: store.get('mapHist', []),
   archive(r) {
     if (!r || r.arch || (r.spent < 10000 && !r.deaths)) return;
     this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, done: !!r.done, result: r.result || '', at: r.at || Date.now() });
-    this.hist.length = Math.min(this.hist.length, 150); store.set('mapHist', this.hist);
+    this.hist.length = Math.min(this.hist.length, 1000); store.set('mapHist', this.hist);
   },
   // what the map was worth to you: the XP % for its area level against your level (the game log has no XP amounts)
   xpAt(a) { const L = Xp.char?.level; return L && a ? Math.round(Xp.mult(L, a) * 100) : 0; },
@@ -3464,7 +3464,7 @@ async function openInFull(go) {
 const Compact = {
   on: false,
   init() {
-    $('#lvPill').onclick = () => openInFull(() => { $('#tabs [data-tab="campaign"]').click(); Chars.open = true; Chars.draw(); });
+    $('#lvPill').onclick = () => openInFull(() => $('#tabs [data-tab="character"]').click());
     $('#buffPill').onclick = () => openInFull(() => { $('#tabs [data-tab="campaign"]').click(); Campaign.showBuffs = true; Campaign.render(); });
     $('#btnCompact').onclick = () => window.api.compact(!this.on);
     new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
@@ -3526,7 +3526,7 @@ const CharPage = {
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]'); if (!b) return;
       const a = b.dataset.act;
-      if (a === 'campaign' || a === 'settings') $('#tabs [data-tab="' + a + '"]').click();
+      if (a === 'campaign' || a === 'settings' || a === 'mapping') $('#tabs [data-tab="' + a + '"]').click();
       else if (a === 'switch') Chars.switchTo(b.dataset.name);
       else if (a === 'cycle') { // the next or the previous character, round and round
         const names = Object.keys(Chars.list).filter((n) => !Chars.list[n].temp), i = names.indexOf(Chars.active);
@@ -3698,6 +3698,90 @@ const CharPage = {
     const hit = Builds.CLASSES.find(([n, asc]) => [n, ...asc].some((x) => x.toLowerCase() === c));
     return hit ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + hit[3] + '"/></svg>' : '<b>' + esc(String(name || '?').charAt(0).toUpperCase()) + '</b>';
   },
+  // ── statistics: what the map history knows about you, the things you have earned, and what is worth doing next
+  // m:ss, or "2h 10m" for a long time
+  long(ms) { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? h + 'h ' + String(m % 60).padStart(2, '0') + 'm' : Math.max(1, m) + 'm'; },
+  numbers() {
+    const MR = MapRun, H = MR.hist.filter((h) => h.spent >= 30000 || h.done); // newest first; barely-entered maps do not count
+    const n = H.length, ok = H.filter((h) => h.done && h.result !== 'fail'), fin = H.filter((h) => h.done).length, sr = MR.rate(H);
+    const time = H.reduce((a, h) => a + h.spent, 0), dead = H.reduce((a, h) => a + (h.deaths || 0), 0);
+    const flawless = H.filter((h) => h.result === 'win' && !h.deaths).length;
+    const res = H.filter((h) => h.result === 'win' || h.result === 'fail');
+    let streak = 0; for (const h of res) { if (h.result === 'win') streak++; else break; }
+    let best = 0, run = 0; for (const h of res.slice().reverse()) { run = h.result === 'win' ? run + 1 : 0; best = Math.max(best, run); }
+    const timed = H.filter((h) => h.spent >= 30000 && h.result !== 'fail');
+    const pick = (a, f) => a.reduce((x, h) => (x === null || f(h, x) ? h : x), null);
+    const fastest = pick(timed, (h, x) => h.spent < x.spent), longest = pick(timed, (h, x) => h.spent > x.spent), hardest = pick(H.filter((h) => h.deaths > 0), (h, x) => h.deaths > x.deaths || (h.deaths === x.deaths && h.spent > x.spent));
+    const by = {}; H.forEach((h) => { const g = (by[h.id] ||= { id: h.id, name: h.name || 'Map', n: 0, best: Infinity, w: 0, m: 0 }); if (h.name) g.name = h.name; g.n++; if (h.spent >= 30000 && h.result !== 'fail') g.best = Math.min(g.best, h.spent); if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; });
+    const most = Object.values(by).sort((a, b) => b.n - a.n)[0] || null;
+    const days = {}; H.forEach((h) => { const k = new Date(h.at).toDateString(); days[k] = (days[k] || 0) + 1; });
+    const today = days[new Date().toDateString()] || 0, bestDay = Math.max(0, ...Object.values(days));
+    const topTier = Math.max(0, ...ok.filter((h) => h.level >= 65 && h.level <= 80).map((h) => h.level - 64));
+    const favs = Object.entries(MR.favs).map(([id, name]) => ({ id, name: (by[id] && by[id].name) || name, n: by[id] ? by[id].n : 0, best: by[id] ? by[id].best : Infinity, w: by[id] ? by[id].w : 0, m: by[id] ? by[id].m : 0 }));
+    return { n, fin, sr, time, dead, flawless, streak, best, fastest, longest, hardest, most, today, bestDay, topTier, favs, ups: H.reduce((a, h) => a + (h.ups || 0), 0) };
+  },
+  // the things to earn: each has levels (a few to reach, in order). cur is where you are on that kind of thing.
+  achievements(S) {
+    const kinds = [
+      { k: 'maps', cur: S.n, show: (v) => v, steps: [[1, 'First Steps', 'Play your first map'], [10, 'Waystone Walker', 'Play 10 maps'], [25, 'Cartographer', 'Play 25 maps'], [50, 'Pathfinder', 'Play 50 maps'], [100, 'Centurion', 'Play 100 maps'], [250, 'Atlas Master', 'Play 250 maps']], left: (d) => d + (d === 1 ? ' map' : ' maps') },
+      { k: 'flawless', cur: S.flawless, show: (v) => v, steps: [[1, 'Flawless', 'Win a map without dying'], [5, 'Untouchable', 'Win 5 maps without dying'], [15, 'Ghost', 'Win 15 maps without dying'], [40, 'Immortal', 'Win 40 maps without dying']], left: (d) => d + (d === 1 ? ' flawless win' : ' flawless wins') },
+      { k: 'streak', cur: S.best, show: (v) => v, steps: [[3, 'On a Roll', 'Win 3 maps in a row'], [5, 'Hot Streak', 'Win 5 maps in a row'], [10, 'Unstoppable', 'Win 10 maps in a row'], [20, 'Legend', 'Win 20 maps in a row']], left: (d) => d + (d === 1 ? ' more win' : ' more wins') + ' in a row' },
+      { k: 'tier', cur: S.topTier, show: (v) => (v ? 'T' + v : '–'), steps: [[5, 'Rising', 'Clear a tier 5 map'], [10, 'High Tier', 'Clear a tier 10 map'], [15, 'Apex', 'Clear a tier 15 map'], [16, 'Summit', 'Clear a tier 16 map']], left: (d, need) => 'a clear at T' + need },
+      { k: 'fav', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Favorite a map'], [3, 'Connoisseur', 'Favorite 3 maps'], [6, 'Curator', 'Favorite 6 maps']], left: (d) => d + (d === 1 ? ' more favorite' : ' more favorites') },
+      { k: 'time', cur: S.time / 3600000, show: (v) => this.long(v * 3600000), steps: [[1, 'Hour of Power', 'Spend 1 hour in maps'], [5, 'Marathon', 'Spend 5 hours in maps'], [20, 'Dedicated', 'Spend 20 hours in maps'], [50, 'No Life', 'Spend 50 hours in maps']], left: (d) => this.long(d * 3600000) + ' more' },
+    ];
+    const got = [], next = [];
+    for (const kd of kinds) {
+      let first = true;
+      for (const [need, name, desc] of kd.steps) {
+        if (kd.cur >= need) got.push({ name, desc });
+        else if (first) { first = false; next.push({ name, desc, cur: kd.cur, need, p: kd.cur / need, kd }); }
+      }
+    }
+    next.sort((a, b) => b.p - a.p);
+    return { got, next: next.slice(0, 3), total: kinds.reduce((a, kd) => a + kd.steps.length, 0) };
+  },
+  statsHtml() {
+    const S = this.numbers(), A = this.achievements(S), f = (ms) => MapRun.f(ms), r1 = (v) => Math.round(v * 10) / 10;
+    const tile = (label, val, sub, tip) => '<div class="cp-t"' + (tip ? ' title="' + esc(tip) + '"' : '') + '><small>' + label + '</small><b>' + val + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
+    const tiles = '<div class="cp-tiles">'
+      + tile('Maps played', S.n, S.today ? S.today + ' today' : '')
+      + tile('Finished', S.fin, S.sr.m ? S.sr.w + ' won · ' + (S.sr.m - S.sr.w) + ' lost' : 'marked done', 'Maps you marked as done (Success or Failed)')
+      + tile('Success', S.sr.m ? S.sr.pct + '%' : '–', S.sr.m ? 'of ' + S.sr.m + ' marked' : 'mark a map', 'Maps you marked Success, out of the ones you marked Success or Failed')
+      + tile('Time in maps', S.n ? this.long(S.time) : '–', S.n ? 'avg ' + f(S.time / S.n) : '')
+      + tile('Deaths', S.dead, S.n ? r1(S.dead / S.n) + ' a map' : '')
+      + tile('Flawless', S.flawless, 'won, no deaths', 'Maps you won without dying')
+      + '</div>';
+    const nm = (h) => esc(h.name || 'Map') + (h.level ? ' <small>' + esc(MapRun.tierOf(h.level)) + '</small>' : '');
+    const rec = (label, val) => val ? '<li><span>' + label + '</span><b>' + val + '</b></li>' : '';
+    const records = '<ul class="cp-rec">'
+      + rec('Fastest map', S.fastest && nm(S.fastest) + ' <i>' + f(S.fastest.spent) + '</i>')
+      + rec('Longest map', S.longest && S.longest !== S.fastest && nm(S.longest) + ' <i>' + f(S.longest.spent) + '</i>')
+      + rec('Toughest map', S.hardest && nm(S.hardest) + ' <i>' + S.hardest.deaths + (S.hardest.deaths === 1 ? ' death' : ' deaths') + '</i>')
+      + rec('Most played', S.most && esc(S.most.name) + ' <i>×' + S.most.n + '</i>')
+      + rec('Highest tier cleared', S.topTier && 'T' + S.topTier)
+      + rec('Best win streak', S.best && S.best + (S.streak ? ' <i>now ' + S.streak + '</i>' : ''))
+      + rec('Best day', S.bestDay && S.bestDay + (S.bestDay === 1 ? ' map' : ' maps'))
+      + rec('Level-ups in maps', S.ups)
+      + rec('Speedrun best', Timer.pb && Timer.pb.total ? Timer.fmt(Timer.pb.total) : '')
+      + '</ul>';
+    const favs = S.favs.length
+      ? '<div class="cp-sub2">Favorite maps</div><div class="cp-favs">' + S.favs.map((x) => '<span class="cp-fav" title="' + esc(x.name) + '"><i>★</i><b>' + esc(x.name) + '</b><small>' + (x.n ? '×' + x.n + (x.best < Infinity ? ' · best ' + f(x.best) : '') + (x.m ? ' · ' + Math.round((100 * x.w) / x.m) + '%' : '') : 'not played yet') + '</small></span>').join('') + '</div>'
+      : '<div class="cp-sub2">Favorite maps</div><div class="muted small">Press the ★ on a map card to keep the maps you love here.</div>';
+    // a push to keep going: the streak, then the day, then the goal that is nearest
+    const nudge = [];
+    if (!S.n) nudge.push('Enter your first map: your numbers, records and achievements start here.');
+    else {
+      if (S.streak >= 2) nudge.push('<b>' + S.streak + ' wins in a row.</b> Keep it going!');
+      if (S.today && S.bestDay > S.today) nudge.push('<b>' + (S.bestDay - S.today) + ' more map' + (S.bestDay - S.today === 1 ? '' : 's') + '</b> to match your best day (' + S.bestDay + ').');
+      else if (S.today > 1 && S.today === S.bestDay) nudge.push('<b>Your best day so far: ' + S.today + ' maps.</b> One more and it grows!');
+      const n0 = A.next[0]; if (n0) nudge.push('<b>' + n0.kd.left(Math.ceil(n0.need - n0.cur), n0.need) + '</b> to ' + esc(n0.name) + '.');
+    }
+    const goals = A.next.length ? '<div class="cp-sub2">Next goals</div><ul class="cp-goals">' + A.next.map((g) => '<li title="' + esc(g.desc) + '"><span><b>' + esc(g.name) + '</b><small>' + esc(g.desc) + '</small></span><em>' + g.kd.show(Math.floor(g.cur * 10) / 10 === g.cur ? g.cur : Math.floor(g.cur * 10) / 10) + ' / ' + g.kd.show(g.need) + '</em><div class="cp-bar"><i style="width:' + Math.round(g.p * 100) + '%"></i></div></li>').join('') + '</ul>' : '';
+    const got = '<div class="cp-sub2">Achievements <small>' + A.got.length + ' of ' + A.total + '</small></div>'
+      + (A.got.length ? '<div class="cp-ach">' + A.got.map((g) => '<span class="cp-a" title="' + esc(g.desc) + '"><i>★</i>' + esc(g.name) + '</span>').join('') + '</div>' : '<div class="muted small">Your first achievement is a map away.</div>');
+    return '<section class="cp-card cp-stats">' + (nudge.length ? '<div class="cp-nudge">' + nudge.slice(0, 2).map((x) => '<p>' + x + '</p>').join('') + '</div>' : '') + tiles + goals + records + favs + got + '</section>';
+  },
   draw() {
     const el = $('#character'); if (!el) return;
     if (!this.busy && (!this.data || Date.now() - this.got > 20000)) this.load();
@@ -3751,6 +3835,7 @@ const CharPage = {
     // ── preferences: the same switches as in Settings
     const sw = (k, label) => '<label class="cp-sw"><span>' + label + '</span><input type="checkbox" role="switch" data-pref="' + k + '"' + ($('#' + k)?.checked ? ' checked' : '') + '><i></i></label>';
     const html = hero
+      + '<div class="cp-h"><span>Statistics</span><button class="cp-link" data-act="mapping">Mapping →</button></div>' + this.statsHtml()
       + '<div class="cp-h"><span>Build</span></div><section class="cp-card">' + build + '</section>'
       + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
       + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
