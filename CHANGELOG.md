@@ -6,7 +6,7 @@
 - **Favorite maps.** The map card (the small one in compact mode, and the same one in the full window) and the "Current / Last" line now start with a ★ button. Press it to mark the kind of map you are in as one you like. A favorite shows up as a gold card that says **Favorite** instead of "Current", and when you walk into a favorite map later, the card shines once as you arrive. Pressing the star plays a short flourish: the star spins in and throws gold sparks, and a shine sweeps across the card. The Mapping tab has the stars too, in both the Maps list and By map, and favorites come first in By map. They are saved per kind of map (the same one By map groups by). The flourish is off when Windows is set to reduce motion.
 
 ### Compact mode
-- **Edge to edge.** The small window no longer keeps a margin and padding on the left and right: the step and map cards, the Today / statistics lines and the timer use the whole width. The zone name keeps a little air from the edge.
+- **A tighter small window.** The side margin and padding are mostly gone: the step and map cards, the Today / statistics lines and the timer use nearly the whole width, with just a thin 4 px edge on the left, right and bottom. The top bar is about 9 px slimmer (slimmer buttons and less space above and below them), so the window needs less height.
 
 ## 0.16.31
 
