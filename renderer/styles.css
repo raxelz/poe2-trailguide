@@ -1341,3 +1341,19 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 #character .cp-found { border-radius: 9px; background: var(--slab-sh), rgb(0 0 0 / .14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), inset 0 -3px 7px rgb(0 0 0 / .4); }
 #character .cp-sw { text-shadow: 0 1px 0 rgb(0 0 0 / .8); } #character .cp-sw i { box-shadow: inset 0 2px 4px rgb(0 0 0 / .6); }
 #character .cp-btn, #character .cp-icon { border-color: var(--gold); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 -2px 4px rgb(0 0 0 / .35), 0 1px 0 rgb(0 0 0 / .5); text-shadow: 0 1px 0 rgb(0 0 0 / .8); }
+
+/* ONE TYPE SCALE for the Character page: title 18, big number 20, value 15, name 13, text 12, detail 11, small label 10.5 (capitals) */
+#character .cp-t > small, #character .cp-pb > small, #character .cp-rkt > small, #character .cp-next small, #character .cp-lbl, #character .cp-rl, #character .cp-sub2 { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+#character .cp-t > small, #character .cp-pb > small, #character .cp-rkt > small, #character .cp-next small, #character .cp-lbl, #character .cp-rl { color: #b9a77c; }
+#character .cp-sub2 small { font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+#character .cp-name, #character .cp-rkt > b { font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: 0; }
+#character .cp-t b { font-size: 20px; font-weight: 700; background: none; filter: none; color: #ffe9a8; text-shadow: 0 1px 0 rgb(0 0 0 / .95), 0 0 9px rgb(243 207 122 / .3); }
+#character .cp-t.good b { background: none; color: #9be08c; text-shadow: 0 1px 0 rgb(0 0 0 / .95), 0 0 9px rgb(120 220 110 / .3); }
+#character .cp-t.warn b { background: none; color: #f2bf55; } #character .cp-t.bad b { background: none; color: #f06a5a; text-shadow: 0 1px 0 rgb(0 0 0 / .95), 0 0 9px rgb(240 100 80 / .3); }
+#character .cp-pb b { font-size: 15px; font-weight: 700; }
+#character :is(.cp-bname, .cp-goals b, .cp-skm b, .cp-next p, .cp-medal > b) { font-size: 13px; font-weight: 600; }
+#character :is(.cp-rkt p, .cp-where, .cp-sub, .cp-meta) { font-size: 12px; }
+#character :is(.cp-t > span, .cp-pb > span, .cp-goals small, .cp-fav small, .cp-medal small) { font-size: 11px; font-weight: 400; letter-spacing: 0; }
+#character .cp-md small { font-size: 10.5px; }
+#character .cp-rl { padding-top: 11px; }
+#character .cp-t > small, #character .cp-pb > small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

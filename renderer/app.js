@@ -3777,10 +3777,10 @@ const CharPage = {
     const banner = '<div class="cp-rank"><span class="cp-rk">' + this.ico('trophy') + '</span><div class="cp-rkt"><small>Your rank</small><b>' + esc(R.name) + '</b>' + nudge.slice(0, 2).map((x) => '<p>' + x + '</p>').join('') + '</div>' + ring + '</div>';
     const tile = (cls, icon, label, val, sub, tip) => '<div class="cp-t ' + cls + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + this.ico(icon) + '<small>' + label + '</small><b>' + val + '</b><span>' + (sub || '&nbsp;') + '</span></div>';
     const tiles = '<div class="cp-tiles">'
-      + tile('', 'map', 'Maps played', S.n, S.today ? S.today + ' today' : '')
+      + tile('', 'map', 'Maps', S.n, S.today ? S.today + ' today' : '')
       + tile('', 'check', 'Finished', S.fin, S.sr.m ? S.sr.w + ' won · ' + (S.sr.m - S.sr.w) + ' lost' : 'marked done', 'Maps you marked as done (Success or Failed)')
       + tile(S.sr.m ? (S.sr.pct >= 75 ? 'good' : S.sr.pct >= 50 ? 'warn' : 'bad') : '', 'shield', 'Success', S.sr.m ? S.sr.pct + '%' : '–', S.sr.m ? 'of ' + S.sr.m + ' marked' : 'mark a map', 'Maps you marked Success, out of the ones you marked Success or Failed')
-      + tile('', 'clock', 'Time in maps', S.n ? this.long(S.time) : '–', S.n ? 'avg ' + f(S.time / S.n) : '')
+      + tile('', 'clock', 'Time', S.n ? this.long(S.time) : '–', S.n ? 'avg ' + f(S.time / S.n) : '')
       + tile('', 'skull', 'Deaths', S.dead, S.n ? r1(S.dead / S.n) + ' a map' : '')
       + tile('', 'star', 'Flawless', S.flawless, 'won, no deaths', 'Maps you won without dying')
       + '</div>';
