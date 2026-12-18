@@ -3244,6 +3244,7 @@ const CharPage = {
     pin: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
     go: 'M5 12h14M13 6l6 6-6 6',
     out: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+    dl: 'M12 4v10M7.500 10l4.500 4.500L16.500 10M5 19h14',
   },
   svg: (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>',
   init() {
@@ -3437,15 +3438,17 @@ const CharPage = {
         const gear = this.gearFor(sel, lv), names = this.slotNames(gear);
         build = '<div class="cp-bhead"><div class="cp-bmain">' + pickerOf(sel)
           + '<div class="cp-meta"><span class="cp-pick' + (mine ? ' mine' : '') + '" title="' + (mine ? 'You chose this build here. Pick the game’s own again from the list.' : 'This is the build the game says you use. Its settings file is only saved now and then, so choose another from the list if it is out of date.') + '">' + (mine ? 'Picked here' : 'Picked in the game') + '</span><b>' + esc(this.className(sel.asc)) + '</b>' + (sel.author ? '<span>by ' + esc(sel.author) + '</span>' : '') + (sel.passives ? '<span>' + sel.passives + ' passive points</span>' : '') + '</div></div>'
+          + '<button class="cp-btn" data-act="importbuild" title="Add another build: pick a .build file, or drop one on this page. It is copied into the game’s build planner folder.">' + this.svg(this.ICON.dl) + 'Import</button>'
           + (sel.link ? '<button class="cp-icon" data-act="open" data-url="' + esc(sel.link) + '" title="Open the guide in your browser" aria-label="Open the guide in your browser">' + this.svg(this.ICON.out) + '</button>' : '') + '</div>'
           + (gear.length ? this.gearHtml(gear, names, lv) : '') + this.skillsHtml(sel, lv);
-      } else build = (name ? '<div class="muted" style="margin-bottom:8px">No build is picked for ' + esc(name) + ' yet.</div>' : '') + (d.builds.length ? pickerOf(null) : '<div class="muted small">The build planner is empty.</div>');
+      } else build = '<div class="cp-empty"><span class="cp-eic">' + this.svg(this.ICON.dl) + '</span><b>' + (name ? 'No build picked for ' + esc(name) + ' yet' : 'No build yet') + '</b><p>Add a build file and this page shows the gear and skills it wants at your level. Maxroll and Mobalytics guides offer one to download.</p><button class="cp-btn main" data-act="importbuild" title="It is copied into the game’s build planner folder, so the game lists it too.">' + this.svg(this.ICON.dl) + 'Choose a build file…</button><small>or drop the file anywhere on this page</small></div>'
+        + (d.builds.length ? '<div class="cp-or"><span>or use one the game already has</span></div>' + pickerOf(null) : '');
     }
 
     // ── preferences: the same switches as in Settings
     const sw = (k, label) => '<label class="cp-sw"><span>' + label + '</span><input type="checkbox" role="switch" data-pref="' + k + '"' + ($('#' + k)?.checked ? ' checked' : '') + '><i></i></label>';
     const html = hero
-      + '<div class="cp-h"><span>Build</span><button class="cp-link" data-act="importbuild" title="Pick a .build file (from Maxroll or Mobalytics, for example), or drop one on this page. It is copied into the game\u2019s build planner folder.">Import a build file →</button></div><section class="cp-card">' + build + '</section>'
+      + '<div class="cp-h"><span>Build</span></div><section class="cp-card">' + build + '</section>'
       + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
       + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }

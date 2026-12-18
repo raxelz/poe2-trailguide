@@ -1058,3 +1058,16 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 /* a build file is being dragged over the Character page */
 #character.dropping { outline: 2px dashed var(--gold2); outline-offset: -6px; }
 #character.dropping::after { content: 'Drop the build file to import it'; position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 16px; border: 1px solid var(--gold); border-radius: 6px; background: var(--solid-bg, #15120e); color: var(--gold2); font-weight: 600; pointer-events: none; z-index: 50; }
+
+/* the Build card: a clear Import button, and an empty state that says what to do */
+#character .cp-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; font-size: 12px; }
+#character .cp-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#character .cp-btn.main { padding: 9px 16px; font-size: 13px; font-weight: 600; border-color: var(--gold); color: var(--gold2); }
+#character .cp-empty { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 16px 14px 14px; text-align: center; border: 1px dashed var(--line); border-radius: 8px; }
+#character .cp-empty b { font-size: 14px; }
+#character .cp-empty p { margin: 0; font-size: 12px; line-height: 1.4; color: var(--muted, #9c9482); max-width: 300px; }
+#character .cp-empty small { font-size: 11px; opacity: .7; }
+#character .cp-eic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold2); }
+#character .cp-eic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#character .cp-or { display: flex; align-items: center; gap: 8px; margin: 12px 0 8px; font-size: 11px; color: var(--muted, #9c9482); }
+#character .cp-or::before, #character .cp-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
