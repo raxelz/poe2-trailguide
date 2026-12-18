@@ -457,8 +457,8 @@ body.ct main, body.ct #tabs { opacity: .92; }
 body.compact :is(#charBar, #tabs, #leaveBox, .brand .name, .tab:not(#tab-campaign), .acts, #buffs, .split-map, .nowbar button, #zoneGuide, #routeBox, #logState) { display: none !important; }
 body.compact #tab-campaign { display: flex; flex-direction: column; }
 body.compact .split { display: block; }
-body.compact main { flex: none; margin: 3px 0 0; padding: 4px 4px 4px; border-top: 1px solid var(--line); border-left: 0; border-right: 0; border-radius: 0; } /* the small window has no room to spare: just a thin edge on the sides and the bottom */
-body.compact .nowbar { padding: 0 3px; }
+body.compact main { flex: none; margin: 1px 0 0; padding: 4px 4px 4px; border-top: 1px solid var(--line); border-left: 0; border-right: 0; border-radius: 0; } /* the small window has no room to spare: just a thin edge on the sides and the bottom */
+body.compact .nowbar { padding: 0 7px; } /* so the zone name lines up with the text inside the cards (their border and padding) */
 body.compact #bar { padding-top: 2px; padding-bottom: 2px; } /* a slimmer top bar */
 body.compact #bar :is(#lvPill, #xpPill, #buffPill, #btnRx, .ctrl button:not(.upd)) { height: 20px; }
 body.compact .nowbar { margin: 0; }
@@ -1194,5 +1194,5 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 
 /* compact: less padding inside the cards */
 body.compact #nextStep :is(.nx, .nx.mapnow), body.compact :is(#lastMap, #mapStats) { padding-left: 6px; padding-right: 6px; }
-body.compact #compactTimer { padding-left: 6px; padding-right: 6px; }
+body.compact #compactTimer { padding-left: 7px; padding-right: 7px; }
 .mfavx:not(.on), .mhbtn.mfav:not(.on) { opacity: .55; } .mfavx:not(.on):hover, .mhbtn.mfav:not(.on):hover { opacity: 1; }
