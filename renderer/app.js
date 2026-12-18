@@ -2372,11 +2372,24 @@ const Prices = {
     const names = head.filter((l) => !/^(Item Class|Rarity):/.test(l)).map((l) => l.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2'));
     return { rarity, name: names[0] || 'Item', base: names[1] || '' };
   },
-  svAdd(text) {
+  // what a sale can be paid in
+  SV_CUR: [['divine', 'Divine Orb'], ['exalted', 'Exalted Orb'], ['chaos', 'Chaos Orb'], ['mirror', 'Mirror of Kalandra']],
+  // an item written by hand, in the same layout the game copies, so it is drawn like any other
+  svText(f) {
+    const L = ['Rarity: ' + f.rarity, f.name || f.base || 'Item']; if (f.name && f.base) L.push(f.base);
+    const out = [L.join('\n')];
+    const props = f.mods.filter((l) => /^[A-Za-z' ]+: /.test(l)), mods = f.mods.filter((l) => !props.includes(l)); // "Spirit: 123" is a property, the rest are mods
+    if (props.length) out.push(props.join('\n'));
+    if (f.ilvl) out.push('Item Level: ' + f.ilvl);
+    if (mods.length) out.push(mods.join('\n'));
+    return out.join('\n--------\n');
+  },
+  svAdd(text, extra) {
     text = String(text || '').replace(/\r/g, '').trim();
     if (!/^(Item Class|Rarity):/m.test(text)) return false;
-    const old = this.saved.findIndex((x) => x.text === text);
-    if (old >= 0) { const [x] = this.saved.splice(old, 1); x.at = Date.now(); this.saved.unshift(x); this.svOpen = x.id; toast('That item is already saved', 3000); }
+    const old = extra ? -1 : this.saved.findIndex((x) => x.text === text); // an item built by hand is always new
+    if (extra) { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now(), ...extra }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Saved', 2000); }
+    else if (old >= 0) { const [x] = this.saved.splice(old, 1); x.at = Date.now(); this.saved.unshift(x); this.svOpen = x.id; toast('That item is already saved', 3000); }
     else { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now() }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Saved', 2000); }
     this.svSave(); return true;
   },
@@ -2385,8 +2398,11 @@ const Prices = {
     if (!box.firstChild) {
       box.innerHTML = `<div class="alhead">Keep the items you want to remember, like a rare you sold or one you want to price later. In the game, point at an item and press <b>Ctrl+C</b>, then paste it here.</div>
         <textarea id="svpaste" rows="2" placeholder="Paste an item here (Ctrl+V)" spellcheck="false"></textarea>
-        <div class="row"><button id="svclip" title="Paste whatever you last copied">📋 Paste from clipboard</button><input id="svq" type="search" placeholder="Find a saved item" class="hidden"></div>
-        <div id="svmsg" class="small err hidden"></div><div id="svlist"></div>`;
+        <div class="row"><button id="svclip" title="Paste whatever you last copied">📋 Paste from clipboard</button><button id="svbuild" title="Write an item in yourself: which item, its mods and what it sold for">✍ Build one by hand</button></div>
+        <div id="svform" class="hidden"></div>
+        <input id="svq" type="search" placeholder="Find a saved item" class="hidden">
+        <div id="svmsg" class="small err hidden"></div><div id="svtotal" class="small hidden"></div><div id="svlist"></div>`;
+      $('#svbuild').onclick = () => this.svForm();
       const take = (t) => { const ok = this.svAdd(t); $('#svmsg').classList.toggle('hidden', ok || !String(t).trim()); $('#svmsg').textContent = ok || !String(t).trim() ? '' : 'That does not look like an item copied in the game. Point at an item in the game, press Ctrl+C, then paste.'; if (ok) { $('#svpaste').value = ''; this.drawSaved(); } };
       $('#svpaste').oninput = () => take($('#svpaste').value);
       $('#svclip').onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch {} if (!t) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; } take(t); };
@@ -2394,14 +2410,21 @@ const Prices = {
     }
     const q = $('#svq'), list = $('#svlist'); q.classList.toggle('hidden', this.saved.length < 5);
     const w = q.value.trim().toLowerCase();
-    const rows = this.saved.filter((x) => !w || (x.text + ' ' + x.note).toLowerCase().includes(w)).sort((a, b) => (b.fav - a.fav) || b.at - a.at);
+    const curName = (id) => (this.SV_CUR.find((c) => c[0] === id) || [id, id])[1], priceTxt = (p) => (p && p.n > 0 ? 'Sold for ' + p.n + ' ' + curName(p.cur) : '');
+    const rows = this.saved.filter((x) => !w || (x.text + ' ' + x.note + ' ' + priceTxt(x.price)).toLowerCase().includes(w)).sort((a, b) => (b.fav - a.fav) || b.at - a.at);
+    // what the sold ones came to, per currency
+    const sums = {}; for (const x of this.saved) if (x.price && x.price.n > 0) sums[x.price.cur] = (sums[x.price.cur] || 0) + x.price.n;
+    const tot = $('#svtotal'), keys = Object.keys(sums); tot.classList.toggle('hidden', !keys.length);
+    tot.textContent = keys.length ? 'Sold so far: ' + keys.map((k) => Math.round(sums[k] * 100) / 100 + ' ' + curName(k)).join(' + ') + ' (' + this.saved.filter((x) => x.price && x.price.n > 0).length + ' items)' : '';
     list.innerHTML = rows.length ? rows.map((x) => {
       const h = this.itemHead(x.text), cls = 'r-' + (h.rarity || 'normal').toLowerCase().replace(/[^a-z]/g, '');
+      const sold = priceTxt(x.price), note = [sold, x.note].filter(Boolean).join(' · ');
       return `<details class="sv ${cls}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
-        <summary><span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${x.note ? `<small class="svnote">${esc(x.note)}</small>` : ''}</span>
+        <summary><span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${note ? `<small class="svnote">${esc(note)}</small>` : ''}</span>
           <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Remove from favourites' : 'Favourite: keep it at the top'}">${x.fav ? '★' : '☆'}</button><button data-a="del" title="Remove from the list">✕</button></summary>
         <div class="svb"><div class="sv-card">${this.itemHtml(x.text)}</div>
-          <input class="svnoteIn" value="${esc(x.note)}" maxlength="120" placeholder="Note: what it sold for, where it is listed…"></div></details>`;
+          <div class="svprice"><label>Sold for</label><input class="svpn" type="number" min="0" step="any" value="${x.price && x.price.n > 0 ? x.price.n : ''}" placeholder="amount"><select class="svpc">${this.SV_CUR.map((c) => `<option value="${c[0]}"${(x.price ? x.price.cur : 'divine') === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div>
+          <input class="svnoteIn" value="${esc(x.note)}" maxlength="120" placeholder="Note: where it was listed, who bought it…"></div></details>`;
     }).join('') : `<div class="muted alempty">${this.saved.length ? 'No match.' : 'Nothing saved yet.'}</div>`;
     list.querySelectorAll('.sv').forEach((d) => {
       const x = this.saved.find((s) => s.id === d.dataset.id);
@@ -2412,7 +2435,31 @@ const Prices = {
       }));
       d.ontoggle = () => { if (d.open) this.svOpen = x.id; else if (this.svOpen === x.id) this.svOpen = null; };
       d.querySelector('.svnoteIn').onchange = (e) => { x.note = e.target.value.trim(); this.svSave(); this.drawSaved(); };
+      const setPrice = () => { const n = parseFloat(d.querySelector('.svpn').value); x.price = n > 0 ? { n, cur: d.querySelector('.svpc').value } : null; this.svSave(); this.drawSaved(); };
+      d.querySelector('.svpn').onchange = setPrice; d.querySelector('.svpc').onchange = () => { if (x.price) setPrice(); };
     });
+  },
+  // the "build one by hand" form: which item it was, its mods, what it sold for
+  svForm() {
+    const f = $('#svform');
+    if (!f.classList.contains('hidden')) { f.classList.add('hidden'); return; }
+    const names = [...new Set(this.pool().map((r) => r.name))].slice(0, 2000);
+    f.innerHTML = `<div class="svf">
+      <div class="row"><select id="sfr" title="Rarity"><option>Rare</option><option>Unique</option><option>Magic</option><option>Normal</option></select><input id="sfn" list="svnames" placeholder="Item name, e.g. Mind Crusher" maxlength="80"><datalist id="svnames">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></div>
+      <div class="row"><input id="sfb" placeholder="What it is, e.g. Rattling Sceptre" maxlength="80"><input id="sfi" type="number" min="1" max="100" placeholder="Item level"></div>
+      <textarea id="sfm" rows="4" placeholder="Properties and mods, one per line&#10;e.g.&#10;Spirit: 123&#10;+122 to maximum Mana&#10;+3 to Level of all Minion Skills" spellcheck="false"></textarea>
+      <div class="row svprice"><label>Sold for</label><input id="sfp" type="number" min="0" step="any" placeholder="amount" title="Leave empty if it has not sold"><select id="sfc">${this.SV_CUR.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
+      <div class="row"><button id="sfok" class="main">Save item</button><button id="sfno">Cancel</button><span id="sfmsg" class="small err"></span></div></div>`;
+    f.classList.remove('hidden'); $('#sfn').focus();
+    $('#sfno').onclick = () => f.classList.add('hidden');
+    $('#sfok').onclick = () => {
+      const name = $('#sfn').value.trim(), base = $('#sfb').value.trim();
+      if (!name && !base) { $('#sfmsg').textContent = 'Give the item a name or say what it is.'; return; }
+      const mods = $('#sfm').value.split('\n').map((l) => l.trim()).filter(Boolean), n = parseFloat($('#sfp').value);
+      const text = this.svText({ rarity: $('#sfr').value, name, base, ilvl: parseInt($('#sfi').value) || 0, mods });
+      this.svAdd(text, { manual: true, price: n > 0 ? { n, cur: $('#sfc').value } : null });
+      f.classList.add('hidden'); this.drawSaved();
+    };
   },
   drawCompare() {
     const el = $('#pcompare'), [a, b] = this.picks;
