@@ -5,6 +5,7 @@
 ### Character
 - **The level badge opens the Character page.** Press your level in the top bar (also in compact mode, which switches to the full window first) and you land on the Character page, where your character and build are.
 - **Statistics, goals and achievements.** A new Statistics section on the Character page, made from your map history: maps played, finished, success rate, time in maps, deaths and flawless wins; your records (fastest, longest and toughest map, most played, highest tier cleared, best win streak, best day, level-ups in maps, and your speedrun best); your favorite maps with their runs, best time and success; and achievements such as Cartographer (25 maps), Untouchable (5 flawless wins) or Hot Streak (5 wins in a row). At the top it nudges you on: a win streak, how far you are from your best day, and the goal that is closest, with progress bars for the next three goals.
+- **Drag the small window by the zone line.** In compact mode the line with the zone name ("Eastern Gateway · You are here") now moves the window too, like the top bar does.
 - The map history now keeps your last 1000 maps (it was 150), so the statistics cover more of your play.
 
 ## 0.16.33

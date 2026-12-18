@@ -1250,3 +1250,7 @@ body.compact #compactTimer { padding-left: 7px; padding-right: 7px; }
 #character .cp-fav i, #character .cp-a i { font-style: normal; color: var(--gold2); }
 #character .cp-fav b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #character .cp-fav small { color: var(--muted); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { #character .cp-bar i { animation: none; } }
+
+/* compact mode: the zone line under the top bar is part of the title bar, so it drags the window too (its links stay clickable) */
+body.compact .nowbar { -webkit-app-region: drag; }
+body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
