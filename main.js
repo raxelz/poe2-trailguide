@@ -691,7 +691,7 @@ ipcMain.handle('log:start', (_e, p) => { settings.logPath = p; saveSettings(); r
 ipcMain.handle('ninja:get', (_e, rel, force) => ninjaGet(rel, !!force));
 // data files: a copy in <userData>/data/ overrides the bundled one (lets you update the route for new patches)
 ipcMain.handle('data:get', (_e, name) => {
-  if (!/^[a-z]+$/.test(name)) return null;
+  if (!/^[a-z-]+$/.test(name)) return null; // letters and dashes only (item-art), so a name cannot point outside the folder
   for (const dir of [path.join(app.getPath('userData'), 'data'), path.join(__dirname, 'data')]) {
     try { return JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8')); } catch {}
   }

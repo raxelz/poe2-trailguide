@@ -2439,21 +2439,40 @@ const Prices = {
       d.querySelector('.svpn').onchange = setPrice; d.querySelector('.svpc').onchange = () => { if (x.price) setPrice(); };
     });
   },
+  // every base item and unique the app has art for, as names to pick from (the file keeps them in lower case)
+  async svNameList() {
+    if (this.svNames) return this.svNames;
+    const a = (await window.api.data('item-art')) || {}, small = /^(of|the|and|for|to|in|on|a)$/;
+    const tc = (k) => k.split(' ').map((w, i) => (i && small.test(w) ? w : w.replace(/(^|-)([a-z])/g, (m, p, c) => p + c.toUpperCase()))).join(' ');
+    const bases = Object.keys(a.bases || {}).map(tc).sort(), uniques = Object.keys(a.uniques || {}).map(tc).sort();
+    return (this.svNames = { bases: [...new Set(bases)], uniques: [...new Set(uniques)] });
+  },
   // the "build one by hand" form: which item it was, its mods, what it sold for
   svForm() {
     const f = $('#svform');
     if (!f.classList.contains('hidden')) { f.classList.add('hidden'); return; }
-    const names = [...new Set(this.pool().map((r) => r.name))].slice(0, 2000);
     f.innerHTML = `<div class="svf">
-      <div class="row"><select id="sfr" title="Rarity"><option>Rare</option><option>Unique</option><option>Magic</option><option>Normal</option></select><input id="sfn" list="svnames" placeholder="Item name, e.g. Mind Crusher" maxlength="80"><datalist id="svnames">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></div>
-      <div class="row"><input id="sfb" placeholder="What it is, e.g. Rattling Sceptre" maxlength="80"><input id="sfi" type="number" min="1" max="100" placeholder="Item level"></div>
+      <div class="row"><select id="sfr" title="Rarity"><option>Rare</option><option>Unique</option><option>Magic</option><option>Normal</option></select><input id="sfn" list="svnames" placeholder="Item name, e.g. Mind Crusher" maxlength="80" autocomplete="off"><datalist id="svnames"></datalist></div>
+      <div class="row"><input id="sfb" list="svbases" placeholder="What it is, e.g. Rattling Sceptre" maxlength="80" autocomplete="off"><datalist id="svbases"></datalist><input id="sfi" type="number" min="1" max="100" placeholder="Item level"></div>
       <textarea id="sfm" rows="4" placeholder="Properties and mods, one per line&#10;e.g.&#10;Spirit: 123&#10;+122 to maximum Mana&#10;+3 to Level of all Minion Skills" spellcheck="false"></textarea>
       <div class="row svprice"><label>Sold for</label><input id="sfp" type="number" min="0" step="any" placeholder="amount" title="Leave empty if it has not sold"><select id="sfc">${this.SV_CUR.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
       <div class="row"><button id="sfok" class="main">Save item</button><button id="sfno">Cancel</button><span id="sfmsg" class="small err"></span></div></div>`;
     f.classList.remove('hidden'); $('#sfn').focus();
+    // the names to pick from: every base item and unique the app knows (data/item-art.json), and what poe.ninja prices
+    this.svNameList().then((L) => {
+      const opt = (arr) => arr.map((n) => `<option value="${esc(n)}">`).join('');
+      const priced = [...new Set(this.pool().map((r) => r.name))].filter((n) => !L.uniques.includes(n) && !L.bases.includes(n));
+      if ($('#svbases')) { $('#svbases').innerHTML = opt(L.bases); $('#svnames').innerHTML = opt(L.uniques) + opt(L.bases) + opt(priced.slice(0, 1500)); }
+    });
+    $('#sfn').onchange = async () => { // a unique's name: the rarity follows; a base item's name typed in the name box: it moves to "what it is"
+      const L = await this.svNameList(), v = $('#sfn').value.trim().toLowerCase();
+      if (L.uniques.some((u) => u.toLowerCase() === v)) $('#sfr').value = 'Unique';
+    };
     $('#sfno').onclick = () => f.classList.add('hidden');
-    $('#sfok').onclick = () => {
-      const name = $('#sfn').value.trim(), base = $('#sfb').value.trim();
+    $('#sfok').onclick = async () => {
+      let name = $('#sfn').value.trim(), base = $('#sfb').value.trim();
+      const L = await this.svNameList(); // "Rattling Sceptre" typed as the name is the item it is, not a name a rare was given
+      if (name && !base && L.bases.some((b) => b.toLowerCase() === name.toLowerCase()) && $('#sfr').value !== 'Unique') { base = L.bases.find((b) => b.toLowerCase() === name.toLowerCase()); name = ''; }
       if (!name && !base) { $('#sfmsg').textContent = 'Give the item a name or say what it is.'; return; }
       const mods = $('#sfm').value.split('\n').map((l) => l.trim()).filter(Boolean), n = parseFloat($('#sfp').value);
       const text = this.svText({ rarity: $('#sfr').value, name, base, ilvl: parseInt($('#sfi').value) || 0, mods });
