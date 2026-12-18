@@ -3513,7 +3513,7 @@ const Compact = {
 // CHARACTER — the page about the character you play: who, where you are in the route, the build from the game's build planner, preferences
 // ═════════════════════════════════════════════════════════════════════════
 const CharPage = {
-  data: null, got: 0, busy: false, sig: '', open: { cpGear: true, cpSkills: true },
+  data: null, got: 0, busy: false, sig: '', tab: store.get('charTab', 'chars'), open: { cpGear: true, cpSkills: true },
   ICON: {
     pin: 'M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
     go: 'M5 12h14M13 6l6 6-6 6',
@@ -3532,6 +3532,7 @@ const CharPage = {
         const names = Object.keys(Chars.list).filter((n) => !Chars.list[n].temp), i = names.indexOf(Chars.active);
         if (names.length > 1) Chars.switchTo(names[(i + +b.dataset.dir + names.length) % names.length]);
       }
+      else if (a === 'ctab') { this.tab = b.dataset.t; store.set('charTab', this.tab); this.draw(); el.scrollTop = 0; }
       else if (a === 'wset') { this.set = +b.dataset.n; this.draw(); }
       else if (a === 'importbuild') this.importBuild({ download: b.dataset.dl });
       else if (a === 'addbuild') { this.impOpen = true; this.pollDl(true); this.draw(); }
@@ -3874,11 +3875,14 @@ const CharPage = {
 
     // ── preferences: the same switches as in Settings
     const sw = (k, label) => '<label class="cp-sw"><span>' + label + '</span><input type="checkbox" role="switch" data-pref="' + k + '"' + ($('#' + k)?.checked ? ' checked' : '') + '><i></i></label>';
-    const html = hero
-      + '<div class="cp-h"><span>Hall of Fame</span><button class="cp-link" data-act="mapping">Mapping →</button></div>' + this.statsHtml()
-      + '<div class="cp-h"><span>Build</span></div><section class="cp-card">' + build + '</section>'
-      + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
-      + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
+    // three pages under the Character tab: who you are, the build, the Hall of Fame
+    const tabs = [['chars', 'Characters'], ['build', 'Build'], ['fame', 'Hall of Fame']], at = tabs.some((x) => x[0] === this.tab) ? this.tab : 'chars';
+    const bar = '<div class="seg cp-tabs" role="tablist" aria-label="Character">' + tabs.map((x) => '<button role="tab" aria-selected="' + (x[0] === at) + '" class="' + (x[0] === at ? 'on' : '') + '" data-act="ctab" data-t="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
+    const page = at === 'build' ? '<section class="cp-card">' + build + '</section>'
+      : at === 'fame' ? '<div class="cp-h"><span>Your mapping</span><button class="cp-link" data-act="mapping">Mapping →</button></div>' + this.statsHtml()
+      : hero + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
+        + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
+    const html = bar + page;
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
   },
 };

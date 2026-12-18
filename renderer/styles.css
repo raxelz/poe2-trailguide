@@ -1409,3 +1409,7 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 #character .cp-md.got:hover .bd { transform: translateY(-2px) scale(1.06); transition: transform .15s; }
 #character .cp-md .bd { transition: transform .15s; }
 @media (prefers-reduced-motion: reduce) { #character .bd.got.lv5 { animation: none; } }
+
+/* ── the three pages of the Character tab ── */
+#character .cp-tabs { margin: 0 0 2px; position: sticky; top: 0; z-index: 3; }
+#character .cp-tabs button { min-height: 28px; padding: 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
