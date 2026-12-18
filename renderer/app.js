@@ -3553,15 +3553,11 @@ const CharPage = {
       if (!hasFile(e)) return; e.preventDefault(); depth = 0; el.classList.remove('dropping');
       for (const f of [...e.dataTransfer.files].slice(0, 5)) { if (f.size > 2e6) { toast('“' + f.name + '” is too big for a build file.', 4000); continue; } await this.importBuild({ name: f.name, text: await f.text() }); }
     });
-    // a preference here is the same switch as in Settings: it just presses that one
     el.addEventListener('change', (e) => {
       if (e.target.dataset.act === 'buildsel') {
         const mine = store.get('homeBuild', {}), v = e.target.value; if (v === '__game') delete mine[Chars.active]; else mine[Chars.active] = v;
         store.set('homeBuild', mine); this.draw(); return;
       }
-      const k = e.target.dataset.pref;
-      if (!['vendorRemind', 'showTips', 'leagueSteps', 'tCompact'].includes(k)) return;
-      const box = $('#' + k); box.checked = e.target.checked; box.dispatchEvent(new Event('change'));
     });
     // point at an item: its name and the stats the build lists for it, in a small card by it
     const tip = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cpFloat', className: 'hidden' }));
@@ -3890,15 +3886,12 @@ const CharPage = {
         + (d.builds.length ? '<div class="cp-or"><span>or use one the game already has</span></div>' + pickerOf(null) : '');
     }
 
-    // ── preferences: the same switches as in Settings
-    const sw = (k, label) => '<label class="cp-sw"><span>' + label + '</span><input type="checkbox" role="switch" data-pref="' + k + '"' + ($('#' + k)?.checked ? ' checked' : '') + '><i></i></label>';
     // three pages under the Character tab: who you are, the build, the Hall of Fame
     const tabs = [['chars', 'Characters'], ['build', 'Build'], ['fame', 'Hall of Fame']], at = tabs.some((x) => x[0] === this.tab) ? this.tab : 'chars';
     const bar = '<div class="seg cp-tabs" role="tablist" aria-label="Character">' + tabs.map((x) => '<button role="tab" aria-selected="' + (x[0] === at) + '" class="' + (x[0] === at ? 'on' : '') + '" data-act="ctab" data-t="' + x[0] + '">' + x[1] + '</button>').join('') + '</div>';
     const page = at === 'build' ? '<section class="cp-card">' + build + '</section>'
       : at === 'fame' ? '<div class="cp-h"><span>Your mapping</span><button class="cp-link" data-act="mapping">Mapping →</button></div>' + this.statsHtml()
-      : hero + this.roster() + '<div class="cp-h"><span>Preferences</span><button class="cp-link" data-act="settings">All settings →</button></div>'
-        + '<section class="cp-card">' + sw('vendorRemind', 'Remind me to check vendors every 5 levels') + sw('showTips', 'Show beginner tips') + sw('leagueSteps', 'Conquerors of Wraeclast league steps') + sw('tCompact', 'Show the timer in compact mode') + '</section>';
+      : hero + this.roster();
     const html = bar + page;
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
   },
