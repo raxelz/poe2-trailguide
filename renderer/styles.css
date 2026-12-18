@@ -457,7 +457,8 @@ body.ct main, body.ct #tabs { opacity: .92; }
 body.compact :is(#charBar, #tabs, #leaveBox, .brand .name, .tab:not(#tab-campaign), .acts, #buffs, .split-map, .nowbar button, #zoneGuide, #routeBox, #logState) { display: none !important; }
 body.compact #tab-campaign { display: flex; flex-direction: column; }
 body.compact .split { display: block; }
-body.compact main { flex: none; margin: 6px 8px 8px; padding: 6px 10px 8px; border-top: 1px solid var(--line); border-radius: 8px; }
+body.compact main { flex: none; margin: 4px 0 0; padding: 5px 0 6px; border-top: 1px solid var(--line); border-left: 0; border-right: 0; border-radius: 0; } /* edge to edge: the small window has no room to spare on the sides */
+body.compact .nowbar { padding: 0 6px; } /* the zone name keeps a little air from the edge */
 body.compact .nowbar { margin: 0; }
 body:not(.compact) #compactTimer { display: none; }
 #compactTimer { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
@@ -1166,3 +1167,30 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 #routeBox.celebrate { animation: tkCele 1.6s ease; }
 @keyframes tkCele { 0% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } 25% { box-shadow: 0 0 22px 3px rgba(139, 224, 138, .55); } 100% { box-shadow: 0 0 0 0 rgba(139, 224, 138, 0); } }
 @media (prefers-reduced-motion: reduce) { #route li.just, #route li.just::before, .blist li.just, .blist li.just::before, #map .node.just *, .tkburst, #map .tkring, #routeN.bump, #routeBox.celebrate, #nextStep .nx.nxjust, .tkchk { animation: none !important; } }
+
+/* ── favorite maps: the ☆ on the map card / the last-map line / the lists, the gold look of a map you like, and the flourish when you pick one ── */
+.mhbtn.mfav { position: relative; margin-left: 0; padding: 0 5px; font-size: 14px; line-height: 1.25; color: var(--muted); flex: none; }
+.mhbtn.mfav.on { color: #ffd966; border-color: var(--gold); text-shadow: 0 0 7px rgba(255, 200, 80, .75); }
+.lml.favl, #nextStep .nx.mapnow .lml.favl, #lastMap .lml.favl { color: #ffd966; text-shadow: 0 0 6px rgba(255, 200, 80, .55); }
+.mfavlbl { color: #ffd966; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; text-shadow: 0 0 6px rgba(255, 200, 80, .55); }
+#nextStep .nx.mapnow.fav, #lastMap.fav { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(243, 207, 122, .22), inset 0 0 16px rgba(243, 207, 122, .1); }
+.mfavx, .mhbtn.mfav { font-family: "Segoe UI Symbol", "Segoe UI", sans-serif; }
+.mfavx { font-style: normal; cursor: pointer; margin-right: 5px; color: var(--muted); display: inline-block; }
+.mfavx:hover { color: #ffd966; } .mfavx.on { color: #ffd966; text-shadow: 0 0 6px rgba(255, 200, 80, .6); }
+.mfav.fxon, .mfavx.fxon { animation: favStar .95s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes favStar { 0% { transform: scale(.3) rotate(-220deg); } 50% { transform: scale(1.5) rotate(14deg); text-shadow: 0 0 16px #ffd966, 0 0 4px #fff; } 100% { transform: scale(1) rotate(0); } }
+.favburst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.favburst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: #ffd966; box-shadow: 0 0 6px #ffd966; opacity: 0; animation: favDot .75s ease-out .12s both; }
+.favburst i:nth-child(even) { background: #fff3c4; width: 4px; height: 4px; }
+@keyframes favDot { 0% { opacity: 1; transform: rotate(var(--a)) translateX(6px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(30px) scale(.2); } }
+#nextStep .nx.mapnow, #lastMap { position: relative; overflow: hidden; }
+#nextStep .nx.mapnow.fxshine, #lastMap.fxshine { animation: favGlow 1.3s ease; }
+#nextStep .nx.mapnow.fxshine::after, #lastMap.fxshine::after { content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 38%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 233, 160, .6), transparent); transform: skewX(-20deg); animation: favShine 1s ease-out .05s both; }
+@keyframes favShine { from { left: -45%; } to { left: 120%; } }
+@keyframes favGlow { 0% { box-shadow: 0 0 0 0 rgba(255, 217, 102, 0); } 30% { box-shadow: 0 0 18px 3px rgba(255, 217, 102, .6); border-color: #ffd966; } 100% { box-shadow: 0 0 0 0 rgba(255, 217, 102, 0); } }
+@media (prefers-reduced-motion: reduce) { .mfav.fxon, .mfavx.fxon, .favburst i, #nextStep .nx.mapnow.fxshine, #lastMap.fxshine, #nextStep .nx.mapnow.fxshine::after, #lastMap.fxshine::after { animation: none !important; } }
+
+/* compact: the cards use the whole width, with less inside them too */
+body.compact #nextStep :is(.nx, .nx.mapnow), body.compact :is(#lastMap, #mapStats) { padding-left: 6px; padding-right: 6px; border-left-width: 0; border-right-width: 0; border-radius: 0; }
+body.compact #compactTimer { padding-left: 6px; padding-right: 6px; }
+.mfavx:not(.on), .mhbtn.mfav:not(.on) { opacity: .55; } .mfavx:not(.on):hover, .mhbtn.mfav:not(.on):hover { opacity: 1; }
