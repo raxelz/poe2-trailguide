@@ -98,14 +98,14 @@ const FINALE_ARTS = (() => {
   return { laurel: `<svg class="finale-art" viewBox="0 0 64 64" aria-hidden="true">${leaves.join('')}<circle cx="32" cy="32" r="14.5" fill="#1e1912" stroke="#6b5530" stroke-width="1.6"/><path d="M32 18.5l3.3 10.2 10.2 3.3-10.2 3.3L32 45.5l-3.3-10.2L18.5 32l10.2-3.3z" fill="#f3cf7a" stroke="#a9812f" stroke-width=".8" stroke-linejoin="round"/><circle cx="32" cy="32" r="2.4" fill="#1e1912"/></svg>`,
     helper: (() => {
       // the helper's functions, each as a small gold badge like the clock: vendor reminders (a bell), Timer, Regex (a magnifier),
-      // Prices (a coin) and news about the endgame (a sparkle)
+      // Market (a coin) and news about the endgame (a sparkle)
       const badge = (label, glyph) => `<span class="fi"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#1e1912" stroke="#d9a441" stroke-width="3"/><circle cx="32" cy="32" r="23" fill="none" stroke="#6b5530" stroke-width="1"/>${glyph}</svg><small>${label}</small></span>`;
       const G = '#f3cf7a';
       return `<span class="finale-art finale-icons">${[
         badge('Vendors', `<path d="M32 15c-7.500 0-11.500 5.500-11.500 12.500V35l-3.500 4.500h30L43.500 35v-7.500C43.500 20.500 39.500 15 32 15z" fill="${G}" stroke="#a9812f" stroke-width="1" stroke-linejoin="round"/><circle cx="32" cy="46" r="3.200" fill="${G}"/><path d="M32 11.500V15" stroke="${G}" stroke-width="2.400" stroke-linecap="round"/>`),
         badge('Timer', `<circle cx="32" cy="34" r="15" fill="none" stroke="${G}" stroke-width="2.600"/><path d="M32 34V25M32 34l6 3.500" stroke="${G}" stroke-width="2.600" stroke-linecap="round" fill="none"/><path d="M27 15.500h10" stroke="${G}" stroke-width="2.600" stroke-linecap="round"/>`),
         badge('Regex', `<circle cx="28" cy="28" r="12" fill="none" stroke="${G}" stroke-width="3"/><path d="M37 37l11 11" stroke="${G}" stroke-width="4" stroke-linecap="round"/><path d="M28 22v12M22.800 25l10.400 6M33.200 25l-10.400 6" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`),
-        badge('Prices', `<circle cx="32" cy="32" r="14" fill="${G}" stroke="#a9812f" stroke-width="1.200"/><circle cx="32" cy="32" r="10" fill="none" stroke="#a9812f" stroke-width="1.400"/><path d="M32 25.500l4.500 6.500-4.500 6.500-4.500-6.500z" fill="#1e1912"/>`),
+        badge('Market', `<circle cx="32" cy="32" r="14" fill="${G}" stroke="#a9812f" stroke-width="1.200"/><circle cx="32" cy="32" r="10" fill="none" stroke="#a9812f" stroke-width="1.400"/><path d="M32 25.500l4.500 6.500-4.500 6.500-4.500-6.500z" fill="#1e1912"/>`),
         badge('News', `<path d="M32 12l4.500 14.500L51 32l-14.500 5.500L32 52l-4.500-14.500L13 32l14.500-5.500z" fill="${G}" stroke="#a9812f" stroke-width="1" stroke-linejoin="round"/>`),
       ].join('')}</span>`;
     })() };
@@ -2599,7 +2599,7 @@ const Hotkeys = {
   },
   draw(h) {
     // the other way to price check starts with the game's own copy key: listed under it, but not one you can change
-    const copy = '<span>Copy an item, then “Check copied item” in Prices</span><span class="fixed" title="This is the game’s own copy key, so it can’t be changed">Control+C</span><b></b>';
+    const copy = '<span>Copy an item, then “Check copied item” in Market</span><span class="fixed" title="This is the game’s own copy key, so it can’t be changed">Control+C</span><b></b>';
     $('#hkList').innerHTML = this.LABELS.map(([k, label]) => `<span>${esc(label)}</span><input readonly data-k="${k}" value="${esc(h[k] || '')}" placeholder="— none —"><b class="hs" data-k="${k}"></b>${k === 'priceCheck' ? copy : ''}`).join('');
     $$('#hkList input').forEach((inp) => (inp.onkeydown = (e) => {
       e.preventDefault();
