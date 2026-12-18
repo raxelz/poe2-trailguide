@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.33
+
+### Favorites
+- **Favoriting an item feels like something.** A new favorite drops into the list with a gold glow and a shine that sweeps across it. Pinning an item with the star makes the star spin and throw gold sparks, with the same glow and shine, and pinned items keep a gold edge. Favorite maps already had their flourish (the card and the stars in the Mapping tab). The animations are off when Windows is set to reduce motion.
+
 ## 0.16.32
 
 ### Mapping

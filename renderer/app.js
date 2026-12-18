@@ -2392,7 +2392,7 @@ const Prices = {
     if (extra) { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now(), ...extra }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
     else if (old >= 0) { const [x] = this.saved.splice(old, 1); x.at = Date.now(); this.saved.unshift(x); this.svOpen = x.id; toast('That item is already in your favorites', 3000); }
     else { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now() }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
-    this.svSave(); return true;
+    this.svFx = { id: this.svOpen, kind: 'new' }; this.svSave(); return true;
   },
   drawSaved() {
     const box = $('#psaved');
@@ -2421,7 +2421,7 @@ const Prices = {
     list.innerHTML = rows.length ? rows.map((x) => {
       const h = this.itemHead(x.text), pic = this.svPic(h), cls = 'r-' + (h.rarity || 'normal').toLowerCase().replace(/[^a-z]/g, '');
       const sold = priceTxt(x.price), note = [sold, x.note].filter(Boolean).join(' · ');
-      return `<details class="sv ${cls}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
+      return `<details class="sv ${cls}${x.fav ? ' pinned' : ''}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
         <summary>${pic ? `<img class="svpic" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${note ? `<small class="svnote">${esc(note)}</small>` : ''}</span>
           <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Unpin' : 'Pin to the top of the list'}">${x.fav ? '★' : '☆'}</button><button data-a="edit" title="Change this item">✎</button><button data-a="del" title="Remove from the list">✕</button></summary>
         <div class="svb"><div class="sv-card">${pic ? `<img class="svbig" src="${esc(pic)}" alt="" loading="lazy">` : ''}${this.itemHtml(x.text)}</div>
@@ -2433,7 +2433,7 @@ const Prices = {
       d.querySelectorAll('summary button').forEach((b) => (b.onclick = (e) => {
         e.preventDefault(); e.stopPropagation();
         if (b.dataset.a === 'edit') { this.svForm(x.id); return; }
-        if (b.dataset.a === 'fav') x.fav = !x.fav; else this.saved.splice(this.saved.indexOf(x), 1);
+        if (b.dataset.a === 'fav') { x.fav = !x.fav; if (x.fav) this.svFx = { id: x.id, kind: 'pin' }; } else this.saved.splice(this.saved.indexOf(x), 1);
         this.svSave(); this.drawSaved();
       }));
       d.ontoggle = () => { if (d.open) this.svOpen = x.id; else if (this.svOpen === x.id) this.svOpen = null; };
@@ -2441,6 +2441,20 @@ const Prices = {
       const setPrice = () => { const n = parseFloat(d.querySelector('.svpn').value); x.price = n > 0 ? { n, cur: d.querySelector('.svpc').value } : null; this.svSave(); this.drawSaved(); };
       d.querySelector('.svpn').onchange = setPrice; d.querySelector('.svpc').onchange = () => { if (x.price) setPrice(); };
     });
+    if (this.svFx) { const f = this.svFx; this.svFx = null; requestAnimationFrame(() => this.svPlay(f)); }
+  },
+  // the flourish for a favorite: a new one drops in with a gold glow, a pinned one glows and shines; the star spins and throws sparks
+  svPlay(f) {
+    if (document.hidden || Juice.reduced() || this.view !== 'saved') return;
+    const d = [...document.querySelectorAll('#svlist .sv')].find((x) => x.dataset.id === f.id); if (!d) return;
+    const cls = f.kind === 'new' ? 'fxnew' : 'fxpin', b = d.querySelector('.svfav');
+    d.classList.remove('fxnew', 'fxpin'); void d.offsetWidth; d.classList.add(cls); setTimeout(() => d.classList.remove(cls), 1500);
+    if (f.kind === 'new') d.scrollIntoView({ block: 'nearest' });
+    if (b) {
+      b.classList.add('fxon'); setTimeout(() => b.classList.remove('fxon'), 1000);
+      const sp = document.createElement('span'); sp.className = 'favburst'; sp.setAttribute('aria-hidden', 'true');
+      sp.innerHTML = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<i style="--a:' + a + 'deg"></i>').join(''); b.appendChild(sp); setTimeout(() => sp.remove(), 900);
+    }
   },
   // every base item and unique the app has art for, as names to pick from (the file keeps them in lower case)
   async svNameList() {

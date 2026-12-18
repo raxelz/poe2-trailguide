@@ -1210,3 +1210,15 @@ body.compact #compactTimer { padding-left: 7px; padding-right: 7px; }
 .mconf i { position: absolute; left: 0; top: 0; width: var(--s); height: calc(var(--s) * 1.6); background: var(--c); border-radius: 1px; opacity: 0; animation: confBurst 1.25s cubic-bezier(.15, .7, .3, 1) var(--t) both; }
 @keyframes confBurst { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) rotate(540deg) translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { #nextStep .nx.mapnow.fxwin, #lastMap.fxwin, #nextStep .nx.mapnow.fxfail, #lastMap.fxfail, .mbanner, .mconf i { animation: none !important; } .mbanner, .mconf { display: none; } }
+
+/* ── favorite items: a new one drops in with a gold glow, a pinned one glows and shines, the star spins with sparks ── */
+.sv.pinned { box-shadow: 0 0 0 1px rgba(243, 207, 122, .22); }
+.sv .svfav { position: relative; }
+.sv .svfav.fxon { animation: favStar .95s cubic-bezier(.3, 1.6, .5, 1); }
+.sv.fxnew, .sv.fxpin { position: relative; overflow: hidden; }
+.sv.fxnew { animation: svDrop .7s cubic-bezier(.2, 1.25, .4, 1), svGlow 1.5s ease; }
+.sv.fxpin { animation: svGlow 1.4s ease; }
+@keyframes svDrop { 0% { opacity: 0; transform: translateY(-18px) scale(.94); } 100% { opacity: 1; transform: none; } }
+@keyframes svGlow { 0% { box-shadow: 0 0 0 0 rgba(255, 217, 102, 0); } 30% { box-shadow: 0 0 18px 3px rgba(255, 217, 102, .6); border-color: #ffd966; } 100% { box-shadow: 0 0 0 0 rgba(255, 217, 102, 0); } }
+.sv.fxnew::after, .sv.fxpin::after { content: ""; position: absolute; top: 0; bottom: 0; left: -45%; width: 38%; pointer-events: none; z-index: 2; background: linear-gradient(100deg, transparent, rgba(255, 233, 160, .55), transparent); transform: skewX(-20deg); animation: favShine 1s ease-out .1s both; }
+@media (prefers-reduced-motion: reduce) { .sv .svfav.fxon, .sv.fxnew, .sv.fxpin, .sv.fxnew::after, .sv.fxpin::after { animation: none !important; } }
