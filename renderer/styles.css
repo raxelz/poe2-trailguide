@@ -1302,3 +1302,42 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 #character .cp-t > :is(small, b, span) { position: relative; z-index: 1; } /* the icon is carved into the slab behind the words */
 #character .cp-t > svg { z-index: 0; opacity: .3; }
 #character .cp-t > svg { width: 40px; height: 40px; right: -2px; bottom: -6px; opacity: .27; }
+
+/* THE ETCHED LOOK for the whole Character page (both looks): every card, tile and row is a carved slab with an edge of light on top and a deeper shadow inside, engraved text and bolder icons */
+#character { --slab-edge: color-mix(in srgb, var(--gold) 38%, #000); --slab-fx: inset 0 1px 0 rgb(255 255 255 / .1), inset 0 -3px 8px rgb(0 0 0 / .5), 0 1px 0 rgb(0 0 0 / .6); --slab-sh: linear-gradient(160deg, rgb(255 255 255 / .08), rgb(0 0 0 / .32)); }
+#character .cp-card, #character details { border: 1px solid var(--slab-edge); border-radius: 10px; box-shadow: var(--slab-fx); background: var(--slab-sh), linear-gradient(180deg, color-mix(in srgb, #262017 var(--solid), transparent), var(--panel)); }
+#character .cp-hero { background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, #5a4118 var(--solid), transparent), transparent 60%), var(--slab-sh), var(--panel); border-color: color-mix(in srgb, var(--gold) 55%, #000); }
+#character details { margin-top: 10px; padding: 8px 10px 10px; background: var(--slab-sh), rgb(0 0 0 / .14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), inset 0 -3px 8px rgb(0 0 0 / .4); }
+#character .cp-card details:first-child { margin-top: 10px; }
+/* the stats card holds its own tiles: it only frames them */
+#character .cp-h { color: var(--gold2); text-shadow: 0 1px 0 rgb(0 0 0 / .95), 0 0 10px rgb(243 207 122 / .22); }
+#character .cp-name, #character .cp-bname, #character .cp-rkt > b { text-shadow: 0 1px 0 rgb(0 0 0 / .95), 0 0 12px rgb(243 207 122 / .28); }
+#character .cp-name { color: #ffe9a8; }
+#character .cp-pill, #character .cp-pick.mine { background: var(--slab-sh), color-mix(in srgb, #5a4120 var(--chosen), transparent); border-color: var(--gold2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), inset 0 -2px 4px rgb(0 0 0 / .35); text-shadow: 0 1px 0 rgb(0 0 0 / .8); }
+#character .cp-badge { box-shadow: 0 0 0 3px rgb(217 164 65 / .16), 0 0 14px rgb(243 207 122 / .22), inset 0 0 10px rgb(0 0 0 / .65); }
+#character .cp-badge svg, #character .cp-where svg { stroke: #ffe08a; stroke-width: 1.9; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .9)) drop-shadow(0 0 5px rgb(243 207 122 / .35)); }
+#character .cp-where { color: #b9a77c; text-shadow: 0 1px 0 rgb(0 0 0 / .7); }
+#character .cp-next { border-radius: 0 9px 9px 0; background: var(--slab-sh), rgb(0 0 0 / .2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), inset 0 -3px 8px rgb(0 0 0 / .45), 0 1px 0 rgb(0 0 0 / .5); }
+#character .cp-next p { text-shadow: 0 1px 0 rgb(0 0 0 / .8); }
+#character .cp-next > svg { stroke: #ffe08a; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .9)); }
+#character .cp-medal .mb { background: var(--slab-sh), radial-gradient(circle at 50% 30%, #2c2113, #120d07); box-shadow: 0 0 0 3px transparent, 0 0 0 4px rgb(160 138 82 / .7), inset 0 2px 5px rgb(0 0 0 / .6); }
+#character .cp-medal .mb svg { stroke: #ffe08a; stroke-width: 1.5; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .9)); }
+#character .cp-medal > b { text-shadow: 0 1px 0 rgb(0 0 0 / .85); }
+#character .cp-bsel { background-color: rgb(0 0 0 / .34); border-color: var(--slab-edge); box-shadow: inset 0 2px 5px rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .06); text-shadow: 0 1px 0 rgb(0 0 0 / .8); }
+#character summary { text-shadow: 0 1px 0 rgb(0 0 0 / .85); color: #ffe9a8; }
+#character summary small { color: #b9a77c; font-weight: 400; }
+/* gear: each slot is a hollow cut into the slab */
+#character .cp-equip { background: var(--slab-sh), rgb(0 0 0 / .2); border-color: var(--slab-edge); box-shadow: inset 0 2px 7px rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .06); }
+#character .cp-eq { border-color: color-mix(in srgb, var(--gold) 45%, #000); background: linear-gradient(180deg, #221b11, #0b0805); box-shadow: inset 0 2px 5px rgb(0 0 0 / .7), inset 0 -1px 0 rgb(255 240 190 / .07), 0 1px 0 rgb(255 255 255 / .05); }
+#character .cp-eq:hover { box-shadow: inset 0 2px 5px rgb(0 0 0 / .7), 0 0 10px rgb(243 207 122 / .3); }
+#character .cp-eq .cp-ph svg { stroke: #ffe08a; stroke-width: 1.7; opacity: .95; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .9)) drop-shadow(0 0 4px rgb(243 207 122 / .3)); }
+#character .cp-eq.empty { border-color: #5d4f30; box-shadow: inset 0 2px 6px rgb(0 0 0 / .65); } #character .cp-eq.empty .cp-ph svg { opacity: .42; }
+#character .cp-eq em { color: #ffe9a8; text-shadow: 0 1px 0 rgb(0 0 0 / .95); }
+/* skills: raised rows, the gems and supports are small carved pills */
+#character .cp-sk { border-color: var(--slab-edge); border-radius: 9px; background: var(--slab-sh), rgb(0 0 0 / .14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .09), inset 0 -3px 7px rgb(0 0 0 / .45), 0 1px 0 rgb(0 0 0 / .5); }
+#character .cp-skm b { color: #ffe9a8; text-shadow: 0 1px 0 rgb(0 0 0 / .95), 0 0 8px rgb(243 207 122 / .2); }
+#character .cp-sup { border-color: color-mix(in srgb, var(--gold) 40%, #000); background: rgb(0 0 0 / .34); box-shadow: inset 0 2px 4px rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .06); color: #d8cba6; text-shadow: 0 1px 0 rgb(0 0 0 / .8); }
+#character .cp-gem::before { border-color: #ffe08a; opacity: .75; filter: drop-shadow(0 1px 0 rgb(0 0 0 / .8)); }
+#character .cp-found { border-radius: 9px; background: var(--slab-sh), rgb(0 0 0 / .14); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), inset 0 -3px 7px rgb(0 0 0 / .4); }
+#character .cp-sw { text-shadow: 0 1px 0 rgb(0 0 0 / .8); } #character .cp-sw i { box-shadow: inset 0 2px 4px rgb(0 0 0 / .6); }
+#character .cp-btn, #character .cp-icon { border-color: var(--gold); box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), inset 0 -2px 4px rgb(0 0 0 / .35), 0 1px 0 rgb(0 0 0 / .5); text-shadow: 0 1px 0 rgb(0 0 0 / .8); }
