@@ -2466,7 +2466,10 @@ const Prices = {
     const show = () => {
       const q = line().text.replace(/[+\-]?\d+(?:\.\d+)?%?/g, ' ').replace(/[#:]/g, ' ').toLowerCase().split(/\s+/).filter(Boolean);
       if (q.join('').length < 2) return hide();
-      shown = list.filter((x) => q.every((w) => x.l.includes(w))).sort((x, y) => (y.l.trim().startsWith(q[0]) - x.l.trim().startsWith(q[0])) || x.t.length - y.t.length).slice(0, 8);
+      const rank = (a) => a.sort((x, y) => (y.l.trim().startsWith(q[0]) - x.l.trim().startsWith(q[0])) || x.t.length - y.t.length).slice(0, 8);
+      shown = rank(list.filter((x) => q.every((w) => x.l.includes(w))));
+      // a typo ("warror"): a word of five or more letters also matches a word that starts with its first four
+      if (!shown.length) shown = rank(list.filter((x) => { const ws = x.l.split(/\s+/); return q.every((w) => x.l.includes(w) || (w.length >= 5 && ws.some((t) => t.startsWith(w.slice(0, 4))))); }));
       if (!shown.length) return hide();
       sel = -1; box.innerHTML = shown.map((x, i) => '<div data-i="' + i + '">' + esc(x.t) + '</div>').join(''); box.classList.remove('hidden');
     };
