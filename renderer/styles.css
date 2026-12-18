@@ -801,6 +801,10 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 .svprice { display: flex; align-items: center; gap: 6px; margin-top: 6px; } .svprice label { font-size: 12px; color: var(--muted); white-space: nowrap; } #psaved .svprice input, .sv .svprice input { flex: 0 0 110px; width: 110px; } #psaved .svprice select, .sv .svprice select { flex: 1; min-width: 0; width: auto; }
 #psaved #sfr { flex: 0 0 110px; width: 110px; }
 #svtotal { margin: 6px 0 2px; color: #7fd07f; }
+#pview button { white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+.svta { position: relative; }
+#sfsug { color-scheme: dark; position: absolute; left: 0; right: 0; top: 100%; z-index: 20; max-height: 190px; overflow-y: auto; margin-top: -2px; background: #17130d; border: 1px solid var(--gold2); border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.6); }
+#sfsug div { padding: 4px 8px; font-size: 12.5px; cursor: pointer; color: #8f9bff; } #sfsug div:hover, #sfsug div.on { background: #2e2616; color: #c8d0ff; }
 
 #psaved textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 40px; margin: 4px 0; padding: 6px 8px; font: inherit; font-size: 12.5px; color: var(--text); background: color-mix(in srgb, #14110c var(--solid), transparent); border: 1px solid var(--gold2); border-radius: 6px; }
 #psaved textarea::placeholder { color: var(--muted); }

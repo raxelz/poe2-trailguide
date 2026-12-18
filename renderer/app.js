@@ -2347,7 +2347,7 @@ const Prices = {
     })));
     this.alT = setTimeout(() => { if ($('#tab-prices').classList.contains('on')) this.drawAlerts(); }, 15000);
   },
-  // 📋 Saved: paste an item copied in the game (Ctrl+C over it) and it is kept and drawn the way the game shows it,
+  // ★ Favorites (the view is called 'saved' inside): paste an item copied in the game (Ctrl+C over it) and it is kept and drawn the way the game shows it,
   // with a note you can edit (what it sold for, where it is listed…). The raw text is stored, so nothing is lost.
   saved: store.get('saved.items', []), svOpen: null,
   svSave() { store.set('saved.items', this.saved); },
@@ -2388,9 +2388,9 @@ const Prices = {
     text = String(text || '').replace(/\r/g, '').trim();
     if (!/^(Item Class|Rarity):/m.test(text)) return false;
     const old = extra ? -1 : this.saved.findIndex((x) => x.text === text); // an item built by hand is always new
-    if (extra) { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now(), ...extra }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Saved', 2000); }
-    else if (old >= 0) { const [x] = this.saved.splice(old, 1); x.at = Date.now(); this.saved.unshift(x); this.svOpen = x.id; toast('That item is already saved', 3000); }
-    else { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now() }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Saved', 2000); }
+    if (extra) { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now(), ...extra }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
+    else if (old >= 0) { const [x] = this.saved.splice(old, 1); x.at = Date.now(); this.saved.unshift(x); this.svOpen = x.id; toast('That item is already in your favorites', 3000); }
+    else { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now() }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
     this.svSave(); return true;
   },
   drawSaved() {
@@ -2400,7 +2400,7 @@ const Prices = {
         <textarea id="svpaste" rows="2" placeholder="Paste an item here (Ctrl+V)" spellcheck="false"></textarea>
         <div class="row"><button id="svclip" title="Paste whatever you last copied">📋 Paste from clipboard</button><button id="svbuild" title="Write an item in yourself: which item, its mods and what it sold for">✍ Build one by hand</button></div>
         <div id="svform" class="hidden"></div>
-        <input id="svq" type="search" placeholder="Find a saved item" class="hidden">
+        <input id="svq" type="search" placeholder="Find a favorite" class="hidden">
         <div id="svmsg" class="small err hidden"></div><div id="svtotal" class="small hidden"></div><div id="svlist"></div>`;
       $('#svbuild').onclick = () => this.svForm();
       const take = (t) => { const ok = this.svAdd(t); $('#svmsg').classList.toggle('hidden', ok || !String(t).trim()); $('#svmsg').textContent = ok || !String(t).trim() ? '' : 'That does not look like an item copied in the game. Point at an item in the game, press Ctrl+C, then paste.'; if (ok) { $('#svpaste').value = ''; this.drawSaved(); } };
@@ -2421,11 +2421,11 @@ const Prices = {
       const sold = priceTxt(x.price), note = [sold, x.note].filter(Boolean).join(' · ');
       return `<details class="sv ${cls}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
         <summary><span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${note ? `<small class="svnote">${esc(note)}</small>` : ''}</span>
-          <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Remove from favourites' : 'Favourite: keep it at the top'}">${x.fav ? '★' : '☆'}</button><button data-a="del" title="Remove from the list">✕</button></summary>
+          <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Unpin' : 'Pin to the top of the list'}">${x.fav ? '★' : '☆'}</button><button data-a="del" title="Remove from the list">✕</button></summary>
         <div class="svb"><div class="sv-card">${this.itemHtml(x.text)}</div>
           <div class="svprice"><label>Sold for</label><input class="svpn" type="number" min="0" step="any" value="${x.price && x.price.n > 0 ? x.price.n : ''}" placeholder="amount"><select class="svpc">${this.SV_CUR.map((c) => `<option value="${c[0]}"${(x.price ? x.price.cur : 'divine') === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div>
           <input class="svnoteIn" value="${esc(x.note)}" maxlength="120" placeholder="Note: where it was listed, who bought it…"></div></details>`;
-    }).join('') : `<div class="muted alempty">${this.saved.length ? 'No match.' : 'Nothing saved yet.'}</div>`;
+    }).join('') : `<div class="muted alempty">${this.saved.length ? 'No match.' : 'No favorites yet.'}</div>`;
     list.querySelectorAll('.sv').forEach((d) => {
       const x = this.saved.find((s) => s.id === d.dataset.id);
       d.querySelectorAll('summary button').forEach((b) => (b.onclick = (e) => {
@@ -2447,6 +2447,48 @@ const Prices = {
     const bases = Object.keys(a.bases || {}).map(tc).sort(), uniques = Object.keys(a.uniques || {}).map(tc).sort();
     return (this.svNames = { bases: [...new Set(bases)], uniques: [...new Set(uniques)] });
   },
+  // properties that are not mods
+  SV_PROPS: ['Spirit: #', 'Armour: #', 'Evasion: #', 'Energy Shield: #', 'Physical Damage: #-#', 'Critical Hit Chance: #%', 'Attacks per Second: #', 'Reload Time: # sec', 'Block chance: #%', 'Quality: +#%', 'Requires: Level #', 'Charm Slots: #'],
+  // every mod text the game has (data/mods.json, from the trade site's list), written the way the item shows it: "+# to maximum Mana"
+  async svMods() {
+    if (this.svModList) return this.svModList;
+    const m = (await window.api.data('mods')) || [];
+    return (this.svModList = m.map((t) => (/^#%? to /.test(t) ? '+' + t : t)).concat(this.SV_PROPS).map((t) => ({ t, l: t.toLowerCase().replace(/[#+%:]/g, ' ') })));
+  },
+  // suggestions under the mods box for the line you are typing. Numbers you typed go in place of the #; what is left is selected,
+  // and Tab jumps to the next one. Arrow keys + Enter (or a click) pick one.
+  svSuggest(ta, box) {
+    let list = [], sel = -1, shown = [];
+    this.svMods().then((m) => (list = m));
+    const line = () => { const v = ta.value, p = ta.selectionStart, a = v.lastIndexOf('\n', p - 1) + 1; let b = v.indexOf('\n', p); if (b < 0) b = v.length; return { a, b, text: v.slice(a, b) }; };
+    const hide = () => { box.classList.add('hidden'); sel = -1; shown = []; };
+    const mark = () => [...box.children].forEach((c, i) => { c.classList.toggle('on', i === sel); if (i === sel) c.scrollIntoView({ block: 'nearest' }); });
+    const show = () => {
+      const q = line().text.replace(/[+\-]?\d+(?:\.\d+)?%?/g, ' ').replace(/[#:]/g, ' ').toLowerCase().split(/\s+/).filter(Boolean);
+      if (q.join('').length < 2) return hide();
+      shown = list.filter((x) => q.every((w) => x.l.includes(w))).sort((x, y) => (y.l.trim().startsWith(q[0]) - x.l.trim().startsWith(q[0])) || x.t.length - y.t.length).slice(0, 8);
+      if (!shown.length) return hide();
+      sel = -1; box.innerHTML = shown.map((x, i) => '<div data-i="' + i + '">' + esc(x.t) + '</div>').join(''); box.classList.remove('hidden');
+    };
+    const pick = (i) => {
+      const x = shown[i]; if (!x) return; const { a, b, text } = line(), nums = text.match(/\d+(?:\.\d+)?/g) || []; let k = 0;
+      const out = x.t.replace(/#/g, () => (k < nums.length ? nums[k++] : '#'));
+      ta.value = ta.value.slice(0, a) + out + ta.value.slice(b); ta.focus();
+      const first = out.indexOf('#'); if (first >= 0) ta.setSelectionRange(a + first, a + first + 1); else ta.setSelectionRange(a + out.length, a + out.length);
+      hide();
+    };
+    ta.addEventListener('input', show);
+    ta.addEventListener('keydown', (e) => {
+      const open = !box.classList.contains('hidden');
+      if (open && e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % shown.length; mark(); }
+      else if (open && e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + shown.length) % shown.length; mark(); }
+      else if (open && sel >= 0 && (e.key === 'Enter' || e.key === 'Tab')) { e.preventDefault(); pick(sel); }
+      else if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hide(); }
+      else if (e.key === 'Tab' && !e.shiftKey) { const { a, text } = line(), j = text.indexOf('#', ta.selectionEnd - a); if (j >= 0) { e.preventDefault(); ta.setSelectionRange(a + j, a + j + 1); } }
+    });
+    ta.addEventListener('blur', () => setTimeout(hide, 150));
+    box.addEventListener('mousedown', (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); pick(+d.dataset.i); } });
+  },
   // the "build one by hand" form: which item it was, its mods, what it sold for
   svForm() {
     const f = $('#svform');
@@ -2454,9 +2496,9 @@ const Prices = {
     f.innerHTML = `<div class="svf">
       <div class="row"><select id="sfr" title="Rarity"><option>Rare</option><option>Unique</option><option>Magic</option><option>Normal</option></select><input id="sfn" list="svnames" placeholder="Item name, e.g. Mind Crusher" maxlength="80" autocomplete="off"><datalist id="svnames"></datalist></div>
       <div class="row"><input id="sfb" list="svbases" placeholder="What it is, e.g. Rattling Sceptre" maxlength="80" autocomplete="off"><datalist id="svbases"></datalist><input id="sfi" type="number" min="1" max="100" placeholder="Item level"></div>
-      <textarea id="sfm" rows="4" placeholder="Properties and mods, one per line&#10;e.g.&#10;Spirit: 123&#10;+122 to maximum Mana&#10;+3 to Level of all Minion Skills" spellcheck="false"></textarea>
+      <div class="svta"><textarea id="sfm" rows="4" placeholder="Properties and mods, one per line. Start typing a mod, e.g. &quot;max mana&quot;, and pick it from the list&#10;e.g.&#10;Spirit: 123&#10;+122 to maximum Mana" spellcheck="false" autocomplete="off"></textarea><div id="sfsug" class="hidden"></div></div>
       <div class="row svprice"><label>Sold for</label><input id="sfp" type="number" min="0" step="any" placeholder="amount" title="Leave empty if it has not sold"><select id="sfc">${this.SV_CUR.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
-      <div class="row"><button id="sfok" class="main">Save item</button><button id="sfno">Cancel</button><span id="sfmsg" class="small err"></span></div></div>`;
+      <div class="row"><button id="sfok" class="main">Add to favorites</button><button id="sfno">Cancel</button><span id="sfmsg" class="small err"></span></div></div>`;
     f.classList.remove('hidden'); $('#sfn').focus();
     // the names to pick from: every base item and unique the app knows (data/item-art.json), and what poe.ninja prices
     this.svNameList().then((L) => {
@@ -2468,6 +2510,7 @@ const Prices = {
       const L = await this.svNameList(), v = $('#sfn').value.trim().toLowerCase();
       if (L.uniques.some((u) => u.toLowerCase() === v)) $('#sfr').value = 'Unique';
     };
+    this.svSuggest($('#sfm'), $('#sfsug'));
     $('#sfno').onclick = () => f.classList.add('hidden');
     $('#sfok').onclick = async () => {
       let name = $('#sfn').value.trim(), base = $('#sfb').value.trim();
