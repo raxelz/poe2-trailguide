@@ -3533,6 +3533,17 @@ const Juice = {
     c.setAttribute('class', 'tkring'); c.setAttribute('cx', r.getAttribute('cx')); c.setAttribute('cy', r.getAttribute('cy')); c.style.setProperty('--d', d + 's');
     g.appendChild(c); return c;
   },
+  // the step card at the top (the only place you see steps in compact mode, where the list is hidden): it slides up with a green
+  // glow, and a tick badge pops on it with sparks. Whether you clicked the card or the log ticked a step, the card you see now is the answer
+  card() {
+    const c = document.querySelector('#nextStep .nx:not(.opt):not(.mapnow)');
+    if (!c || document.hidden || document.body.classList.contains('collapsed') || this.reduced()) return;
+    c.querySelectorAll('.tkchk, .tkburst').forEach((x) => x.remove());
+    const chk = document.createElement('span'); chk.className = 'tkchk'; chk.textContent = '✓'; chk.setAttribute('aria-hidden', 'true');
+    c.classList.remove('nxjust'); void c.offsetWidth; c.classList.add('nxjust'); c.appendChild(chk);
+    const sp = this.sparks(c, 0);
+    setTimeout(() => { c.classList.remove('nxjust'); chk.remove(); sp.remove(); }, 1300);
+  },
   init() {
     let finished = null;
     this.watch($('#route'), 'li[data-id]', {
@@ -3540,6 +3551,7 @@ const Juice = {
       after: (popped, same) => {
         const box = $('#routeBox'), fin = !!box?.classList.contains('finished');
         if (same && popped && fin && finished === false && !this.reduced()) { box.classList.add('celebrate'); setTimeout(() => box.classList.remove('celebrate'), 1700); }
+        if (same && popped) this.card();
         finished = fin;
       },
     });
