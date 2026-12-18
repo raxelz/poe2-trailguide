@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.28
+
+### Prices
+- **Search now looks in every category.** Before, the search box only filtered the list on screen, so an item from another category (for example the Idol of Ralakesh while viewing Currency) never showed up. Now it searches all categories at once and shows the category under each result. The other lists are fetched once and kept, so poe.ninja is still asked at most once a day per list. Several words work too: every word has to match. If nothing matches, the list says so and points you to the in-game price check, because poe.ninja does not track rare items.
+
 ## 0.16.27
 
 ### Tools

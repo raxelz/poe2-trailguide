@@ -2172,7 +2172,7 @@ const Prices = {
     $('#ptype').value = store.get('ptype', 'ex:Currency');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
     $('#league').onchange = () => { S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
-    $('#psearch').oninput = () => this.draw();
+    $('#psearch').oninput = () => { const q = $('#psearch').value.trim(); if (q.length >= 2) this.loadAll($('#league').value); this.draw(); };
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
@@ -2201,14 +2201,14 @@ const Prices = {
     if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; }
     return { at: r.at, rows: (d.lines || []).map((l) => {
       const ci = names.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};
-      return { id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
+      return { cat: pretty(t), id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
         ch: sp.totalChange, spark: Array.isArray(sp.data) ? sp.data : [], n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
     }) };
   },
   // the lists come from poe.ninja at most once a day (the app keeps them); the refresh button asks sooner, but never more than every 15 minutes
   async load(force) {
     const league = $('#league').value, sel = $('#ptype').value;
-    if (force || Date.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.seasons = {}; }
+    if (force || Date.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.seasons = {}; this.all = { league: '', rows: [], done: 0, total: 0 }; }
     $('#pstatus').textContent = 'Loading…'; this.rows = [];
     try {
       const jobs = sel === 'ALL' ? EXCHANGE_TYPES.map((t) => ['ex', t]) : [sel.split(':')];
@@ -2251,9 +2251,32 @@ const Prices = {
     const last = pts[pts.length - 1];
     return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/>' + '<text x="' + px + '" y="' + (H - 2) + '" class="rd">' + d0 + '</text><text x="' + (W - px) + '" y="' + (H - 2) + '" class="rd" text-anchor="end">Today</text></svg>';
   },
+  // a search looks through every category, not only the one on show: the other lists are fetched once (poe.ninja is asked at most once a day per list) and kept
+  all: { league: '', rows: [], done: 0, total: 0 },
+  async loadAll(league) {
+    const A = this.all;
+    if (A.league === league) return; // already loaded, or on its way
+    const jobs = [...EXCHANGE_TYPES.map((t) => ['ex', t]), ...STASH_TYPES.map((t) => ['st', t])];
+    const mine = (this.all = { league, rows: [], done: 0, total: jobs.length });
+    for (const [k, t] of jobs) {
+      if (this.all !== mine) return;
+      try { mine.rows.push(...(await this.fetchType(k, t, league, false)).rows); } catch {}
+      mine.done++;
+      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts') this.draw();
+    }
+  },
   // search, then the order chosen: price, or by the 7-day change (items with no change come last)
+  pool() {
+    const A = this.all; if (A.league !== $('#league').value || !A.rows.length) return this.rows;
+    const seen = new Set(this.rows.map((r) => r.id + '|' + r.name)), more = A.rows.filter((r) => !seen.has(r.id + '|' + r.name));
+    return [...this.rows, ...more];
+  },
   filtered() {
-    const q = $('#psearch').value.trim().toLowerCase(), by = $('#psort')?.value || 'price', rows = q ? this.rows.filter((r) => (r.name + ' ' + r.sub).toLowerCase().includes(q)) : this.rows;
+    const q = $('#psearch').value.trim().toLowerCase(), by = $('#psort')?.value || 'price';
+    // every word has to appear; an item whose name has the words comes before one that only matches its category
+    const ws = q.split(/s+/).filter(Boolean), hit = (s) => ws.every((w) => s.includes(w));
+    let rows = this.rows;
+    if (q) { rows = this.pool().filter((r) => hit((r.name + ' ' + r.sub + ' ' + (r.cat || '')).toLowerCase())); rows = rows.sort((a, b) => (hit(b.name.toLowerCase()) - hit(a.name.toLowerCase())) || b.v - a.v); }
     if (by === 'price') return rows;
     const key = (r) => (r.ch == null || !isFinite(r.ch) ? null : by === 'gain' ? r.ch : by === 'loss' ? -r.ch : Math.abs(r.ch));
     return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
@@ -2275,18 +2298,18 @@ const Prices = {
     if ($('#heatLegend')) $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
     if (this.view === 'heat') return this.drawHeat();
     if (this.view === 'flip') return this.drawFlip();
-    const rows = this.filtered().slice(0, 250);
+    const rows = this.filtered().slice(0, 250), q = $('#psearch').value.trim(), A = this.all, left = q && A.league === $('#league').value && A.done < A.total;
     $('#ptable tbody').innerHTML = rows.map((r) => `<tr data-id="${esc(r.id + '|' + r.name)}" class="${this.picks.some((p) => p.id === r.id && p.name === r.name) ? 'pick' : ''}">
       <td class="ic">${iconHtml(r.icon, r.name)}</td>
-      <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
+      <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${q && r.cat && r.cat !== r.sub ? ' · ' + esc(r.cat) : ''}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
       <td class="cht">${this.rowChart(r)}</td>
       <td class="v">${this.money(r.v)}</td>
       <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}" title="Change over the last 7 days. Click the row for the full chart.">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%<small>in 7 days</small>' : ''}</td>
-    </tr>`).join('') || `<tr><td class="muted">${this.rows.length ? 'No match.' : ''}</td></tr>`;
+    </tr>`).join('') + (left ? `<tr class="more"><td colspan="5" class="muted small">Searching the other categories… ${A.done}/${A.total}</td></tr>` : '') || `<tr><td class="muted">${this.rows.length ? 'No match in any category. Rare items, and items with random mods, are not tracked here: price check them in the game instead.' : ''}</td></tr>`;
     $$('#ptable tr[data-id]').forEach((tr) => (tr.onclick = () => this.pick(tr.dataset.id)));
   },
   pick(key) {
-    const [id, ...n] = key.split('|'), name = n.join('|'), r = this.rows.find((x) => x.id === id && x.name === name); if (!r) return;
+    const [id, ...n] = key.split('|'), name = n.join('|'), r = this.pool().find((x) => x.id === id && x.name === name); if (!r) return;
     const i = this.picks.findIndex((p) => p === r);
     if (i >= 0) this.picks.splice(i, 1); else { this.picks.push(r); if (this.picks.length > 2) this.picks.shift(); }
     this.draw();
