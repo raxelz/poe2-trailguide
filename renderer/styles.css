@@ -1572,3 +1572,4 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #nextStep:has(+ #lastMap:not(.hidden)) .nx:last-child { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 #nextStep + #lastMap:not(.hidden) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 #atBody .atplain .atrec { margin-left: 6px; }
+#atBody .atchg { font: inherit; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold2); background: transparent; cursor: pointer; white-space: nowrap; } #atBody .atchg:hover { border-color: var(--gold2); background: color-mix(in srgb, #5a4120 var(--chosen), transparent); }

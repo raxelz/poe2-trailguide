@@ -3027,7 +3027,7 @@ const ItemTip = {
 // ═════════════════════════════════════════════════════════════════════════
 const ATLAS_TYPES = ['Currency', 'Ritual', 'Abyss', 'LineageSupportGems']; // the market lists the drops are found in (the Abyss omens are in "Omens", the Gazes in "Abyssal Bones")
 const Atlas = {
-  data: null, map: store.get('atlasMap', 'abyss'), rows: new Map(), got: new Set(), open: '', ready: false, busy: null,
+  data: null, map: store.get('atlasMap', 'abyss'), rows: new Map(), got: new Set(), exp: new Set(), open: '', ready: false, busy: null,
   async show() {
     if (!this.ready) { this.ready = true; this.init(); }
     if (!this.data) this.data = (await window.api.data('atlas')) || { maps: [] };
@@ -3042,8 +3042,10 @@ const Atlas = {
   init() {
     ItemTip.init(); ItemTip.watch($('#tab-atlas'));
     $('#atBody').addEventListener('click', (e) => {
+      const c = e.target.closest('.atchg[data-chg]');
+      if (c) { const k = c.dataset.chg; if (this.exp.has(k)) this.exp.delete(k); else this.exp.add(k); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
       const h = e.target.closest('.aoh[data-k]');
-      if (h) { this.sel[h.dataset.k] = +h.dataset.i; store.set('atlasSel', this.sel); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
+      if (h) { this.exp.delete(h.dataset.k); this.sel[h.dataset.k] = +h.dataset.i; store.set('atlasSel', this.sel); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
       const it = e.target.closest('.atd[data-id]'); if (!it) return;
       this.toggle(it);
     });
@@ -3089,23 +3091,27 @@ const Atlas = {
     if (!(on >= 0 && on < opts.length && (opts[on].drops || []).length)) { const g = opts.findIndex((o) => o.rec && o.rec.rank === 1 && (o.drops || []).length); on = g >= 0 ? g : best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length); } // until you pick, the guides' first choice is lit
     return { opts, st, top, best, key, on };
   },
+  // the options in the order the guides rank them (the ones no guide ranks follow, in the order of the file)
+  order(opts) { const r = (o) => (o.rec && o.rec.rank > 0 ? o.rec.rank : 1e9); return opts.map((_, i) => i).sort((a, b) => r(opts[a]) - r(opts[b]) || a - b); },
   recTag(o) { return o.rec ? `<em class="atrec${o.rec.rank === 1 ? ' first' : ''}" title="${esc(o.rec.why)}">${o.rec.rank === 1 ? '★ ' : ''}Guides: ${['', '1st', '2nd', '3rd', '4th'][o.rec.rank] || o.rec.rank + 'th'}${o.rec.guess ? ' (my guess)' : ''}</em>` : ''; },
   // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
   node(m, n) {
     const pick = /pick one/i.test(n.kind || '');
     const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
     if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
-    if (!(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${(n.options || []).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}${this.recTag(o)}</li>`).join('')}</ul></section>`;
+    if (!(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}${this.recTag(o)}</li>`).join('')}</ul></section>`;
     const { opts, st, top, best, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
-    return `<section class="atnode">${head}<div class="atbranch">` + opts.map((o, i) => {
-      const x = st[i], has = (o.drops || []).length, isOn = i === on;
+    // once you have picked, the other options fold away ("Change pick" opens them again)
+    const order = this.order(opts), sv = this.sel[key], mine = sv >= 0 && sv < opts.length && (opts[sv].drops || []).length > 0, fold = mine && !this.exp.has(key);
+    return `<section class="atnode">${head}<div class="atbranch">` + (fold ? order.filter((i) => i === on) : order).map((i) => {
+      const o = opts[i], x = st[i], has = (o.drops || []).length, isOn = i === on;
       const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
       const gap = x && best >= 0 ? (i === best ? `<em class="atbest" title="Adds up one of each drop’s price today. It ignores how often each drops, so it can disagree with the guides.">Highest prices</em>` : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
       const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)}${x.got < x.n ? ` · ${x.got} of ${x.n} priced` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
       return `<div class="atopt${isOn ? ' on' : ''}${has ? '' : ' none'}">`
-        + `<div class="aoh"${has ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${i + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
-        + `<div class="aos"><span>${sub}</span><span class="attags">${isOn ? '<em class="atmine">Your pick</em>' : ''}${this.recTag(o)}${gap}</span></div>`
+        + `<div class="aoh"${has ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${order.indexOf(i) + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
+        + `<div class="aos"><span>${sub}</span><span class="attags">${isOn ? '<em class="atmine">Your pick</em>' : ''}${this.recTag(o)}${gap}${mine && isOn ? `<button type="button" class="atchg" data-chg="${esc(key)}">${fold ? 'Change pick' : 'Collapse'}</button>` : ''}</span></div>`
         + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
     }).join('') + '</div></section>';
   },
@@ -3127,7 +3133,7 @@ const Atlas = {
       + (m.nodes || []).map((n) => this.node(m, n)).join('')
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
-    if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else this.open = ''; }
+    if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else { this.open = ''; box.classList.add('hidden'); } }
   },
   place(it) { (it.closest('.atl') || it).insertAdjacentElement('afterend', $('#atdetail')); }, // the chart opens right under the group of drops the item is in
   toggle(it) {
