@@ -382,6 +382,240 @@
           "https://maxroll.gg/poe2/resources/ritual"
         ]
       ]
+    },
+    {
+      "id": "breach",
+      "name": "Breach",
+      "intro": "The Atlas passives that change what Breach drops. Most of the Breach reward comes from Wombgifts that grow on the Genesis Tree. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "lists": [
+        "ex:Breach",
+        "ex:Fragments",
+        "st:UniqueAccessories"
+      ],
+      "theme": {
+        "ac": "#a766e8",
+        "ac2": "#d3a8f5",
+        "deep": "#09060d",
+        "mid": "#170f22",
+        "bone": "#e6dcf0",
+        "hi": "#e070c8",
+        "line": "#6f4a8c"
+      },
+      "nodes": [
+        {
+          "name": "Breeding Program",
+          "kind": "Atlas passive, pick one",
+          "text": "100% increased chance to find the Wombgift you pick (poe2db): Lavish, Ornate, Banded or Signet.",
+          "does": "Pick which Wombgift you find more of. Each grows on the Genesis Tree into something different: Lavish gives currency and Catalysts, Ornate amulets, Banded belts, Signet rings.",
+          "options": [
+            {
+              "name": "Lavish",
+              "note": "Currency and Catalysts (Maxroll, poe2db). Catalysts are the priced part; the currency it gives is not listed here. Sources disagree on where Catalysts come from: Maxroll says monsters and Clasped Hands can drop them, poe2db says only the Genesis Tree.",
+              "drops": [
+                {
+                  "name": "Adaptive Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Carapace Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Chayula's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Esh's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Flesh Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Neural Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Reaver Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Sibilant Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Skittering Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Tul's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Uul-Netol's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                },
+                {
+                  "name": "Xoph's Catalyst",
+                  "src": "From a Lavish Wombgift. The standard Catalysts Maxroll lists; there are also Refined ones."
+                }
+              ],
+              "rec": {
+                "rank": 1,
+                "why": "Maxroll (updated Dec 11, 2026) calls Lavish “always a safe option”. aoeah (Dec 16, 2026) disagrees and says Signet."
+              }
+            },
+            {
+              "name": "Ornate",
+              "note": "Amulets (Maxroll, poe2db). Rare and Unique amulets are not priced here.",
+              "drops": []
+            },
+            {
+              "name": "Banded",
+              "note": "Belts (Maxroll, poe2db). Rare and Unique belts are not priced here.",
+              "drops": []
+            },
+            {
+              "name": "Signet",
+              "note": "Rings (Maxroll, poe2db). Rare and Unique rings are not priced here.",
+              "drops": [],
+              "rec": {
+                "rank": 2,
+                "why": "aoeah (Dec 16, 2026) calls Breeding Program set to Signet “the most important node” because it yields more rings. Maxroll picks Lavish instead. That site also sells services, and says some of its figures come from patch 0.5.5."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shape the Chains",
+          "kind": "Atlas passive, pick one",
+          "text": "“Select Breach Monster Bonus.” (poe2db). Maxroll words the options differently from poe2db, so I use poe2db’s.",
+          "does": "Changes the Breach monsters you fight. It adds no drops of its own, so there are no prices.",
+          "options": [
+            {
+              "name": "Stronger rares",
+              "note": "30% increased Effectiveness of Rare Breach Monsters."
+            },
+            {
+              "name": "Fewer, stronger",
+              "note": "Breaches have 20% reduced Pack Size, and 20% increased Effectiveness of Breach Monsters."
+            },
+            {
+              "name": "Bigger packs",
+              "note": "Breaches have 15% increased Pack Size.",
+              "rec": {
+                "rank": 1,
+                "why": "poe2fun (patch 1.0, no date) picks this one (it calls it “Grow Quantity”) for an easier run. Its other advice says there is no single best tree. Maxroll does not say which it takes."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tear Open the Rift",
+          "kind": "Atlas passive, pick one",
+          "text": "Needs the Breach boss defeated (poe2db). Revealing Breach Strongholds adds modifiers to maps.",
+          "does": "Decides whether revealing a Stronghold costs a second Breachstone for modifiers on every revealed map, or adds a modifier to one. It adds no drops of its own.",
+          "options": [
+            {
+              "name": "Every map, one more Breachstone",
+              "note": "Consume an additional Breachstone to add Modifiers to all revealed Maps.",
+              "rec": {
+                "rank": 1,
+                "why": "Maxroll (Dec 11, 2026): select the option that consumes the extra Breachstone, to add a modifier to every revealed map."
+              }
+            },
+            {
+              "name": "One map",
+              "note": "Add a Modifier to one revealed Map."
+            }
+          ]
+        },
+        {
+          "name": "Study the Chains",
+          "kind": "Atlas passive",
+          "text": "Vruun, Marshal of Xesht has 50% increased chance to drop Lineage Supports. (poe2db)",
+          "does": "Makes Vruun drop Lineage Supports more often. No source says which ones Vruun drops, so these are the four Maxroll lists as Xesht’s.",
+          "drops": [
+            {
+              "name": "Xoph's Pyre",
+              "src": "Listed by Maxroll as a Lineage Support from Xesht.",
+              "unv": "Which of these Vruun drops is not stated anywhere I found."
+            },
+            {
+              "name": "Esh's Radiance",
+              "src": "Listed by Maxroll as a Lineage Support from Xesht.",
+              "unv": "Which of these Vruun drops is not stated anywhere I found."
+            },
+            {
+              "name": "Tul's Stillness",
+              "src": "Listed by Maxroll as a Lineage Support from Xesht.",
+              "unv": "Which of these Vruun drops is not stated anywhere I found."
+            },
+            {
+              "name": "Uul-Netol's Embrace",
+              "src": "Listed by Maxroll as a Lineage Support from Xesht.",
+              "unv": "Which of these Vruun drops is not stated anywhere I found."
+            }
+          ]
+        },
+        {
+          "name": "Always in Breach",
+          "kind": "Always on",
+          "text": "poe2db: 300 Breach Splinters combine into a Revelatory Wombgift, which can grow into a Breachstone on the Genesis Tree. Breachstones are needed to reveal Breach Strongholds.",
+          "does": "The Breach currency itself. No drop rates are given by any source.",
+          "drops": [
+            {
+              "name": "Breach Splinter"
+            },
+            {
+              "name": "Breachstone"
+            }
+          ]
+        },
+        {
+          "name": "Xesht’s rewards",
+          "kind": "Boss rewards",
+          "text": "Maxroll lists these as rewards from Xesht, and calls its list of Unique items “non-comprehensive”. Xesht also gives Breach Atlas points.",
+          "does": "What the Breach boss can give. How often is not stated.",
+          "drops": [
+            {
+              "name": "Xesht's Reliquary Key"
+            },
+            {
+              "name": "Breachlord Sac",
+              "src": "Needed for the Twisted Domain (Maxroll)."
+            },
+            {
+              "name": "Xoph's Blood"
+            },
+            {
+              "name": "Choir of the Storm"
+            },
+            {
+              "name": "The Pandemonius"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Breach",
+          "https://poe2db.tw/us/Breach"
+        ],
+        [
+          "Maxroll: Breach",
+          "https://maxroll.gg/poe2/resources/breach"
+        ],
+        [
+          "poe2fun: Breach Atlas passives",
+          "https://poe2fun.com/guides/breach-atlas-passives-guide"
+        ],
+        [
+          "aoeah: Genesis Tree builds",
+          "https://www.aoeah.com/news/4982--poe-2-10-best-genesis-tree-builds--breach-farming-guide"
+        ]
+      ]
     }
   ]
 }

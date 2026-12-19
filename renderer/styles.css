@@ -1571,3 +1571,4 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 /* the map line (Current / Last / Favorite) is part of the next step card: no gap, the card's bottom border is the line between them */
 #nextStep:has(+ #lastMap:not(.hidden)) .nx:last-child { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 #nextStep + #lastMap:not(.hidden) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+#atBody .atplain .atrec { margin-left: 6px; }
