@@ -3131,7 +3131,7 @@ const Atlas = {
     if (opts) $('#atUnit').value = Prices.uid;
     $('#atUnitBox').classList.toggle('hidden', !opts);
     const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
-    const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
+    const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
     $('#atBody').className = 'at-' + m.id;
     $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
       + `<p class="atintro">${esc(m.intro || '')}</p>` + this.setup(m)
