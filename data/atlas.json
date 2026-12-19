@@ -81,7 +81,7 @@
               ]
             }
           ],
-          "does": "Pick the kind of Abyssal loot that drops more often (+50%) everywhere in the Abyss."
+          "does": "Pick one kind of Abyssal loot to find 50% more often. The other kinds still drop, just less often."
         },
         {
           "name": "Balance of Power",
@@ -135,11 +135,7 @@
               "drops": []
             }
           ],
-          "does": "Pick which faction’s monsters you fight. Guides tie omens to factions: Amanamu’s Void rares drop Omen of Light and Omen of Abyssal Echoes. Those omens are Vile Treasures, so they most likely only drop when Vile Treasures is set to Omens (not confirmed in the game). Only omens are listed because no source I found says which faction drops which Gaze or Lineage Support.",
-          "needs": {
-            "node": "Vile Treasures",
-            "option": "Omens"
-          }
+          "does": "Pick which faction’s monsters you fight. It changes the rares and the chests you meet, and so some of the omens. It is a separate choice from Vile Treasures: you pick one of each. Only omens are listed below because no source I found says which faction drops which Gaze or Lineage Support."
         },
         {
           "name": "Strange Aversions",
@@ -186,6 +182,14 @@
         [
           "Conquest Capped: Abyss tier list",
           "https://conquestcapped.com/guides/path-of-exile-2/abyss-tier-list/"
+        ],
+        [
+          "wikily: Vile Treasures",
+          "https://wikily.gg/path-of-exile-2/atlas/vile-treasures"
+        ],
+        [
+          "Maxroll: Abyss omen farming",
+          "https://maxroll.gg/poe2/currency/200-delirium-abyss-farming-strategy"
         ]
       ],
       "theme": {

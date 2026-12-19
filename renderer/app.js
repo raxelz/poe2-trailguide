@@ -3083,21 +3083,14 @@ const Atlas = {
     if (!(on >= 0 && on < opts.length && (opts[on].drops || []).length)) on = best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length);
     return { opts, st, top, best, key, on };
   },
-  // a passive that only adds drops when another passive is set a certain way (for example the faction's omens need Vile Treasures set to Omens)
-  needOk(m, n) {
-    if (!n.needs) return true;
-    const r = (m.nodes || []).find((x) => x.name === n.needs.node); if (!r) return true;
-    const c = this.choice(m, r); return !!c.opts[c.on] && c.opts[c.on].name === n.needs.option;
-  },
   // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
   node(m, n) {
     const pick = /pick one/i.test(n.kind || '');
     const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
     if (!(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${(n.options || []).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}</li>`).join('')}</ul></section>`;
-    const { opts, st, top, best: bestAll, key, on } = this.choice(m, n);
+    const { opts, st, top, best, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
-    const idle = !this.needOk(m, n), best = idle ? -1 : bestAll; // a passive that adds nothing right now is not compared
-    return `<section class="atnode${idle ? ' idle' : ''}">${head}${idle ? `<p class="atwarn">Not used right now: it only adds drops when ${esc(n.needs.node)} is set to ${esc(n.needs.option)}. Guides, not confirmed in the game.</p>` : ''}<div class="atbranch">` + opts.map((o, i) => {
+    return `<section class="atnode">${head}<div class="atbranch">` + opts.map((o, i) => {
       const x = st[i], has = (o.drops || []).length, isOn = i === on;
       const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
       const gap = x && best >= 0 ? (i === best ? '<em class="atbest">Most valuable</em>' : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
