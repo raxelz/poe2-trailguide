@@ -2158,7 +2158,7 @@ const Prices = {
   freshen() { if (this.ready && this.fetchedAt && Date.now() - this.fetchedAt > 864e5) this.load(); },
   async init() {
     const pk = () => { $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
-    pk(); this.pk = pk;
+    pk(); this.pk = pk; ItemTip.init();
     $('#pcClip').onclick = async () => {
       const r = await window.api.priceClip();
       if (!r || !r.ok) toast(r && r.seen ? `Not an item on the clipboard: "${r.seen}…" — hover an item in the game, press Ctrl+C, then try again` : 'The clipboard is empty — hover an item in the game, press Ctrl+C, then try again', 6000);
@@ -2195,7 +2195,7 @@ const Prices = {
     const d = r.data, core = d.core || {}, all = [...(core.items || []), ...(d.items || [])], names = new Map(all.map((i) => [i.id, i]));
     for (const it of all) this.nm[it.id] = it.name;
     for (const it of all) if (it.image) this.icons.set(it.id, it.image);
-    if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; }
+    if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; this.rates = core.rates || {}; }
     return { at: r.at, rows: (d.lines || []).map((l) => {
       const ci = names.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};
       return { cat: pretty(t), id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
@@ -2213,7 +2213,7 @@ const Prices = {
       for (const [k, t] of jobs) { const r = await this.fetchType(k, t, league, force); this.rows.push(...r.rows); at = Math.max(at, r.at || 0); }
       this.fetchedAt = at || Date.now();
       // base currencies (for cross-rate checks) — cached, so cheap
-      try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); } catch {}
+      try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); this.curRows = c.rows; this.drawMovers(); } catch {}
       this.rows.sort((a, b) => b.v - a.v);
       this.stat = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`; this.paintStatus(); this.loadSeason(league);
     } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
@@ -2290,7 +2290,7 @@ const Prices = {
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
     const al = this.view === 'alerts', sv = this.view === 'saved', away = al || sv; // these two pages have no price list, search or season box
     $('#palerts').classList.toggle('hidden', !al); $('#psaved').classList.toggle('hidden', !sv); $('#psearch').classList.toggle('hidden', away); $('.prow', $('#tab-prices')).classList.toggle('hidden', away); $('#pstatus').classList.toggle('hidden', away);
-    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
+    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); if ($('#pmovers')) $('#pmovers').classList.toggle('hidden', away || !$('#pmovers').firstChild); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
     if (away) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
     $('#pstatus').classList.remove('hidden');
     this.drawCompare();
@@ -2576,6 +2576,43 @@ const Prices = {
     $('.x', el).onclick = () => { this.picks = []; this.draw(); };
     this.drawDetail();
   },
+  // the row (or currency) behind a "id|name" key, from the list on show or the currency list
+  rowByKey(key) {
+    const [id, ...n] = key.split('|'), name = n.join('|');
+    return this.pool().find((x) => x.id === id && x.name === name) || (this.curRows || []).find((x) => x.id === id && x.name === name) || null;
+  },
+  // ── the three carousels on top: the five currencies that rose most and fell most this week, for cheap, middle and expensive currency ──
+  // "Early / Mid / Late season" is by price: what you use while levelling and starting to craft, what you save for mid-league, and the late-league big spenders.
+  TIERS: [
+    ['Early season', 0, 0.03, 'Cheap everyday currency, the kind you use while levelling and starting to craft (worth under 0.03 Divine each).'],
+    ['Mid season', 0.03, 1, 'Mid-priced currency (0.03 to 1 Divine each), what most crafting is spent on.'],
+    ['Late season', 1, Infinity, 'The expensive end: currency worth 1 Divine or more each.']
+  ],
+  divOf(v) { // a price in Divine, whatever unit poe.ninja uses
+    if (this.primaryId === 'divine') return v;
+    const k = this.rates && this.rates.divine; return k ? v * k : v;
+  },
+  pct(x) { const a = Math.abs(Math.round(x)); return (x > 0 ? '+' : x < 0 ? '−' : '') + (a >= 1000 ? (a / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : a) + '%'; },
+  drawMovers() {
+    const box = $('#pmovers'); if (!box) return;
+    clearInterval(this.mvT);
+    const cur = (this.curRows || []).filter((r) => r.ty === 'Currency' && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
+    if (cur.length < 6) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+    const chip = (r) => `<span class="mvc" data-id="${esc(r.id + '|' + r.name)}">${iconHtml(r.icon, r.name)}<b class="${r.ch > 0 ? 'up' : 'down'}">${this.pct(r.ch)}</b></span>`;
+    box.innerHTML = this.TIERS.map(([name, lo, hi, tip], i) => {
+      const rows = cur.filter((r) => { const d = this.divOf(r.v); return d >= lo && d < hi; });
+      const up = rows.filter((r) => r.ch > 0).sort((a, b) => b.ch - a.ch).slice(0, 5), dn = rows.filter((r) => r.ch < 0).sort((a, b) => a.ch - b.ch).slice(0, 5);
+      const slide = (cls, mark, word, list, none) => `<div class="sl ${cls}"><span class="mvl"><b>${name}</b><small><i class="${cls === 'g' ? 'up' : 'down'}">${mark}</i> ${word}</small></span><span class="mvr">${list.length ? list.map(chip).join('') : `<span class="muted small">${none}</span>`}</span></div>`;
+      return `<div class="mv" data-s="0" data-i="${i}" title="${esc(tip + ' Top 5 gainers and losers over the last 7 days. Click to switch.')}">${slide('g', '▲', 'Gainers', up, 'Nothing rose this week')}${slide('l', '▼', 'Losers', dn, 'Nothing fell this week')}</div>`;
+    }).join('');
+    box.classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
+    this.mvTick = 0;
+    $$('#pmovers .mv').forEach((m) => (m.onclick = () => { m.dataset.s = m.dataset.s === '0' ? '1' : '0'; }));
+    this.mvT = setInterval(() => { // one carousel turns every 2.5 s, so each one turns every 7.5 s and never all together
+      const on = $('#tab-prices').classList.contains('on'), ms = $$('#pmovers .mv'), m = ms[this.mvTick++ % ms.length];
+      if (on && m && !m.matches(':hover')) m.dataset.s = m.dataset.s === '0' ? '1' : '0';
+    }, 2500);
+  },
   paintStatus() { $('#pstatus').textContent = (this.stat || '') + (this.seasonTxt ? ' · ' + this.seasonTxt : ''); },
   // how old the league is: poe.ninja keeps a daily price history from the first day of a league, so the oldest day in it is the start
   async loadSeason(league) {
@@ -2830,6 +2867,53 @@ const Hotkeys = {
       if (!mods.length && !/^F\d+$/.test(key)) { toast('Use Ctrl, Alt or Shift with that key (F-keys work alone), so typing in the game still works'); return; }
       inp.value = [...mods, key].join('+'); inp.blur(); this.save();
     }));
+  }
+};
+
+// ── the hover card on the Market tab: what an item does ──
+// The text comes from data/item-info.json (shipped with the app, so nothing is fetched when you hover). If an item turns up that the list does not know (a new league),
+// the app downloads the game data once, keeps it, and asks again at most once a month (main.js, itemInfo:refresh).
+const ItemTip = {
+  info: null, asked: false, el: null, timer: 0, over: null, x: 0, y: 0,
+  async lookup(r) {
+    if (!this.info) this.info = (await window.api.data('item-info')) || {};
+    const k = String(r.name).toLowerCase();
+    if (!this.info[k] && r.ty && !this.asked) { this.asked = true; if (await window.api.itemInfoRefresh()) this.info = (await window.api.data('item-info')) || this.info; }
+    return this.info[k] || null;
+  },
+  init() {
+    if (this.el) return;
+    this.el = document.createElement('div'); this.el.id = 'itip'; this.el.className = 'hidden'; document.body.appendChild(this.el);
+    const tab = $('#tab-prices');
+    tab.addEventListener('mouseover', (e) => {
+      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id]');
+      this.x = e.clientX; this.y = e.clientY;
+      if (t === this.over) return;
+      this.hide(); this.over = t;
+      if (t) this.timer = setTimeout(() => this.open(t), 280);
+    });
+    tab.addEventListener('mousemove', (e) => { this.x = e.clientX; this.y = e.clientY; if (!this.el.classList.contains('hidden')) this.place(); });
+    tab.addEventListener('mouseleave', () => { this.hide(); this.over = null; });
+    document.addEventListener('scroll', () => this.hide(), true);
+    tab.addEventListener('mousedown', () => this.hide());
+  },
+  hide() { clearTimeout(this.timer); this.el.classList.add('hidden'); },
+  async open(t) {
+    const r = Prices.rowByKey(t.dataset.id); if (!r) return;
+    const info = await this.lookup(r);
+    if (this.over !== t || (!info && !t.classList.contains('mvc'))) return; // moved away meanwhile; a list row with nothing to say shows no card (a carousel chip always does: it carries the name)
+    const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
+    this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
+      + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '')
+      + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
+    this.el.classList.remove('hidden'); this.place();
+  },
+  place() {
+    const el = this.el, w = el.offsetWidth, h = el.offsetHeight;
+    let x = this.x + 14, y = this.y + 18;
+    if (x + w > innerWidth - 6) x = Math.max(6, this.x - w - 14);
+    if (y + h > innerHeight - 6) y = Math.max(6, this.y - h - 12);
+    el.style.left = x + 'px'; el.style.top = y + 'px';
   }
 };
 
@@ -3165,7 +3249,7 @@ const MapRun = {
     if (!show) return;
     const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).map((p) => '<span>' + p + '</span>').join('') + '</span></div>';
     const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
-    const pin = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>'; // a map pin: the maps you have been to
+    const pin = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500z"/><path d="M9 3.500v14.500M15 6v14.500"/></svg>'; // a folded map: the maps you have been to
     const small = Compact.on; // the small window: only the top numbers
     const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? ['total ' + pin + ' ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : ['total ' + pin + ' ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
     // in a map: the statistics for this kind of map (the same map, or else the same tier), under the card that shows the run you are in
