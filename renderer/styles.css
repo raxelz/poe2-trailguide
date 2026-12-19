@@ -1567,3 +1567,7 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #atBody .atrec { font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--bone) 45%, transparent); color: color-mix(in srgb, var(--bone) 80%, transparent); white-space: nowrap; cursor: help; }
 #atBody .atrec.first { border-color: #e0c060; color: #f2dc90; background: rgba(224, 192, 96, .12); }
 #atBody .atintro b { color: var(--ac2); font-weight: 600; }
+
+/* the map line (Current / Last / Favorite) sits right under the next step card: the same small gap as the numbers line below it, not the gap between two steps */
+#nextStep:has(+ #lastMap:not(.hidden)) .nx:last-child { margin-bottom: 3px; }
+#nextStep + #lastMap:not(.hidden) { margin-top: 3px; }

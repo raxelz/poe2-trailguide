@@ -9,6 +9,9 @@
 - **What the guides recommend.** Each option has a “Guides” tag with the order the newest guides give (December 2026): Omens, then Eyes and Lineage Supports for Vile Treasures, and Ulaman, Amanamu, Kurgal, Any Faction for Balance of Power. Hover it for why. The orders for Eyes and Lineage Supports are my guess, because no guide covers them, and the tag says so. The old “Most valuable” is now “Highest prices”, since it only adds up today’s prices and ignores how often each drop appears. Until you pick, the guides’ first choice is the lit one.
 - Data for the pages is in `data/atlas.json`, so more map types can be added without changing the app.
 
+### Smaller
+- The map line under the next step (Current, Last or Favorite) sits closer to it: the gap is now the same as the one above the numbers line, not the larger gap between two steps.
+
 ## 0.16.34
 
 ### Market
