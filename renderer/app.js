@@ -3080,7 +3080,7 @@ const Atlas = {
     const opts = n.options || [], st = opts.map((o) => this.stat(o)), top = Math.max(0, ...st.map((x) => (x ? x.div : 0)));
     const best = st.filter(Boolean).length > 1 ? st.findIndex((x) => x && x.div === top) : -1;
     const key = m.id + '|' + n.name; let on = this.sel[key];
-    if (!(on >= 0 && on < opts.length && (opts[on].drops || []).length)) on = best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length);
+    if (!(on >= 0 && on < opts.length && (opts[on].drops || []).length)) { const g = opts.findIndex((o) => o.rec && o.rec.rank === 1 && (o.drops || []).length); on = g >= 0 ? g : best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length); } // until you pick, the guides' first choice is lit
     return { opts, st, top, best, key, on };
   },
   // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
@@ -3093,11 +3093,11 @@ const Atlas = {
     return `<section class="atnode">${head}<div class="atbranch">` + opts.map((o, i) => {
       const x = st[i], has = (o.drops || []).length, isOn = i === on;
       const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
-      const gap = x && best >= 0 ? (i === best ? '<em class="atbest">Most valuable</em>' : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
+      const gap = x && best >= 0 ? (i === best ? `<em class="atbest" title="Adds up one of each drop’s price today. It ignores how often each drops, so it can disagree with the guides.">Highest prices</em>` : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
       const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)}${x.got < x.n ? ` · ${x.got} of ${x.n} priced` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
       return `<div class="atopt${isOn ? ' on' : ''}${has ? '' : ' none'}">`
         + `<div class="aoh"${has ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${i + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
-        + `<div class="aos"><span>${sub}</span><span class="attags">${isOn ? '<em class="atmine">Your pick</em>' : ''}${gap}</span></div>`
+        + `<div class="aos"><span>${sub}</span><span class="attags">${isOn ? '<em class="atmine">Your pick</em>' : ''}${o.rec ? `<em class="atrec${o.rec.rank === 1 ? ' first' : ''}" title="${esc(o.rec.why)}">${o.rec.rank === 1 ? '★ ' : ''}Guides: ${['', '1st', '2nd', '3rd', '4th'][o.rec.rank] || o.rec.rank + 'th'}${o.rec.guess ? ' (my guess)' : ''}</em>` : ''}${gap}</span></div>`
         + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
     }).join('') + '</div></section>';
   },
@@ -3115,7 +3115,7 @@ const Atlas = {
     const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
     $('#atBody').className = 'at-' + m.id;
     $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
-      + `<p class="atintro">${esc(m.intro || '')} Pick one option in each passive; the lit one is your pick.</p>`
+      + `<p class="atintro">${esc(m.intro || '')} Pick one option in each passive. <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
       + (m.nodes || []).map((n) => this.node(m, n)).join('')
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));

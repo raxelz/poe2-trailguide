@@ -30,7 +30,12 @@
                   "name": "Tecrod's Gaze",
                   "src": "Can be socketed in: body armour, gloves, boots."
                 }
-              ]
+              ],
+              "rec": {
+                "rank": 2,
+                "guess": true,
+                "why": "No guide argues for it. My guess for second: Gazes are worth more than Lineage Supports, but an older guide (patch 0.5.5) says Kurgal’s Gaze only drops in the Abyssal Depths."
+              }
             },
             {
               "name": "Omens",
@@ -60,7 +65,11 @@
                 {
                   "name": "Omen of Dextral Necromancy"
                 }
-              ]
+              ],
+              "rec": {
+                "rank": 1,
+                "why": "Every guide that names a Vile Treasures pick chooses Omens. Maxroll (updated Dec 18, 2026) calls Omens plus Ulaman “crucial to enable efficient Omen farming”."
+              }
             },
             {
               "name": "Lineage Supports",
@@ -78,7 +87,12 @@
                 {
                   "name": "Kulemak's Dominion"
                 }
-              ]
+              ],
+              "rec": {
+                "rank": 3,
+                "guess": true,
+                "why": "No guide argues for it. My guess for last: they mostly come from the chests at the end of the Abyssal Depths and sell for little."
+              }
             }
           ],
           "does": "Pick one kind of Abyssal loot to find 50% more often. The other kinds still drop, just less often."
@@ -106,7 +120,11 @@
                   "src": "Amanamu’s Void rares",
                   "unv": "Reported by one guide only."
                 }
-              ]
+              ],
+              "rec": {
+                "rank": 2,
+                "why": "Several guides call it the higher-reward route (Omen of Light, Omen of Abyssal Echoes). Patch 1.0 made those Void omens no longer guaranteed (Guides Factory), and Maxroll moved off it on Dec 17, 2026."
+              }
             },
             {
               "name": "Kurgal",
@@ -117,7 +135,11 @@
                   "src": "Rare monsters with the “Kurgal’s Final Gasp” modifier",
                   "unv": "The drop source comes from a guide’s table; the wiki page I could read only covers the omen’s effect."
                 }
-              ]
+              ],
+              "rec": {
+                "rank": 3,
+                "why": "The weakest of the three in a patch 0.5.5 guide: no currency chests. PoE2Path calls it situational."
+              }
             },
             {
               "name": "Ulaman",
@@ -127,12 +149,20 @@
                   "name": "Omen of the Sovereign",
                   "src": "Rare monsters with the “Ulaman’s Legion” modifier"
                 }
-              ]
+              ],
+              "rec": {
+                "rank": 1,
+                "why": "Maxroll switched its pick to Ulaman on Dec 17, 2026 (no reason given) and says its chest strategy needs it: currency chests, and the easier faction. Other guides also call it the easy pick."
+              }
             },
             {
               "name": "Any Faction",
               "note": "A mix of the three. Basic and jewellery chests with Strange Aversions.",
-              "drops": []
+              "drops": [],
+              "rec": {
+                "rank": 4,
+                "why": "No guide recommends it."
+              }
             }
           ],
           "does": "Pick which faction’s monsters you fight. It changes the rares and the chests you meet, and so some of the omens. It is a separate choice from Vile Treasures: you pick one of each. Only omens are listed below because no source I found says which faction drops which Gaze or Lineage Support."
