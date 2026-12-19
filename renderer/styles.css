@@ -1451,3 +1451,6 @@ body.compact #nowTitle .here { margin-right: 0; }
 
 /* the numbers line: the words (maps, avg) are light, not dim, so they read on the see-through window */
 #mapStats .msv { color: #e4d9bd; font-weight: 500; } #mapStats .msv .ot { color: var(--muted); }
+
+/* in the small window a notice is a line under the content (the window grows to fit it) instead of floating over the map card */
+body.compact #toast { position: static; transform: none; flex: none; width: auto; max-width: none; margin: 0 8px 6px; padding: 3px 8px; font-size: 11.5px; line-height: 1.35; white-space: normal; text-align: center; overflow: visible; }
