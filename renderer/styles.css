@@ -1423,3 +1423,10 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 #character .cp-rc:hover .go { opacity: 1; transform: translateX(3px); }
 @media (prefers-reduced-motion: reduce) { #character .cp-rc, #character .cp-rc .go { transition: none; } #character .cp-rc:hover { transform: none; } }
 #character button:focus-visible, #character summary:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+
+/* the next-step card: the label, the step and how it gets ticked share one line (rewards and the "worth it" note drop to a second line) */
+#nextStep .nx:not(.alldone):not(.finale) { flex-wrap: wrap; align-items: baseline; }
+#nextStep .nx:not(.alldone):not(.finale) > .nxl { order: 0; white-space: nowrap; }
+#nextStep .nx:not(.alldone):not(.finale) > .nxt { order: 1; flex: 1 1 140px; min-width: 0; }
+#nextStep .nx:not(.alldone):not(.finale) > .nxh:has(.brief) { order: 2; margin-left: 0; white-space: nowrap; }
+#nextStep .nx:not(.alldone):not(.finale) > :is(.rw, .worth, .nxh:not(:has(.brief))) { order: 3; flex-basis: 100%; }
