@@ -43,6 +43,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   $('#toolsTab').classList.toggle('on', ['tools', 'regex', 'timer'].includes(b.dataset.tab));
   $$('.toolsnav button').forEach((x) => x.classList.toggle('on', x.dataset.tool === b.dataset.tab));
   if (b.dataset.tab === 'prices') { Prices.ensure(); Prices.freshen(); }
+  if (b.dataset.tab === 'atlas') Atlas.show();
   if (b.dataset.tab === 'character') CharPage.draw();
   store.set('tab', b.dataset.tab);
 }));
@@ -2622,7 +2623,7 @@ const Prices = {
   // the row (or currency) behind a "id|name" key, from the list on show or the currency list
   rowByKey(key) {
     const [id, ...n] = key.split('|'), name = n.join('|');
-    return this.pool().find((x) => x.id === id && x.name === name) || (this.curRows || []).find((x) => x.id === id && x.name === name) || null;
+    return this.pool().find((x) => x.id === id && x.name === name) || (this.curRows || []).find((x) => x.id === id && x.name === name) || (this.extra || []).find((x) => x.id === id && x.name === name) || null;
   },
   // ── the three carousels on top: the eight currencies that rose most and fell most this week, for cheap, middle and expensive currency ──
   // "Early / Mid / Late season" is by price: what you use while levelling and starting to craft, what you save for mid-league, and the late-league big spenders.
@@ -2725,21 +2726,20 @@ const Prices = {
   seriesFor(h, wantId) {
     return h.find((p) => p.id === wantId) || h.slice().sort((a, b) => b.pts.length - a.pts.length || b.pts.reduce((x, y) => x + y.vol, 0) - a.pts.reduce((x, y) => x + y.vol, 0))[0] || null;
   },
-  async drawDetail() {
-    const box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null;
-    if (!r || this.view === 'alerts' || this.view === 'saved') { box.classList.add('hidden'); return; }
+  async drawDetail(box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null, own = false) { // own: a chart for an item picked elsewhere (the Atlas tab), not the Market list's pick
+    if (!r || (!own && (this.view === 'alerts' || this.view === 'saved'))) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     if (!r.det || !r.ty) { box.innerHTML = '<div class="muted small">The full chart is for items on the currency exchange. For this one, the small line in the list is the last 7 days.</div>'; return; }
-    const token = (this.dtok = (this.dtok || 0) + 1); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';
+    const token = (box._tok = (box._tok || 0) + 1), live = () => token === box._tok && (own || this.picks[0] === r); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';
     let h = null; try { h = await this.hist(r); } catch {}
-    if (token !== this.dtok || this.picks[0] !== r) return;
+    if (!live()) return;
     if (!h || !h.length) { box.innerHTML = '<div class="muted small">No price history for ' + esc(r.name) + ' yet.</div>'; return; }
     const want = this.uid, S = await this.series(h, r, want), ref = want === this.primaryId ? S : await this.series(h, r, this.primaryId);
-    if (token !== this.dtok || this.picks[0] !== r) return;
-    this.paintDetail(r, S, ref); $('#pdetail').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (!live()) return;
+    this.paintDetail(r, S, ref, box); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   },
-  paintDetail(r, S, ref) {
-    const box = $('#pdetail'), range = store.get('prange', '14'), N = range === 'all' ? S.pts.length : Math.min(+range, S.pts.length);
+  paintDetail(r, S, ref, box = $('#pdetail')) {
+    const range = store.get('prange', '14'), N = range === 'all' ? S.pts.length : Math.min(+range, S.pts.length);
     const pts = S.pts.slice(-N), fmtD = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), nm = (id) => this.nm[id] || id, ic = this.icons.get(S.id);
     const first = pts[0], last = pts[pts.length - 1], chg = first && first.v ? ((last.v - first.v) / first.v) * 100 : 0;
     const hi = pts.reduce((a, p) => (p.v > a.v ? p : a), pts[0]), lo = pts.reduce((a, p) => (p.v < a.v ? p : a), pts[0]);
@@ -2752,8 +2752,8 @@ const Prices = {
       + '<div class="pdc">' + this.chart(pts, S.id) + '<div class="pdtip"></div></div>'
       + '<div class="pds small"><span>Now <b>' + this.fmt(last.v) + '</b></span><span>High <b>' + this.fmt(hi.v) + '</b> <i>' + fmtD(hi.t) + '</i></span><span>Low <b>' + this.fmt(lo.v) + '</b> <i>' + fmtD(lo.t) + '</i></span><span class="' + (chg > 0 ? 'up' : chg < 0 ? 'down' : '') + '">' + (chg > 0 ? '+' : '') + Math.round(chg) + '% over this period</span></div>'
       + (T.items.length ? '<div class="pdt"><div class="pdv ' + T.cls + '">' + T.chip + '</div><ul>' + T.items.map((x) => '<li>' + x + '</li>').join('') + '</ul><div class="muted small">Rules of thumb from this league\u2019s chart and past leagues. Not a promise.</div></div>' : '');
-    $('.x', box).onclick = () => { this.picks = []; this.draw(); };
-    $$('#prange button', box).forEach((b) => (b.onclick = () => { store.set('prange', b.dataset.pr); this.paintDetail(r, S, ref); }));
+    $('.x', box).onclick = () => { if (box.id === 'atdetail') { Atlas.open = ''; box.classList.add('hidden'); } else { this.picks = []; this.draw(); } };
+    $$('#prange button', box).forEach((b) => (b.onclick = () => { store.set('prange', b.dataset.pr); this.paintDetail(r, S, ref, box); }));
     this.chartHover(box, pts, S.id);
   },
   chart(pts, uid) {
@@ -2957,11 +2957,10 @@ const ItemTip = {
   init() {
     if (this.el) return;
     this.el = document.createElement('div'); this.el.id = 'itip'; this.el.className = 'hidden'; document.body.appendChild(this.el);
-    const tab = $('#tab-prices');
     // The row under the pointer is known by its key (id|name), not by the element: a search or a category change draws the list again (many times while the other
     // categories load), and a card tied to the element would be shut and restarted by each redraw and never get to show.
-    const track = (e) => {
-      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id]'), key = t ? t.dataset.id + (t.classList.contains('mvc') ? '#chip' : '') : null;
+    this.track = (e) => {
+      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id], .atd[data-id]'), key = t ? t.dataset.id + (t.localName === 'tr' ? '' : '#' + t.classList[0]) : null;
       this.x = e.clientX; this.y = e.clientY; this.cht = !!e.target.closest('.cht');
       if (key && key === this.over) { // same item: after a redraw, hold on to the new row; after a scroll closed the card, open it again
         if (t !== this.row) { this.row = t; if (!this.el.classList.contains('hidden')) this.strip(t); }
@@ -2972,10 +2971,13 @@ const ItemTip = {
       this.hide(); this.over = key; this.row = t;
       if (t) this.timer = setTimeout(() => this.open(t, key), 280);
     };
-    tab.addEventListener('mouseover', track);
-    tab.addEventListener('mousemove', track);
-    tab.addEventListener('mouseleave', () => { this.hide(); this.over = null; });
     document.addEventListener('scroll', () => this.hide(), true);
+    this.watch($('#tab-prices'));
+  },
+  watch(tab) {
+    tab.addEventListener('mouseover', this.track);
+    tab.addEventListener('mousemove', this.track);
+    tab.addEventListener('mouseleave', () => { this.hide(); this.over = null; });
     tab.addEventListener('mousedown', () => this.hide());
   },
   hide() { clearTimeout(this.timer); this.timer = 0; this.el.classList.add('hidden'); this.unstrip(); },
@@ -3001,7 +3003,7 @@ const ItemTip = {
     // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
     const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
     if (lines.length) this.el.insertAdjacentHTML('beforeend', '<div class="itday hidden"><small>Last 7 days</small>' + lines.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>');
-    if (t.classList.contains('mvc')) this.el.insertAdjacentHTML('beforeend', '<div class="ithint">Press it to open its whole price history.</div>');
+    if (t.localName !== 'tr') this.el.insertAdjacentHTML('beforeend', '<div class="ithint">Press it to open its whole price history.</div>');
     this.strip(t);
     this.el.classList.remove('hidden'); this.place(); this.chOn = this.cht; this.chart(this.cht);
   },
@@ -3012,6 +3014,77 @@ const ItemTip = {
     if (x + w > innerWidth - 6) x = Math.max(6, this.x - w - 14);
     if (y + h > innerHeight - 6) y = Math.max(6, this.y - h - 12);
     el.style.left = x + 'px'; el.style.top = y + 'px';
+  }
+};
+
+// ═════════════════════════════════════════════════════════════════════════
+// ATLAS: the Atlas passives that change what drops, one page per kind of atlas map (data/atlas.json).
+// Every drop is a market item: it shows its price (in the currency picked on the Market tab), the same hover card, and a press opens its price history.
+// ═════════════════════════════════════════════════════════════════════════
+const ATLAS_TYPES = ['Currency', 'Ritual', 'Abyss', 'LineageSupportGems']; // the market lists the drops are found in (the Abyss omens are in "Omens", the Gazes in "Abyssal Bones")
+const Atlas = {
+  data: null, map: store.get('atlasMap', 'abyss'), rows: new Map(), open: '', ready: false, busy: null,
+  async show() {
+    if (!this.ready) { this.ready = true; this.init(); }
+    if (!this.data) this.data = (await window.api.data('atlas')) || { maps: [] };
+    this.draw(); // the page right away; the prices follow
+    if (this.busy) return this.busy;
+    this.busy = this.loadRows().finally(() => { this.busy = null; });
+    await this.busy; this.draw();
+  },
+  init() {
+    ItemTip.init(); ItemTip.watch($('#tab-atlas'));
+    $('#atBody').addEventListener('click', (e) => {
+      const it = e.target.closest('.atd[data-id]'); if (!it) return;
+      this.toggle(it);
+    });
+    $('#atUnit').onchange = () => { Prices.unitId = $('#atUnit').value; store.set('punitId', Prices.unitId); if (Prices.ready) { Prices.drawMovers(); Prices.draw(); } this.draw(); if (this.open) { const r = this.row(this.open.split('|').slice(1).join('|')); if (r) Prices.drawDetail($('#atdetail'), r, true); } };
+  },
+  // the market rows of the drops: found in the lists the market tab uses (each is kept by the app for a day, so this is not a new request each time)
+  async loadRows() {
+    await Prices.ensure();
+    const league = $('#league').value;
+    for (const t of ATLAS_TYPES) {
+      try {
+        const r = await Prices.fetchType('ex', t, league, false);
+        if (t === 'Currency' && !Prices.curRows) { Prices.curRows = r.rows; Prices.drawMovers(); }
+        for (const row of r.rows) this.rows.set(row.name.toLowerCase(), row);
+      } catch {}
+    }
+    Prices.extra = [...this.rows.values()];
+  },
+  row(name) { return this.rows.get(String(name).toLowerCase()) || null; },
+  item(d) {
+    const r = this.row(d.name);
+    const ch = r && r.ch != null && isFinite(r.ch) ? `<small class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</small>` : '';
+    return `<div class="atd${r ? '' : ' off'}"${r ? ` data-id="${esc(r.id + '|' + r.name)}"` : ''}>${r ? iconHtml(r.icon, r.name) : '<span class="ph"></span>'}`
+      + `<span class="atn"><b>${esc(d.name)}</b>${d.src ? `<small>${esc(d.src)}</small>` : ''}${d.unv ? `<small class="unv">⚠ ${esc(d.unv)}</small>` : ''}</span>`
+      + `<span class="atp">${r ? Prices.money(r.v) + ch : this.busy ? '<span class="muted small">…</span>' : '<span class="muted small">not listed</span>'}</span></div>`;
+  },
+  draw() {
+    const D = this.data; if (!D) return;
+    const maps = D.maps || [], m = maps.find((x) => x.id === this.map) || maps[0]; if (!m) return;
+    $('#atSeg').innerHTML = maps.map((x) => `<button type="button" data-m="${esc(x.id)}"${x.id === m.id ? ' class="on"' : ''}>${esc(x.name)}</button>`).join('');
+    $$('#atSeg button').forEach((b) => (b.onclick = () => { this.map = b.dataset.m; store.set('atlasMap', this.map); this.open = ''; this.draw(); }));
+    // the currency picker, shared with the Market tab
+    const opts = Prices.units().map((id) => '<option value="' + esc(id) + '">' + esc((Prices.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
+    if ($('#atUnit').dataset.o !== opts) { $('#atUnit').innerHTML = opts; $('#atUnit').dataset.o = opts; }
+    if (opts) $('#atUnit').value = Prices.uid;
+    $('#atUnitBox').classList.toggle('hidden', !opts);
+    const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
+    $('#atBody').innerHTML = `<p class="atintro">${esc(m.intro || '')}</p>` + (m.nodes || []).map((n) => `<section class="atnode"><h3>${esc(n.name)} <small>${esc(n.kind || '')}</small></h3><p class="atx">${esc(n.text || '')}</p>`
+      + (n.options || []).map((o) => `<div class="ato"><h4>${esc(o.name)}</h4>${o.note ? `<p class="atnote">${esc(o.note)}</p>` : ''}${(o.drops || []).map((d) => this.item(d)).join('')}</div>`).join('') + '</section>').join('')
+      + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
+    $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
+    if (this.open) { const it = $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else this.open = ''; }
+  },
+  place(it) { it.insertAdjacentElement('afterend', $('#atdetail')); }, // the chart opens right under the item
+  toggle(it) {
+    const box = $('#atdetail'), key = it.dataset.id;
+    if (this.open === key) { this.open = ''; box.classList.add('hidden'); return; }
+    const r = this.row(key.split('|').slice(1).join('|')); if (!r) return;
+    this.open = key; this.place(it); box.classList.remove('hidden');
+    Prices.drawDetail(box, r, true);
   }
 };
 

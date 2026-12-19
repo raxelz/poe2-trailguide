@@ -1035,15 +1035,15 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 #pseason { margin: 4px 0 6px; padding: 6px 10px; border: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px; background: color-mix(in srgb, #14110d var(--solid), transparent); font-size: 12.5px; }
 #pseason summary { cursor: pointer; } #pseason summary b { color: var(--gold2); } #pseason summary small { color: var(--muted); font-size: 11.5px; } #pseason .small { margin-top: 5px; line-height: 1.45; }
 #ptable td.ch small { display: block; font-size: 9.5px; color: var(--muted); letter-spacing: .04em; }
-#pdetail { margin: 6px 0; padding: 8px 10px; border: 1px solid var(--gold); border-radius: 8px; background: color-mix(in srgb, #0d0b08 var(--solid), transparent); }
-#pdetail .pdh { display: flex; align-items: center; gap: 8px; font-size: 14px; } #pdetail .pdh b { color: var(--gold2); } #pdetail .pdh img { width: 24px; height: 24px; object-fit: contain; } #pdetail .x { margin-left: auto; order: 9; cursor: pointer; color: var(--muted); }
-#pdetail .pdr { margin: 6px 0 2px; } #pdetail .pdr .seg { margin: 0; } #pdetail .pdr button { min-height: 24px; padding: 2px 6px; font-size: 12px; }
-#pdetail .pdp { margin: 4px 0 2px; }
-#pdetail .pdc { position: relative; } #pdetail .pchart { display: block; width: 100%; height: 170px; } #pdetail .pchart text { fill: var(--muted); font-size: 10.5px; } #pdetail .pchart .pg { stroke: rgba(200, 170, 110, 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; } #pdetail .pchart .pv { fill: rgba(200, 170, 110, 0.28); } #pdetail .pchart .pcx { stroke: var(--gold2); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
-#pdetail .pdtip { min-height: 18px; font-size: 12px; color: var(--muted); } #pdetail .pdtip.on { color: var(--text); } #pdetail .pdtip b { color: var(--gold2); }
-#pdetail .pds { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; } #pdetail .pds i { font-style: normal; color: var(--muted); } #pdetail .pds b { color: var(--gold2); }
-#pdetail .pdt { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(200, 170, 110, 0.25); } #pdetail .pdt ul { margin: 6px 0 4px; padding-left: 18px; font-size: 12.5px; line-height: 1.45; } #pdetail .pdt li { margin-bottom: 3px; }
-#pdetail .pdv { display: inline-block; padding: 2px 10px; border: 1px solid var(--gold); border-radius: 999px; font-weight: 700; font-size: 12.5px; color: var(--gold2); } #pdetail .pdv.good { color: var(--green); border-color: var(--green); } #pdetail .pdv.warn { color: #e0a64a; border-color: #e0a64a; }
+:is(#pdetail, #atdetail) { margin: 6px 0; padding: 8px 10px; border: 1px solid var(--gold); border-radius: 8px; background: color-mix(in srgb, #0d0b08 var(--solid), transparent); }
+:is(#pdetail, #atdetail) .pdh { display: flex; align-items: center; gap: 8px; font-size: 14px; } :is(#pdetail, #atdetail) .pdh b { color: var(--gold2); } :is(#pdetail, #atdetail) .pdh img { width: 24px; height: 24px; object-fit: contain; } :is(#pdetail, #atdetail) .x { margin-left: auto; order: 9; cursor: pointer; color: var(--muted); }
+:is(#pdetail, #atdetail) .pdr { margin: 6px 0 2px; } :is(#pdetail, #atdetail) .pdr .seg { margin: 0; } :is(#pdetail, #atdetail) .pdr button { min-height: 24px; padding: 2px 6px; font-size: 12px; }
+:is(#pdetail, #atdetail) .pdp { margin: 4px 0 2px; }
+:is(#pdetail, #atdetail) .pdc { position: relative; } :is(#pdetail, #atdetail) .pchart { display: block; width: 100%; height: 170px; } :is(#pdetail, #atdetail) .pchart text { fill: var(--muted); font-size: 10.5px; } :is(#pdetail, #atdetail) .pchart .pg { stroke: rgba(200, 170, 110, 0.16); stroke-width: 1; vector-effect: non-scaling-stroke; } :is(#pdetail, #atdetail) .pchart .pv { fill: rgba(200, 170, 110, 0.28); } :is(#pdetail, #atdetail) .pchart .pcx { stroke: var(--gold2); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+:is(#pdetail, #atdetail) .pdtip { min-height: 18px; font-size: 12px; color: var(--muted); } :is(#pdetail, #atdetail) .pdtip.on { color: var(--text); } :is(#pdetail, #atdetail) .pdtip b { color: var(--gold2); }
+:is(#pdetail, #atdetail) .pds { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 2px; } :is(#pdetail, #atdetail) .pds i { font-style: normal; color: var(--muted); } :is(#pdetail, #atdetail) .pds b { color: var(--gold2); }
+:is(#pdetail, #atdetail) .pdt { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(200, 170, 110, 0.25); } :is(#pdetail, #atdetail) .pdt ul { margin: 6px 0 4px; padding-left: 18px; font-size: 12.5px; line-height: 1.45; } :is(#pdetail, #atdetail) .pdt li { margin-bottom: 3px; }
+:is(#pdetail, #atdetail) .pdv { display: inline-block; padding: 2px 10px; border: 1px solid var(--gold); border-radius: 999px; font-weight: 700; font-size: 12.5px; color: var(--gold2); } :is(#pdetail, #atdetail) .pdv.good { color: var(--green); border-color: var(--green); } :is(#pdetail, #atdetail) .pdv.warn { color: #e0a64a; border-color: #e0a64a; }
 
 /* the chart in each price row */
 #ptable td.cht { width: 118px; padding: 2px 4px; } #ptable .rowchart { display: block; margin: 0 auto; } #ptable .rowchart .rb { stroke: rgba(200, 170, 110, 0.35); stroke-width: 1; stroke-dasharray: 3 3; }
@@ -1499,3 +1499,25 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #pmovers .mvc b { font-size: 10px; letter-spacing: -.02em; line-height: 1.2; }
 @media (max-width: 400px) { #pmovers .mvc b { font-size: 9px; letter-spacing: -.04em; } #pmovers .mvl { width: 60px; } }
 @media (max-width: 400px) { #pmovers .ss { display: none; } #pmovers .mvl { width: 50px; } }
+
+/* Atlas tab: the passives that change what drops, and the market items they affect */
+#tab-atlas .atunit { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+#tab-atlas .atunit select { width: auto; min-width: 0; padding: 2px 6px; }
+#atBody .atintro { margin: 8px 0; font-size: 12px; color: var(--muted); }
+#atBody .atnode { margin: 0 0 10px; padding: 8px 10px; border: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px; background: color-mix(in srgb, #14110d var(--solid), transparent); }
+#atBody .atnode h3 { margin: 0 0 3px; font-size: 14px; color: var(--gold2); } #atBody .atnode h3 small { margin-left: 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#atBody .atx { margin: 0 0 6px; font-size: 12px; line-height: 1.4; }
+#atBody .ato { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(200, 170, 110, 0.22); }
+#atBody .ato h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--gold); }
+#atBody .atnote { margin: 2px 0 4px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+#atBody .atd { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 6px; cursor: pointer; }
+#atBody .atd:hover { background: rgba(217, 164, 65, .12); }
+#atBody .atd.off { cursor: default; opacity: .7; } #atBody .atd.off:hover { background: none; }
+#atBody .atd > img, #atBody .atd > .ph { width: 28px; height: 28px; object-fit: contain; flex: none; }
+#atBody .atp .ph { display: inline-block; width: 14px; height: 14px; line-height: 14px; font-size: 7px; vertical-align: -3px; margin-left: 3px; }
+#atBody .atn { flex: 1; min-width: 0; line-height: 1.25; } #atBody .atn b { display: block; font-size: 12.5px; font-weight: 600; } #atBody .atn small { display: block; font-size: 11px; color: var(--muted); }
+#atBody .atn small.unv { color: #d9a441; }
+#atBody .atp { flex: none; text-align: right; color: var(--gold2); font-variant-numeric: tabular-nums; white-space: nowrap; } #atBody .atp img { width: 14px; height: 14px; vertical-align: -3px; margin-left: 3px; }
+#atBody .atp small { display: block; font-size: 10px; }
+#atBody .atsrc { margin: 4px 2px 8px; line-height: 1.5; } #atBody .atsrc a { color: var(--gold2); }
+#atdetail { margin: 4px 0 6px; }
