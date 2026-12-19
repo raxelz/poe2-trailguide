@@ -2584,10 +2584,17 @@ const Prices = {
   // ── the three carousels on top: the five currencies that rose most and fell most this week, for cheap, middle and expensive currency ──
   // "Early / Mid / Late season" is by price: what you use while levelling and starting to craft, what you save for mid-league, and the late-league big spenders.
   TIERS: [
-    ['Early season', 0, 0.03, 'Cheap everyday currency, the kind you use while levelling and starting to craft (worth under 0.03 Divine each).'],
-    ['Mid season', 0.03, 1, 'Mid-priced currency (0.03 to 1 Divine each), what most crafting is spent on.'],
-    ['Late season', 1, Infinity, 'The expensive end: currency worth 1 Divine or more each.']
+    ['Early season', 0, 0.03, 'Cheap everyday currency, the kind you use while levelling and starting to craft (worth under 0.03 Divine each).', 'Cheap everyday currency, used while levelling and starting to craft.'],
+    ['Mid season', 0.03, 1, 'Mid-priced currency (0.03 to 1 Divine each), what most crafting is spent on.', 'Mid-priced currency, what most crafting is spent on.'],
+    ['Late season', 1, Infinity, 'The expensive end: currency worth 1 Divine or more each.', 'The expensive end, saved for and spent late in a league.']
   ],
+  // the season group of a currency and why: by its price in Divine (the same rule the carousels use)
+  tierOf(r) {
+    if (!r || r.ty !== 'Currency' || !(r.v > 0)) return '';
+    const d = this.divOf(r.v), t = this.TIERS.find(([, lo, hi]) => d >= lo && d < hi); if (!t) return '';
+    const range = t[1] === 0 ? 'under ' + this.fmt(t[2]) + ' Divine' : t[2] === Infinity ? this.fmt(t[1]) + ' Divine or more' : this.fmt(t[1]) + ' to ' + this.fmt(t[2]) + ' Divine';
+    return '<b>' + t[0] + '</b>: worth ' + this.fmt(d) + ' Divine, and ' + range + ' puts a currency here. ' + t[4];
+  },
   divOf(v) { // a price in Divine, whatever unit poe.ninja uses
     if (this.primaryId === 'divine') return v;
     const k = this.rates && this.rates.divine; return k ? v * k : v;
@@ -2912,7 +2919,7 @@ const ItemTip = {
     const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
     this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
       + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '')
-      + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
+      + (Prices.tierOf(r) ? `<p class="ittier">${Prices.tierOf(r)}</p>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
     this.el.classList.remove('hidden'); this.place();
   },
   place() {
