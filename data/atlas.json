@@ -616,6 +616,386 @@
           "https://www.aoeah.com/news/4982--poe-2-10-best-genesis-tree-builds--breach-farming-guide"
         ]
       ]
+    },
+    {
+      "id": "delirium",
+      "name": "Delirium",
+      "intro": "The Atlas passives that change what Delirium and the Simulacrum give. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "lists": [
+        "ex:Delirium",
+        "ex:Fragments",
+        "st:UniqueArmours",
+        "st:UniqueWeapons",
+        "st:UniqueAccessories",
+        "st:UniqueJewels",
+        "st:UniqueFlasks"
+      ],
+      "theme": {
+        "ac": "#9fb8c9",
+        "ac2": "#d8e6ef",
+        "deep": "#07090b",
+        "mid": "#141a1f",
+        "bone": "#dfe6ea",
+        "hi": "#e0c068",
+        "line": "#5d7380"
+      },
+      "nodes": [
+        {
+          "name": "You can’t scare me anymore!",
+          "kind": "Atlas passive",
+          "text": "Unique monsters have a chance to drop Potent Emotions when slain within Delirium Fog: 5% for humanoids (Melancholy), beasts (Ferocity) and constructs (Contempt). Needs a Grand Mirror activated. (poe2db)",
+          "does": "Adds a chance for the Potent Liquid Emotions, the pricey ones. Maxroll (Dec 11, 2026) lists it as its first pick.",
+          "drops": [
+            {
+              "name": "Potent Liquid Melancholy"
+            },
+            {
+              "name": "Potent Liquid Ferocity"
+            },
+            {
+              "name": "Potent Liquid Contempt"
+            }
+          ]
+        },
+        {
+          "name": "I know your childhood fears...",
+          "kind": "Atlas passive",
+          "text": "25% increased Liquid Emotions dropped by monsters, and Liquid Emotions found have a 20% chance to be Ancient. (poe2db)",
+          "does": "More Liquid Emotions, and some of them Ancient. These are the Ancient ones that sell for the most.",
+          "drops": [
+            {
+              "name": "Ancient Concentrated Liquid Isolation"
+            },
+            {
+              "name": "Ancient Concentrated Liquid Suffering"
+            },
+            {
+              "name": "Ancient Potent Liquid Ferocity"
+            },
+            {
+              "name": "Ancient Potent Liquid Contempt"
+            },
+            {
+              "name": "Ancient Concentrated Liquid Fear"
+            }
+          ]
+        },
+        {
+          "name": "Is this about me... or you?",
+          "kind": "Atlas passive",
+          "text": "Simulacrum Splinters can drop from Delirium monsters in level 75+ maps, and Megalomaniac Jewels found have a 10% chance to allocate 3 notable passive skills. Needs a Simulacrum completed. (poe2db)",
+          "does": "Works toward the Simulacrum: 300 Splinters make one. Maxroll (Dec 11, 2026) lists it as its second pick.",
+          "drops": [
+            {
+              "name": "Simulacrum Splinter"
+            },
+            {
+              "name": "Megalomaniac",
+              "src": "A unique jewel. It is a Simulacrum drop too."
+            }
+          ]
+        },
+        {
+          "name": "Recurring Nightmares",
+          "kind": "Atlas passive, pick one",
+          "text": "Needs the Delirium boss defeated. Adjusts how Delirium Fog spreads from Grand Mirrors. (poe2db)",
+          "does": "Changes how far the Fog spreads. It adds no drops of its own. Maxroll takes “the bottom option for consistent spread, or the top option for a potentially more powerful chance based approach”, but the wording changed in patch 0.5.5, so I do not tag one.",
+          "options": [
+            {
+              "name": "More Deliriousness",
+              "note": "Maps within the Delirium Fog have +30% additional Deliriousness."
+            },
+            {
+              "name": "Four more maps",
+              "note": "Delirium Fog spreads to +4 additional Maps."
+            }
+          ]
+        },
+        {
+          "name": "You can’t just wake up from this one.",
+          "kind": "Atlas passive, pick one",
+          "text": "Pick a longer Fog, or shards in the Simulacrum. (poe2db)",
+          "does": "Changes how the Fog and the Simulacrum play. It adds no drops of its own.",
+          "options": [
+            {
+              "name": "Slower Fog",
+              "note": "Delirium Fog dissipates 30% slower.",
+              "rec": {
+                "rank": 1,
+                "why": "Overgear (Dec 15–16, 2026) names this as its only Delirium pick. Maxroll does not rank it."
+              }
+            },
+            {
+              "name": "Shards in the Simulacrum",
+              "note": "Simulacrums spawn Shards between Waves, and you pick one: Escalating Threats, Apex Predators (adds a boss) or Pure Emotions (adds more monster packs). Conquest Capped, which I could not open, is said to recommend Pure Emotions for almost every build; a seller site calls Apex Predators the meta."
+            }
+          ]
+        },
+        {
+          "name": "The Delirium boss",
+          "kind": "Boss rewards",
+          "text": "Maxroll (Dec 11, 2026): Tangmazu, the Raven Trickster drops one of these uniques. Split Personality is also on its list but is not priced here.",
+          "does": "What the Delirium boss can give. How often is not stated.",
+          "drops": [
+            {
+              "name": "Veilpiercer"
+            },
+            {
+              "name": "Sadist's Mercy"
+            },
+            {
+              "name": "The Auspex"
+            },
+            {
+              "name": "Horror's Flight"
+            },
+            {
+              "name": "The Raven's Flock"
+            }
+          ]
+        },
+        {
+          "name": "The Simulacrum’s uniques",
+          "kind": "Boss rewards",
+          "text": "poe2db lists these as the drops of the Simulacrum boss, Kosis, and ties them to higher difficulty levels without saying which is which.",
+          "does": "What a Simulacrum can give. How often is not stated. Sources also disagree on how many waves it has (7 or 15).",
+          "drops": [
+            {
+              "name": "Assailum"
+            },
+            {
+              "name": "Melting Maelstrom"
+            },
+            {
+              "name": "Perfidy"
+            },
+            {
+              "name": "Collapsing Horizon"
+            },
+            {
+              "name": "Strugglescream"
+            },
+            {
+              "name": "Megalomaniac"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "poe2db: Delirium",
+          "https://poe2db.tw/us/Delirium"
+        ],
+        [
+          "Maxroll: Delirium",
+          "https://maxroll.gg/poe2/resources/delirium"
+        ],
+        [
+          "Overgear: Atlas tree",
+          "https://overgear.com/guides/poe-2/atlas-tree-guide/"
+        ]
+      ]
+    },
+    {
+      "id": "expedition",
+      "name": "Expedition",
+      "intro": "The Atlas passives that change what Expeditions give. Maxroll says Expedition has no tree of its own, but poe2db and three other 1.0 guides list one, so I use theirs. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "lists": [
+        "ex:Expedition",
+        "ex:Verisium",
+        "st:UniqueArmours",
+        "st:UniqueFlasks"
+      ],
+      "theme": {
+        "ac": "#e08a3c",
+        "ac2": "#f4c27a",
+        "deep": "#0b0806",
+        "mid": "#1c140d",
+        "bone": "#e6dac4",
+        "hi": "#3fb8a8",
+        "line": "#8a6a40"
+      },
+      "nodes": [
+        {
+          "name": "Steady Development",
+          "kind": "Atlas passive, pick one",
+          "text": "Add an Explosive or a Verisium Remnant to Expeditions. (poe2db)",
+          "does": "Pick which extra encounter Expeditions get. It adds no drops of its own, so no prices.",
+          "options": [
+            {
+              "name": "Remnant",
+              "note": "Add a Verisium Remnant to Expeditions.",
+              "rec": {
+                "rank": 1,
+                "why": "guides-factory (updated Dec 8, 2026, with footage from patch 0.5) says Remnant, if your build can handle more waves. Overgear (Dec 15–16) calls this its first Expedition pick without saying which option. One search result said Explosive early on; I could not open it."
+              }
+            },
+            {
+              "name": "Explosive",
+              "note": "Add an Explosive to Expeditions."
+            }
+          ]
+        },
+        {
+          "name": "Expanding Territory",
+          "kind": "Atlas passive, pick one",
+          "text": "Pick more Remnants or more Expeditions. (poe2db)",
+          "does": "It adds no drops of its own. Guides disagree: one picks the extra Remnant for Grand Expeditions, a search result said the Expedition chance.",
+          "options": [
+            {
+              "name": "Extra Remnant",
+              "note": "10% chance for an additional Verisium Remnant encounter."
+            },
+            {
+              "name": "More Expeditions",
+              "note": "25% increased chance of Expedition encounters."
+            }
+          ]
+        },
+        {
+          "name": "Calculated Investment",
+          "kind": "Atlas passive, pick one",
+          "text": "Pick one bonus for Runic monsters and Remnants. (poe2db)",
+          "does": "The third option is the only one that adds to your loot. No guide ranks them.",
+          "options": [
+            {
+              "name": "Power Runes",
+              "note": "25% chance Verisium Remnants count as affected by a Power Rune."
+            },
+            {
+              "name": "More experience",
+              "note": "5% increased Experience from monsters per Runic modifier."
+            },
+            {
+              "name": "More items",
+              "note": "1% increased Quantity of Items dropped by monsters per Runic modifier."
+            }
+          ]
+        },
+        {
+          "name": "Double or Nothing",
+          "kind": "Atlas passive, pick one",
+          "text": "Pick what happens to the Runic modifiers. (poe2db)",
+          "does": "More modifiers mean harder, richer Expeditions. Guides do not agree: one says take the harder one only when you can clear it, others say “Nothing” while gearing and “Double” late, or the reverse.",
+          "options": [
+            {
+              "name": "Double",
+              "note": "25% chance to add an additional Runic modifier."
+            },
+            {
+              "name": "Nothing",
+              "note": "Will not add Runic modifiers."
+            },
+            {
+              "name": "Unchanged",
+              "note": "Adds a single Runic modifier (no change)."
+            }
+          ]
+        },
+        {
+          "name": "More Logbooks",
+          "kind": "Atlas passives",
+          "text": "Sown Seeds: Runic monsters have 50% increased chance to drop Expedition Logbooks per Runic modifier. Logbook Chance (12 small passives): 5% increased Quantity of Logbooks from Runic monsters. (poe2db)",
+          "does": "Raises how many Logbooks drop. guides-factory (Dec 8) says Sown Seeds and the small Logbook nodes keep the loop going.",
+          "drops": [
+            {
+              "name": "Expedition Logbook"
+            }
+          ]
+        },
+        {
+          "name": "Feeling Lucky?",
+          "kind": "Atlas passive",
+          "text": "Farrow now sells Liquid Verisium in exchange for Verisium. (poe2db)",
+          "does": "Lets you turn Verisium into Liquid Verisium, which starts a Runic Remnant encounter. guides-factory calls it required for the reroll strategy.",
+          "drops": [
+            {
+              "name": "Liquid Verisium"
+            },
+            {
+              "name": "Verisium"
+            }
+          ]
+        },
+        {
+          "name": "What Remnants give",
+          "kind": "Always offered",
+          "text": "Maxroll (Dec 11, 2026): Remnants give currency, Fluxes, Sagas and more, and some give one-time permanent buffs. This is its list of Fluxes and Sagas, not all of it.",
+          "does": "Which Remnant rewards are worth looking for. How often each shows up is not stated.",
+          "drops": [
+            {
+              "name": "Perfect Flux"
+            },
+            {
+              "name": "Void Flux"
+            },
+            {
+              "name": "Chilling Flux"
+            },
+            {
+              "name": "Blazing Flux"
+            },
+            {
+              "name": "Crackling Flux"
+            },
+            {
+              "name": "Medved's Saga"
+            },
+            {
+              "name": "Vorana's Saga"
+            },
+            {
+              "name": "Uhtred's Saga"
+            },
+            {
+              "name": "Olroth's Saga"
+            }
+          ]
+        },
+        {
+          "name": "Olroth",
+          "kind": "Boss rewards",
+          "text": "poe2db lists these uniques for Olroth. Maxroll says Olroth drops the boss invitation Shattered Triskelion. Neither gives how often.",
+          "does": "What the Expedition boss can give. The list is not complete.",
+          "drops": [
+            {
+              "name": "Svalinn"
+            },
+            {
+              "name": "Keeper of the Arc"
+            },
+            {
+              "name": "Olroth's Resolve"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "poe2db: Expedition",
+          "https://poe2db.tw/us/Expedition"
+        ],
+        [
+          "Maxroll: Expedition",
+          "https://maxroll.gg/poe2/resources/expedition"
+        ],
+        [
+          "guides-factory: Expedition farming",
+          "https://guides-factory.com/guides/poe2-expedition-farming-guide"
+        ],
+        [
+          "Overgear: Atlas tree",
+          "https://overgear.com/guides/poe-2/atlas-tree-guide/"
+        ]
+      ]
     }
   ]
 }
