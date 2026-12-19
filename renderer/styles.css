@@ -1457,3 +1457,7 @@ body.compact #toast { position: static; transform: none; flex: none; width: auto
 /* a place name reads the same everywhere: the zone you are in and the last map use the colour of the places in the steps */
 #nowTitle, #lastMap b { color: var(--loc); }
 #mapStats .ico { width: 12px; height: 12px; margin: 0 1px; vertical-align: -1px; fill: none; stroke: var(--gold2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* no gap between the next step and the numbers line when there is no map card between them: they stack as one box */
+body.compact:not(.mapjoin) #mapStats:not(.hidden) { margin-top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; }
+body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
