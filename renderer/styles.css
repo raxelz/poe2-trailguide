@@ -1430,3 +1430,14 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 #nextStep .nx:not(.alldone):not(.finale) > .nxt { order: 1; flex: 1 1 140px; min-width: 0; }
 #nextStep .nx:not(.alldone):not(.finale) > .nxh:has(.brief) { order: 2; margin-left: 0; white-space: nowrap; }
 #nextStep .nx:not(.alldone):not(.finale) > :is(.rw, .worth, .nxh:not(:has(.brief))) { order: 3; flex-basis: 100%; }
+
+/* ── the little labels in front of a line (YOU ARE HERE, NEXT STEP, CURRENT / LAST, TODAY): one style, one column on the left, so what they say starts at the same place ── */
+:root { --lblw: 86px; }
+#nextStep .nx:not(.alldone):not(.finale) > .nxl, #nextStep .nx.mapnow > .lml, #lastMap > .lml, #mapStats .msl:not(.long), #nowTitle .here {
+  display: inline-block; flex: none; min-width: var(--lblw); box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; vertical-align: baseline;
+  font-size: 10.5px; font-weight: 700; line-height: 1.3; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; color: var(--gold); }
+#nextStep .nx.opt > .nxl { color: var(--muted); }
+#nextStep .nx.mapnow > .lml.favl, #lastMap > .lml.favl { color: #ffd966; }
+#nowTitle:has(.here) { position: relative; padding-left: calc(var(--lblw) + 8px); }
+#nowTitle .here { position: absolute; left: 0; top: 4px; min-width: 0; }
+body.compact #nowTitle .here { margin-right: 0; }

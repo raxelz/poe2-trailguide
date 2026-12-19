@@ -48,7 +48,7 @@ body.fantasy :is(.mhlist li.now, .mhlist li.sweet, #ptable tr.pick td) { box-sha
 body.fantasy #ptable { border-spacing: 0 3px; }
 body.fantasy #ptable td:first-child { border-radius: 3px 0 0 3px; } body.fantasy #ptable td:last-child { border-radius: 0 3px 3px 0; }
 /* headings and labels: serif small caps */
-body.fantasy :is(h3, .lml, .mht small, .mhlist li.hd, #nextStep .nx .lml, #mapStats .msl, .checkcard .hd b, #ptable thead th, .grp h4) { font-family: var(--serif); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; text-shadow: 0 1px 0 #000; }
+body.fantasy :is(h3, .lml, .mht small, .mhlist li.hd, #nextStep .nx .lml, #nextStep .nx > .nxl, #nowTitle .here, #mapStats .msl, .checkcard .hd b, #ptable thead th, .grp h4) { font-family: var(--serif); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; text-shadow: 0 1px 0 #000; }
 body.fantasy :is(h3, .mht small, .mhlist li.hd, #ptable thead th, .grp h4) { color: #b9a572; font-size: 11px; }
 body.fantasy :is(.mht b, .mhlist .mn) { color: #f0dc9c; }
 body.fantasy .mhlist .mn { font-family: var(--serif); letter-spacing: 0; font-size: 13px; }
