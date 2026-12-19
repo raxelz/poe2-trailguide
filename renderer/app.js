@@ -2958,19 +2958,27 @@ const ItemTip = {
     if (this.el) return;
     this.el = document.createElement('div'); this.el.id = 'itip'; this.el.className = 'hidden'; document.body.appendChild(this.el);
     const tab = $('#tab-prices');
-    tab.addEventListener('mouseover', (e) => {
-      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id]');
+    // The row under the pointer is known by its key (id|name), not by the element: a search or a category change draws the list again (many times while the other
+    // categories load), and a card tied to the element would be shut and restarted by each redraw and never get to show.
+    const track = (e) => {
+      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id]'), key = t ? t.dataset.id + (t.classList.contains('mvc') ? '#chip' : '') : null;
       this.x = e.clientX; this.y = e.clientY; this.cht = !!e.target.closest('.cht');
-      if (t === this.over) return;
-      this.hide(); this.over = t;
-      if (t) this.timer = setTimeout(() => this.open(t), 280);
-    });
-    tab.addEventListener('mousemove', (e) => { this.x = e.clientX; this.y = e.clientY; if (this.el.classList.contains('hidden')) return; const c = !!e.target.closest('.cht'); if (c !== this.cht) { this.cht = c; this.chart(c); } else this.place(); });
+      if (key && key === this.over) { // same item: after a redraw, hold on to the new row; after a scroll closed the card, open it again
+        if (t !== this.row) { this.row = t; if (!this.el.classList.contains('hidden')) this.strip(t); }
+        if (this.el.classList.contains('hidden') && !this.timer && !this.busy) this.timer = setTimeout(() => this.open(t, key), 280);
+        else if (!this.el.classList.contains('hidden')) { const c = !!e.target.closest('.cht'); if (c !== this.chOn) { this.chOn = c; this.chart(c); } else this.place(); }
+        return;
+      }
+      this.hide(); this.over = key; this.row = t;
+      if (t) this.timer = setTimeout(() => this.open(t, key), 280);
+    };
+    tab.addEventListener('mouseover', track);
+    tab.addEventListener('mousemove', track);
     tab.addEventListener('mouseleave', () => { this.hide(); this.over = null; });
     document.addEventListener('scroll', () => this.hide(), true);
     tab.addEventListener('mousedown', () => this.hide());
   },
-  hide() { clearTimeout(this.timer); this.el.classList.add('hidden'); this.unstrip(); },
+  hide() { clearTimeout(this.timer); this.timer = 0; this.el.classList.add('hidden'); this.unstrip(); },
   // the browser would show its own tooltip (the little chart's days, the change) on top of the card: take those texts out while the card is open, and restore them after
   strip(t) {
     this.unstrip(); this.held = [];
@@ -2980,20 +2988,22 @@ const ItemTip = {
     }
   },
   unstrip() { for (const [e, v] of this.held || []) { if (e.localName === 'title') e.textContent = v; else e.setAttribute('title', v); } this.held = []; },
-  async open(t) {
+  async open(t, key) {
+    this.timer = 0;
     const r = Prices.rowByKey(t.dataset.id); if (!r) return;
-    const info = await this.lookup(r);
-    if (this.over !== t || (!info && !t.classList.contains('mvc'))) return; // moved away meanwhile; a list row with nothing to say shows no card (a carousel chip always does: it carries the name)
+    this.busy = true; let info; try { info = await this.lookup(r); } finally { this.busy = false; }
+    if (this.over !== key) return; // moved away meanwhile
+    t = this.row || t; // the row as it is now, if the list was drawn again
     const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
     this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
-      + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '')
+      + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
       + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
     // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
     const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
     if (lines.length) this.el.insertAdjacentHTML('beforeend', '<div class="itday hidden"><small>Last 7 days</small>' + lines.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>');
     if (t.classList.contains('mvc')) this.el.insertAdjacentHTML('beforeend', '<div class="ithint">Press it to open its whole price history.</div>');
     this.strip(t);
-    this.el.classList.remove('hidden'); this.place(); this.chart(this.cht);
+    this.el.classList.remove('hidden'); this.place(); this.chOn = this.cht; this.chart(this.cht);
   },
   chart(on) { const d = this.el.querySelector('.itday'); if (d) { d.classList.toggle('hidden', !on); this.place(); } },
   place() {
