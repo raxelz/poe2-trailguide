@@ -3,7 +3,7 @@
     {
       "id": "abyss",
       "name": "Abyss",
-      "intro": "The Abyss passives that change what drops. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "intro": "The Atlas passives that change what the Abyss drops. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
       "nodes": [
         {
           "name": "Vile Treasures",
@@ -80,7 +80,8 @@
                 }
               ]
             }
-          ]
+          ],
+          "does": "Pick the kind of Abyssal loot that drops more often (+50%) everywhere in the Abyss."
         },
         {
           "name": "Balance of Power",
@@ -133,7 +134,8 @@
               "note": "A mix of the three. Basic and jewellery chests with Strange Aversions.",
               "drops": []
             }
-          ]
+          ],
+          "does": "Pick which faction’s rares you fight. Each faction’s rare drops its own omen. This is a separate choice from Vile Treasures: you pick one of each."
         },
         {
           "name": "Strange Aversions",
@@ -160,7 +162,8 @@
               "note": "Basic and jewellery chests.",
               "drops": []
             }
-          ]
+          ],
+          "does": "Changes which reward chests each faction gives. It does not change the omens or Gazes."
         }
       ],
       "sources": [
@@ -180,7 +183,14 @@
           "Conquest Capped: Abyss tier list",
           "https://conquestcapped.com/guides/path-of-exile-2/abyss-tier-list/"
         ]
-      ]
+      ],
+      "theme": {
+        "ac": "#4fd1c5",
+        "ac2": "#a8f0e6",
+        "deep": "#050b10",
+        "mid": "#0c2430",
+        "bone": "#d9d2bf"
+      }
     }
   ]
 }

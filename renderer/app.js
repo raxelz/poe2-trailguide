@@ -3068,34 +3068,56 @@ const Atlas = {
       + `<span class="atp">${r ? Prices.money(r.v) + ch : this.busy ? '<span class="muted small">\u2026</span>' : '<span class="muted small">not listed</span>'}</span></div>`;
   },
   sel: store.get('atlasSel', {}),
-  // what one of each drop of an option is worth now (in the chosen currency), its best single drop and its change this week
+  // what one of each drop of a list is worth now (in the chosen currency), its best single drop and its change this week
   stat(o) {
     const have = (o.drops || []).map((d) => ({ d, r: this.row(d.name) })).filter((x) => x.r && x.r.v > 0); if (!have.length) return null;
     let div = 0, cur = 0, prev = 0, top = have[0];
     for (const x of have) { const c = Prices.val(x.r.v), ch = x.r.ch; div += x.r.v; cur += c; prev += ch != null && isFinite(ch) && ch > -100 ? c / (1 + ch / 100) : c; if (x.r.v > top.r.v) top = x; }
     return { div, top, n: (o.drops || []).length, got: have.length, chg: prev > 0 ? (cur / prev - 1) * 100 : null };
   },
-  // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the allocated one
-  node(m, n) {
-    const opts = n.options || [], pick = /pick one/i.test(n.kind || '');
-    const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div><p class="atx">${esc(n.text || '')}</p>`;
-    if (!opts.some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${opts.map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}</li>`).join('')}</ul></section>`;
-    const st = opts.map((o) => this.stat(o)), top = Math.max(0, ...st.map((x) => (x ? x.div : 0)));
+  // the options of a passive with their worth, and which one is chosen (the one you pressed, else the most valuable)
+  choice(m, n) {
+    const opts = n.options || [], st = opts.map((o) => this.stat(o)), top = Math.max(0, ...st.map((x) => (x ? x.div : 0)));
     const best = st.filter(Boolean).length > 1 ? st.findIndex((x) => x && x.div === top) : -1;
     const key = m.id + '|' + n.name; let on = this.sel[key];
     if (!(on >= 0 && on < opts.length && (opts[on].drops || []).length)) on = best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length);
+    return { opts, st, top, best, key, on };
+  },
+  // what the two choices give together: each passive's chosen option, a drop counted once even if both lists have it
+  setup(m) {
+    const seen = new Set(), groups = [];
+    for (const n of m.nodes || []) {
+      if (!(n.options || []).some((o) => (o.drops || []).length)) continue;
+      const c = this.choice(m, n), o = c.opts[c.on]; if (!o) continue;
+      const fresh = (o.drops || []).filter((d) => !seen.has(d.name)), dup = (o.drops || []).filter((d) => seen.has(d.name));
+      (o.drops || []).forEach((d) => seen.add(d.name));
+      groups.push({ n, o, fresh, dup, st: this.stat({ drops: fresh }) });
+    }
+    if (!groups.length) return '';
+    const all = this.stat({ drops: groups.flatMap((g) => g.fresh) });
+    const total = all ? `<div class="atsv"><span class="aon">${Prices.money(all.div)}${all.chg != null && isFinite(all.chg) ? `<small class="${all.chg > 0 ? 'up' : all.chg < 0 ? 'down' : ''}">${Prices.pct(all.chg)}</small>` : ''}</span><span class="aol">all ${all.n} drops together</span></div>` : '';
+    return `<section class="atsetup"><div class="atsh"><span class="nd big"></span><h3>Your setup</h3>${total}</div>`
+      + `<p class="atx">One option from each passive below. Together they decide what the Abyss drops for you.</p>`
+      + groups.map((g, i) => `<div class="atg"><p class="atgh"><i class="nd on">${i + 1}</i><b>${esc(g.n.name)}</b> <span>${esc(g.o.name)}</span>${g.st ? `<em>${Prices.money(g.st.div)}</em>` : ''}</p>`
+        + (g.fresh.length ? `<div class="atl">${g.fresh.map((d) => this.item(d)).join('')}</div>` : '')
+        + (g.dup.length ? `<p class="atdup">Also in this option, already counted above: ${g.dup.map((d) => esc(d.name)).join(', ')}.</p>` : '') + '</div>').join('')
+      + '</section>';
+  },
+  // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
+  node(m, n) {
+    const pick = /pick one/i.test(n.kind || '');
+    const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
+    if (!(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${(n.options || []).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}</li>`).join('')}</ul></section>`;
+    const { opts, st, top, best, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
-    const BAR = 'This option\u2019s total compared with the best option of this passive. A full bar is the best one; half a bar is half as much.';
-    return `<section class="atnode">${head}<p class="atleg"><b>Number</b>: one of each drop added up. <b>Bar</b>: compared with the best option (full = the best).</p><div class="atbranch">` + opts.map((o, i) => {
+    return `<section class="atnode">${head}<div class="atbranch">` + opts.map((o, i) => {
       const x = st[i], has = (o.drops || []).length, isOn = i === on;
       const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
+      const gap = x && best >= 0 ? (i === best ? '<em class="atbest">Most valuable</em>' : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
       const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)}${x.got < x.n ? ` · ${x.got} of ${x.n} priced` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
-      const share = x && top > 0 ? Math.round((x.div / top) * 100) : 0;
-      return `<div class="atopt${isOn ? ' on' : ''}${i === best ? ' best' : ''}${has ? '' : ' none'}">`
+      return `<div class="atopt${isOn ? ' on' : ''}${has ? '' : ' none'}">`
         + `<div class="aoh"${has ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${i + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
-        + (x && best >= 0 ? `<div class="aobr" title="${esc(BAR)}"><div class="aob"><span style="width:${Math.max(3, share)}%"></span></div><span class="aop">${i === best ? '<em class="atbest">Best now</em>' : share + '% of the best'}</span></div>` : '')
-        + `<div class="aos">${sub}</div>`
-        + (isOn && has ? `<div class="atl">${o.drops.map((d) => this.item(d)).join('')}</div>` : '') + '</div>';
+        + `<div class="aos"><span>${sub}</span>${gap}</div></div>`;
     }).join('') + '</div></section>';
   },
   draw() {
@@ -3109,7 +3131,10 @@ const Atlas = {
     if (opts) $('#atUnit').value = Prices.uid;
     $('#atUnitBox').classList.toggle('hidden', !opts);
     const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
-    $('#atBody').innerHTML = `<div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div><p class="atintro">${esc(m.intro || '')} Each passive is a choice you make in the tree. Compare what each option can drop.</p>`
+    const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
+    $('#atBody').className = 'at-' + m.id;
+    $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
+      + `<p class="atintro">${esc(m.intro || '')}</p>` + this.setup(m)
       + (m.nodes || []).map((n) => this.node(m, n)).join('')
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));

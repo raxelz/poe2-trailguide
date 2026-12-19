@@ -1503,76 +1503,59 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 /* Atlas tab: the passives that change what drops, and the market items they affect */
 #tab-atlas .atunit { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
 #tab-atlas .atunit select { width: auto; min-width: 0; padding: 2px 6px; }
-#atBody .atintro { margin: 8px 0; font-size: 12px; color: var(--muted); }
-#atBody .atnode { margin: 0 0 10px; padding: 8px 10px; border: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px; background: color-mix(in srgb, #14110d var(--solid), transparent); }
-#atBody .atnode h3 { margin: 0 0 3px; font-size: 14px; color: var(--gold2); } #atBody .atnode h3 small { margin-left: 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-#atBody .atx { margin: 0 0 6px; font-size: 12px; line-height: 1.4; }
-#atBody .ato { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(200, 170, 110, 0.22); }
-#atBody .ato h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--gold); }
-#atBody .atpick { margin: 8px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-#atBody .ato.pick { margin-top: 6px; padding: 6px 8px 8px; border: 1px solid rgba(200, 170, 110, 0.3); border-left: 3px solid var(--gold); border-radius: 6px; background: rgba(217, 164, 65, .07); }
-#atBody .ato.pick h4 { display: flex; align-items: center; gap: 7px; font-size: 13px; letter-spacing: .04em; color: var(--gold2); }
-#atBody .ato.pick h4 i { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--gold); font-style: normal; font-size: 11px; color: var(--gold); }
-#atBody .atnote { margin: 2px 0 4px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
-#atBody .atl { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-#atBody .atd { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border: 1px solid rgba(200, 170, 110, 0.3); border-radius: 8px; background: rgba(0, 0, 0, .18); cursor: pointer; max-width: 100%; }
-#atBody .atd:hover { background: rgba(217, 164, 65, .16); border-color: var(--gold); }
-#atBody .atd.off { cursor: default; opacity: .7; } #atBody .atd.off:hover { background: rgba(0, 0, 0, .18); border-color: rgba(200, 170, 110, 0.3); }
-#atBody .atd > img, #atBody .atd > .ph { width: 24px; height: 24px; object-fit: contain; flex: none; font-size: 9px; }
-#atBody .atd > b { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-#atBody .atd .unvm { font-style: normal; font-size: 11px; color: #d9a441; margin-left: -3px; }
-#atBody .atp { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--gold2); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 12px; padding-left: 6px; border-left: 1px solid rgba(200, 170, 110, 0.3); }
-#atBody .atp img, #atBody .atp .ph { width: 13px; height: 13px; vertical-align: -2px; margin-left: 2px; } #atBody .atp .ph { display: inline-block; line-height: 13px; font-size: 6px; }
-#atBody .atp small { font-size: 10px; }
 #atBody .atsrc { margin: 4px 2px 8px; line-height: 1.5; } #atBody .atsrc a { color: var(--gold2); }
 #atdetail { margin: 4px 0 6px; }
 
-/* Atlas: tighter layout, the notes show on hover */
-#atBody .ati { text-decoration: none; font-size: 11px; color: var(--muted); font-weight: 400; cursor: help; }
-#atBody .atnode { margin: 0 0 6px; padding: 6px 8px; }
-#atBody .atx { margin: 0 0 4px; font-size: 11.5px; line-height: 1.3; }
-#atBody .ato { margin-top: 4px; padding-top: 3px; }
-#atBody .ato.pick { margin-top: 4px; padding: 3px 6px 5px; }
-#atBody .ato.pick h4 { font-size: 12px; }
-#atBody .ato.pick h4 i { width: 16px; height: 16px; font-size: 10px; }
-#atBody .atl { gap: 3px; margin-top: 3px; }
-#atBody .atd { padding: 2px 6px 2px 3px; gap: 5px; }
-#atBody .atd > img, #atBody .atd > .ph { width: 20px; height: 20px; }
-#atBody .atd > b { font-size: 12px; }
-#atBody .atp { font-size: 11.5px; padding-left: 5px; }
-
-/* Atlas: every passive is a decision; the options are compared by what one of each drop is worth */
-#atBody .atplain { list-style: none; margin: 2px 0 0; padding: 0; font-size: 11.5px; color: var(--muted); } #atBody .atplain b { color: var(--gold2); font-weight: 600; margin-right: 4px; }
-#atBody .atopt { margin-top: 5px; padding: 5px 8px 6px; border: 1px solid rgba(200, 170, 110, 0.22); border-radius: 7px; background: rgba(0, 0, 0, .14); }
-#atBody .atopt.on { border-color: rgba(217, 164, 65, .75); background: rgba(217, 164, 65, .08); box-shadow: inset 3px 0 0 var(--gold); }
-#atBody .atopt.none { opacity: .75; }
-#atBody .aoh { display: flex; align-items: center; gap: 7px; cursor: pointer; } #atBody .atopt.none .aoh { cursor: default; }
-#atBody .aoh > i { flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; border: 1px solid var(--gold); font-style: normal; font-size: 10.5px; color: var(--gold); }
-#atBody .atopt.on .aoh > i { background: var(--gold); color: #1a130a; font-weight: 700; }
-#atBody .aoh > b { font-size: 13px; color: var(--gold2); letter-spacing: .02em; }
-#atBody .atbest { font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; background: rgba(108, 191, 106, .18); border: 1px solid rgba(108, 191, 106, .55); color: #8fd78d; }
-#atBody .aov { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--gold2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-#atBody .aov img, #atBody .aov .ph { width: 14px; height: 14px; } #atBody .aov small { font-size: 10.5px; font-weight: 600; }
-#atBody .aob { height: 5px; margin: 4px 0 3px; border-radius: 3px; background: rgba(255, 255, 255, .07); overflow: hidden; } #atBody .aob span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #8a6a2c, var(--gold)); }
-#atBody .atopt.best .aob span { background: linear-gradient(90deg, #4f8f4d, #8fd78d); }
-#atBody .aos { font-size: 11px; color: var(--muted); } #atBody .aos b { color: var(--text, #e6dcc6); font-weight: 600; } #atBody .aos img { width: 12px; height: 12px; vertical-align: -2px; }
-#atBody .atbest { white-space: nowrap; flex: none; } #atBody .aoh > b { min-width: 0; }
-
-/* Atlas: drawn like the passive tree: a node per passive, its options branching from it, the chosen one allocated */
-#atBody .nd { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(200, 170, 110, .55); background: #1a130a; font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); }
-#atBody .nd.big { width: 24px; height: 24px; border-color: var(--gold); background: radial-gradient(circle, var(--gold) 0 3px, #1a130a 4px); box-shadow: 0 0 6px rgba(217, 164, 65, .55); }
-#atBody .attrail { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); } #atBody .attrail b { color: var(--muted); } #atBody .attrail .nd { width: 12px; height: 12px; border-width: 2px; }
-#atBody .atnh { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; } #atBody .atnh h3 { margin: 0; } #atBody .atnh small { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-#atBody .atleg { margin: 0 0 2px 32px; font-size: 10.5px; line-height: 1.3; color: var(--muted); } #atBody .atleg b { color: var(--gold2); font-weight: 600; }
+/* ── Atlas: drawn like the Abyss: a dark chasm, glowing ichor-blue nodes, bone-coloured text. Colours come from the map's theme in data/atlas.json. */
+#tab-atlas { --ac: #4fd1c5; --ac2: #a8f0e6; --deep: #050b10; --mid: #0c2430; --bone: #d9d2bf; }
+#atBody { --ac: var(--at-ac, #4fd1c5); --ac2: var(--at-ac2, #a8f0e6); --deep: var(--at-deep, #050b10); --mid: var(--at-mid, #0c2430); --bone: var(--at-bone, #d9d2bf);
+  position: relative; margin: 6px -2px 0; padding: 0 8px 6px; border-radius: 10px; color: var(--bone);
+  background: radial-gradient(120% 40% at 50% 100%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 70%), radial-gradient(90% 30% at 85% 0%, color-mix(in srgb, #7a4bd6 16%, transparent), transparent 70%), linear-gradient(180deg, var(--deep), var(--mid) 55%, var(--deep)); }
+#atBody::before { content: ''; position: absolute; inset: 0; border-radius: 10px; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--ac) 70%, transparent) 0 1px, transparent 1.5px), radial-gradient(circle, color-mix(in srgb, var(--ac2) 55%, transparent) 0 1px, transparent 1.5px);
+  background-size: 61px 73px, 89px 97px; background-position: 7px 11px, 33px 40px; }
+#atBody > * { position: relative; }
+#atBody .atban { position: relative; height: 54px; margin: 0 -8px; border-radius: 10px 10px 0 0; overflow: hidden; background: linear-gradient(180deg, #02060a, color-mix(in srgb, var(--ac) 28%, #04090d)); }
+#atBody .atban svg { position: absolute; inset: auto 0 0 0; width: 100%; height: 100%; fill: var(--deep); filter: drop-shadow(0 -2px 4px color-mix(in srgb, var(--ac) 60%, transparent)); }
+#atBody .attrail { position: absolute; left: 12px; bottom: 8px; display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ac2); text-shadow: 0 0 8px var(--ac); } #atBody .attrail b { color: var(--bone); opacity: .6; }
+#atBody .atintro { margin: 8px 0 8px; font-size: 11.5px; line-height: 1.35; color: color-mix(in srgb, var(--bone) 70%, transparent); }
+#atBody .nd { flex: none; display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ac) 55%, transparent); background: #050b10; font-style: normal; font-size: 10px; font-weight: 700; color: color-mix(in srgb, var(--bone) 70%, transparent); }
+#atBody .nd.big { width: 24px; height: 24px; border-color: var(--ac); background: radial-gradient(circle, var(--ac2) 0 3px, #050b10 4px); box-shadow: 0 0 9px var(--ac); }
+#atBody .attrail .nd { width: 12px; height: 12px; }
+#atBody .nd.on { background: var(--ac); border-color: var(--ac2); color: #04141a; box-shadow: 0 0 8px var(--ac); }
+#atBody .atnode, #atBody .atsetup { margin: 0 0 8px; padding: 7px 9px 8px; border: 1px solid color-mix(in srgb, var(--ac) 38%, transparent); border-radius: 9px; background: color-mix(in srgb, #04090d 82%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--ac) 12%, transparent) inset; }
+#atBody .atsetup { border-color: var(--ac); box-shadow: 0 0 12px color-mix(in srgb, var(--ac) 30%, transparent), 0 0 14px color-mix(in srgb, var(--ac) 12%, transparent) inset; }
+#atBody .atnh, #atBody .atsh { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; } #atBody h3 { margin: 0; font-size: 14px; color: var(--ac2); letter-spacing: .03em; }
+#atBody .atnh small { font-size: 10px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: color-mix(in srgb, var(--bone) 55%, transparent); }
+#atBody .atdo { margin: 2px 0 3px; font-size: 12px; line-height: 1.35; color: var(--bone); }
+#atBody .atx { margin: 0 0 5px; font-size: 11px; line-height: 1.3; color: color-mix(in srgb, var(--bone) 60%, transparent); }
+#atBody .atplain { list-style: none; margin: 2px 0 0; padding: 0; font-size: 11.5px; color: color-mix(in srgb, var(--bone) 65%, transparent); } #atBody .atplain b { color: var(--ac2); font-weight: 600; margin-right: 4px; }
 #atBody .atbranch { position: relative; margin: 2px 0 0 10px; padding-left: 26px; }
-#atBody .atbranch::before { content: ''; position: absolute; left: 0; top: -14px; bottom: 22px; border-left: 2px solid rgba(200, 170, 110, .45); }
-#atBody .atopt { position: relative; }
-#atBody .atopt::before { content: ''; position: absolute; left: -25px; top: 15px; width: 25px; border-top: 2px solid rgba(200, 170, 110, .45); }
-#atBody .atopt.on::before { border-top-color: var(--gold); }
+#atBody .atbranch::before { content: ''; position: absolute; left: 0; top: -14px; bottom: 22px; border-left: 2px solid color-mix(in srgb, var(--ac) 45%, transparent); }
+#atBody .atopt { position: relative; margin-top: 5px; padding: 5px 8px 6px; border: 1px solid color-mix(in srgb, var(--ac) 22%, transparent); border-radius: 7px; background: rgba(0, 0, 0, .25); }
+#atBody .atopt::before { content: ''; position: absolute; left: -25px; top: 15px; width: 25px; border-top: 2px solid color-mix(in srgb, var(--ac) 45%, transparent); }
+#atBody .atopt.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 12%, rgba(0, 0, 0, .3)); box-shadow: 0 0 10px color-mix(in srgb, var(--ac) 28%, transparent); }
+#atBody .atopt.on::before { border-top-color: var(--ac); box-shadow: 0 0 6px var(--ac); }
+#atBody .atopt.none { opacity: .7; }
+#atBody .aoh { display: flex; align-items: center; gap: 7px; cursor: pointer; } #atBody .atopt.none .aoh { cursor: default; }
 #atBody .aoh > i.nd { position: absolute; left: -35px; top: 6px; width: 20px; height: 20px; }
-#atBody .atopt.on .aoh > i.nd { background: var(--gold); border-color: var(--gold2); color: #1a130a; box-shadow: 0 0 8px rgba(217, 164, 65, .8); }
-#atBody .aov { flex-direction: column; align-items: flex-end; gap: 0; } #atBody .aon { display: inline-flex; align-items: center; gap: 4px; }
-#atBody .aol { font-size: 9.5px; font-weight: 400; color: var(--muted); letter-spacing: .02em; }
-#atBody .aobr { display: flex; align-items: center; gap: 8px; margin: 4px 0 3px; } #atBody .aobr .aob { flex: 1; margin: 0; }
-#atBody .aop { flex: none; font-size: 10px; color: var(--muted); min-width: 66px; text-align: right; }
-#atBody .atopt.best .aop { color: #8fd78d; }
+#atBody .atopt.on .aoh > i.nd { background: var(--ac); border-color: var(--ac2); color: #04141a; box-shadow: 0 0 9px var(--ac); }
+#atBody .aoh > b { min-width: 0; font-size: 13px; color: var(--bone); letter-spacing: .02em; } #atBody .atopt.on .aoh > b { color: var(--ac2); }
+#atBody .aov, #atBody .atsv { margin-left: auto; display: inline-flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#atBody .aon { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--ac2); } #atBody .aon img, #atBody .aon .ph { width: 14px; height: 14px; } #atBody .aon small { font-size: 10.5px; font-weight: 600; }
+#atBody .aol { font-size: 9.5px; color: color-mix(in srgb, var(--bone) 55%, transparent); }
+#atBody .aos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; margin-top: 2px; font-size: 11px; color: color-mix(in srgb, var(--bone) 60%, transparent); } #atBody .aos b { color: var(--bone); font-weight: 600; } #atBody .aos img { width: 12px; height: 12px; vertical-align: -2px; }
+#atBody .atbest { font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, var(--ac) 20%, transparent); border: 1px solid var(--ac); color: var(--ac2); white-space: nowrap; }
+#atBody .atless { font-size: 10.5px; color: #d99a8c; } #atBody .atless img { width: 12px; height: 12px; }
+#atBody .atg { margin-top: 6px; } #atBody .atgh { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; } #atBody .atgh b { color: var(--bone); } #atBody .atgh span { color: var(--ac2); font-weight: 600; } #atBody .atgh em { margin-left: auto; font-style: normal; font-weight: 700; color: var(--ac2); } #atBody .atgh .nd { width: 17px; height: 17px; font-size: 9.5px; }
+#atBody .atdup { margin: 3px 0 0; font-size: 10.5px; color: color-mix(in srgb, var(--bone) 55%, transparent); }
+#atBody .atl { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+#atBody .atd { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 2px 6px 2px 3px; border: 1px solid color-mix(in srgb, var(--ac) 30%, transparent); border-radius: 8px; background: rgba(0, 0, 0, .3); cursor: pointer; }
+#atBody .atd:hover { background: color-mix(in srgb, var(--ac) 18%, transparent); border-color: var(--ac); }
+#atBody .atd.off { cursor: default; opacity: .7; }
+#atBody .atd > img, #atBody .atd > .ph { width: 20px; height: 20px; object-fit: contain; flex: none; font-size: 9px; }
+#atBody .atd > b { min-width: 0; font-size: 12px; font-weight: 600; color: var(--bone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#atBody .atd .unvm { font-style: normal; font-size: 11px; color: #e0b24d; margin-left: -3px; }
+#atBody .atp { flex: none; display: inline-flex; align-items: center; gap: 5px; padding-left: 5px; border-left: 1px solid color-mix(in srgb, var(--ac) 30%, transparent); color: var(--ac2); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 11.5px; }
+#atBody .atp img, #atBody .atp .ph { width: 13px; height: 13px; vertical-align: -2px; margin-left: 2px; } #atBody .atp .ph { display: inline-block; line-height: 13px; font-size: 6px; } #atBody .atp small { font-size: 10px; }
+#atBody .atsrc a { color: var(--ac2); }
