@@ -3169,8 +3169,8 @@ const MapRun = {
     const small = Compact.on; // the small window: only the top numbers
     const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? ['total ' + pin + ' ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : ['total ' + pin + ' ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
     // in a map: the statistics for this kind of map (the same map, or else the same tier), under the card that shows the run you are in
-    const tier = this.tierOf(this.run?.level), name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = esc((name + ' ' + tier).trim()) + (small ? '' : ' statistics'),
-      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', ['total ' + pin + ' ' + b(A.n), 'avg ⏱ ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : ''], true) : '';
+    const name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = 'Stats', // the map and its tier are on the card above: the label does not repeat them
+      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', ['total ' + pin + ' ' + b(A.n), 'avg ⏱ ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : '']) : '';
     el.innerHTML = cur + map;
   },
   // the Mapping tab. Top: which view (Maps, By map, By tier) and which range (Today, All). Then four numbers, the tier advice, and one list at a time.
