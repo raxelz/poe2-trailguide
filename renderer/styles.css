@@ -1510,14 +1510,15 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #atBody .ato { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(200, 170, 110, 0.22); }
 #atBody .ato h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--gold); }
 #atBody .atnote { margin: 2px 0 4px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
-#atBody .atd { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 6px; cursor: pointer; }
-#atBody .atd:hover { background: rgba(217, 164, 65, .12); }
-#atBody .atd.off { cursor: default; opacity: .7; } #atBody .atd.off:hover { background: none; }
-#atBody .atd > img, #atBody .atd > .ph { width: 28px; height: 28px; object-fit: contain; flex: none; }
-#atBody .atp .ph { display: inline-block; width: 14px; height: 14px; line-height: 14px; font-size: 7px; vertical-align: -3px; margin-left: 3px; }
-#atBody .atn { flex: 1; min-width: 0; line-height: 1.25; } #atBody .atn b { display: block; font-size: 12.5px; font-weight: 600; } #atBody .atn small { display: block; font-size: 11px; color: var(--muted); }
-#atBody .atn small.unv { color: #d9a441; }
-#atBody .atp { flex: none; text-align: right; color: var(--gold2); font-variant-numeric: tabular-nums; white-space: nowrap; } #atBody .atp img { width: 14px; height: 14px; vertical-align: -3px; margin-left: 3px; }
-#atBody .atp small { display: block; font-size: 10px; }
+#atBody .atl { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+#atBody .atd { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border: 1px solid rgba(200, 170, 110, 0.3); border-radius: 8px; background: rgba(0, 0, 0, .18); cursor: pointer; max-width: 100%; }
+#atBody .atd:hover { background: rgba(217, 164, 65, .16); border-color: var(--gold); }
+#atBody .atd.off { cursor: default; opacity: .7; } #atBody .atd.off:hover { background: rgba(0, 0, 0, .18); border-color: rgba(200, 170, 110, 0.3); }
+#atBody .atd > img, #atBody .atd > .ph { width: 24px; height: 24px; object-fit: contain; flex: none; font-size: 9px; }
+#atBody .atd > b { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#atBody .atd .unvm { font-style: normal; font-size: 11px; color: #d9a441; margin-left: -3px; }
+#atBody .atp { flex: none; display: inline-flex; align-items: center; gap: 5px; color: var(--gold2); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 12px; padding-left: 6px; border-left: 1px solid rgba(200, 170, 110, 0.3); }
+#atBody .atp img, #atBody .atp .ph { width: 13px; height: 13px; vertical-align: -2px; margin-left: 2px; } #atBody .atp .ph { display: inline-block; line-height: 13px; font-size: 6px; }
+#atBody .atp small { font-size: 10px; }
 #atBody .atsrc { margin: 4px 2px 8px; line-height: 1.5; } #atBody .atsrc a { color: var(--gold2); }
 #atdetail { margin: 4px 0 6px; }

@@ -4,7 +4,7 @@
 
 ### Atlas
 - **A new Atlas tab.** It has a page for each kind of atlas map; the first is Abyss. Each page lists the Atlas passives that change what drops, and the items each choice affects. For Abyss: Vile Treasures (Abyssal Eyes, Omens or Lineage Supports), Balance of Power (which faction you meet, and the omen each faction’s rares drop) and Strange Aversions (the kind of chest each faction gives). Things the sources disagree on, or that only one guide reports, are marked with a warning.
-- **Every drop is a market item.** It shows its current price (in the currency picked at the top of the page, the same one as the Market tab), its change this week, the same hover card (what it does), and pressing it opens its price history right under it.
+- **Every drop is a market item, in a compact chip.** Each chip shows the name and its current price (in the currency picked at the top of the page, the same one as the Market tab) with its change this week. Pointing at it shows the same hover card (what it does, plus where it drops when known); pressing it opens its price history right under that group of drops.
 - Data for the pages is in `data/atlas.json`, so more map types can be added without changing the app.
 
 ## 0.16.34

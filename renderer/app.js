@@ -2999,13 +2999,17 @@ const ItemTip = {
     const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
     this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
       + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
-      + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
+      + this.note(t) + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
     // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
     const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
     if (lines.length) this.el.insertAdjacentHTML('beforeend', '<div class="itday hidden"><small>Last 7 days</small>' + lines.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>');
     if (t.localName !== 'tr') this.el.insertAdjacentHTML('beforeend', '<div class="ithint">Press it to open its whole price history.</div>');
     this.strip(t);
     this.el.classList.remove('hidden'); this.place(); this.chOn = this.cht; this.chart(this.cht);
+  },
+  note(t) { // what the Atlas page says about this drop (where it comes from, or a warning)
+    const a = t.dataset && t.dataset.src, u = t.dataset && t.dataset.unv;
+    return a || u ? `<div class="ittier">${a ? `<span class="itwhy">${esc(a)}</span>` : ''}${u ? `<span class="itwhy unv">\u26A0 ${esc(u)}</span>` : ''}</div>` : '';
   },
   chart(on) { const d = this.el.querySelector('.itday'); if (d) { d.classList.toggle('hidden', !on); this.place(); } },
   place() {
@@ -3057,9 +3061,9 @@ const Atlas = {
   item(d) {
     const r = this.row(d.name);
     const ch = r && r.ch != null && isFinite(r.ch) ? `<small class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</small>` : '';
-    return `<div class="atd${r ? '' : ' off'}"${r ? ` data-id="${esc(r.id + '|' + r.name)}"` : ''}>${r ? iconHtml(r.icon, r.name) : '<span class="ph"></span>'}`
-      + `<span class="atn"><b>${esc(d.name)}</b>${d.src ? `<small>${esc(d.src)}</small>` : ''}${d.unv ? `<small class="unv">⚠ ${esc(d.unv)}</small>` : ''}</span>`
-      + `<span class="atp">${r ? Prices.money(r.v) + ch : this.busy ? '<span class="muted small">…</span>' : '<span class="muted small">not listed</span>'}</span></div>`;
+    return `<div class="atd${r ? '' : ' off'}"${r ? ` data-id="${esc(r.id + '|' + r.name)}"` : ''}${d.src ? ` data-src="${esc(d.src)}"` : ''}${d.unv ? ` data-unv="${esc(d.unv)}"` : ''}>${r ? iconHtml(r.icon, r.name) : '<span class="ph"></span>'}`
+      + `<b>${esc(d.name)}</b>${d.unv ? '<i class="unvm">\u26A0</i>' : ''}`
+      + `<span class="atp">${r ? Prices.money(r.v) + ch : this.busy ? '<span class="muted small">\u2026</span>' : '<span class="muted small">not listed</span>'}</span></div>`;
   },
   draw() {
     const D = this.data; if (!D) return;
@@ -3073,12 +3077,12 @@ const Atlas = {
     $('#atUnitBox').classList.toggle('hidden', !opts);
     const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
     $('#atBody').innerHTML = `<p class="atintro">${esc(m.intro || '')}</p>` + (m.nodes || []).map((n) => `<section class="atnode"><h3>${esc(n.name)} <small>${esc(n.kind || '')}</small></h3><p class="atx">${esc(n.text || '')}</p>`
-      + (n.options || []).map((o) => `<div class="ato"><h4>${esc(o.name)}</h4>${o.note ? `<p class="atnote">${esc(o.note)}</p>` : ''}${(o.drops || []).map((d) => this.item(d)).join('')}</div>`).join('') + '</section>').join('')
+      + (n.options || []).map((o) => `<div class="ato"><h4>${esc(o.name)}</h4>${o.note ? `<p class="atnote">${esc(o.note)}</p>` : ''}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d) => this.item(d)).join('')}</div>` : ''}</div>`).join('') + '</section>').join('')
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     if (this.open) { const it = $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else this.open = ''; }
   },
-  place(it) { it.insertAdjacentElement('afterend', $('#atdetail')); }, // the chart opens right under the item
+  place(it) { (it.closest('.atl') || it).insertAdjacentElement('afterend', $('#atdetail')); }, // the chart opens right under the group of drops the item is in
   toggle(it) {
     const box = $('#atdetail'), key = it.dataset.id;
     if (this.open === key) { this.open = ''; box.classList.add('hidden'); return; }

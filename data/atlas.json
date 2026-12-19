@@ -14,34 +14,70 @@
               "name": "Abyssal Eyes",
               "note": "The Gazes you socket into gear. They come from the Abyssal Depths. Which boss drops which Gaze is not settled in the sources I found.",
               "drops": [
-                { "name": "Amanamu's Gaze", "src": "Helmet, body armour, boots" },
-                { "name": "Kurgal's Gaze", "src": "Helmet, gloves, boots" },
-                { "name": "Ulaman's Gaze", "src": "Helmet, gloves, body armour" },
-                { "name": "Tecrod's Gaze", "src": "Body armour, gloves, boots" }
+                {
+                  "name": "Amanamu's Gaze",
+                  "src": "Can be socketed in: helmet, body armour, boots."
+                },
+                {
+                  "name": "Kurgal's Gaze",
+                  "src": "Can be socketed in: helmet, gloves, boots."
+                },
+                {
+                  "name": "Ulaman's Gaze",
+                  "src": "Can be socketed in: helmet, gloves, body armour."
+                },
+                {
+                  "name": "Tecrod's Gaze",
+                  "src": "Can be socketed in: body armour, gloves, boots."
+                }
               ]
             },
             {
               "name": "Omens",
               "note": "The Abyss omens, used with desecration. Which ones drop from which faction is under Balance of Power.",
               "drops": [
-                { "name": "Omen of the Liege", "src": "Next desecration guarantees an Amanamu modifier" },
-                { "name": "Omen of the Blackblooded", "src": "Next desecration guarantees a Kurgal modifier" },
-                { "name": "Omen of the Sovereign", "src": "Next desecration guarantees an Ulaman modifier" },
-                { "name": "Omen of Abyssal Echoes" },
-                { "name": "Omen of Light" },
-                { "name": "Omen of Putrefaction" },
-                { "name": "Omen of Sinistral Necromancy" },
-                { "name": "Omen of Dextral Necromancy" }
+                {
+                  "name": "Omen of the Liege"
+                },
+                {
+                  "name": "Omen of the Blackblooded"
+                },
+                {
+                  "name": "Omen of the Sovereign"
+                },
+                {
+                  "name": "Omen of Abyssal Echoes"
+                },
+                {
+                  "name": "Omen of Light"
+                },
+                {
+                  "name": "Omen of Putrefaction"
+                },
+                {
+                  "name": "Omen of Sinistral Necromancy"
+                },
+                {
+                  "name": "Omen of Dextral Necromancy"
+                }
               ]
             },
             {
               "name": "Lineage Supports",
               "note": "Support gems named for the Abyss lords. The end-of-Depths chests can rarely drop them (poe2db). One guide ties Kurgal's Leash to Large Abyssal Troves in the Depths. No source says which faction or boss drops which.",
               "drops": [
-                { "name": "Amanamu's Tithe" },
-                { "name": "Kurgal's Leash" },
-                { "name": "Tecrod's Revenge" },
-                { "name": "Kulemak's Dominion" }
+                {
+                  "name": "Amanamu's Tithe"
+                },
+                {
+                  "name": "Kurgal's Leash"
+                },
+                {
+                  "name": "Tecrod's Revenge"
+                },
+                {
+                  "name": "Kulemak's Dominion"
+                }
               ]
             }
           ]
@@ -55,23 +91,41 @@
               "name": "Amanamu",
               "note": "Armour chests with Strange Aversions.",
               "drops": [
-                { "name": "Omen of the Liege", "src": "Rare monsters with the “Amanamu’s Void” modifier. The wiki says it only drops if the monster dies inside the modifier’s cloud; another wiki page says the opposite." },
-                { "name": "Omen of Light", "src": "Amanamu’s Void rares", "unv": "Reported by one guide only." },
-                { "name": "Omen of Abyssal Echoes", "src": "Amanamu’s Void rares", "unv": "Reported by one guide only." }
+                {
+                  "name": "Omen of the Liege",
+                  "src": "Rare monsters with the “Amanamu’s Void” modifier. The wiki says it only drops if the monster dies inside the modifier’s cloud; another wiki page says the opposite."
+                },
+                {
+                  "name": "Omen of Light",
+                  "src": "Amanamu’s Void rares",
+                  "unv": "Reported by one guide only."
+                },
+                {
+                  "name": "Omen of Abyssal Echoes",
+                  "src": "Amanamu’s Void rares",
+                  "unv": "Reported by one guide only."
+                }
               ]
             },
             {
               "name": "Kurgal",
               "note": "Weapon chests with Strange Aversions. One guide says its “Final Gasp” rares roll their drops twice.",
               "drops": [
-                { "name": "Omen of the Blackblooded", "src": "Rare monsters with the “Kurgal’s Final Gasp” modifier", "unv": "The drop source comes from a guide’s table; the wiki page I could read only covers the omen’s effect." }
+                {
+                  "name": "Omen of the Blackblooded",
+                  "src": "Rare monsters with the “Kurgal’s Final Gasp” modifier",
+                  "unv": "The drop source comes from a guide’s table; the wiki page I could read only covers the omen’s effect."
+                }
               ]
             },
             {
               "name": "Ulaman",
               "note": "Currency chests with Strange Aversions.",
               "drops": [
-                { "name": "Omen of the Sovereign", "src": "Rare monsters with the “Ulaman’s Legion” modifier" }
+                {
+                  "name": "Omen of the Sovereign",
+                  "src": "Rare monsters with the “Ulaman’s Legion” modifier"
+                }
               ]
             },
             {
@@ -86,18 +140,46 @@
           "kind": "Atlas passive",
           "text": "With this allocated, each faction only produces certain kinds of reward chest (poe2db). This changes the chests, not the omens or Gazes.",
           "options": [
-            { "name": "Amanamu", "note": "Armour chests.", "drops": [] },
-            { "name": "Kurgal", "note": "Weapon chests.", "drops": [] },
-            { "name": "Ulaman", "note": "Currency chests.", "drops": [] },
-            { "name": "Any Faction", "note": "Basic and jewellery chests.", "drops": [] }
+            {
+              "name": "Amanamu",
+              "note": "Armour chests.",
+              "drops": []
+            },
+            {
+              "name": "Kurgal",
+              "note": "Weapon chests.",
+              "drops": []
+            },
+            {
+              "name": "Ulaman",
+              "note": "Currency chests.",
+              "drops": []
+            },
+            {
+              "name": "Any Faction",
+              "note": "Basic and jewellery chests.",
+              "drops": []
+            }
           ]
         }
       ],
       "sources": [
-        ["poe2db: Abyss", "https://poe2db.tw/Abyss"],
-        ["poe2wiki: Omen of the Liege", "https://www.poe2wiki.net/wiki/Omen_of_the_Liege"],
-        ["poe2wiki: Omen of the Sovereign", "https://www.poe2wiki.net/wiki/Omen_of_the_Sovereign"],
-        ["Conquest Capped: Abyss tier list", "https://conquestcapped.com/guides/path-of-exile-2/abyss-tier-list/"]
+        [
+          "poe2db: Abyss",
+          "https://poe2db.tw/Abyss"
+        ],
+        [
+          "poe2wiki: Omen of the Liege",
+          "https://www.poe2wiki.net/wiki/Omen_of_the_Liege"
+        ],
+        [
+          "poe2wiki: Omen of the Sovereign",
+          "https://www.poe2wiki.net/wiki/Omen_of_the_Sovereign"
+        ],
+        [
+          "Conquest Capped: Abyss tier list",
+          "https://conquestcapped.com/guides/path-of-exile-2/abyss-tier-list/"
+        ]
       ]
     }
   ]
