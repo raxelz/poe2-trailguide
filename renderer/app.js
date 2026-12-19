@@ -3027,12 +3027,15 @@ const ItemTip = {
 // ═════════════════════════════════════════════════════════════════════════
 const ATLAS_TYPES = ['Currency', 'Ritual', 'Abyss', 'LineageSupportGems']; // the market lists the drops are found in (the Abyss omens are in "Omens", the Gazes in "Abyssal Bones")
 const Atlas = {
-  data: null, map: store.get('atlasMap', 'abyss'), rows: new Map(), open: '', ready: false, busy: null,
+  data: null, map: store.get('atlasMap', 'abyss'), rows: new Map(), got: new Set(), open: '', ready: false, busy: null,
   async show() {
     if (!this.ready) { this.ready = true; this.init(); }
     if (!this.data) this.data = (await window.api.data('atlas')) || { maps: [] };
     this.draw(); // the page right away; the prices follow
-    if (this.busy) return this.busy;
+    return this.load();
+  },
+  async load() {
+    while (this.busy) await this.busy;
     this.busy = this.loadRows().finally(() => { this.busy = null; });
     await this.busy; this.draw();
   },
@@ -3049,10 +3052,13 @@ const Atlas = {
   // the market rows of the drops: found in the lists the market tab uses (each is kept by the app for a day, so this is not a new request each time)
   async loadRows() {
     await Prices.ensure();
-    const league = $('#league').value;
-    for (const t of ATLAS_TYPES) {
+    const league = $('#league').value, m = (this.data.maps || []).find((x) => x.id === this.map) || (this.data.maps || [])[0] || {};
+    // the market lists every page needs, plus the ones a page names itself ("st:UniqueAccessories"); each is fetched once
+    for (const k of [...ATLAS_TYPES.map((t) => 'ex:' + t), ...(m.lists || [])]) {
+      if (this.got.has(k)) continue;
+      const [kind, t] = k.split(':');
       try {
-        const r = await Prices.fetchType('ex', t, league, false);
+        const r = await Prices.fetchType(kind, t, league, false); this.got.add(k);
         if (t === 'Currency' && !Prices.curRows) { Prices.curRows = r.rows; Prices.drawMovers(); }
         for (const row of r.rows) this.rows.set(row.name.toLowerCase(), row);
       } catch {}
@@ -3087,6 +3093,7 @@ const Atlas = {
   node(m, n) {
     const pick = /pick one/i.test(n.kind || '');
     const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
+    if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
     if (!(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${(n.options || []).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}</li>`).join('')}</ul></section>`;
     const { opts, st, top, best, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
@@ -3105,7 +3112,7 @@ const Atlas = {
     const D = this.data; if (!D) return;
     const maps = D.maps || [], m = maps.find((x) => x.id === this.map) || maps[0]; if (!m) return;
     $('#atSeg').innerHTML = maps.map((x) => `<button type="button" data-m="${esc(x.id)}"${x.id === m.id ? ' class="on"' : ''}>${esc(x.name)}</button>`).join('');
-    $$('#atSeg button').forEach((b) => (b.onclick = () => { this.map = b.dataset.m; store.set('atlasMap', this.map); this.open = ''; this.draw(); }));
+    $$('#atSeg button').forEach((b) => (b.onclick = () => { this.map = b.dataset.m; store.set('atlasMap', this.map); this.open = ''; this.draw(); this.load(); }));
     // the currency picker, shared with the Market tab
     const opts = Prices.units().map((id) => '<option value="' + esc(id) + '">' + esc((Prices.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
     if ($('#atUnit').dataset.o !== opts) { $('#atUnit').innerHTML = opts; $('#atUnit').dataset.o = opts; }

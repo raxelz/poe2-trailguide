@@ -231,6 +231,157 @@
         "hi": "#e8903f",
         "line": "#8e8c4c"
       }
+    },
+    {
+      "id": "ritual",
+      "name": "Ritual",
+      "intro": "The Atlas passives that change what Ritual offers. Its reward page is made of Unique items and Omens, which you buy with Tribute. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
+      "lists": [
+        "st:UniqueAccessories"
+      ],
+      "theme": {
+        "ac": "#c8453b",
+        "ac2": "#f0907a",
+        "deep": "#0b0606",
+        "mid": "#1c0f0e",
+        "bone": "#e4d6c8",
+        "hi": "#e9b25a",
+        "line": "#8c4a43"
+      },
+      "nodes": [
+        {
+          "name": "Traveller’s Woe",
+          "kind": "Atlas passive, pick one",
+          "text": "100% increased chance to find the kind of Ritual you pick (poe2db). Maxroll words it as choosing the downside your Ritual has, so the two pages do not agree on the wording.",
+          "does": "Pick which kind of Ritual shows up more. With Spreading Darkness (needs the Ritual boss killed) half of the Unique items become the slots of that kind, so it steers what the reward page offers.",
+          "options": [
+            {
+              "name": "Tainted",
+              "note": "With Spreading Darkness, Unique items are 50% likely to be belts, charms or flasks (poe2db). Maxroll: “always great for hunting Headhunter and Mageblood”. The two belts below are that guide’s examples, not a full list.",
+              "drops": [
+                {
+                  "name": "Mageblood",
+                  "src": "Belt. Named by Maxroll as a Tainted target.",
+                  "unv": "Only one guide names it for Tainted; it is not a drop chance."
+                },
+                {
+                  "name": "Headhunter",
+                  "src": "Belt. Named by Maxroll as a Tainted target.",
+                  "unv": "Only one guide names it for Tainted; it is not a drop chance."
+                }
+              ],
+              "rec": {
+                "rank": 1,
+                "why": "The only pick a guide names: Maxroll (updated Dec 11, 2026) says Tainted is “always great for hunting Headhunter and Mageblood”. No guide ranks the other four, so they have no tag."
+              }
+            },
+            {
+              "name": "Contaminated",
+              "note": "With Spreading Darkness: weapons and off-hands (poe2db).",
+              "drops": []
+            },
+            {
+              "name": "Infested",
+              "note": "With Spreading Darkness: body armour and boots (poe2db).",
+              "drops": []
+            },
+            {
+              "name": "Sapping",
+              "note": "With Spreading Darkness: gloves and rings (poe2db).",
+              "drops": []
+            },
+            {
+              "name": "Smothered",
+              "note": "With Spreading Darkness: helmets and amulets (poe2db).",
+              "drops": []
+            }
+          ]
+        },
+        {
+          "name": "Invigorated Sacrifices",
+          "kind": "Atlas passive, pick one",
+          "text": "Needs the Ritual boss killed (poe2db). Pick one of three bonuses. Maxroll calls its second option best “to see more items” and its third best when you have too many deferred items and need Tribute, but it does not say which effect is which number, so there is no guides tag here.",
+          "does": "Changes how much Tribute the revived monsters cost you, or how many Favours you see. It adds no drops of its own, so there are no prices.",
+          "options": [
+            {
+              "name": "Tougher revived monsters",
+              "note": "Revived monsters have 20% increased Toughness and 10% increased Damage per revival, and 50% reduced Tribute penalty."
+            },
+            {
+              "name": "Smaller Tribute penalty",
+              "note": "Revived monsters have 5% reduced Tribute penalty."
+            },
+            {
+              "name": "More Favours",
+              "note": "Skills from Ritual Altars deal 50% increased Damage, and Ritual Altars offer 10% increased number of Favours."
+            }
+          ]
+        },
+        {
+          "name": "Hour of the Nameless",
+          "kind": "Atlas passive",
+          "text": "“Grants the Rite of the Nameless the chance to award rare Uniques such a Mageblood.” (Maxroll)",
+          "does": "Lets the Rite of the Nameless offer very valuable Unique items. How often is not stated.",
+          "drops": [
+            {
+              "name": "Mageblood",
+              "src": "The example Maxroll gives for this passive.",
+              "unv": "Only Maxroll; no drop chance given."
+            }
+          ]
+        },
+        {
+          "name": "Omens in the Favours",
+          "kind": "Always offered",
+          "text": "Maxroll: the reward page is “entirely of Unique items and Omens”. These omens are named by both poe2db and Maxroll. Each page names more that the other does not, and neither gives how often each appears.",
+          "does": "What the reward page can offer you for Tribute. Spreading Darkness and Traveller’s Woe change the Unique items; these omens are the part that is always there.",
+          "drops": [
+            {
+              "name": "Omen of Whittling"
+            },
+            {
+              "name": "Omen of Sinistral Annulment"
+            },
+            {
+              "name": "Omen of Dextral Annulment"
+            },
+            {
+              "name": "Omen of Sinistral Erasure"
+            },
+            {
+              "name": "Omen of Dextral Erasure"
+            },
+            {
+              "name": "Omen of Greater Exaltation"
+            },
+            {
+              "name": "Omen of Sinistral Exaltation"
+            },
+            {
+              "name": "Omen of Dextral Exaltation"
+            },
+            {
+              "name": "Omen of Amelioration"
+            },
+            {
+              "name": "Omen of Resurgence"
+            },
+            {
+              "name": "Omen of Refreshment"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Ritual",
+          "https://poe2db.tw/us/Ritual"
+        ],
+        [
+          "Maxroll: Ritual",
+          "https://maxroll.gg/poe2/resources/ritual"
+        ]
+      ]
     }
   ]
 }
