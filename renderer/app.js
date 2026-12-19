@@ -1329,7 +1329,7 @@ const Campaign = {
       <span class="nxt">${this.pillHtml(t)}${this.markup(text, z.act)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
-      ${more ? `<span class="nxi">${more.hint}</span>` : ''}${box}${hinted ? '<span class="nxh">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
+      ${more ? `<span class="nxi" title="${more.hint.slice(more.hint.indexOf(' ') + 1)}">${more.hint.slice(0, more.hint.indexOf(' '))}</span>` : ''}${box}${hinted ? '<span class="nxh">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
       ${more ? more.html : ''}
     </div>`;
   },
@@ -3166,10 +3166,10 @@ const MapRun = {
     const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).map((p) => '<span>' + p + '</span>').join('') + '</span></div>';
     const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
     const small = Compact.on; // the small window: only the top numbers
-    const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : [b(S.n) + ' map' + (S.n === 1 ? '' : 's'), 'avg ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
+    const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? ['maps ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : ['maps ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
     // in a map: the statistics for this kind of map (the same map, or else the same tier), under the card that shows the run you are in
     const tier = this.tierOf(this.run?.level), name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = esc((name + ' ' + tier).trim()) + (small ? '' : ' statistics'),
-      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', [b(A.n) + ' run' + (A.n === 1 ? '' : 's'), 'avg ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : ''], true) : '';
+      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', ['runs ' + b(A.n), 'avg ⏱ ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : ''], true) : '';
     el.innerHTML = cur + map;
   },
   // the Mapping tab. Top: which view (Maps, By map, By tier) and which range (Today, All). Then four numbers, the tier advice, and one list at a time.

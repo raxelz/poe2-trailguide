@@ -1448,3 +1448,6 @@ body.compact #nowTitle .here { margin-right: 0; }
 #nextStep .nxc { flex: none; align-self: center; white-space: nowrap; }
 #nextStep .nxc.mdone { padding: 1px 8px; border: 1px solid var(--gold); border-radius: 6px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, #3a2c16 var(--solid), transparent); }
 #nextStep .nxc.maybe { border-color: var(--green) !important; color: var(--green) !important; }
+
+/* the numbers line: the words (maps, avg) are light, not dim, so they read on the see-through window */
+#mapStats .msv { color: #e4d9bd; font-weight: 500; } #mapStats .msv .ot { color: var(--muted); }
