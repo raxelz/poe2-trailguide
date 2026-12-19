@@ -1540,3 +1540,20 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #atBody .atd > img, #atBody .atd > .ph { width: 20px; height: 20px; }
 #atBody .atd > b { font-size: 12px; }
 #atBody .atp { font-size: 11.5px; padding-left: 5px; }
+
+/* Atlas: every passive is a decision; the options are compared by what one of each drop is worth */
+#atBody .atplain { list-style: none; margin: 2px 0 0; padding: 0; font-size: 11.5px; color: var(--muted); } #atBody .atplain b { color: var(--gold2); font-weight: 600; margin-right: 4px; }
+#atBody .atopt { margin-top: 5px; padding: 5px 8px 6px; border: 1px solid rgba(200, 170, 110, 0.22); border-radius: 7px; background: rgba(0, 0, 0, .14); }
+#atBody .atopt.on { border-color: rgba(217, 164, 65, .75); background: rgba(217, 164, 65, .08); box-shadow: inset 3px 0 0 var(--gold); }
+#atBody .atopt.none { opacity: .75; }
+#atBody .aoh { display: flex; align-items: center; gap: 7px; cursor: pointer; } #atBody .atopt.none .aoh { cursor: default; }
+#atBody .aoh > i { flex: none; display: inline-grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; border: 1px solid var(--gold); font-style: normal; font-size: 10.5px; color: var(--gold); }
+#atBody .atopt.on .aoh > i { background: var(--gold); color: #1a130a; font-weight: 700; }
+#atBody .aoh > b { font-size: 13px; color: var(--gold2); letter-spacing: .02em; }
+#atBody .atbest { font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; background: rgba(108, 191, 106, .18); border: 1px solid rgba(108, 191, 106, .55); color: #8fd78d; }
+#atBody .aov { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--gold2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#atBody .aov img, #atBody .aov .ph { width: 14px; height: 14px; } #atBody .aov small { font-size: 10.5px; font-weight: 600; }
+#atBody .aob { height: 5px; margin: 4px 0 3px; border-radius: 3px; background: rgba(255, 255, 255, .07); overflow: hidden; } #atBody .aob span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #8a6a2c, var(--gold)); }
+#atBody .atopt.best .aob span { background: linear-gradient(90deg, #4f8f4d, #8fd78d); }
+#atBody .aos { font-size: 11px; color: var(--muted); } #atBody .aos b { color: var(--text, #e6dcc6); font-weight: 600; } #atBody .aos img { width: 12px; height: 12px; vertical-align: -2px; }
+#atBody .atbest { white-space: nowrap; flex: none; } #atBody .aoh > b { min-width: 0; }

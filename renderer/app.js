@@ -3039,6 +3039,8 @@ const Atlas = {
   init() {
     ItemTip.init(); ItemTip.watch($('#tab-atlas'));
     $('#atBody').addEventListener('click', (e) => {
+      const h = e.target.closest('.aoh[data-k]');
+      if (h) { this.sel[h.dataset.k] = +h.dataset.i; store.set('atlasSel', this.sel); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
       const it = e.target.closest('.atd[data-id]'); if (!it) return;
       this.toggle(it);
     });
@@ -3065,6 +3067,34 @@ const Atlas = {
       + `<b>${esc(d.name)}</b>${d.unv ? '<i class="unvm">\u26A0</i>' : ''}`
       + `<span class="atp">${r ? Prices.money(r.v) + ch : this.busy ? '<span class="muted small">\u2026</span>' : '<span class="muted small">not listed</span>'}</span></div>`;
   },
+  sel: store.get('atlasSel', {}),
+  // what one of each drop of an option is worth now (in the chosen currency), its best single drop and its change this week
+  stat(o) {
+    const have = (o.drops || []).map((d) => ({ d, r: this.row(d.name) })).filter((x) => x.r && x.r.v > 0); if (!have.length) return null;
+    let div = 0, cur = 0, prev = 0, top = have[0];
+    for (const x of have) { const c = Prices.val(x.r.v), ch = x.r.ch; div += x.r.v; cur += c; prev += ch != null && isFinite(ch) && ch > -100 ? c / (1 + ch / 100) : c; if (x.r.v > top.r.v) top = x; }
+    return { div, top, n: (o.drops || []).length, got: have.length, chg: prev > 0 ? (cur / prev - 1) * 100 : null };
+  },
+  // one passive: its options side by side, each with what it could drop and what that is worth; the chosen option shows its drops
+  node(m, n) {
+    const opts = n.options || [], pick = /pick one/i.test(n.kind || '');
+    const head = `<h3>${esc(n.name)}${n.kind ? ` <small>${esc(n.kind)}</small>` : ''}</h3><p class="atx">${esc(n.text || '')}</p>`;
+    if (!opts.some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${opts.map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}</li>`).join('')}</ul></section>`;
+    const st = opts.map((o) => this.stat(o)), top = Math.max(0, ...st.map((x) => (x ? x.div : 0)));
+    const best = st.filter(Boolean).length > 1 ? st.findIndex((x) => x && x.div === top) : -1;
+    const key = m.id + '|' + n.name; let on = this.sel[key];
+    if (!(on >= 0 && on < opts.length && (opts[on].drops || []).length)) on = best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length);
+    return `<section class="atnode">${head}` + opts.map((o, i) => {
+      const x = st[i], has = (o.drops || []).length, isOn = i === on;
+      const val = x ? `<span class="aov">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span>` : '';
+      const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)} · ${x.n} ${x.n === 1 ? 'drop' : 'drops'}${x.got < x.n ? ` (${x.got} priced)` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
+      return `<div class="atopt${isOn ? ' on' : ''}${i === best ? ' best' : ''}${has ? '' : ' none'}">`
+        + `<div class="aoh"${has ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i>${i + 1}</i>` : ''}<b>${esc(o.name)}</b>${i === best ? '<em class="atbest">Best now</em>' : ''}${val}</div>`
+        + (x ? `<div class="aob"><span style="width:${Math.max(4, Math.round((x.div / top) * 100))}%"></span></div>` : '')
+        + `<div class="aos">${sub}</div>`
+        + (isOn && has ? `<div class="atl">${o.drops.map((d) => this.item(d)).join('')}</div>` : '') + '</div>';
+    }).join('') + '</section>';
+  },
   draw() {
     const D = this.data; if (!D) return;
     const maps = D.maps || [], m = maps.find((x) => x.id === this.map) || maps[0]; if (!m) return;
@@ -3076,8 +3106,8 @@ const Atlas = {
     if (opts) $('#atUnit').value = Prices.uid;
     $('#atUnitBox').classList.toggle('hidden', !opts);
     const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
-    $('#atBody').innerHTML = `<p class="atintro">${esc(m.intro || '')}</p>` + (m.nodes || []).map((n) => `<section class="atnode"><h3>${esc(n.name)} <small>${esc(n.kind || '')}</small></h3><p class="atx">${esc(n.text || '')}</p>`
-      + (n.options || []).map((o, i) => `<div class="ato${/pick one/i.test(n.kind || '') ? ' pick' : ''}"><h4${o.note ? ` title="${esc(o.note)}"` : ''}>${/pick one/i.test(n.kind || '') ? `<i>${i + 1}</i>` : ''}${esc(o.name)}${o.note ? ' <u class="ati">ⓘ</u>' : ''}</h4>${(o.drops || []).length ? `<div class="atl">${o.drops.map((d) => this.item(d)).join('')}</div>` : ''}</div>`).join('') + '</section>').join('')
+    $('#atBody').innerHTML = `<p class="atintro">${esc(m.intro || '')} Each passive is a choice: the bar is what one of each of its drops is worth now. Drop chances are not known, so it shows the potential, not a promise.</p>`
+      + (m.nodes || []).map((n) => this.node(m, n)).join('')
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     if (this.open) { const it = $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else this.open = ''; }
