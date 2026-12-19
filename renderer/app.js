@@ -1121,9 +1121,9 @@ const Campaign = {
     const m = L && a.level ? Xp.mult(L, a.level) : 1, r = MapRun.run, d = r?.id === a.id ? r.deaths : 0;
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
     const off = MapRun.plain(a.id) ? MapRun.off() : 0, tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="The game log says area level ${a.level}. Your waystones have been one tier below that map level plus 64 (a Tier 6 waystone opened level 71), so this is Tier ${a.level - 64 - off}${off === 1 ? '' : ` (${off} level${off === 1 ? '' : 's'} taken off the log's level)`}. If a map is not that tier, click here to change it by one level (0 to 3). It applies to the next maps too.">Tier ${a.level - 64 - off}${off === 1 ? '' : ' · −' + off}</span>` : `<span>Area ${a.level}</span>`;
-    const pv = MapRun.avgFor(a.id), avg = pv ? `<span class="mavg" title="Your average for this map: ${MapRun.f(pv.avg)}, from ${pv.n} runs. The clock turns amber when you are past it, red at one and a half times.">avg ${MapRun.f(pv.avg)}</span>` : '';
+    const pv = MapRun.avgFor(a.id);
     const fav = MapRun.isFav(a.id);
-    return `<div class="nx mapnow${fav ? ' fav' : ''}"><span class="lml${fav ? ' favl' : ''}" title="${fav ? 'A map you like' : 'The map you are in'}">${fav ? 'Favorite' : 'Current'}</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${avg}${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.favBtn(a.id)}${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
+    return `<div class="nx mapnow${fav ? ' fav' : ''}"><span class="lml${fav ? ' favl' : ''}" title="${fav ? 'A map you like' : 'The map you are in'}">${fav ? 'Favorite' : 'Current'}</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="${pv ? 'Your average for this map: ' + MapRun.f(pv.avg) + ' (from ' + pv.n + ' runs). The clock turns amber when you are past it, red at one and a half times. ' : ''}Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.favBtn(a.id)}${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
@@ -3165,11 +3165,12 @@ const MapRun = {
     if (!show) return;
     const f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10, b = (v) => '<b>' + v + '</b>', row = (label, tip, parts, long) => '<div class="msr" title="' + esc(tip) + '"><span class="msl' + (long ? ' long' : '') + '">' + label + '</span><span class="msv">' + parts.filter(Boolean).map((p) => '<span>' + p + '</span>').join('') + '</span></div>';
     const tot = (v) => '<span class="ot">(' + b(v) + ')</span>';
+    const pin = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>'; // a map pin: the maps you have been to
     const small = Compact.on; // the small window: only the top numbers
-    const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? ['total 🗺 ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : ['total 🗺 ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
+    const cur = !inMap && S.n ? row('Today', 'Your maps today. Click to open the history.', small ? ['total ' + pin + ' ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)), 'avg 💀 ' + b(r1(S.dead / S.n))] : ['total ' + pin + ' ' + b(S.n), 'avg ⏱ ' + b(f(S.total / S.n)) + S.st.t + ' ' + tot(f(S.total)), '💀 ' + b(r1(S.dead / S.n)) + '/map' + S.st.d.replace('/map<', '<') + ' ' + tot(S.dead)]) : '';
     // in a map: the statistics for this kind of map (the same map, or else the same tier), under the card that shows the run you are in
     const tier = this.tierOf(this.run?.level), name = A && /maps$/.test(A.what) ? '' : this.run?.name || '', label = esc((name + ' ' + tier).trim()) + (small ? '' : ' statistics'),
-      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', ['total 🗺 ' + b(A.n), 'avg ⏱ ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : ''], true) : '';
+      map = !inMap ? '' : A ? row(label, 'Your last ' + A.n + ' run' + (A.n === 1 ? '' : 's') + ' of ' + (name ? 'this map' : 'this tier') + '. Click to open the history.', ['total ' + pin + ' ' + b(A.n), 'avg ⏱ ' + b(f(A.avg)), 'avg 💀 ' + b(r1(A.perMap)), !small && A.sr.m ? '✓ ' + b(A.sr.pct + '%') : ''], true) : '';
     el.innerHTML = cur + map;
   },
   // the Mapping tab. Top: which view (Maps, By map, By tier) and which range (Today, All). Then four numbers, the tier advice, and one list at a time.

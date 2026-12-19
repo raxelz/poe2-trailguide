@@ -927,7 +927,6 @@ body:not(.compact) #bar :is(#lvPill, #buffPill, #btnRx) { display: none; } /* co
 #nextStep .nx.mapnow .mhbtn { margin-left: 0; padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--gold2); border-radius: 6px; }
 
 /* mapping screen: pace on the card, the last map in the hideout, and the richer Maps tab */
-#nextStep .nx.mapnow .mavg { color: var(--muted); font-weight: 500; font-size: 12.5px; }
 #nextStep .nx.mapnow .mclock.late { color: #e0a64a; } #nextStep .nx.mapnow .mclock.slow { color: var(--red); }
 #lastMap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, #1e1a15 var(--solid), transparent); font-size: 13px; }
 #lastMap.hidden { display: none; } #lastMap .lml { font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); } #lastMap b { color: var(--gold2); font-weight: 600; }
@@ -1454,3 +1453,7 @@ body.compact #nowTitle .here { margin-right: 0; }
 
 /* in the small window a notice is a line under the content (the window grows to fit it) instead of floating over the map card */
 body.compact #toast { position: static; transform: none; flex: none; width: auto; max-width: none; margin: 0 8px 6px; padding: 3px 8px; font-size: 11.5px; line-height: 1.35; white-space: normal; text-align: center; overflow: visible; }
+
+/* a place name reads the same everywhere: the zone you are in and the last map use the colour of the places in the steps */
+#nowTitle, #lastMap b { color: var(--loc); }
+#mapStats .ico { width: 12px; height: 12px; margin: 0 1px; vertical-align: -1px; fill: none; stroke: var(--gold2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
