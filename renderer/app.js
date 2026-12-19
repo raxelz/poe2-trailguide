@@ -3104,7 +3104,7 @@ const Atlas = {
       const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)}${x.got < x.n ? ` · ${x.got} of ${x.n} priced` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
       return `<div class="atopt${isOn ? ' on' : ''}${has ? '' : ' none'}">`
         + `<div class="aoh"${has ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${i + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
-        + `<div class="aos"><span>${sub}</span>${gap}</div>`
+        + `<div class="aos"><span>${sub}</span><span class="attags">${isOn ? '<em class="atmine">Your pick</em>' : ''}${gap}</span></div>`
         + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
     }).join('') + '</div></section>';
   },

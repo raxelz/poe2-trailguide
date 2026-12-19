@@ -135,7 +135,7 @@
               "drops": []
             }
           ],
-          "does": "Pick which faction’s monsters you fight. Guides say Amanamu’s Void rares drop Omen of Light and Omen of Abyssal Echoes. Those omens are Vile Treasures, so they most likely only drop when Vile Treasures is set to Omens. This link is not confirmed in the game.",
+          "does": "Pick which faction’s monsters you fight. Guides tie omens to factions: Amanamu’s Void rares drop Omen of Light and Omen of Abyssal Echoes. Those omens are Vile Treasures, so they most likely only drop when Vile Treasures is set to Omens (not confirmed in the game). Only omens are listed because no source I found says which faction drops which Gaze or Lineage Support.",
           "needs": {
             "node": "Vile Treasures",
             "option": "Omens"
