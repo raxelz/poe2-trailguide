@@ -2608,6 +2608,13 @@ const Prices = {
     box.classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
     this.mvTick = 0;
     $$('#pmovers .mv').forEach((m) => (m.onclick = () => { m.dataset.s = m.dataset.s === '0' ? '1' : '0'; }));
+    // pressing an item opens its whole price history (the chart set to the whole season); pressing it again closes it
+    $$('#pmovers .mvc').forEach((c) => (c.onclick = (e) => {
+      e.stopPropagation();
+      const r = this.rowByKey(c.dataset.id); if (!r) return;
+      if (this.picks.length === 1 && this.picks[0].id === r.id && this.picks[0].name === r.name) this.picks = []; else { store.set('prange', 'all'); this.picks = [r]; }
+      this.draw();
+    }));
     this.mvT = setInterval(() => { // one carousel turns every 2.5 s, so each one turns every 7.5 s and never all together
       const on = $('#tab-prices').classList.contains('on'), ms = $$('#pmovers .mv'), m = ms[this.mvTick++ % ms.length];
       if (on && m && !m.matches(':hover')) m.dataset.s = m.dataset.s === '0' ? '1' : '0';

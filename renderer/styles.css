@@ -1471,7 +1471,7 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #pmovers .mvl b { display: block; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
 #pmovers .mvl small { font-size: 10.5px; color: var(--muted); } #pmovers .mvl i { font-style: normal; font-size: 8.5px; }
 #pmovers .mvr { flex: 1; display: flex; gap: 2px; min-width: 0; align-items: center; }
-#pmovers .mvc { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 2px 0; border-radius: 6px; cursor: default; }
+#pmovers .mvc { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 2px 0; border-radius: 6px; cursor: pointer; }
 #pmovers .mvc:hover { background: rgba(217, 164, 65, .14); }
 #pmovers .mvc img, #pmovers .mvc .ph { width: 18px; height: 18px; object-fit: contain; flex: none; font-size: 8px; }
 #pmovers .mvc b { font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
