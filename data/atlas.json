@@ -86,7 +86,7 @@
         {
           "name": "Balance of Power",
           "kind": "Atlas passive, pick one",
-          "text": "Select the Abyss Faction you encounter in non-Fissure Abysses. You can change it at any time. It decides which Lichborn rares you fight, and each faction’s rare drops its own omen.",
+          "text": "Select the Abyss Faction you encounter in non-Fissure Abysses. You can change it at any time.",
           "options": [
             {
               "name": "Amanamu",
@@ -135,7 +135,11 @@
               "drops": []
             }
           ],
-          "does": "Pick which faction’s rares you fight. Each faction’s rare drops its own omen. This is a separate choice from Vile Treasures: you pick one of each."
+          "does": "Pick which faction’s monsters you fight. Guides say Amanamu’s Void rares drop Omen of Light and Omen of Abyssal Echoes. Those omens are Vile Treasures, so they most likely only drop when Vile Treasures is set to Omens. This link is not confirmed in the game.",
+          "needs": {
+            "node": "Vile Treasures",
+            "option": "Omens"
+          }
         },
         {
           "name": "Strange Aversions",

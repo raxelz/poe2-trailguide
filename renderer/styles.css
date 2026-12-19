@@ -1561,3 +1561,6 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #atBody .atp { flex: none; display: inline-flex; align-items: center; gap: 5px; padding-left: 5px; border-left: 1px solid #5a4a32; color: var(--ac2); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 11.5px; }
 #atBody .atp img, #atBody .atp .ph { width: 13px; height: 13px; vertical-align: -2px; margin-left: 2px; } #atBody .atp .ph { display: inline-block; line-height: 13px; font-size: 6px; } #atBody .atp small { font-size: 10px; }
 #atBody .atsrc a { color: var(--ac2); }
+#atBody .atwarn { margin: 0 0 4px; padding: 3px 7px; border-left: 3px solid #e0b24d; border-radius: 3px; background: rgba(224, 178, 77, .09); font-size: 11px; line-height: 1.3; color: #e8cf8f; }
+#atBody .atnode.idle .atbranch { opacity: .55; } #atBody .atnode.idle .atbranch:hover { opacity: .9; }
+#atBody .atg.idle .atgh { opacity: .8; } #atBody .atg.idle .atgh em { color: #e0b24d; font-weight: 600; }

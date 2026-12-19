@@ -3083,12 +3083,19 @@ const Atlas = {
     if (!(on >= 0 && on < opts.length && (opts[on].drops || []).length)) on = best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length);
     return { opts, st, top, best, key, on };
   },
+  // a passive that only adds drops when another passive is set a certain way (for example the faction's omens need Vile Treasures set to Omens)
+  needOk(m, n) {
+    if (!n.needs) return true;
+    const r = (m.nodes || []).find((x) => x.name === n.needs.node); if (!r) return true;
+    const c = this.choice(m, r); return !!c.opts[c.on] && c.opts[c.on].name === n.needs.option;
+  },
   // what the two choices give together: each passive's chosen option, a drop counted once even if both lists have it
   setup(m) {
-    const seen = new Set(), groups = [];
+    const seen = new Set(), groups = [], idle = [];
     for (const n of m.nodes || []) {
       if (!(n.options || []).some((o) => (o.drops || []).length)) continue;
       const c = this.choice(m, n), o = c.opts[c.on]; if (!o) continue;
+      if (!this.needOk(m, n)) { idle.push({ n, o, names: (o.drops || []).map((d) => d.name) }); continue; }
       const fresh = (o.drops || []).filter((d) => !seen.has(d.name)), dup = (o.drops || []).filter((d) => seen.has(d.name));
       (o.drops || []).forEach((d) => seen.add(d.name));
       groups.push({ n, o, fresh, dup, st: this.stat({ drops: fresh }) });
@@ -3097,10 +3104,11 @@ const Atlas = {
     const all = this.stat({ drops: groups.flatMap((g) => g.fresh) });
     const total = all ? `<div class="atsv"><span class="aon">${Prices.money(all.div)}${all.chg != null && isFinite(all.chg) ? `<small class="${all.chg > 0 ? 'up' : all.chg < 0 ? 'down' : ''}">${Prices.pct(all.chg)}</small>` : ''}</span><span class="aol">all ${all.n} drops together</span></div>` : '';
     return `<section class="atsetup"><div class="atsh"><span class="nd big"></span><h3>Your setup</h3>${total}</div>`
-      + `<p class="atx">One option from each passive below. Together they decide what the Abyss drops for you.</p>`
+      + `<p class="atx">One option from each passive below. Pick Vile Treasures first: it decides the kind of drop, and the faction only matters for some of them.</p>`
       + groups.map((g, i) => `<div class="atg"><p class="atgh"><i class="nd on">${i + 1}</i><b>${esc(g.n.name)}</b> <span>${esc(g.o.name)}</span>${g.st ? `<em>${Prices.money(g.st.div)}</em>` : ''}</p>`
         + (g.fresh.length ? `<div class="atl">${g.fresh.map((d) => this.item(d)).join('')}</div>` : '')
-        + (g.dup.length ? `<p class="atdup">Also in this option, already counted above: ${g.dup.map((d) => esc(d.name)).join(', ')}.</p>` : '') + '</div>').join('')
+        + (g.dup.length ? `<p class="atdup">${g.n.needs ? `With ${esc(g.o.name)} the monsters you fight are the ones guides say drop these (already in the list above, so not counted twice)` : 'Also in this option, already counted above'}: ${g.dup.map((d) => esc(d.name)).join(', ')}.</p>` : '') + '</div>').join('')
+      + idle.map((g) => `<div class="atg idle"><p class="atgh"><i class="nd">${groups.length + 1}</i><b>${esc(g.n.name)}</b> <span>${esc(g.o.name)}</span><em>adds nothing now</em></p><p class="atdup">${esc(g.n.needs.node)} is not set to ${esc(g.n.needs.option)}, so ${esc(g.o.name)}\u2019s drops (${g.names.map(esc).join(', ')}) are not expected. Guides, not confirmed in the game.</p></div>`).join('')
       + '</section>';
   },
   // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
@@ -3110,7 +3118,8 @@ const Atlas = {
     if (!(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${(n.options || []).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}</li>`).join('')}</ul></section>`;
     const { opts, st, top, best, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
-    return `<section class="atnode">${head}<div class="atbranch">` + opts.map((o, i) => {
+    const idle = !this.needOk(m, n);
+    return `<section class="atnode${idle ? ' idle' : ''}">${head}${idle ? `<p class="atwarn">Not used right now: it only adds drops when ${esc(n.needs.node)} is set to ${esc(n.needs.option)}. Guides, not confirmed in the game.</p>` : ''}<div class="atbranch">` + opts.map((o, i) => {
       const x = st[i], has = (o.drops || []).length, isOn = i === on;
       const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
       const gap = x && best >= 0 ? (i === best ? '<em class="atbest">Most valuable</em>' : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
