@@ -3258,7 +3258,7 @@ const MapRun = {
   },
   ask: false, // the Mark done button was clicked: Success / Failed is on offer
   // 7 seconds after a map is marked done, its card slowly folds away; the numbers stay in the line below it and in History
-  folded: '', foldT: 0, folding: false,
+  folded: (() => { const r = store.get('mapRun', null); return r && r.done ? r.at + ':' + r.id : ''; })(), foldT: 0, folding: false, // a map that was already marked done when the app started has folded away long ago
   key(r) { return r ? r.at + ':' + r.id : ''; },
   isFolded() { const r = this.run; return !!r && !!r.done && !r.since && !this.ask && this.folded === this.key(r); },
   scheduleFold() { clearTimeout(this.foldT); this.folded = ''; this.folding = false; const k = this.key(this.run); this.foldT = setTimeout(() => this.fold(k), 7000); },
