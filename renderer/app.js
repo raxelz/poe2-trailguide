@@ -2153,7 +2153,7 @@ const STASH_TYPES = ['UniqueWeapons', 'UniqueArmours', 'UniqueAccessories', 'Uni
 const PRETTY = { Abyss: 'Abyssal Bones', UncutGems: 'Uncut Gems', LineageSupportGems: 'Lineage Supports', SoulCores: 'Soul Cores', Ritual: 'Omens', Delirium: 'Liquid Emotions', Breach: 'Catalysts', UniqueSanctumRelics: 'Unique Relics', UniqueTablets: 'Unique Tablets', PrecursorTablets: 'Precursor Tablets' };
 const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
 const Prices = {
-  ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, alt: store.get('palt', false), view: 'list', picks: [], cur: new Map(),
+  ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, unitId: store.get('punitId', ''), view: 'list', picks: [], cur: new Map(),
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
   freshen() { if (this.ready && this.fetchedAt && Date.now() - this.fetchedAt > 864e5) this.load(); },
   async init() {
@@ -2173,7 +2173,7 @@ const Prices = {
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
-    $('#punit').onclick = () => { this.alt = !this.alt; store.set('palt', this.alt); this.draw(); };
+    $('#punit').onchange = () => { this.unitId = $('#punit').value; store.set('punitId', this.unitId); this.drawMovers(); this.draw(); }; // prices, changes and charts all follow this one currency
     $$('#pview button').forEach((b) => (b.onclick = () => { this.view = b.dataset.v; $$('#pview button').forEach((x) => x.classList.toggle('on', x === b)); this.draw(); }));
     $('#pstatus').textContent = 'Loading leagues…';
     const r = await window.api.ninja('/leagues');
@@ -2208,10 +2208,21 @@ const Prices = {
   // an item that held its price in Exalted shows a big gain, while its price in Divine, and its chart, went down. So the change is converted through that currency's own week:
   // (1 + the item's change in it) × (1 + its change in Divine), which makes the percentage agree with the price in the unit you see and with the chart.
   refRows: {},
-  adj(r, depth = 0) {
+  // the week's change in the chosen unit: an item's change in Divine, divided by that unit's own change in Divine (1 + a) / (1 + b)
+  adj(r) {
+    const p = this.adjP(r), u = this.uid, U = u !== this.primaryId ? this.refRows[u] : null;
+    if (!U) return p;
+    if (r.id === u) return { ch: 0, data: (p.data || []).map(() => 0) };
+    const ud = this.adjP(U).data;
+    if (!ud || !p.data || ud.length !== p.data.length || !ud.length) return p;
+    const data = p.data.map((x, i) => (x == null || ud[i] == null || 1 + ud[i] / 100 <= 0 ? null : ((1 + x / 100) / (1 + ud[i] / 100) - 1) * 100));
+    const last = data[data.length - 1];
+    return { ch: last == null ? p.ch : last, data };
+  },
+  adjP(r, depth = 0) {
     const ref = r.mvc && r.mvc !== this.primaryId && depth < 3 ? this.refRows[r.mvc] : null;
     if (!ref || ref === r) return { ch: r.chRaw, data: r.sparkRaw };
-    const rd = this.adj(ref, depth + 1).data;
+    const rd = this.adjP(ref, depth + 1).data;
     if (!rd || !r.sparkRaw || rd.length !== r.sparkRaw.length || !rd.length) return { ch: r.chRaw, data: r.sparkRaw };
     const data = r.sparkRaw.map((p, i) => (p == null || rd[i] == null ? null : ((1 + p / 100) * (1 + rd[i] / 100) - 1) * 100));
     const last = data[data.length - 1];
@@ -2251,9 +2262,12 @@ const Prices = {
   },
   fmt(v) { if (v == null || !isFinite(v)) return '—'; if (v >= 100) return Math.round(v).toLocaleString(); if (v >= 1) return v.toFixed(2).replace(/\.?0+$/, ''); if (v >= 0.01) return v.toFixed(3).replace(/\.?0+$/, ''); return v.toPrecision(2); },
   // value in the unit currently shown (primary or secondary)
-  val(v) { return this.alt && this.rate2 ? v * this.rate2 : v; },
-  get uname() { return this.alt && this.rate2 ? this.unit2 : this.unit; },
-  get uid() { return this.alt && this.rate2 ? this.secondaryId : this.primaryId; },
+  // the currency everything is shown in: the one picked at the top (Divine, Exalted, Chaos), else poe.ninja's own (Divine). A price is kept in Divine; it is converted when shown.
+  rateOf(id) { return id === this.primaryId ? 1 : (this.rates && this.rates[id]) || 0; },
+  val(v) { return v * (this.rateOf(this.uid) || 1); },
+  get uid() { return this.unitId && this.rateOf(this.unitId) ? this.unitId : this.primaryId; },
+  get uname() { return this.nm[this.uid] || (this.uid === this.primaryId ? this.unit : this.uid); },
+  units() { return [this.primaryId, ...Object.keys(this.rates || {})].filter((id, i, a) => id && this.rateOf(id) && a.indexOf(id) === i); },
   // price + small currency picture (falls back to the unit's name)
   money(v) { const ic = this.icons.get(this.uid); return `${this.fmt(this.val(v))}${ic ? iconHtml(ic, this.uname, 'ui') : ` <span class="muted">${esc(this.uname || '')}</span>`}`; },
   spark(data) {
@@ -2268,13 +2282,13 @@ const Prices = {
     const d = r.spark || [], pts = []; let lastPct = null;
     d.forEach((p, i) => { if (p != null && isFinite(p)) { pts.push({ i, p }); lastPct = p; } });
     if (pts.length < 2 || !(r.v > 0) || 1 + lastPct / 100 <= 0) return '';
-    const base = r.v / (1 + lastPct / 100), n = d.length, W = 112, H = 52, px = 4, py = 5, up = lastPct >= pts[0].p;
+    const base = this.val(r.v) / (1 + lastPct / 100), n = d.length, W = 112, H = 52, px = 4, py = 5, up = lastPct >= pts[0].p;
     const vals = pts.map((q) => base * (1 + q.p / 100)), mn = Math.min(...vals, base), mx = Math.max(...vals, base), k = mx - mn || 1;
     const X = (i) => px + (i / Math.max(1, n - 1)) * (W - px * 2), Y = (v) => py + (1 - (v - mn) / k) * (H - 12 - py * 2);
     const line = pts.map((q, j) => X(q.i).toFixed(1) + ',' + Y(vals[j]).toFixed(1)).join(' '), col = up ? '#6cbf6a' : '#d2553f', by = Y(base).toFixed(1);
     const bot = H - 12 - py, area = 'M' + X(pts[0].i).toFixed(1) + ',' + bot + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts[pts.length - 1].i).toFixed(1) + ',' + bot + ' Z', d0 = new Date(Date.now() - (n - 1) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     const day = (q) => new Date(Date.now() - (n - 1 - q.i) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-    const tip = 'Last 7 days (in ' + (this.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + this.fmt(this.val(vals[j]))).join('\n') + '\nClick the row for the full chart.';
+    const tip = 'Last 7 days (in ' + (this.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + this.fmt(vals[j])).join('\n') + '\nClick the row for the full chart.';
     const last = pts[pts.length - 1];
     return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/>' + '<text x="' + px + '" y="' + (H - 2) + '" class="rd">' + d0 + '</text><text x="' + (W - px) + '" y="' + (H - 2) + '" class="rd" text-anchor="end">Today</text></svg>';
   },
@@ -2311,9 +2325,9 @@ const Prices = {
     return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
   },
   draw() {
-    const uic = this.icons.get(this.uid);
-    $('#punit').innerHTML = '⇄ ' + (uic ? iconHtml(uic, this.uname, 'ui') : esc(this.uname || 'unit'));
-    $('#punit').title = 'Prices in ' + (this.uname || '') + ' — click to switch';
+    const opts = this.units().map((id) => '<option value="' + esc(id) + '">' + esc((this.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
+    if ($('#punit').dataset.o !== opts) { $('#punit').innerHTML = opts; $('#punit').dataset.o = opts; }
+    $('#punit').value = this.uid; $('#punit').title = 'Show prices, changes and charts in this currency';
     $('#ptable').classList.toggle('hidden', this.view !== 'list');
     $('#pheat').classList.toggle('hidden', this.view !== 'heat');
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
@@ -2720,7 +2734,7 @@ const Prices = {
     let h = null; try { h = await this.hist(r); } catch {}
     if (token !== this.dtok || this.picks[0] !== r) return;
     if (!h || !h.length) { box.innerHTML = '<div class="muted small">No price history for ' + esc(r.name) + ' yet.</div>'; return; }
-    const want = this.alt && this.secondaryId ? this.secondaryId : this.primaryId, S = await this.series(h, r, want), ref = want === this.primaryId ? S : await this.series(h, r, this.primaryId);
+    const want = this.uid, S = await this.series(h, r, want), ref = want === this.primaryId ? S : await this.series(h, r, this.primaryId);
     if (token !== this.dtok || this.picks[0] !== r) return;
     this.paintDetail(r, S, ref); $('#pdetail').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   },
