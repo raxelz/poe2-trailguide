@@ -1573,3 +1573,15 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #nextStep + #lastMap:not(.hidden) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 #atBody .atplain .atrec { margin-left: 6px; }
 #atBody .atchg { font: inherit; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold2); background: transparent; cursor: pointer; white-space: nowrap; } #atBody .atchg:hover { border-color: var(--gold2); background: color-mix(in srgb, #5a4120 var(--chosen), transparent); }
+
+/* ── liked and disliked maps: 👍 / 👎 on the map card and in the lists, the red look of a disliked map, and the list in the Mapping tab ── */
+.mrate { display: inline-flex; gap: 3px; flex: none; }
+.mhbtn.mfav { font-family: "Segoe UI Emoji", "Segoe UI Symbol", sans-serif; font-size: 12.5px; padding: 0 5px; }
+.mhbtn.mfav:not(.on), .mfavx:not(.on) { filter: grayscale(1); opacity: .5; } .mhbtn.mfav:not(.on):hover, .mfavx:not(.on):hover { filter: none; opacity: 1; }
+.mhbtn.mfav.up.on { border-color: var(--gold); box-shadow: 0 0 7px rgba(255, 200, 80, .5); }
+.mhbtn.mfav.down.on { border-color: var(--red) !important; box-shadow: 0 0 7px rgba(230, 90, 80, .4); }
+.mfavx { position: relative; font-family: "Segoe UI Emoji", "Segoe UI Symbol", sans-serif; font-size: 11.5px; margin-right: 2px; text-shadow: none; }
+.mfavx.down { margin-right: 6px; }
+#nextStep .nx.mapnow > .lml.disl, #lastMap > .lml.disl, .lml.disl { color: #f08a7a; text-shadow: none; }
+#nextStep .nx.mapnow.dis, #lastMap.dis { border-color: #8c4a43; box-shadow: inset 0 0 14px rgba(200, 80, 70, .09); }
+.mhsub { margin: 8px 0 3px; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--gold); } .mhsub small { color: var(--muted); font-weight: 600; margin-left: 4px; }

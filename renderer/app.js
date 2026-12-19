@@ -1123,8 +1123,8 @@ const Campaign = {
     const xp = L && a.level && m < 0.999 ? `<span class="gs ${Xp.color(m)}" title="Area ${a.level} against your level ${L}">XP ${Math.round(m * 100)}%</span>` : '';
     const off = MapRun.plain(a.id) ? MapRun.off() : 0, tier = a.level >= 65 && a.level <= 80 ? `<span class="tierfix" data-tierfix title="The game log says area level ${a.level}. Your waystones have been one tier below that map level plus 64 (a Tier 6 waystone opened level 71), so this is Tier ${a.level - 64 - off}${off === 1 ? '' : ` (${off} level${off === 1 ? '' : 's'} taken off the log's level)`}. If a map is not that tier, click here to change it by one level (0 to 3). It applies to the next maps too.">Tier ${a.level - 64 - off}${off === 1 ? '' : ' · −' + off}</span>` : `<span>Area ${a.level}</span>`;
     const pv = MapRun.avgFor(a.id);
-    const fav = MapRun.isFav(a.id);
-    return `<div class="nx mapnow${fav ? ' fav' : ''}"><span class="lml${fav ? ' favl' : ''}" title="${fav ? 'A map you like' : 'The map you are in'}">${fav ? 'Favorite' : 'Current'}</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="${pv ? 'Your average for this map: ' + MapRun.f(pv.avg) + ' (from ' + pv.n + ' runs). The clock turns amber when you are past it, red at one and a half times. ' : ''}Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.favBtn(a.id)}${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
+    const fav = MapRun.isFav(a.id), dis = MapRun.isDis(a.id);
+    return `<div class="nx mapnow${fav ? ' fav' : ''}${dis ? ' dis' : ''}"><span class="lml${fav ? ' favl' : ''}${dis ? ' disl' : ''}" title="${fav ? 'A map you like' : dis ? 'A map you dislike' : 'The map you are in'}">${fav ? 'Liked' : dis ? 'Disliked' : 'Current'}</span><span class="mclock ${MapRun.paceClass(a.id)}" id="mapClock" title="${pv ? 'Your average for this map: ' + MapRun.f(pv.avg) + ' (from ' + pv.n + ' runs). The clock turns amber when you are past it, red at one and a half times. ' : ''}Time on this map, including trips to the hideout and back">⏱ ${MapRun.fmt()}</span>${tier}${d ? `<span class="mdeath" title="Times you died in this map">💀 ${d} ${d > 1 ? 'deaths' : 'death'}</span>` : ''}${xp}<span class="mbtns">${MapRun.favBtn(a.id)}${MapRun.doneChip(r)}${MapRun.btns(r, false)}</span></div>`;
   },
   showZone(gi) {
     const z = this.flat[gi]; if (!z) return;
@@ -3493,14 +3493,23 @@ const MapRun = {
     const range = store.get('mapRange', 'today'), view = store.get('mhView', 'maps'), f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
     const S = this.stats(range), { everyone, rows, ms, n, total, dead, ups, perHour, st } = S;
     const done = rows.filter((h) => !h.now && h.spent >= 30000), fast = done.length >= 2 ? done.reduce((a, h) => (h.spent < a.spent ? h : a)) : null, slow = done.length >= 2 ? done.reduce((a, h) => (h.spent > a.spent ? h : a)) : null;
-    const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { id: h.id, name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); });
+    const mk = (rows, ms) => { const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { id: h.id, name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); }); return by; };
+    const by = mk(rows, ms);
     const tg = this.tiers();
-    const groups = Object.values(by).sort((a, b) => (this.isFav(b.id) - this.isFav(a.id)) || b.n - a.n || a.name.localeCompare(b.name));
+    const groups = Object.values(by).sort((a, b) => (this.pos(a.id) - this.pos(b.id)) || b.n - a.n || a.name.localeCompare(b.name));
     const tab = (id, key, items, cur) => '<div class="seg" id="' + id + '">' + items.map(([v, label]) => '<button data-' + key + '="' + v + '"' + (v === cur ? ' class="on"' : '') + '>' + label + '</button>').join('') + '</div>';
-    const bar = '<div class="mhbar">' + tab('mhView', 'v', [['maps', 'Maps'], ['map', 'By map'], ['tier', 'By tier']], view) + tab('mhRange', 'r', [['today', 'Today'], ['all', 'All']], range) + '</div>';
+    const bar = '<div class="mhbar">' + tab('mhView', 'v', [['maps', 'Maps'], ['map', 'By map'], ['tier', 'By tier'], ['rated', '👍 👎']], view) + (view === 'rated' ? '' : tab('mhRange', 'r', [['today', 'Today'], ['all', 'All']], range)) + '</div>';
     const tiles = this.tilesHtml(S);
     const day0 = (h) => { const d = new Date(h.at), t = new Date(); return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === new Date(t.getTime() - 864e5).toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); };
+    const byHead = '<li class="hd"><span>Map</span><span>Runs</span><span title="Average time / fastest run">⏱ Avg / Best</span><span title="Average deaths a map / deaths in total">💀 Avg / Total</span><span>Success</span></li>';
+    const byRow = (g) => '<li><span class="mn">' + this.starHtml(g.id) + esc(g.name) + '</span><span class="mt">' + (g.n ? '×' + g.n : '–') + '</span><span class="mc" title="Average time / fastest run (30 seconds or more)">' + (g.n ? f(g.total / g.n) : 'not played') + '<i class="sl"> / ' + (g.best < Infinity ? f(g.best) : '–') + '</i></span><span class="md' + (g.dead ? ' bad' : '') + '" title="Average deaths a map / ' + g.dead + ' death' + (g.dead === 1 ? '' : 's') + ' in ' + g.n + ' run' + (g.n === 1 ? '' : 's') + '">' + (g.n ? r1(g.dead / g.n) : '–') + '<i class="sl"> / ' + g.dead + '</i></span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>';
     let list = '';
+    if (view === 'rated') {
+      const SA = this.stats('all'), all = mk(SA.rows, SA.ms);
+      const sec = (title, ic, mine, none) => { const g = Object.keys(mine).map((id) => all[id] || { id, name: mine[id] || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }).sort((x, y) => y.n - x.n || x.name.localeCompare(y.name)); return '<div class="mhsub">' + ic + ' ' + title + ' <small>' + g.length + '</small></div>' + (g.length ? '<ul class="mhlist mhby">' + byHead + g.map(byRow).join('') + '</ul>' : '<div class="muted small">' + none + '</div>'); };
+      list = sec('Liked maps', '👍', this.favs, 'Press 👍 on a map card, or in the lists here, to keep the maps you like in this list.') + sec('Disliked maps', '👎', this.dis, 'Press 👎 on a map you would rather skip.') + '<div class="muted small mhfoot">The numbers are from all the runs in your history.</div>';
+      el.innerHTML = bar + list; return;
+    }
     if (view === 'maps') {
       let last = '';
       list = '<ul class="mhlist"><li class="hd"><span>Map</span><span>Tier</span><span>Time</span><span>Deaths</span></li>' + rows.slice(0, 25).map((h) => {
@@ -3509,7 +3518,7 @@ const MapRun = {
       }).join('') + '</ul>'
         + (fast ? '<div class="mhsum sub">Fastest <b>' + esc(fast.name || 'Map') + ' ' + f(fast.spent) + '</b>' + (slow && slow !== fast ? ' · slowest <b>' + esc(slow.name || 'Map') + ' ' + f(slow.spent) + '</b>' : '') + '</div>' : '');
     } else if (view === 'map') {
-      list = '<ul class="mhlist mhby"><li class="hd"><span>Map</span><span>Runs</span><span title="Average time / fastest run">⏱ Avg / Best</span><span title="Average deaths a map / deaths in total">💀 Avg / Total</span><span>Success</span></li>' + groups.map((g) => '<li><span class="mn">' + this.starHtml(g.id) + esc(g.name) + '</span><span class="mt">×' + g.n + '</span><span class="mc" title="Average time / fastest run (30 seconds or more)">' + f(g.total / g.n) + '<i class="sl"> / ' + (g.best < Infinity ? f(g.best) : '–') + '</i></span><span class="md' + (g.dead ? ' bad' : '') + '" title="Average deaths a map / ' + g.dead + ' death' + (g.dead === 1 ? '' : 's') + ' in ' + g.n + ' run' + (g.n === 1 ? '' : 's') + '">' + r1(g.dead / g.n) + '<i class="sl"> / ' + g.dead + '</i></span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>').join('') + '</ul>';
+      list = '<ul class="mhlist mhby">' + byHead + groups.map(byRow).join('') + '</ul>';
     } else {
       list = tg.rows.length
         ? '<ul class="mhlist mhtierl"><li class="hd"><span>Tier</span><span>Runs</span><span>Average</span><span title="Deaths a map">Deaths</span><span>Success</span><span>XP</span></li>' + tg.rows.map((r) => '<li' + (r === tg.sweet ? ' class="sweet"' : '') + '><span class="mn">T' + r.t + (r === tg.sweet ? ' ★' : '') + '</span><span class="mt">' + (r.n < 2 ? '1 run' : '×' + r.n) + '</span><span class="mc">' + f(r.time) + '</span><span class="md ' + r.v + '" title="Up to 0.5 is comfortable, up to 1.2 risky, more is too hard for now. Under 75% success counts as risky, under 50% as too hard.">' + r1(r.dpm) + '</span><span class="ms' + (r.sr.m ? (r.sr.pct < 50 ? ' bad' : r.sr.pct < 75 ? ' warn' : ' good') : '') + '" title="' + (r.sr.m ? r.sr.w + ' of ' + r.sr.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (r.sr.m ? r.sr.pct + '%' : '–') + '</span><span class="mx ' + (r.xp ? Xp.color(r.xp / 100) : '') + '" title="XP for this tier at your level">' + (r.xp ? r.xp + '%' : '') + '</span></li>').join('') + '</ul><div class="muted small">All your maps count here, whatever Today or All says: up to 10 per tier, newest first. The app cannot see the numbers on your gear, so it goes by how your maps went. Swap your gear and it follows.</div>'
@@ -3531,30 +3540,33 @@ const MapRun = {
     if (!show) return;
     if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
     const over = r.done || Date.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
-    el.classList.toggle('fav', this.isFav(r.id));
-    el.innerHTML = '<span class="lml' + (this.isFav(r.id) ? ' favl' : '') + '">' + (this.isFav(r.id) ? 'Favorite' : over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
+    el.classList.toggle('fav', this.isFav(r.id)); el.classList.toggle('dis', this.isDis(r.id));
+    el.innerHTML = '<span class="lml' + (this.isFav(r.id) ? ' favl' : this.isDis(r.id) ? ' disl' : '') + '">' + (this.isFav(r.id) ? 'Liked' : this.isDis(r.id) ? 'Disliked' : over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
       + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
       + '<span class="mbtns">' + this.favBtn(r.id) + this.doneChip(r) + this.btns(r, over) + '</span>';
   },
-  // ★ favorite maps: the kinds of map you like (by the game's id for the map, the same one By map groups by). { id: name }
-  favs: store.get('mapFavs', {}),
+  // 👍 liked maps (the favorites of before, kept under the same name) and 👎 disliked ones: the kinds of map you rate (by the game's id for the map, the same one By map groups by). { id: name }
+  favs: store.get('mapFavs', {}), dis: store.get('mapDis', {}),
   isFav(id) { return !!id && !!this.favs[id]; },
-  favName(id) { const r = this.run, a = Xp.area; return (r && r.id === id && r.name) || (a && a.id === id && a.name) || (this.hist.find((h) => h.id === id && h.name) || {}).name || this.favs[id] || ''; },
-  starHtml(id) { const on = this.isFav(id); return id ? '<i class="mfavx' + (on ? ' on' : '') + '" data-mapfav="' + esc(id) + '" title="' + (on ? 'A map you like. Click to take it off your favorites' : 'Click to make this map a favorite') + '">' + '★' + '</i>' : ''; },
-  favBtn(id) { const on = this.isFav(id); return '<button class="mhbtn mfav' + (on ? ' on' : '') + '" data-mapfav="' + esc(id) + '" title="' + (on ? 'A map you like. Click to take it off your favorites' : 'Like this map? Click to make it a favorite') + '">' + '★' + '</button>'; },
-  toggleFav(id) {
+  isDis(id) { return !!id && !!this.dis[id]; },
+  pos(id) { return this.isFav(id) ? 0 : this.isDis(id) ? 2 : 1; }, // liked first, disliked last
+  favName(id) { const r = this.run, a = Xp.area; return (r && r.id === id && r.name) || (a && a.id === id && a.name) || (this.hist.find((h) => h.id === id && h.name) || {}).name || this.favs[id] || this.dis[id] || ''; },
+  // the two thumbs: small in the lists, buttons on the map card
+  starHtml(id) { if (!id) return ''; const mk = (d, on, ic, t) => '<i class="mfavx ' + d + (on ? ' on' : '') + '" data-maprate="' + d + '" data-mapid="' + esc(id) + '" title="' + t + '">' + ic + '</i>'; return mk('up', this.isFav(id), '👍', this.isFav(id) ? 'A map you like. Click to take the like off' : 'Like this map') + mk('down', this.isDis(id), '👎', this.isDis(id) ? 'A map you dislike. Click to take the dislike off' : 'Dislike this map'); },
+  favBtn(id) { const mk = (d, on, ic, t) => '<button class="mhbtn mfav ' + d + (on ? ' on' : '') + '" data-maprate="' + d + '" data-mapid="' + esc(id) + '" title="' + t + '">' + ic + '</button>'; return '<span class="mrate">' + mk('up', this.isFav(id), '👍', this.isFav(id) ? 'A map you like. Click to take the like off' : 'Like this map') + mk('down', this.isDis(id), '👎', this.isDis(id) ? 'A map you dislike. Click to take the dislike off' : 'Dislike this map') + '</span>'; },
+  setRate(id, dir) {
     if (!id) return;
-    const on = !this.favs[id];
-    if (on) this.favs[id] = this.favName(id) || 'Map'; else delete this.favs[id];
-    store.set('mapFavs', this.favs);
+    const mine = dir === 'up' ? this.favs : this.dis, other = dir === 'up' ? this.dis : this.favs, on = !mine[id];
+    if (on) { mine[id] = this.favName(id) || 'Map'; delete other[id]; } else delete mine[id]; // a map is liked or disliked, not both
+    store.set('mapFavs', this.favs); store.set('mapDis', this.dis);
     this.redrawCard(); this.drawStats();
-    if (on) requestAnimationFrame(() => this.favFx(id, true));
+    if (on && dir === 'up') requestAnimationFrame(() => this.favFx(id, true));
   },
-  // the flourish: the star spins in and sends out gold sparks, and a shine sweeps across the card (the shine alone when you walk into a favorite)
+  // the flourish for a like: the thumb pops in and sends out gold sparks, and a shine sweeps across the card (the shine alone when you walk into a favorite)
   favFx(id, sparks) {
     if (document.hidden || document.body.classList.contains('collapsed') || Juice.reduced()) return;
-    document.querySelectorAll('[data-mapfav]').forEach((b) => {
-      if (b.dataset.mapfav !== id || !sparks) return;
+    document.querySelectorAll('[data-maprate="up"]').forEach((b) => {
+      if (b.dataset.mapid !== id || !sparks) return;
       b.classList.add('fxon');
       { const s = document.createElement('span'); s.className = 'favburst'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<i style="--a:' + a + 'deg"></i>').join(''); b.appendChild(s); setTimeout(() => s.remove(), 900); }
       setTimeout(() => b.classList.remove('fxon'), 1000);
@@ -3648,7 +3660,7 @@ setInterval(() => MapRun.tick(), 1000);
 // the Mapping tab draws when you open it (and then every second with the map clock)
 $('#tabs [data-tab="mapping"]').addEventListener('click', () => MapRun.draw());
 $('#tmMaps').addEventListener('click', (e) => { const b = e.target.closest?.('#mhRange [data-r]'), v = e.target.closest?.('#mhView [data-v]'); if (b) { store.set('mapRange', b.dataset.r); MapRun.draw(); } if (v) { store.set('mhView', v.dataset.v); MapRun.draw(); } });
-document.addEventListener('click', (e) => { const fv = e.target.closest?.('[data-mapfav]'); if (fv) { e.stopPropagation(); MapRun.toggleFav(fv.dataset.mapfav); return; } if (e.target.closest?.('[data-tierfix]')) MapRun.shift(); const fl = e.target.closest?.('[data-flip]'); if (fl) { MapRun.flip(fl.dataset.flip); return; } const b = e.target.closest?.('[data-mapdone],[data-mapchange],[data-mapres],[data-mapcancel]'); if (!b) return; e.stopPropagation(); if ('mapdone' in b.dataset || 'mapchange' in b.dataset) { MapRun.ask = true; MapRun.redrawCard(); } else if ('mapcancel' in b.dataset) { MapRun.ask = false; MapRun.redrawCard(); } else MapRun.complete(b.dataset.mapres); });
+document.addEventListener('click', (e) => { const fv = e.target.closest?.('[data-maprate]'); if (fv) { e.stopPropagation(); MapRun.setRate(fv.dataset.mapid, fv.dataset.maprate); return; } if (e.target.closest?.('[data-tierfix]')) MapRun.shift(); const fl = e.target.closest?.('[data-flip]'); if (fl) { MapRun.flip(fl.dataset.flip); return; } const b = e.target.closest?.('[data-mapdone],[data-mapchange],[data-mapres],[data-mapcancel]'); if (!b) return; e.stopPropagation(); if ('mapdone' in b.dataset || 'mapchange' in b.dataset) { MapRun.ask = true; MapRun.redrawCard(); } else if ('mapcancel' in b.dataset) { MapRun.ask = false; MapRun.redrawCard(); } else MapRun.complete(b.dataset.mapres); });
 // "History" in the map card: the full window, on the Mapping tab
 document.addEventListener('click', (e) => {
   if (!e.target.closest?.('[data-maphist]')) return;
@@ -4031,7 +4043,7 @@ const CharPage = {
       { k: 'Flawless', ic: 'shield', cur: S.flawless, show: (v) => v, steps: [[1, 'Flawless', 'Win a map without dying'], [5, 'Untouchable', 'Win 5 maps without dying'], [15, 'Ghost', 'Win 15 maps without dying'], [40, 'Immortal', 'Win 40 maps without dying']], left: (d) => d + (d === 1 ? ' flawless win' : ' flawless wins') },
       { k: 'Streak', ic: 'flame', cur: S.best, show: (v) => v, steps: [[3, 'On a Roll', 'Win 3 maps in a row'], [5, 'Hot Streak', 'Win 5 maps in a row'], [10, 'Unstoppable', 'Win 10 maps in a row'], [20, 'Legend', 'Win 20 maps in a row']], left: (d) => d + (d === 1 ? ' more win' : ' more wins') + ' in a row' },
       { k: 'Tier', ic: 'mountain', cur: S.topTier, show: (v) => (v ? 'T' + v : '–'), steps: [[5, 'Rising', 'Clear a tier 5 map'], [10, 'High Tier', 'Clear a tier 10 map'], [15, 'Apex', 'Clear a tier 15 map'], [16, 'Summit', 'Clear a tier 16 map']], tag: (v) => 'T' + v, left: (d, need) => 'a clear at T' + need },
-      { k: 'Favorites', ic: 'star', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Favorite a map'], [3, 'Connoisseur', 'Favorite 3 maps'], [6, 'Curator', 'Favorite 6 maps']], left: (d) => d + (d === 1 ? ' more favorite' : ' more favorites') },
+      { k: 'Favorites', ic: 'star', cur: S.favs.length, show: (v) => v, steps: [[1, 'Favorite Pick', 'Like a map'], [3, 'Connoisseur', 'Like 3 maps'], [6, 'Curator', 'Like 6 maps']], left: (d) => d + (d === 1 ? ' more like' : ' more likes') },
       { k: 'Time', ic: 'hourglass', cur: S.time / 3600000, show: (v) => this.long(v * 3600000), steps: [[1, 'Hour of Power', 'Spend 1 hour in maps'], [5, 'Marathon', 'Spend 5 hours in maps'], [20, 'Dedicated', 'Spend 20 hours in maps'], [50, 'No Life', 'Spend 50 hours in maps']], tag: (v) => v + 'h', left: (d) => this.long(d * 3600000) + ' more' },
     ];
     let got = 0, total = 0; const next = [], shelf = [];
@@ -4120,9 +4132,9 @@ const CharPage = {
       best('cal', 'Best day', S.bestDay && S.bestDay + (S.bestDay === 1 ? ' map' : ' maps'), S.today ? 'today ' + S.today : ''),
       best('bolt', 'Speedrun best', Timer.pb && Timer.pb.total >= 60000 ? Timer.fmt(Timer.pb.total) : '', 'whole campaign'),
     ].join('');
-    const favs = '<div class="cp-sub2">Favorite maps</div>' + (S.favs.length
-      ? '<div class="cp-favs">' + S.favs.map((x) => '<span class="cp-fav" title="' + esc(x.name) + '"><i>★</i><b>' + esc(x.name) + '</b><small>' + (x.n ? '×' + x.n + (x.best < Infinity ? ' · best ' + f(x.best) : '') + (x.m ? ' · ' + Math.round((100 * x.w) / x.m) + '%' : '') : 'not played yet') + '</small></span>').join('') + '</div>'
-      : '<div class="muted small">Press the ★ on a map card to keep the maps you love here.</div>');
+    const favs = '<div class="cp-sub2">Liked maps</div>' + (S.favs.length
+      ? '<div class="cp-favs">' + S.favs.map((x) => '<span class="cp-fav" title="' + esc(x.name) + '"><i>👍</i><b>' + esc(x.name) + '</b><small>' + (x.n ? '×' + x.n + (x.best < Infinity ? ' · best ' + f(x.best) : '') + (x.m ? ' · ' + Math.round((100 * x.w) / x.m) + '%' : '') : 'not played yet') + '</small></span>').join('') + '</div>'
+      : '<div class="muted small">Press the 👍 on a map card to keep the maps you like here.</div>');
     const shelf = '<div class="cp-sub2">Trophies <small>' + A.got + ' of ' + A.total + '</small></div>' + this.badgeDefs() + '<div class="cp-shelf">' + A.shelf.map((r) => '<div class="cp-row' + (r.row.every((m) => m.got) ? ' all' : '') + '"><span class="cp-rl">' + r.k + '<em>' + r.row.filter((m) => m.got).length + ' / ' + r.row.length + '</em></span><div class="cp-meds">' + r.row.map((m) => '<span class="cp-md ' + (m.got ? 'got' : m.next ? 'next' : 'lock') + '" title="' + esc(m.name + ': ' + m.desc) + (m.got ? ' (earned)' : '') + '">' + this.trophy(m) + '<b>' + esc(m.tag) + '</b>' + (m.next ? '<i class="pg"><u style="width:' + Math.round(m.p * 100) + '%"></u></i>' : '') + '<small>' + esc(m.name) + '</small></span>').join('') + '</div></div>').join('') + '</div>';
     return '<section class="cp-card cp-stats">' + banner + tiles + goals + (pbs ? '<div class="cp-sub2">Personal bests</div><div class="cp-pbs">' + pbs + '</div>' : '') + favs + shelf + '</section>';
   },
