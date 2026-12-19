@@ -3060,10 +3060,10 @@ const Atlas = {
     Prices.extra = [...this.rows.values()];
   },
   row(name) { return this.rows.get(String(name).toLowerCase()) || null; },
-  item(d) {
+  item(d, u) {
     const r = this.row(d.name);
     const ch = r && r.ch != null && isFinite(r.ch) ? `<small class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</small>` : '';
-    return `<div class="atd${r ? '' : ' off'}"${r ? ` data-id="${esc(r.id + '|' + r.name)}"` : ''}${d.src ? ` data-src="${esc(d.src)}"` : ''}${d.unv ? ` data-unv="${esc(d.unv)}"` : ''}>${r ? iconHtml(r.icon, r.name) : '<span class="ph"></span>'}`
+    return `<div class="atd${r ? '' : ' off'}"${r ? ` data-id="${esc(r.id + '|' + r.name)}"` : ''}${u ? ` data-u="${esc(u)}"` : ''}${d.src ? ` data-src="${esc(d.src)}"` : ''}${d.unv ? ` data-unv="${esc(d.unv)}"` : ''}>${r ? iconHtml(r.icon, r.name) : '<span class="ph"></span>'}`
       + `<b>${esc(d.name)}</b>${d.unv ? '<i class="unvm">\u26A0</i>' : ''}`
       + `<span class="atp">${r ? Prices.money(r.v) + ch : this.busy ? '<span class="muted small">\u2026</span>' : '<span class="muted small">not listed</span>'}</span></div>`;
   },
@@ -3089,36 +3089,14 @@ const Atlas = {
     const r = (m.nodes || []).find((x) => x.name === n.needs.node); if (!r) return true;
     const c = this.choice(m, r); return !!c.opts[c.on] && c.opts[c.on].name === n.needs.option;
   },
-  // what the two choices give together: each passive's chosen option, a drop counted once even if both lists have it
-  setup(m) {
-    const seen = new Set(), groups = [], idle = [];
-    for (const n of m.nodes || []) {
-      if (!(n.options || []).some((o) => (o.drops || []).length)) continue;
-      const c = this.choice(m, n), o = c.opts[c.on]; if (!o) continue;
-      if (!this.needOk(m, n)) { idle.push({ n, o, names: (o.drops || []).map((d) => d.name) }); continue; }
-      const fresh = (o.drops || []).filter((d) => !seen.has(d.name)), dup = (o.drops || []).filter((d) => seen.has(d.name));
-      (o.drops || []).forEach((d) => seen.add(d.name));
-      groups.push({ n, o, fresh, dup, st: this.stat({ drops: fresh }) });
-    }
-    if (!groups.length) return '';
-    const all = this.stat({ drops: groups.flatMap((g) => g.fresh) });
-    const total = all ? `<div class="atsv"><span class="aon">${Prices.money(all.div)}${all.chg != null && isFinite(all.chg) ? `<small class="${all.chg > 0 ? 'up' : all.chg < 0 ? 'down' : ''}">${Prices.pct(all.chg)}</small>` : ''}</span><span class="aol">all ${all.n} drops together</span></div>` : '';
-    return `<section class="atsetup"><div class="atsh"><span class="nd big"></span><h3>Your setup</h3>${total}</div>`
-      + `<p class="atx">One option from each passive below. Pick Vile Treasures first: it decides the kind of drop, and the faction only matters for some of them.</p>`
-      + groups.map((g, i) => `<div class="atg"><p class="atgh"><i class="nd on">${i + 1}</i><b>${esc(g.n.name)}</b> <span>${esc(g.o.name)}</span>${g.st ? `<em>${Prices.money(g.st.div)}</em>` : ''}</p>`
-        + (g.fresh.length ? `<div class="atl">${g.fresh.map((d) => this.item(d)).join('')}</div>` : '')
-        + (g.dup.length ? `<p class="atdup">${g.n.needs ? `With ${esc(g.o.name)} the monsters you fight are the ones guides say drop these (already in the list above, so not counted twice)` : 'Also in this option, already counted above'}: ${g.dup.map((d) => esc(d.name)).join(', ')}.</p>` : '') + '</div>').join('')
-      + idle.map((g) => `<div class="atg idle"><p class="atgh"><i class="nd">${groups.length + 1}</i><b>${esc(g.n.name)}</b> <span>${esc(g.o.name)}</span><em>adds nothing now</em></p><p class="atdup">${esc(g.n.needs.node)} is not set to ${esc(g.n.needs.option)}, so ${esc(g.o.name)}\u2019s drops (${g.names.map(esc).join(', ')}) are not expected. Guides, not confirmed in the game.</p></div>`).join('')
-      + '</section>';
-  },
   // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
   node(m, n) {
     const pick = /pick one/i.test(n.kind || '');
     const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
     if (!(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${(n.options || []).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}</li>`).join('')}</ul></section>`;
-    const { opts, st, top, best, key, on } = this.choice(m, n);
+    const { opts, st, top, best: bestAll, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
-    const idle = !this.needOk(m, n);
+    const idle = !this.needOk(m, n), best = idle ? -1 : bestAll; // a passive that adds nothing right now is not compared
     return `<section class="atnode${idle ? ' idle' : ''}">${head}${idle ? `<p class="atwarn">Not used right now: it only adds drops when ${esc(n.needs.node)} is set to ${esc(n.needs.option)}. Guides, not confirmed in the game.</p>` : ''}<div class="atbranch">` + opts.map((o, i) => {
       const x = st[i], has = (o.drops || []).length, isOn = i === on;
       const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
@@ -3126,7 +3104,8 @@ const Atlas = {
       const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)}${x.got < x.n ? ` · ${x.got} of ${x.n} priced` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
       return `<div class="atopt${isOn ? ' on' : ''}${has ? '' : ' none'}">`
         + `<div class="aoh"${has ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${i + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
-        + `<div class="aos"><span>${sub}</span>${gap}</div></div>`;
+        + `<div class="aos"><span>${sub}</span>${gap}</div>`
+        + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
     }).join('') + '</div></section>';
   },
   draw() {
@@ -3143,18 +3122,19 @@ const Atlas = {
     const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
     $('#atBody').className = 'at-' + m.id;
     $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
-      + `<p class="atintro">${esc(m.intro || '')}</p>` + this.setup(m)
+      + `<p class="atintro">${esc(m.intro || '')} Pick one option in each passive; the lit one is your pick.</p>`
       + (m.nodes || []).map((n) => this.node(m, n)).join('')
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
-    if (this.open) { const it = $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else this.open = ''; }
+    if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else this.open = ''; }
   },
   place(it) { (it.closest('.atl') || it).insertAdjacentElement('afterend', $('#atdetail')); }, // the chart opens right under the group of drops the item is in
   toggle(it) {
     const box = $('#atdetail'), key = it.dataset.id;
-    if (this.open === key) { this.open = ''; box.classList.add('hidden'); return; }
+    const u = it.dataset.u || '';
+    if (this.open === key && this.openU === u) { this.open = ''; box.classList.add('hidden'); return; }
     const r = this.row(key.split('|').slice(1).join('|')); if (!r) return;
-    this.open = key; this.place(it); box.classList.remove('hidden');
+    this.open = key; this.openU = u; this.place(it); box.classList.remove('hidden');
     Prices.drawDetail(box, r, true);
   }
 };
