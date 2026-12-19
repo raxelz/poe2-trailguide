@@ -3076,8 +3076,8 @@ const Atlas = {
     if (opts) $('#atUnit').value = Prices.uid;
     $('#atUnitBox').classList.toggle('hidden', !opts);
     const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
-    $('#atBody').innerHTML = `<p class="atintro">${esc(m.intro || '')}</p>` + (m.nodes || []).map((n) => `<section class="atnode"><h3>${esc(n.name)} <small>${esc(n.kind || '')}</small></h3><p class="atx">${esc(n.text || '')}</p>`
-      + (n.options || []).map((o) => `<div class="ato"><h4>${esc(o.name)}</h4>${o.note ? `<p class="atnote">${esc(o.note)}</p>` : ''}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d) => this.item(d)).join('')}</div>` : ''}</div>`).join('') + '</section>').join('')
+    $('#atBody').innerHTML = `<p class="atintro">${esc(m.intro || '')}</p>` + (m.nodes || []).map((n) => `<section class="atnode"><h3>${esc(n.name)} <small>${esc(n.kind || '')}</small></h3><p class="atx">${esc(n.text || '')}</p>${/pick one/i.test(n.kind || '') ? `<p class="atpick">Pick one of ${(n.options || []).length}:</p>` : ''}`
+      + (n.options || []).map((o, i) => `<div class="ato${/pick one/i.test(n.kind || '') ? ' pick' : ''}"><h4>${/pick one/i.test(n.kind || '') ? `<i>${i + 1}</i>` : ''}${esc(o.name)}</h4>${o.note ? `<p class="atnote">${esc(o.note)}</p>` : ''}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d) => this.item(d)).join('')}</div>` : ''}</div>`).join('') + '</section>').join('')
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     if (this.open) { const it = $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else this.open = ''; }

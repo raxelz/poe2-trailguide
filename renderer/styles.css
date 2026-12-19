@@ -1509,6 +1509,10 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #atBody .atx { margin: 0 0 6px; font-size: 12px; line-height: 1.4; }
 #atBody .ato { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(200, 170, 110, 0.22); }
 #atBody .ato h4 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--gold); }
+#atBody .atpick { margin: 8px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+#atBody .ato.pick { margin-top: 6px; padding: 6px 8px 8px; border: 1px solid rgba(200, 170, 110, 0.3); border-left: 3px solid var(--gold); border-radius: 6px; background: rgba(217, 164, 65, .07); }
+#atBody .ato.pick h4 { display: flex; align-items: center; gap: 7px; font-size: 13px; letter-spacing: .04em; color: var(--gold2); }
+#atBody .ato.pick h4 i { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--gold); font-style: normal; font-size: 11px; color: var(--gold); }
 #atBody .atnote { margin: 2px 0 4px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
 #atBody .atl { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 #atBody .atd { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border: 1px solid rgba(200, 170, 110, 0.3); border-radius: 8px; background: rgba(0, 0, 0, .18); cursor: pointer; max-width: 100%; }
