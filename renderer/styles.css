@@ -1442,11 +1442,9 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 #nowTitle .here { position: absolute; left: 0; top: 4px; min-width: 0; }
 body.compact #nowTitle .here { margin-right: 0; }
 
-/* the next-step card ends with a checkbox: filled when the step is done (the log fills it by itself when it can see the step) */
+/* the next-step card ends with the same Mark ✓ button as the map line; a step that is done shows a green Done chip like the map's Success one */
 #nextStep .nx:not(.alldone):not(.finale) > :is(.nxc, .nxi) { order: 2; }
 #nextStep .nxi { white-space: nowrap; font-size: 11px; color: var(--muted); }
-#nextStep .nxc { flex: none; align-self: center; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--gold); background: rgb(0 0 0 / .35); box-shadow: inset 0 2px 4px rgb(0 0 0 / .55); }
-#nextStep .nxc svg { width: 14px; height: 14px; fill: none; stroke: transparent; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-#nextStep .nx:hover .nxc { border-color: var(--gold2); }
-#nextStep .nxc.on { background: #3f7a3b; border-color: #9ad08f; box-shadow: none; } #nextStep .nxc.on svg { stroke: #fff; }
-#nextStep .nxc.maybe { border-color: var(--green); border-style: dashed; } #nextStep .nxc.maybe svg { stroke: var(--green); opacity: .7; }
+#nextStep .nxc { flex: none; align-self: center; white-space: nowrap; }
+#nextStep .nxc.mdone { padding: 1px 8px; border: 1px solid var(--gold); border-radius: 6px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, #3a2c16 var(--solid), transparent); }
+#nextStep .nxc.maybe { border-color: var(--green) !important; color: var(--green) !important; }
