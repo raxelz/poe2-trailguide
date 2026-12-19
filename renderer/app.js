@@ -2196,11 +2196,40 @@ const Prices = {
     for (const it of all) this.nm[it.id] = it.name;
     for (const it of all) if (it.image) this.icons.set(it.id, it.image);
     if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; this.rates = core.rates || {}; }
-    return { at: r.at, rows: (d.lines || []).map((l) => {
+    const rows = (d.lines || []).map((l) => {
       const ci = names.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};
       return { cat: pretty(t), id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
-        ch: sp.totalChange, spark: Array.isArray(sp.data) ? sp.data : [], n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
-    }) };
+        chRaw: sp.totalChange, sparkRaw: Array.isArray(sp.data) ? sp.data : [], get ch() { return Prices.adj(this).ch; }, get spark() { return Prices.adj(this).data; }, n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
+    });
+    if (t === 'Currency') for (const x of rows) this.refRows[x.id] = x; // the currencies themselves, which other items' weekly change is measured in (see adj)
+    return { at: r.at, rows };
+  },
+  // poe.ninja gives the week's change in the currency an item trades most against (an Arcanist's Etcher in Exalted Orbs, say), not in Divine. When Exalted fell 80% in a week,
+  // an item that held its price in Exalted shows a big gain, while its price in Divine, and its chart, went down. So the change is converted through that currency's own week:
+  // (1 + the item's change in it) × (1 + its change in Divine), which makes the percentage agree with the price in the unit you see and with the chart.
+  refRows: {},
+  adj(r, depth = 0) {
+    const ref = r.mvc && r.mvc !== this.primaryId && depth < 3 ? this.refRows[r.mvc] : null;
+    if (!ref || ref === r) return { ch: r.chRaw, data: r.sparkRaw };
+    const rd = this.adj(ref, depth + 1).data;
+    if (!rd || !r.sparkRaw || rd.length !== r.sparkRaw.length || !rd.length) return { ch: r.chRaw, data: r.sparkRaw };
+    const data = r.sparkRaw.map((p, i) => (p == null || rd[i] == null ? null : ((1 + p / 100) * (1 + rd[i] / 100) - 1) * 100));
+    const last = data[data.length - 1];
+    return { ch: last == null ? r.chRaw : last, data };
+  },
+  // the price history in a given currency. The list's price comes from the market the item trades most in; so when the chart is wanted in another unit (Divine), that market's
+  // history is converted through the currency's own history, instead of showing a thin direct market that can disagree with the price in the list.
+  async series(h, r, want) {
+    const main = r.mvc && r.mvc !== want ? h.find((p) => p.id === r.mvc) : null;
+    if (main) {
+      const ref = (this.curRows || []).find((x) => x.id === main.id && x.det);
+      const hr = ref ? await this.hist(ref).catch(() => null) : null, link = hr && hr.find((p) => p.id === want);
+      if (link) {
+        const k = new Map(link.pts.map((p) => [p.t, p.v])), pts = main.pts.filter((p) => k.has(p.t)).map((p) => ({ t: p.t, v: p.v * k.get(p.t), vol: p.vol }));
+        if (pts.length >= 3) return { id: want, pts };
+      }
+    }
+    return this.seriesFor(h, want);
   },
   // the lists come from poe.ninja at most once a day (the app keeps them); the refresh button asks sooner, but never more than every 15 minutes
   async load(force) {
@@ -2588,12 +2617,27 @@ const Prices = {
     ['Mid season', 0.03, 1, 'Mid-priced currency (0.03 to 1 Divine each), what most crafting is spent on.', 'Mid-priced currency, what most crafting is spent on.'],
     ['Late season', 1, Infinity, 'The expensive end: currency worth 1 Divine or more each.', 'The expensive end, saved for and spent late in a league.']
   ],
-  // the season group of a currency and why: by its price in Divine (the same rule the carousels use)
-  tierOf(r) {
+  // the season group of a currency and the reasons for it, specific to this item (the same price rule the carousels use)
+  tierIndex(v) { const d = this.divOf(v); return this.TIERS.findIndex(([, lo, hi]) => d >= lo && d < hi); },
+  tierOf(r, info) {
     if (!r || r.ty !== 'Currency' || !(r.v > 0)) return '';
-    const d = this.divOf(r.v), t = this.TIERS.find(([, lo, hi]) => d >= lo && d < hi); if (!t) return '';
-    const range = t[1] === 0 ? 'under ' + this.fmt(t[2]) + ' Divine' : t[2] === Infinity ? this.fmt(t[1]) + ' Divine or more' : this.fmt(t[1]) + ' to ' + this.fmt(t[2]) + ' Divine';
-    return '<b>' + t[0] + '</b>: worth ' + this.fmt(d) + ' Divine, and ' + range + ' puts a currency here. ' + t[4];
+    const i = this.tierIndex(r.v), t = this.TIERS[i]; if (!t) return '';
+    const d = this.divOf(r.v), short = (k) => this.TIERS[k][0].replace(' season', ''), div = (x) => this.fmt(x) + ' Divine';
+    const all = (this.curRows || []).filter((x) => x.ty === 'Currency' && x.v > 0), dear = all.filter((x) => x.v > r.v).length + 1; // 1 = the most expensive
+    const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+    const range = t[1] === 0 ? 'under ' + div(t[2]) : t[2] === Infinity ? div(t[1]) + ' or more' : div(t[1]) + ' to ' + div(t[2]);
+    const why = [`Worth <b>${div(d)}</b> each, inside ${t[0]}\u2019s range (${range}). ${dear === 1 ? 'The most expensive' : 'The ' + ord(dear) + ' most expensive'} of ${all.length} currencies.`];
+    if (r.id === this.primaryId) why[0] = `Worth <b>1 Divine</b>: it is the unit every price here is measured in, and ${t[0]}\u2019s range starts at 1 Divine.`;
+    // close to a line: it can change group when the price moves
+    const near = [[t[1], i - 1], [t[2], i + 1]].find(([line, k]) => this.TIERS[k] && line > 0 && isFinite(line) && Math.max(d, line) / Math.min(d, line) <= 1.35);
+    if (near && r.id !== this.primaryId) why.push(`It is close to the ${short(i)} / ${short(near[1])} line (${div(near[0])}), so it can move between the two as its price changes.`);
+    // its family: Lesser / Greater / Perfect versions of one currency
+    const base = (n) => n.replace(/^(Lesser|Greater|Perfect) /, ''), rank = (n) => ['Lesser', 'Greater', 'Perfect'].indexOf(n.split(' ')[0]) + 1 || 1.5;
+    const fam = all.filter((x) => base(x.name) === base(r.name)).sort((a, b) => rank(a.name) - rank(b.name));
+    if (fam.length > 1) why.push('Same currency, stronger versions: ' + fam.map((x) => { const w = x === r || (x.id === r.id && x.name === r.name) ? 'b' : 'span', kind = /^(Lesser|Greater|Perfect) /.test(x.name) ? x.name.split(' ')[0] : 'Plain'; return `<${w}>${kind} ${short(this.tierIndex(x.v))}</${w}>`; }).join(' \u2192 ') + '. Each step up costs more, so the stronger the version, the later it belongs.');
+    if (info && info.l >= 2) why.push(`It starts dropping at area level <b>${info.l}</b>${info.l >= 70 ? ', so it mostly turns up in high-level endgame areas.' : '.'}`);
+    if (this.divOf(r.vol) < 3 && r.id !== this.primaryId) why.push('Hardly traded, so its price is shaky and it is left out of the carousels.');
+    return `<b>${t[0]}</b>${why.map((x) => '<span class="itwhy">' + x + '</span>').join('')}`;
   },
   divOf(v) { // a price in Divine, whatever unit poe.ninja uses
     if (this.primaryId === 'divine') return v;
@@ -2609,8 +2653,8 @@ const Prices = {
     box.innerHTML = this.TIERS.map(([name, lo, hi, tip], i) => {
       const rows = cur.filter((r) => { const d = this.divOf(r.v); return d >= lo && d < hi; });
       const up = rows.filter((r) => r.ch > 0).sort((a, b) => b.ch - a.ch).slice(0, 5), dn = rows.filter((r) => r.ch < 0).sort((a, b) => a.ch - b.ch).slice(0, 5);
-      const slide = (cls, mark, word, list, none) => `<div class="sl ${cls}"><span class="mvl"><b>${name}</b><small><i class="${cls === 'g' ? 'up' : 'down'}">${mark}</i> ${word}</small></span><span class="mvr">${list.length ? list.map(chip).join('') : `<span class="muted small">${none}</span>`}</span></div>`;
-      return `<div class="mv" data-s="0" data-i="${i}" title="${esc(tip + ' Top 5 gainers and losers over the last 7 days. Click to switch.')}">${slide('g', '▲', 'Gainers', up, 'Nothing rose this week')}${slide('l', '▼', 'Losers', dn, 'Nothing fell this week')}</div>`;
+      const slide = (cls, mark, word, list, none) => `<div class="sl ${cls}"><span class="mvl" title="${esc(tip + ' Top 5 gainers and losers over the last 7 days. Click to switch.')}"><b>${name}</b><small><i class="${cls === 'g' ? 'up' : 'down'}">${mark}</i> ${word}</small></span><span class="mvr">${list.length ? list.map(chip).join('') : `<span class="muted small">${none}</span>`}</span></div>`;
+      return `<div class="mv" data-s="0" data-i="${i}">${slide('g', '▲', 'Gainers', up, 'Nothing rose this week')}${slide('l', '▼', 'Losers', dn, 'Nothing fell this week')}</div>`;
     }).join('');
     box.classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
     this.mvTick = 0;
@@ -2676,7 +2720,8 @@ const Prices = {
     let h = null; try { h = await this.hist(r); } catch {}
     if (token !== this.dtok || this.picks[0] !== r) return;
     if (!h || !h.length) { box.innerHTML = '<div class="muted small">No price history for ' + esc(r.name) + ' yet.</div>'; return; }
-    const want = this.alt && this.secondaryId ? this.secondaryId : this.primaryId, S = this.seriesFor(h, want), ref = this.seriesFor(h, this.primaryId);
+    const want = this.alt && this.secondaryId ? this.secondaryId : this.primaryId, S = await this.series(h, r, want), ref = want === this.primaryId ? S : await this.series(h, r, this.primaryId);
+    if (token !== this.dtok || this.picks[0] !== r) return;
     this.paintDetail(r, S, ref); $('#pdetail').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   },
   paintDetail(r, S, ref) {
@@ -2901,17 +2946,26 @@ const ItemTip = {
     const tab = $('#tab-prices');
     tab.addEventListener('mouseover', (e) => {
       const t = e.target.closest('#ptable tr[data-id], .mvc[data-id]');
-      this.x = e.clientX; this.y = e.clientY;
+      this.x = e.clientX; this.y = e.clientY; this.cht = !!e.target.closest('.cht');
       if (t === this.over) return;
       this.hide(); this.over = t;
       if (t) this.timer = setTimeout(() => this.open(t), 280);
     });
-    tab.addEventListener('mousemove', (e) => { this.x = e.clientX; this.y = e.clientY; if (!this.el.classList.contains('hidden')) this.place(); });
+    tab.addEventListener('mousemove', (e) => { this.x = e.clientX; this.y = e.clientY; if (this.el.classList.contains('hidden')) return; const c = !!e.target.closest('.cht'); if (c !== this.cht) { this.cht = c; this.chart(c); } else this.place(); });
     tab.addEventListener('mouseleave', () => { this.hide(); this.over = null; });
     document.addEventListener('scroll', () => this.hide(), true);
     tab.addEventListener('mousedown', () => this.hide());
   },
-  hide() { clearTimeout(this.timer); this.el.classList.add('hidden'); },
+  hide() { clearTimeout(this.timer); this.el.classList.add('hidden'); this.unstrip(); },
+  // the browser would show its own tooltip (the little chart's days, the change) on top of the card: take those texts out while the card is open, and restore them after
+  strip(t) {
+    this.unstrip(); this.held = [];
+    for (const e of [t, ...t.querySelectorAll('[title], svg title')]) {
+      if (e.localName === 'title') { this.held.push([e, e.textContent]); e.textContent = ''; }
+      else if (e.hasAttribute('title')) { this.held.push([e, e.getAttribute('title')]); e.removeAttribute('title'); }
+    }
+  },
+  unstrip() { for (const [e, v] of this.held || []) { if (e.localName === 'title') e.textContent = v; else e.setAttribute('title', v); } this.held = []; },
   async open(t) {
     const r = Prices.rowByKey(t.dataset.id); if (!r) return;
     const info = await this.lookup(r);
@@ -2919,9 +2973,15 @@ const ItemTip = {
     const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
     this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
       + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '')
-      + (Prices.tierOf(r) ? `<p class="ittier">${Prices.tierOf(r)}</p>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
-    this.el.classList.remove('hidden'); this.place();
+      + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
+    // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
+    const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
+    if (lines.length) this.el.insertAdjacentHTML('beforeend', '<div class="itday hidden"><small>Last 7 days</small>' + lines.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>');
+    if (t.classList.contains('mvc')) this.el.insertAdjacentHTML('beforeend', '<div class="ithint">Press it to open its whole price history.</div>');
+    this.strip(t);
+    this.el.classList.remove('hidden'); this.place(); this.chart(this.cht);
   },
+  chart(on) { const d = this.el.querySelector('.itday'); if (d) { d.classList.toggle('hidden', !on); this.place(); } },
   place() {
     const el = this.el, w = el.offsetWidth, h = el.offsetHeight;
     let x = this.x + 14, y = this.y + 18;
