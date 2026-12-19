@@ -1568,6 +1568,6 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #atBody .atrec.first { border-color: #e0c060; color: #f2dc90; background: rgba(224, 192, 96, .12); }
 #atBody .atintro b { color: var(--ac2); font-weight: 600; }
 
-/* the map line (Current / Last / Favorite) sits right under the next step card: the same small gap as the numbers line below it, not the gap between two steps */
-#nextStep:has(+ #lastMap:not(.hidden)) .nx:last-child { margin-bottom: 3px; }
-#nextStep + #lastMap:not(.hidden) { margin-top: 3px; }
+/* the map line (Current / Last / Favorite) is part of the next step card: no gap, the card's bottom border is the line between them */
+#nextStep:has(+ #lastMap:not(.hidden)) .nx:last-child { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+#nextStep + #lastMap:not(.hidden) { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }

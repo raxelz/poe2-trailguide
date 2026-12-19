@@ -10,7 +10,7 @@
 - Data for the pages is in `data/atlas.json`, so more map types can be added without changing the app.
 
 ### Smaller
-- The map line under the next step (Current, Last or Favorite) sits closer to it: the gap is now the same as the one above the numbers line, not the larger gap between two steps.
+- The map line under the next step (Current, Last or Favorite) now joins the next step card with no gap, like the numbers line does with the card above it.
 
 ## 0.16.34
 
