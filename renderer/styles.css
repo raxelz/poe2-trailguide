@@ -1494,3 +1494,8 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #tab-prices > .row:first-child { flex-wrap: wrap; row-gap: 4px; }
 #tab-prices > .row:first-child #league, #tab-prices > .row:first-child #ptype { flex: 1 1 70px; min-width: 70px; }
 #pmovers .mvc { max-width: 20%; } #pmovers .mvr { justify-content: flex-start; }
+/* eight to a row: the picture on top, the change under it */
+#pmovers .mvc { flex-direction: column; gap: 0; max-width: 12.5%; padding: 2px 0 1px; }
+#pmovers .mvc b { font-size: 10px; letter-spacing: -.02em; line-height: 1.2; }
+@media (max-width: 400px) { #pmovers .mvc b { font-size: 9px; letter-spacing: -.04em; } #pmovers .mvl { width: 60px; } }
+@media (max-width: 400px) { #pmovers .ss { display: none; } #pmovers .mvl { width: 50px; } }
