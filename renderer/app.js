@@ -1320,21 +1320,16 @@ const Campaign = {
   // one step as a card: the label, the step, its rewards, whether it is worth it and how it gets ticked
   nxHtml(t, z, label, text, back, cls = '') {
     const done = !!this.done[t.id], hinted = !done && !!this.hint[t.id];
-    // how the step gets ticked: a sentence in compact mode, a few words beside the label in the full window
-    const [icon, brief, full] = {
-      tick: ['⚡ ', 'Ticks itself', 'Ticks itself from the game log'],
-      suggest: ['⚡ ', 'Click when done', 'The game log may suggest it. If not, click once you have done it'],
-      manual: [TICK_ICON, 'Tick it yourself', "Can't be detected automatically: click here once you have done it"],
-    }[this.detection(t.id)];
-    const how = done ? '✓ Done: click to untick' : hinted ? '✔ Detected as potentially done: click to tick, right-click to dismiss'
-      : `<span class="long">${icon}${full}</span><span class="brief" title="${full}">${icon}${brief}</span>`;
+    // a checkbox ends the line: it fills itself when the game log can see the step, and otherwise you press it (the tooltip says which)
+    const how = { tick: 'Ticks itself from the game log', suggest: 'Click when done. The game log may suggest it', manual: "Can't be detected automatically: click once you have done it" }[this.detection(t.id)];
+    const box = `<span class="nxc${done ? ' on' : hinted ? ' maybe' : ''}" role="checkbox" aria-checked="${done}" title="${done ? 'Done: click to untick' : how}"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 7.500l3 3 6-7"/></svg></span>`;
     const more = this.moreHtml(t, z);
     return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}${t.finale ? ' finale' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
       ${t.finale ? finaleArt(t) : ''}<span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(text, z.act)}</span>
       ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('')}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
-      <span class="nxh">${how}${more ? `<span class="nxi"> · ${more.hint}</span>` : ''}</span>
+      ${more ? `<span class="nxi">${more.hint}</span>` : ''}${box}${hinted ? '<span class="nxh">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
       ${more ? more.html : ''}
     </div>`;
   },
