@@ -2368,6 +2368,199 @@
           "https://overgear.com/guides/poe-2/atlas-tree-guide/"
         ]
       ]
+    },
+    {
+      "id": "hilda",
+      "name": "Hilda",
+      "intro": "Hilda is one of the Atlas Masters: a grid of 12 passives in 4 rows of 3. Her points come from killing Great Beasts for her. You can have only 4 of the 12 active at once, one point each, and switching Masters is free. The passives name no items, so nothing here is priced; this page lists what each does and the order the guides recommend.",
+      "theme": {
+        "ac": "#8fa86a",
+        "ac2": "#cfe0a8",
+        "deep": "#0a0d07",
+        "mid": "#171d0f",
+        "bone": "#e6e8d6",
+        "hi": "#d9a441",
+        "line": "#5f7142"
+      },
+      "lists": [],
+      "nodes": [
+        {
+          "name": "Your first four points",
+          "kind": "Order for general mapping",
+          "list": true,
+          "text": "Both guides agree on the first and the fourth. The second is where they differ.",
+          "does": "Take them in this order. The 2nd and 3rd are the safe general picks; the other setups below swap them for a purpose.",
+          "options": [
+            {
+              "name": "Mighty Prey",
+              "note": "25% chance to upgrade Map Bosses to Powerful Map Bosses.",
+              "rec": {
+                "rank": 1,
+                "why": "games.gg (1.0, updated Dec 12, 2026) and GamerBlurb both take it first."
+              }
+            },
+            {
+              "name": "Breeding Season",
+              "note": "15% increased Rare Monsters; Rare Monsters have 25% increased chance of Monster Modifiers.",
+              "rec": {
+                "rank": 2,
+                "why": "GamerBlurb makes it the best 2nd point. games.gg (1.0, updated Dec 12, 2026) does not list it; it suggests Will of the Draíocht or Soul Eaters here, which GamerBlurb says to skip early."
+              }
+            },
+            {
+              "name": "Ancient Inscriptions",
+              "note": "Increased effect of Explicit Modifiers on Tablets for each type of Tablet affecting the Map area.",
+              "rec": {
+                "rank": 3,
+                "why": "GamerBlurb calls it the safe general 3rd point; games.gg (1.0, updated Dec 12, 2026) lists it for row 3 when several tablet types apply."
+              }
+            },
+            {
+              "name": "Patient Battue",
+              "note": "25% chance one Rare Monster is replaced by a random Map Boss; 5% chance three additional Rare Monsters are replaced by a random Map Boss.",
+              "rec": {
+                "rank": 4,
+                "why": "games.gg (1.0, updated Dec 12, 2026) and GamerBlurb both take it last. Lock it in once the 4th row is unlocked."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other setups",
+          "kind": "Swap in to fit what you farm",
+          "list": true,
+          "text": "From GamerBlurb, except where it says games.gg.",
+          "does": "Each is four passives. Everything not named stays off.",
+          "options": [
+            {
+              "name": "Pinnacle bosses",
+              "note": "Mighty Prey, Breeding Season, Patient Battue, Gutting and Skinning."
+            },
+            {
+              "name": "Tablet-heavy maps",
+              "note": "Mighty Prey, Breeding Season, Ancient Inscriptions, Claimed Territories."
+            },
+            {
+              "name": "Azmeri Spirits and Uniques",
+              "note": "Will of the Draíocht, Call of the Spirits, Lethal Adaptation, Patient Battue."
+            },
+            {
+              "name": "Safer maps (games.gg)",
+              "note": "Will of the Draíocht in row 2 keeps maps safer; Soul Eaters instead makes Map Bosses stronger. Lethal Adaptation in row 3 makes Unique Monsters tougher."
+            },
+            {
+              "name": "Skip early",
+              "note": "Dangerous Game, Soul Eaters, Lethal Adaptation, Gutting and Skinning, unless your farm needs them (Scarred Lands too, if your grid still has it)."
+            }
+          ]
+        },
+        {
+          "name": "Row 1",
+          "kind": "Hilda’s passives",
+          "list": true,
+          "text": "The only row open with your first point.",
+          "options": [
+            {
+              "name": "Mighty Prey",
+              "note": "25% chance to upgrade Map Bosses to Powerful Map Bosses.",
+              "rec": {
+                "rank": 1,
+                "why": "Guides: take it first."
+              }
+            },
+            {
+              "name": "Breeding Season",
+              "note": "15% increased Rare Monsters; Rare Monsters have 25% increased chance of Monster Modifiers.",
+              "rec": {
+                "rank": 2,
+                "why": "Guides: the 2nd point."
+              }
+            },
+            {
+              "name": "Contagious Carrion",
+              "note": "Essences have a chance to transfer to a random Unique Monster when the Essence Monster is slain."
+            }
+          ]
+        },
+        {
+          "name": "Row 2",
+          "kind": "Hilda’s passives",
+          "list": true,
+          "text": "My placing of Dangerous Game here is a guess: the guides name the other two for row 2 and do not say where it is.",
+          "options": [
+            {
+              "name": "Will of the Draíocht",
+              "note": "Azmeri Spirits cannot Possess Rare Monsters."
+            },
+            {
+              "name": "Soul Eaters",
+              "note": "Map Bosses have 2% increased Effectiveness per 100 Power of Monsters slain in the Area."
+            },
+            {
+              "name": "Dangerous Game",
+              "note": "Rogue Exiles have 20% chance to Flee to an adjacent Map and upgrade their Equipment."
+            }
+          ]
+        },
+        {
+          "name": "Row 3",
+          "kind": "Hilda’s passives",
+          "list": true,
+          "text": "Call of the Spirits is placed here from what the guides imply.",
+          "options": [
+            {
+              "name": "Ancient Inscriptions",
+              "note": "Increased effect of Explicit Modifiers on Tablets for each type of Tablet affecting the Map area.",
+              "rec": {
+                "rank": 3,
+                "why": "Guides: the safe 3rd point."
+              }
+            },
+            {
+              "name": "Lethal Adaptation",
+              "note": "40% increased Effectiveness of Unique Monsters with Modifiers."
+            },
+            {
+              "name": "Call of the Spirits",
+              "note": "Possessed Unique Monsters can release Spirits on death, with better odds at higher empowerment."
+            }
+          ]
+        },
+        {
+          "name": "Row 4",
+          "kind": "Hilda’s passives",
+          "list": true,
+          "text": "Opens once you have enough points.",
+          "options": [
+            {
+              "name": "Patient Battue",
+              "note": "25% chance one Rare Monster is replaced by a random Map Boss; 5% chance three additional Rare Monsters are replaced by a random Map Boss.",
+              "rec": {
+                "rank": 4,
+                "why": "Guides: the 4th point."
+              }
+            },
+            {
+              "name": "Gutting and Skinning",
+              "note": "Pinnacle Bosses have 5% chance to drop an additional Unique on scavenge; 1% chance Unique Monsters can be scavenged for a Unique item."
+            },
+            {
+              "name": "Claimed Territories",
+              "note": "Overlord’s Influence and Overlord’s Domain Atlas Passives have 45% chance to add twice as much content."
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "games.gg: Atlas Masters, all passives and best picks (1.0)",
+          "https://games.gg/path-of-exile-2/guides/path-of-exile-2-all-atlas-masters-passives/"
+        ],
+        [
+          "GamerBlurb: Hilda’s Hunting best points",
+          "https://gamerblurb.com/articles/poe-2-hildas-hunting-best-points"
+        ]
+      ]
     }
   ]
 }
