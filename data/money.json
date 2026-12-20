@@ -70,7 +70,7 @@
         { "name": "Greater Orb of Augmentation", "says": "used in the video to roll Amount Recovered" }
       ],
       "copy": [
-        { "label": "Copy the jackpot search (0.25 charges + 80%+)", "vendor": "Flasks (valuable stats)|Jackpot: 0.25 + 80%+" },
+        { "label": "Copy the jackpot search (0.25 charges + 80%+)", "vendor": "Flasks (valuable stats)|Top charges (0.25)&&Flasks (valuable stats)|Amount 80%+" },
         { "label": "Copy: charges per second", "vendor": "Flasks (valuable stats)|Charges per second" }
       ]
     },

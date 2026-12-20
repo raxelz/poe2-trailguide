@@ -240,8 +240,8 @@
     },
     {
       "name": "Flasks (valuable stats)",
-      "type": "single",
-      "note": "From P4wnyhof’s “Flasks Worth 20 Divines” (Dec 2026, 1.0): on a flask, “Gains N Charges per Second” and “% increased Amount Recovered” are the two stats that sell. Charges per second alone is worth about an Orb of Augmentation; with 70%+ Amount Recovered it is worth far more, and the top charges with 80%+ was listed at 22 Divine. “Both” needs both on the same flask, so it narrows anything else you picked.",
+      "type": "multi",
+      "note": "From P4wnyhof’s “Flasks Worth 20 Divines” (Dec 2026, 1.0): on a flask, “Gains N Charges per Second” and “% increased Amount Recovered” are the two stats that sell. Charges per second alone is worth about an Orb of Augmentation; with 70%+ Amount Recovered it is worth far more, and 0.25 charges with 80%+ was listed at 22 Divine. Pick several and the flask must have all of them, so Top charges + Amount 80%+ is the jackpot. This group narrows whatever else you picked.",
       "options": [
         {
           "label": "Charges per second",
@@ -262,22 +262,9 @@
         {
           "label": "Amount 80%+",
           "re": "([89]\\d|\\d\\d\\d)% increased amount rec"
-        },
-        {
-          "label": "Both: charges + 70%+",
-          "and": [
-            "gains \\d\\.\\d+ charges per",
-            "([7-9]\\d|\\d\\d\\d)% increased amount rec"
-          ]
-        },
-        {
-          "label": "Jackpot: 0.25 + 80%+",
-          "and": [
-            "gains 0\\.25 charges per",
-            "([89]\\d|\\d\\d\\d)% increased amount rec"
-          ]
         }
-      ]
+      ],
+      "join": "and"
     },
     {
       "name": "Weapon / base types",

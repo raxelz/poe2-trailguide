@@ -2050,7 +2050,7 @@ const Regex = {
     let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
     const inPreset = new Set(active ? this.presetKeys(active) : []);
     V.groups.forEach((g, gi) => {
-      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : ''}</h4>${g.note ? `<div class="muted small" style="margin:-2px 0 5px">${esc(g.note)}</div>` : ''}<div class="chips">` +
+      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : g.join === 'and' ? ' <span class="muted">(needs all you pick)</span>' : ''}</h4>${g.note ? `<div class="muted small" style="margin:-2px 0 5px">${esc(g.note)}</div>` : ''}<div class="chips">` +
         g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
     });
     h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
@@ -2111,7 +2111,7 @@ const Regex = {
       Object.keys(sv).forEach((k) => {
         if (!sv[k] || !/^\d+:\d+$/.test(k)) return;
         const [gi, oi] = k.split(':').map(Number), g = V.groups[gi], o = g?.options[oi];
-        if (o) (Array.isArray(o.and) ? ands : g.types ? types : parts).push(o);
+        if (o) (Array.isArray(o.and) || g.join === 'and' ? ands : g.types ? types : parts).push(o); // a group with join "and": everything picked in it is needed together
       });
       const mods = parts.map((o) => o.re);
       if (sv.custom) mods.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
@@ -2123,7 +2123,7 @@ const Regex = {
         mods.push(...types.filter((o) => !o.weapon).map((o) => o.re)); // a picked focus, quiver ... is highlighted along with the mods
       } else mods.push(...types.map((o) => o.re));
       const uniq = [...new Set(mods)];
-      const all = [...new Set(ands.flatMap((o) => o.and))].map((t) => `"${t}"`);
+      const all = [...new Set(ands.flatMap((o) => (Array.isArray(o.and) ? o.and : [o.re])))].map((t) => `"${t}"`);
       let s = [hide.length ? `"!${hide.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : '', ...all].filter(Boolean).join(' ');
       const ex = (sv.excl || '').split('|').map((x) => x.trim()).filter(Boolean);
       if (ex.length) s = `"!${ex.join('|')}"` + (s ? ' ' + s : '');
@@ -3197,9 +3197,13 @@ const Money = {
   row(name) { return Atlas.row(name); },
   // the search to paste in the game for a button of the Regex tab: "Group|Label" → the string that tab would build for it
   vendorString(ref) {
-    const [gn, label] = String(ref).split('|'), g = (Regex.vendor?.groups || []).find((x) => x.name === gn), o = g?.options.find((x) => x.label === label);
-    if (!o) return '';
-    return Array.isArray(o.and) ? o.and.map((t) => `"${t}"`).join(' ') : `"${o.re}"`;
+    const terms = [];
+    for (const one of String(ref).split('&&')) { // "A|x&&A|y": several buttons that must all match
+      const [gn, label] = one.split('|'), g = (Regex.vendor?.groups || []).find((x) => x.name === gn), o = g?.options.find((x) => x.label === label);
+      if (!o) return '';
+      terms.push(...(Array.isArray(o.and) ? o.and : [o.re]));
+    }
+    return [...new Set(terms)].map((t) => `"${t}"`).join(' ');
   },
   chip(d, u) { return Atlas.item.call(this, d, u); },
   mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
