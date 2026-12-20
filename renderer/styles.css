@@ -1597,13 +1597,91 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 /* the whole option is the button */
 :is(#atBody, #moBody) .atopt[data-k] { cursor: pointer; } :is(#atBody, #moBody) .atopt[data-k]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgba(0, 0, 0, .3)); } :is(#atBody, #moBody) .atopt .atd { cursor: pointer; } :is(#atBody, #moBody) .atopt .atd.off { cursor: default; }
 
-/* ── Money tab: one card per way to earn, drawn like an Atlas node ── */
-#moBody .mocard.modone { opacity: .62; } #moBody .mocard.modone h3 { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ac) 60%, transparent); }
-#moBody .atnh small a { color: var(--ac2); text-decoration: none; font-weight: 700; } #moBody .atnh small a:hover { text-decoration: underline; }
-#moBody .mochk { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; color: color-mix(in srgb, var(--bone) 60%, transparent); cursor: pointer; white-space: nowrap; } #moBody .mochk input { margin: 0; width: auto; accent-color: var(--ac); }
-#moBody .mosteps { margin: 4px 0 4px 20px; padding: 0; font-size: 12px; line-height: 1.38; color: var(--bone); } #moBody .mosteps li { margin: 0 0 3px; padding-left: 2px; } #moBody .mosteps li::marker { color: var(--ac); font-size: 11px; }
-#moBody .mosay { margin: 3px 0; color: var(--ac2); }
-#moBody .mol { flex-direction: column; align-items: stretch; gap: 3px; margin-top: 6px; }
-#moBody .moi { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } #moBody .mosays { font-size: 11px; color: color-mix(in srgb, var(--bone) 62%, transparent); }
+/* ── Money tab: a list of ways to earn, one page per way (steps, learn, prices, earnings) and a tracker. Colours come from the page theme like the Atlas ── */
+#moBody { font-size: 13px; }
+#moBody .motabs { display: flex; gap: 4px; margin: 8px 0; padding: 3px; border: 1px solid #473b2a; border-radius: 9px; background: rgba(0, 0, 0, .35); }
+#moBody .motabs button { flex: 1; min-height: 0; padding: 5px 6px; border: 0; border-radius: 7px; background: transparent; color: color-mix(in srgb, var(--bone) 72%, transparent); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#moBody .motabs button:hover { color: var(--bone); background: color-mix(in srgb, var(--ac) 10%, transparent); }
+#moBody .motabs button.on { color: #1a1405; background: var(--ac); box-shadow: 0 0 10px color-mix(in srgb, var(--ac) 45%, transparent); }
+#moBody .motabs button i { font-style: normal; opacity: .75; }
+#moBody .motabs.sub { margin: 8px 0 10px; }
+#moBody .moflt { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 8px; }
+#moBody .moflt button { min-height: 0; padding: 3px 10px; border: 1px solid #5a4a32; border-radius: 999px; background: rgba(0, 0, 0, .3); color: color-mix(in srgb, var(--bone) 75%, transparent); font-size: 11.5px; cursor: pointer; }
+#moBody .moflt button.on { border-color: var(--ac); color: var(--ac2); background: color-mix(in srgb, var(--ac) 16%, transparent); } #moBody .moflt button i { font-style: normal; opacity: .65; margin-left: 2px; }
+#moBody .moempty { margin: 10px 2px; }
+
+/* the list */
+#moBody .motile { display: flex; gap: 10px; margin: 0 0 8px; padding: 9px 10px; border: 1px solid #5a4a32; border-radius: 10px; background: color-mix(in srgb, #060705 84%, transparent); cursor: pointer; }
+#moBody .motile:hover, #moBody .motile:focus-visible { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 8%, #060705); outline: none; }
+#moBody .motile.st-skip { opacity: .5; } #moBody .motile.st-doing { border-color: color-mix(in srgb, var(--hi) 70%, #5a4a32); }
+#moBody .motile > .nd { width: 24px; height: 24px; font-size: 12px; margin-top: 1px; }
+#moBody .motb { min-width: 0; flex: 1; }
+#moBody .motop { display: flex; align-items: center; gap: 8px; } #moBody .motop h3 { flex: 1; min-width: 0; font-size: 14.5px; }
+#moBody .mostat { flex: none; padding: 1px 8px; border: 1px solid #5a4a32; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--bone) 70%, transparent); }
+#moBody .mostat.s-doing { border-color: var(--hi); color: #ffc98c; background: color-mix(in srgb, var(--hi) 16%, transparent); }
+#moBody .mohead { margin: 3px 0 0; font-size: 13px; font-weight: 600; color: var(--ac2); } #moBody .mohead.big { margin: 2px 0 8px; font-size: 15px; }
+#moBody .mobadges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+#moBody .mob { font-style: normal; padding: 1px 8px; border: 1px solid #473b2a; border-radius: 999px; font-size: 10.5px; color: color-mix(in srgb, var(--bone) 78%, transparent); background: rgba(0, 0, 0, .3); }
+#moBody .mob.pay-jackpot { border-color: #e0a64a; color: #ffd37a; background: rgba(224, 166, 74, .14); } #moBody .mob.pay-good { border-color: #6cbf6a; color: #a9e3a7; } #moBody .mob.pay-steady { border-color: #6aa6bf; color: #a8d4e6; }
+#moBody .mobar { flex: 1; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .08); overflow: hidden; } #moBody .mobar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--ac), var(--ac2)); border-radius: 4px; }
+#moBody .motb > .mobar { flex: none; margin-top: 8px; }
+#moBody .mometa { margin-top: 4px; font-size: 11px; color: color-mix(in srgb, var(--bone) 62%, transparent); }
+
+/* one way */
+#moBody .modh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; } #moBody .modh a { color: var(--ac2); font-size: 12px; font-weight: 600; text-decoration: none; } #moBody .modh a:hover { text-decoration: underline; }
+#moBody .mostatus { display: flex; gap: 5px; margin-bottom: 8px; }
+#moBody .mostatus button { flex: 1; min-height: 0; padding: 5px 4px; border: 1px solid #5a4a32; border-radius: 8px; background: rgba(0, 0, 0, .3); color: color-mix(in srgb, var(--bone) 75%, transparent); font-size: 12px; font-weight: 600; cursor: pointer; }
+#moBody .mostatus button.on { color: #1a1405; background: var(--ac); border-color: var(--ac); } #moBody .mostatus button.on.s-doing { background: var(--hi); border-color: var(--hi); } #moBody .mostatus button.on.s-skip { background: #6d6551; border-color: #6d6551; color: #fff; }
+#moBody .atdo { font-size: 13px; line-height: 1.45; }
+#moBody .moglance { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 5px; margin: 6px 0 8px; }
+#moBody .moglance > div { padding: 5px 8px; border: 1px solid #473b2a; border-radius: 8px; background: rgba(0, 0, 0, .3); } #moBody .moglance small { display: block; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--bone) 55%, transparent); } #moBody .moglance b { font-size: 12.5px; color: var(--bone); font-weight: 600; }
+#moBody .moprog { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; font-size: 11.5px; color: color-mix(in srgb, var(--bone) 70%, transparent); } #moBody .moprog .mobar { flex: 1; } #moBody .moreset { color: var(--ac2); }
+#moBody .mosteps { list-style: none; margin: 0; padding: 0; }
+#moBody .mosteps li { display: flex; gap: 10px; margin: 0 0 8px; padding: 8px 9px; border: 1px solid #473b2a; border-radius: 9px; background: rgba(0, 0, 0, .25); }
+#moBody .mosteps li.done { border-color: color-mix(in srgb, var(--hi) 55%, #473b2a); } #moBody .mosteps li.done .mot { opacity: .6; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ac) 55%, transparent); }
+#moBody .mochk { flex: none; width: 26px; height: 26px; min-height: 0; padding: 0; border: 2px solid #6d6551; border-radius: 50%; background: radial-gradient(circle, #12170c 0 55%, #07090a); color: var(--ac); font-size: 12px; font-weight: 700; cursor: pointer; }
+#moBody .mochk:hover { border-color: var(--ac); } #moBody li.done .mochk { border-color: var(--hi); color: #ffc98c; background: radial-gradient(circle, #2b1a0b 0 55%, #120a04); box-shadow: 0 0 8px var(--hi); }
+#moBody .mot { font-size: 13px; line-height: 1.4; color: var(--bone); } #moBody .mot b { color: var(--ac2); font-weight: 600; }
+#moBody .motip { margin-top: 3px; font-size: 11.5px; line-height: 1.4; color: color-mix(in srgb, var(--bone) 62%, transparent); } #moBody .motip b { color: var(--bone); font-weight: 600; }
+#moBody .mowin { margin: 6px 0; padding: 6px 9px; border-left: 3px solid var(--hi); background: color-mix(in srgb, var(--hi) 9%, transparent); border-radius: 3px; font-size: 12px; } #moBody .mowin a { color: var(--ac2); }
 #moBody .moacts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-#moBody .mobtn { min-height: 0; padding: 3px 9px; border: 1px solid var(--line); border-radius: 7px; background: rgba(0, 0, 0, .35); color: var(--ac2); font-size: 11.5px; font-weight: 600; cursor: pointer; } #moBody .mobtn:hover { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, transparent); }
+#moBody .mobtn { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; background: rgba(0, 0, 0, .35); color: var(--ac2); font-size: 11.5px; font-weight: 600; cursor: pointer; } #moBody .mobtn:hover { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, transparent); }
+
+/* words */
+#moBody a.moterm { color: var(--ac2); text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; } #moBody a.moterm:hover { color: #fff; }
+#moBody a.moterm.pill { display: inline-block; margin: 0 4px 4px 0; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-size: 11.5px; }
+#moBody .motermbox { margin: 4px 0 8px; padding: 6px 9px; border: 1px solid var(--ac); border-radius: 8px; background: color-mix(in srgb, var(--ac) 10%, #060705); font-size: 12px; line-height: 1.4; color: var(--bone); } #moBody .motermbox b { color: var(--ac2); margin-right: 4px; }
+#moBody .moterm-row { margin: 0 0 7px; padding: 7px 9px; border: 1px solid #473b2a; border-radius: 8px; background: rgba(0, 0, 0, .25); } #moBody .moterm-row b { display: block; color: var(--ac2); font-size: 13px; } #moBody .moterm-row span { font-size: 12px; line-height: 1.4; color: color-mix(in srgb, var(--bone) 80%, transparent); }
+
+/* learn */
+#moBody .moh { margin: 12px 0 5px; font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ac); }
+#moBody .mop { margin: 0 0 6px; font-size: 13px; line-height: 1.45; color: var(--bone); }
+#moBody .molist { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; color: var(--bone); } #moBody .molist li { margin-bottom: 3px; } #moBody .molist li::marker { color: var(--ac); }
+#moBody .moq { margin: 0 0 10px; padding: 8px 9px; border: 1px solid #473b2a; border-radius: 9px; background: rgba(0, 0, 0, .25); }
+#moBody .moqq { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--bone); } #moBody .moqok { font-style: normal; color: var(--hi); font-weight: 700; }
+#moBody .moqo { display: grid; gap: 4px; }
+#moBody .moo { min-height: 0; padding: 6px 9px; text-align: left; border: 1px solid #5a4a32; border-radius: 8px; background: rgba(0, 0, 0, .3); color: var(--bone); font-size: 12.5px; cursor: pointer; } #moBody .moo:hover:not(:disabled) { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 12%, transparent); }
+#moBody .moo.ok { border-color: #6cbf6a; background: rgba(108, 191, 106, .16); } #moBody .moo.bad { border-color: #d2553f; background: rgba(210, 85, 63, .16); } #moBody .moo:disabled { cursor: default; opacity: .85; }
+#moBody .moqw { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: #a9e3a7; } #moBody .moqw.no { color: #e8a090; }
+
+/* prices */
+#moBody .moitem { margin: 0 0 8px; padding: 7px 9px; border: 1px solid #473b2a; border-radius: 9px; background: rgba(0, 0, 0, .25); }
+#moBody .moi { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; } #moBody .mosays { font-size: 11.5px; color: color-mix(in srgb, var(--bone) 65%, transparent); }
+#moBody .mocmp { margin-top: 5px; font-size: 11.5px; color: color-mix(in srgb, var(--bone) 70%, transparent); } #moBody .mocmp i, #moBody .momoney { font-style: normal; } #moBody .mocmp i.up { color: #6cbf6a; font-weight: 700; } #moBody .mocmp i.down { color: #d2553f; font-weight: 700; }
+#moBody .mostash-r { display: flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 11.5px; color: color-mix(in srgb, var(--bone) 70%, transparent); }
+#moBody .mostash-r button { min-height: 0; width: 24px; height: 24px; padding: 0; border: 1px solid #5a4a32; border-radius: 6px; background: rgba(0, 0, 0, .35); color: var(--ac2); font-size: 15px; line-height: 1; cursor: pointer; } #moBody .mostash-r button:hover { border-color: var(--ac); }
+#moBody .mostash { width: 52px; min-height: 0; padding: 3px 4px; text-align: center; } #moBody .momv { margin-left: 4px; color: var(--ac2); font-weight: 600; }
+#moBody .mototal { margin: 8px 0; font-size: 13px; font-weight: 600; color: var(--ac2); }
+
+/* earnings */
+#moBody .moform { display: grid; grid-template-columns: 1fr auto; gap: 5px; margin: 0 0 10px; } #moBody .moform input, #moBody .moform select { min-height: 0; padding: 5px 7px; } #moBody .moform #moNote { grid-column: 1 / 2; } #moBody .moform .mobtn { grid-column: 2; padding: 5px 12px; }
+#moBody .molog { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding: 5px 8px; border: 1px solid #473b2a; border-radius: 8px; background: rgba(0, 0, 0, .22); font-size: 12px; }
+#moBody .mold { flex: none; font-size: 10.5px; color: color-mix(in srgb, var(--bone) 55%, transparent); } #moBody .moln { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bone); } #moBody .moln b { color: var(--ac2); }
+#moBody .model { flex: none; min-height: 0; padding: 0 4px; border: 0; background: transparent; color: color-mix(in srgb, var(--bone) 50%, transparent); cursor: pointer; } #moBody .model:hover { color: #d2553f; }
+
+/* tracker */
+#moBody .mocards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 0 0 6px; }
+#moBody .mocard2 { padding: 7px 8px; border: 1px solid #473b2a; border-radius: 9px; background: rgba(0, 0, 0, .3); text-align: center; } #moBody .mocard2 small { display: block; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--bone) 55%, transparent); } #moBody .mocard2 b { display: block; margin: 2px 0; font-size: 16px; color: var(--ac2); } #moBody .mocard2 b small { display: inline; font-size: 11px; letter-spacing: 0; text-transform: none; } #moBody .mocard2 span { font-size: 10.5px; color: color-mix(in srgb, var(--bone) 60%, transparent); }
+#moBody .monext { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--ac); border-radius: 9px; background: color-mix(in srgb, var(--ac) 10%, #060705); cursor: pointer; } #moBody .monext small { display: block; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ac); } #moBody .monext b { color: var(--ac2); font-size: 14px; } #moBody .monext span { display: block; font-size: 11.5px; color: color-mix(in srgb, var(--bone) 70%, transparent); }
+#moBody .mobarrow { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; font-size: 12px; cursor: pointer; } #moBody .mobarrow > span { flex: 0 0 38%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bone); } #moBody .mobarrow:hover > span { color: var(--ac2); }
+#moBody .momoney { white-space: nowrap; }
