@@ -996,6 +996,180 @@
           "https://overgear.com/guides/poe-2/atlas-tree-guide/"
         ]
       ]
+    },
+    {
+      "id": "temple",
+      "name": "Temple",
+      "intro": "The Atlas passives of the Vaal Temple (poe2db files them under Incursion; the points come from maps near the Vaal Ruins). Almost none of them add drops you can price: they change Vaal Beacons, the Temple rooms and Atziri’s Vault. Where the Vault gives an item, it is priced here.",
+      "lists": [
+        "st:UniqueArmours",
+        "st:UniqueWeapons"
+      ],
+      "theme": {
+        "ac": "#3fae8a",
+        "ac2": "#9ee0c4",
+        "deep": "#06100c",
+        "mid": "#0f2019",
+        "bone": "#d8eadf",
+        "hi": "#e0b040",
+        "line": "#3f7a64"
+      },
+      "nodes": [
+        {
+          "name": "Bloodrite Vestments",
+          "kind": "Atlas passive",
+          "text": "Requires defeating Atziri in the Temple. Atziri’s Vault will drop a Sacrificial Regalia. (poe2db)",
+          "does": "Makes the Vault drop a Sacrificial Regalia. The unique of that base is Atziri’s Splendour; poe2db does not say it is the one you get, so treat the price as the best case.",
+          "drops": [
+            {
+              "name": "Atziri's Splendour",
+              "src": "A unique Sacrificial Regalia. poe2db only says “a Sacrificial Regalia”."
+            }
+          ]
+        },
+        {
+          "name": "Atziri’s Assets",
+          "kind": "Atlas passive",
+          "text": "Requires defeating Atziri in the Temple. Atziri’s Vault will contain an additional reward: a Vaal Unique Item, a Medallion, Temple Currency, or a 20% chance of an extra Atziri Unique. (poe2db lists the four with no “pick one” wording)",
+          "does": "Adds one more reward to the Vault. The Atziri uniques below are the ones poe.ninja prices; poe2db does not say which of them the Vault holds, so this is a list of what could be there, not what you will get.",
+          "drops": [
+            {
+              "name": "Atziri's Splendour",
+              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
+            },
+            {
+              "name": "Atziri's Step",
+              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
+            },
+            {
+              "name": "Atziri's Disdain",
+              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
+            },
+            {
+              "name": "Atziri's Acuity",
+              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
+            },
+            {
+              "name": "Atziri's Contempt",
+              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
+            },
+            {
+              "name": "Atziri's Rule",
+              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
+            }
+          ]
+        },
+        {
+          "name": "Temple rewards",
+          "kind": "Atlas passives",
+          "text": "Passives that raise what the Temple pays out. None of the rewards are priced on poe.ninja (Medallions and Temple Currency are not listed), so no prices here.",
+          "does": "Take them in the order the guides give, if they give one. They stack; none of them excludes another.",
+          "options": [
+            {
+              "name": "Stolen Authority",
+              "note": "35% increased Medallions found. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "Overgear (Dec 2026) names it as its first Temple pick."
+              }
+            },
+            {
+              "name": "Riches of the Empire",
+              "note": "Requires defeating Atziri in the Temple. Temple Currency found inside the Temple has a 15% chance to be duplicated. (poe2db)"
+            },
+            {
+              "name": "The Lost Architect",
+              "note": "Requires defeating Atziri in the Temple. Zantipi’s Medallion can be found from Unique Monsters in the Temple. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Vaal Beacons",
+          "kind": "Atlas passives",
+          "text": "Passives that change what happens when you light a Vaal Beacon in a map. No drops of their own, so no prices. No guide I found ranks these.",
+          "does": "They stack; none excludes another.",
+          "options": [
+            {
+              "name": "Patrolling Legions",
+              "note": "20% chance each Vaal Beacon adds a Vaal Unique Monster to the Area. (poe2db)"
+            },
+            {
+              "name": "Offerings to the Queen",
+              "note": "Activating Vaal Beacons Corrupts a Rare or Unique Monster in the Area. (poe2db)"
+            },
+            {
+              "name": "Military Reinforcements",
+              "note": "50% increased chance Vaal Beacons summon additional Monsters. (poe2db)"
+            },
+            {
+              "name": "Loyal Gatekeepers",
+              "note": "50% chance Vaal Beacon Unique Monsters have an Essence Modifier. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Rooms and the Architect",
+          "kind": "Atlas passives",
+          "text": "Passives for building the Temple itself: its rooms, the restricted rooms the Architect opens, and how fast it destabilises.",
+          "does": "They stack; none excludes another. Only Expanded Designs is ranked by a guide I found.",
+          "options": [
+            {
+              "name": "Expanded Designs",
+              "note": "Defeating the Architect allows placement of an additional Restricted Room. (poe2db)",
+              "rec": {
+                "rank": 2,
+                "why": "Overgear (Dec 2026) lists it right after Stolen Authority."
+              }
+            },
+            {
+              "name": "Royal Prerogative",
+              "note": "Requires defeating the Architect in the Temple. Restricted Rooms have a 15% chance to avoid Destabilisation. (poe2db)"
+            },
+            {
+              "name": "Protected Treasures",
+              "note": "Restricted Rooms have a 50% chance to contain additional chests or drop additional items. (poe2db)"
+            },
+            {
+              "name": "Secrets of the Ancients",
+              "note": "Requires defeating the Architect in the Temple. Adds Terraforming Research Restricted Rooms which add Biome Bonuses to the Temple. (poe2db)"
+            },
+            {
+              "name": "Transcendent Progress",
+              "note": "Temple Rooms may now be upgraded to Tier 4. (poe2db)"
+            },
+            {
+              "name": "Efficient Arteries",
+              "note": "15% increased effect of Room Temple Modifiers from Rooms with 4 adjacent rooms. (poe2db)"
+            },
+            {
+              "name": "Power Relays",
+              "note": "10% increased effect of Room Temple Modifiers. (poe2db)"
+            },
+            {
+              "name": "Xipocado’s Machinations",
+              "note": "1% increased effect of Room Temple Modifiers for each different Room in the Temple. (poe2db)"
+            },
+            {
+              "name": "Reduced Destabilization",
+              "note": "1% reduced Temple Destabilisation. (poe2db)"
+            },
+            {
+              "name": "Training and Preparation",
+              "note": "Atziri’s Temple has +1 Area Level. (poe2db)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives (Incursion)",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "Overgear: Atlas tree",
+          "https://overgear.com/guides/poe-2/atlas-tree-guide/"
+        ]
+      ]
     }
   ]
 }
