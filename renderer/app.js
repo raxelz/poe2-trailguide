@@ -3301,6 +3301,11 @@ const Money = {
   },
   // the pictures of what a way is about: its items' icons with today's price under each, else the way's own symbol
   icons(p, big) {
+    // a way that chases the top of a list (the five dearest essences) shows those, priced in the unit it names (Exalted), whatever is picked at the top
+    if (big && p.chase) {
+      const re = new RegExp(p.chase.cat, 'i'), rows = [...Atlas.rows.values()].filter((r) => re.test(r.cat || '') && re.test(r.name)).sort((a, b) => b.v - a.v).slice(0, p.chase.n || 5), rt = Prices.rateOf(p.chase.unit), ic = Prices.icons.get(p.chase.unit);
+      if (rows.length && rt) return `<span class="mochase">The ${rows.length} dearest right now, in Exalted</span>` + rows.map((r) => `<span class="moico" title="${esc(r.name)}">${iconHtml(r.icon, r.name)}<b class="moname">${esc(r.name)}</b><small>${Prices.fmt(r.v * rt)}${ic ? iconHtml(ic, Prices.nm[p.chase.unit], 'ui') : ''}</small></span>`).join('');
+    }
     // the things the video put a price on come first; each one gets its name and its price today
     const its = (p.items || []).slice().sort((a, b) => (b.vid ? 1 : 0) - (a.vid ? 1 : 0));
     const priced = its.filter((it) => it.vid); // only the ones the video gave a price for, else the list

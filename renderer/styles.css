@@ -1759,3 +1759,4 @@ body.compact .nowbar:has(> #nowTitle.hidden) ~ #nextStep .nx:first-child { margi
 #moBody .modrow.none { border-left-color: #8a8f98; } #moBody .modrow.vaal { border-left-color: #c8423a; } #moBody .modrow.exalt { border-left-color: #e6c260; }
 #moBody .modrow .modtag { display: block; font-size: 14px; color: var(--ac2); margin-bottom: 2px; }
 #moBody .modrow p { margin: 3px 0; font-size: 13px; line-height: 1.45; } #moBody .modrow .modwhen i { font-style: normal; font-weight: 700; color: var(--ac2); }
+#moBody .mochase { flex-basis: 100%; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ac2); } #moBody .moicons:has(.mochase) { gap: 8px 10px; } #moBody .moicons:has(.mochase) .moico { width: 84px; } #moBody .moicons:has(.mochase) .moname { font-size: 11px; max-width: 84px; }

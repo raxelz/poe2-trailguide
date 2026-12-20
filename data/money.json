@@ -41,7 +41,7 @@
     },
     {
       "name": "Essence",
-      "def": "A currency that comes in tiers (Greater, Perfect). Some are worth a few Exalted, some far more: Greater Essence of Abrasion about 3, Perfect Essence of Battle about 50."
+      "def": "A currency with a type (Battle, Abrasion, Haste…) and a tier (Greater, Perfect, and rare Corrupted ones). Prices differ a lot between them and move every day, so check the top five in the pictures."
     },
     {
       "name": "Essence Monster",
@@ -199,7 +199,8 @@
       "id": "essences",
       "title": "Essences: force the valuable ones",
       "at": 67,
-      "headline": "A Perfect Essence of Battle sells for about 50 Exalted",
+      "headline": "Some essences sell for far more than others",
+      "chase": { "cat": "essence", "n": 5, "unit": "exalted" },
       "glance": {
         "effort": "Setup",
         "when": "Atlas, then mapping",
@@ -227,7 +228,7 @@
             {
               "tag": "Do nothing",
               "cls": "none",
-              "when": "It holds an essence that is worth money: any **Perfect** one, or a **Greater Essence of Abrasion**.",
+              "when": "It holds an essence that is worth money: one of the five at the top, or any other that is worth more than an orb.",
               "what": "Break the crystal and kill it. Every orb is a risk, and you already have what you wanted."
             },
             {
@@ -240,7 +241,7 @@
               "tag": "Exalted Orb",
               "cls": "exalt",
               "when": "It already holds something good, and you want one more. This button only shows if you took the Atlas point that says “Exalted Orbs may be used to add an additional Essence to Essence Monsters”.",
-              "what": "Adds one more essence to the same monster, so you get another drop when it dies. You cannot choose which one. It costs 1 Exalted, and a Greater Essence of Abrasion sells for about 3 and a Perfect Essence of Battle for about 50, so it usually pays back. This is my reading: the video does not talk about it."
+              "what": "Adds one more essence to the same monster, so you get another drop when it dies. You cannot choose which one. It costs 1 Exalted, so it only pays back if the essence you get is worth more than that: look at the prices at the top. This is my reading: the video does not talk about it."
             }
           ]
         },
@@ -251,7 +252,7 @@
       ],
       "learn": {
         "how": [
-          "Essences are worth very different amounts: a Greater Essence of Abrasion about 3 Exalted, a Perfect Essence of Battle about 50. The Atlas lets you choose which ones to find more of.",
+          "Essences are worth very different amounts. The pictures at the top show the five worth the most right now. The Atlas lets you choose which ones to find more of.",
           "The ones you cannot use are not wasted: corrupt them or re-forge them for another chance at a good one."
         ],
         "spot": [
