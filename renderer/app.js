@@ -3044,10 +3044,11 @@ const Atlas = {
     $('#atBody').addEventListener('click', (e) => {
       const c = e.target.closest('.atchg[data-chg]');
       if (c) { const k = c.dataset.chg; if (this.exp.has(k)) this.exp.delete(k); else this.exp.add(k); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
-      const h = e.target.closest('.aoh[data-k]');
-      if (h) { this.exp.delete(h.dataset.k); this.sel[h.dataset.k] = +h.dataset.i; store.set('atlasSel', this.sel); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
-      const it = e.target.closest('.atd[data-id]'); if (!it) return;
-      this.toggle(it);
+      const it = e.target.closest('.atd'); // a drop inside an option opens its price history; it does not pick the option
+      if (it) { if (it.dataset.id) this.toggle(it); return; }
+      if (e.target.closest('a, button')) return;
+      const h = e.target.closest('.atopt[data-k]'); // anywhere on the option picks it
+      if (h) { this.exp.delete(h.dataset.k); this.sel[h.dataset.k] = +h.dataset.i; store.set('atlasSel', this.sel); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); }
     });
     $('#atUnit').onchange = () => { Prices.unitId = $('#atUnit').value; store.set('punitId', Prices.unitId); if (Prices.ready) { Prices.drawMovers(); Prices.draw(); } this.draw(); if (this.open) { const r = this.row(this.open.split('|').slice(1).join('|')); if (r) Prices.drawDetail($('#atdetail'), r, true); } };
   },
@@ -3110,8 +3111,8 @@ const Atlas = {
       const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
       const gap = x && best >= 0 ? (i === best ? `<em class="atbest" title="Adds up one of each drop’s price today. It ignores how often each drops, so it can disagree with the guides.">Highest prices</em>` : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
       const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)}${x.got < x.n ? ` · ${x.got} of ${x.n} priced` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
-      return `<div class="atopt${isOn ? ' on' : ''}${can ? '' : ' none'}">`
-        + `<div class="aoh"${can ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${order.indexOf(i) + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
+      return `<div class="atopt${isOn ? ' on' : ''}${can ? '' : ' none'}"${can ? ` data-k="${esc(key)}" data-i="${i}"` : ''}>`
+        + `<div class="aoh"${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${order.indexOf(i) + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
         + `<div class="aos"><span>${sub}</span><span class="attags">${isOn && mine ? '<em class="atmine">Your pick</em>' : ''}${this.recTag(o)}${gap}${mine && isOn ? `<button type="button" class="atchg" data-chg="${esc(key)}">${fold ? 'Change pick' : 'Collapse'}</button>` : ''}</span></div>`
         + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
     }).join('') + '</div></section>';

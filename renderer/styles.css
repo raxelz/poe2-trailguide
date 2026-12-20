@@ -1593,3 +1593,6 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 
 /* priced items under a passive in a plain list */
 #atBody .atplain li { margin-bottom: 6px; } #atBody .atplain li > .atl { margin: 5px 0 8px; }
+
+/* the whole option is the button */
+#atBody .atopt[data-k] { cursor: pointer; } #atBody .atopt[data-k]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgba(0, 0, 0, .3)); } #atBody .atopt .atd { cursor: pointer; } #atBody .atopt .atd.off { cursor: default; }
