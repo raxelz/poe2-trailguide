@@ -2104,11 +2104,13 @@ const Regex = {
       // Mods are "any of". The item types group ("types": true) works on top of that: with mods picked, picking some weapon
       // types hides the weapons you did not pick (a "!" term), while armour and jewellery with the mods still show.
       // With no mods picked, the types are simply highlighted.
-      const V = this.vendor, sv = this.sel.vendor, parts = [], types = [];
+      // An option with "and": [...] needs all of its terms on the same item (the game ANDs separate quoted terms), so it narrows
+      // whatever else is picked instead of adding to it. It is for the combinations that matter, like a flask with two good stats.
+      const V = this.vendor, sv = this.sel.vendor, parts = [], types = [], ands = [];
       Object.keys(sv).forEach((k) => {
         if (!sv[k] || !/^\d+:\d+$/.test(k)) return;
         const [gi, oi] = k.split(':').map(Number), g = V.groups[gi], o = g?.options[oi];
-        if (o) (g.types ? types : parts).push(o);
+        if (o) (Array.isArray(o.and) ? ands : g.types ? types : parts).push(o);
       });
       const mods = parts.map((o) => o.re);
       if (sv.custom) mods.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
@@ -2120,7 +2122,8 @@ const Regex = {
         mods.push(...types.filter((o) => !o.weapon).map((o) => o.re)); // a picked focus, quiver ... is highlighted along with the mods
       } else mods.push(...types.map((o) => o.re));
       const uniq = [...new Set(mods)];
-      let s = [hide.length ? `"!${hide.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : ''].filter(Boolean).join(' ');
+      const all = [...new Set(ands.flatMap((o) => o.and))].map((t) => `"${t}"`);
+      let s = [hide.length ? `"!${hide.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : '', ...all].filter(Boolean).join(' ');
       const ex = (sv.excl || '').split('|').map((x) => x.trim()).filter(Boolean);
       if (ex.length) s = `"!${ex.join('|')}"` + (s ? ' ' + s : '');
       return s;
