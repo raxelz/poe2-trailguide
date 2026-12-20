@@ -1133,6 +1133,7 @@ const Campaign = {
     if (isCur && !(Compact.on && this.peek) && this.mapNow()) { // in a map: no steps, no route; just where you are
       const a = this.mapNow();
       $('#actSum').innerHTML = '';
+      $('#nowTitle').classList.remove('hidden');
       $('#nowTitle').innerHTML = `${esc(a.name || 'Map')}${a.level ? `<span class="lv">lvl ${a.level}</span>` : ''}<span class="here">IN A MAP</span>`;
       $('#nextStep').innerHTML = this.mapCard();
       for (const id of ['route', 'zoneNotes', 'zoneGuide']) $('#' + id).innerHTML = '';
@@ -1143,7 +1144,8 @@ const Campaign = {
     $('#actSum').innerHTML = this.actSummary(z.act);
     // moved by hand (hotkey, arrows) away from where the game last saw you: offer the way back instead of "you are here"
     const game = isCur && this.real != null && this.real !== this.cur ? this.flat[this.real] : null;
-    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? (/hideout/i.test(String(Xp.area?.id || '') + ' ' + (Xp.area?.name || '')) ? '' : '<span class="here">YOU ARE HERE</span>') : `<a href="#" id="backCur" class="setcur" title="Back to the zone you are in">↩ back to ${esc(this.flat[this.cur].name)}</a><a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>`}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
+    $('#nowTitle').classList.toggle('hidden', isCur && !game && /hideout/i.test(String(Xp.area?.id || '') + ' ' + (Xp.area?.name || '')));
+    $('#nowTitle').innerHTML = `${esc(z.name)}${z.level ? `<span class="lv">lvl ${esc(z.level)}</span>` : ''}${game ? `<a href="#" id="backHere" class="setcur" title="The game log says you are in ${esc(game.name)}">↩ back to ${esc(game.name)}</a>` : isCur ? '<span class="here">YOU ARE HERE</span>' : `<a href="#" id="backCur" class="setcur" title="Back to the zone you are in">↩ back to ${esc(this.flat[this.cur].name)}</a><a href="#" id="setCur" class="setcur" title="Mark this as the zone you are in">set as current</a>`}<div class="zlv">${Guide.line(z.name, Xp.manual.char || Xp.char?.level)}</div>${this.statusHtml(gi)}`;
     // one list, in the order to do things: the zone's steps and a town's errands (those first, if you have come back)
     const route = z.tasks.concat(this.errands(gi)); // everything done in this town, in the order it came up: its own steps, then each later trip back
     const li = (t) => `
