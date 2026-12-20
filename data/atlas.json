@@ -78,7 +78,13 @@
               "rec": {
                 "rank": 1,
                 "why": "bo3.gg (1.0 guide) puts it among the first points to take."
-              }
+              },
+              "drops": [
+                {
+                  "name": "Overseer Tablet",
+                  "src": "allthings.how (updated Dec 12, 2026, patch 1.0): Overseer Precursor Tablets can drop from Powerful Map Bosses."
+                }
+              ]
             },
             {
               "name": "Eons of Contamination",
@@ -86,7 +92,13 @@
               "rec": {
                 "rank": 1,
                 "why": "bo3.gg (1.0 guide) puts it among the first points to take."
-              }
+              },
+              "drops": [
+                {
+                  "name": "Irradiated Tablet",
+                  "src": "allthings.how (updated Dec 12, 2026, patch 1.0): Irradiated Precursor Tablets may now be found."
+                }
+              ]
             },
             {
               "name": "Eons of Escalation",
@@ -108,7 +120,8 @@
               "name": "Matriarch’s Power",
               "note": "15% increased Quantity of Items dropped by Map Bosses. 12% increased Rarity of Items found. 5% increased effect of Explicit Modifiers on Tablets for each Tablet affecting the Map area. (poe2db)"
             }
-          ]
+          ],
+          "list": true
         },
         {
           "name": "Monsters",
@@ -601,7 +614,8 @@
         ]
       ],
       "lists": [
-        "ex:Essences"
+        "ex:Essences",
+        "st:PrecursorTablets"
       ]
     },
     {
@@ -899,6 +913,30 @@
             }
           ],
           "list": true
+        },
+        {
+          "name": "Vessel of Kulemak",
+          "kind": "Always on",
+          "text": "Maxroll (updated Dec 11, 2026, patch 1.0): the uniques Kulemak drops.",
+          "does": "Not an Atlas passive: it is the Abyss boss reward that the passives above lead to. The same page says Heart of the Well drops from Lichborn monsters, not from Kulemak.",
+          "drops": [
+            {
+              "name": "The Unborn Lich",
+              "src": "Maxroll lists it among Kulemak’s unique drops."
+            },
+            {
+              "name": "Darkness Enthroned",
+              "src": "Maxroll lists it among Kulemak’s unique drops."
+            },
+            {
+              "name": "Undying Hate",
+              "src": "Maxroll lists it among Kulemak’s unique drops."
+            },
+            {
+              "name": "Grip of Kulemak",
+              "src": "Maxroll lists it among Kulemak’s unique drops."
+            }
+          ]
         }
       ],
       "sources": [
@@ -941,7 +979,10 @@
         "line": "#8e8c4c"
       },
       "lists": [
-        "st:UniqueJewels"
+        "st:UniqueJewels",
+        "st:UniqueArmours",
+        "st:UniqueWeapons",
+        "st:UniqueAccessories"
       ]
     },
     {
@@ -949,7 +990,10 @@
       "name": "Ritual",
       "intro": "The Atlas passives that change what Ritual offers. Its reward page is made of Unique items and Omens, which you buy with Tribute. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
       "lists": [
-        "st:UniqueAccessories"
+        "st:UniqueAccessories",
+        "st:UniqueArmours",
+        "st:UniqueJewels",
+        "ex:Idols"
       ],
       "theme": {
         "ac": "#c8453b",
@@ -1033,12 +1077,47 @@
           "name": "Hour of the Nameless",
           "kind": "Atlas passive",
           "text": "“Grants the Rite of the Nameless the chance to award rare Uniques such a Mageblood.” (Maxroll)",
-          "does": "Lets the Rite of the Nameless offer very valuable Unique items. How often is not stated.",
+          "does": "Lets the Rite of the Nameless rarely offer these uniques (wikily and ExileData agree on the ten; ExileData gives 0.004% for Mageblood, Headhunter and Kalandra’s Touch and 0.016% for the rest).",
           "drops": [
             {
               "name": "Mageblood",
-              "src": "The example Maxroll gives for this passive.",
-              "unv": "Only Maxroll; no drop chance given."
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Headhunter",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Kalandra's Touch",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Queen of the Forest",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Alpha's Howl",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Defiance of Destiny",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Yoke of Suffering",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Astramentis",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Dream Fragments",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
+            },
+            {
+              "name": "Original Sin",
+              "src": "wikily (updated Dec 11, 2026) lists it among the uniques the Rite can offer; ExileData agrees and puts it at 0.004% to 0.016% per bounty."
             }
           ]
         },
@@ -1147,9 +1226,24 @@
             },
             {
               "name": "Mysterious Rites",
-              "note": "Needs the Ritual Pinnacle Boss defeated. Rituals have an 8% chance to be the Queen’s Ritual, which has more Favours to choose from, 10 additional Omens in the first set of Favours, and an additional Idol from the Queen. (poe2db)"
+              "note": "Needs the Ritual Pinnacle Boss defeated. Rituals have an 8% chance to be the Queen’s Ritual, which has more Favours to choose from, 10 additional Omens in the first set of Favours, and an additional Idol from the Queen. (poe2db)",
+              "drops": [
+                {
+                  "name": "Idol of the Sycophant",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): the Queen’s Ritual guarantees one of these three Idols."
+                },
+                {
+                  "name": "Idol of the Martyr",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): the Queen’s Ritual guarantees one of these three Idols."
+                },
+                {
+                  "name": "Idol of the Pharisee",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): the Queen’s Ritual guarantees one of these three Idols."
+                }
+              ]
             }
-          ]
+          ],
+          "list": true
         },
         {
           "name": "Extra monsters at the altars",
@@ -1631,6 +1725,22 @@
             },
             {
               "name": "The Raven's Flock"
+            },
+            {
+              "name": "Split Personality",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0), Tangmazu, the Raven Trickster: Split Personality is a Rare unique; the Thurible and the Trickster’s Shard are Rare drops, the Raven-Touched Shard Very Rare."
+            },
+            {
+              "name": "Tangmazu's Thurible",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0), Tangmazu, the Raven Trickster: Split Personality is a Rare unique; the Thurible and the Trickster’s Shard are Rare drops, the Raven-Touched Shard Very Rare."
+            },
+            {
+              "name": "Trickster's Shard",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0), Tangmazu, the Raven Trickster: Split Personality is a Rare unique; the Thurible and the Trickster’s Shard are Rare drops, the Raven-Touched Shard Very Rare."
+            },
+            {
+              "name": "Raven-Touched Shard",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0), Tangmazu, the Raven Trickster: Split Personality is a Rare unique; the Thurible and the Trickster’s Shard are Rare drops, the Raven-Touched Shard Very Rare."
             }
           ]
         },
@@ -1893,6 +2003,94 @@
             },
             {
               "name": "Olroth's Saga"
+            },
+            {
+              "name": "Sovereign Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Celestial Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Transcendent Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "The Runefather's Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Swift Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Cyclonic Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Adaptive Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Protective Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Expansive Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Runic Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Prismatic Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Mystic Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "The Runebinder's Alloy",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Venerable Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Revered Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Veridical Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Warding Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Starlit Ore",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Founders Verisium",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Corrupted Verisium",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Mutated Verisium",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
+            },
+            {
+              "name": "Exceptional Verisium",
+              "src": "Maxroll (updated Dec 11, 2026, patch 1.0): a Remnant reward."
             }
           ]
         },
@@ -1933,7 +2131,25 @@
             },
             {
               "name": "Face the Past",
-              "note": "The Tomb of the Fallen Knight can be found in Expeditions. (poe2db)"
+              "note": "The Tomb of the Fallen Knight can be found in Expeditions. (poe2db)",
+              "drops": [
+                {
+                  "name": "Olroth's Crest of the Sun",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): Styrn, Fallen Knight of Aldur can drop every Crest and is guaranteed to drop an Expedition Logbook."
+                },
+                {
+                  "name": "Uhtred's Crest of the Chalice",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): Styrn, Fallen Knight of Aldur can drop every Crest and is guaranteed to drop an Expedition Logbook."
+                },
+                {
+                  "name": "Vorana's Crest of the Scythe",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): Styrn, Fallen Knight of Aldur can drop every Crest and is guaranteed to drop an Expedition Logbook."
+                },
+                {
+                  "name": "Medved's Crest of the Circle",
+                  "src": "Maxroll (updated Dec 11, 2026, patch 1.0): Styrn, Fallen Knight of Aldur can drop every Crest and is guaranteed to drop an Expedition Logbook."
+                }
+              ]
             },
             {
               "name": "The Quest Continues",
@@ -1943,7 +2159,8 @@
               "name": "Cultivate the Sea",
               "note": "Ocean and Island Areas are also considered to be another Biome: Water, Mountain, Grass, Forest, Swamp or Desert. (poe2db)"
             }
-          ]
+          ],
+          "list": true
         }
       ],
       "sources": [
@@ -1972,7 +2189,7 @@
     {
       "id": "temple",
       "name": "Temple",
-      "intro": "The Atlas passives of the Vaal Temple (poe2db files them under Incursion; the points come from maps near the Vaal Ruins). Almost none of them add drops you can price: they change Vaal Beacons, the Temple rooms and Atziri’s Vault. Where the Vault gives an item, it is priced here.",
+      "intro": "The Atlas passives of the Vaal Temple (poe2db files them under Incursion; the points come from maps near the Vaal Ruins). Most of them add nothing you can price: they change Vaal Beacons, the Temple rooms and Atziri’s Vault. Where a guide updated since November 2026 names an item, it is priced here.",
       "lists": [
         "st:UniqueArmours",
         "st:UniqueWeapons"
@@ -1995,7 +2212,7 @@
           "drops": [
             {
               "name": "Atziri's Splendour",
-              "src": "A unique Sacrificial Regalia. poe2db only says “a Sacrificial Regalia”."
+              "src": "guides-factory (updated Dec 8, 2026, patch 1.0) says every Atziri kill drops a Sacrificial Regalia, a level 65 unique body armour. Atziri's Splendour is the unique of that base (my inference)."
             }
           ]
         },
@@ -2003,38 +2220,26 @@
           "name": "Atziri’s Assets",
           "kind": "Atlas passive",
           "text": "Requires defeating Atziri in the Temple. Atziri’s Vault will contain an additional reward: a Vaal Unique Item, a Medallion, Temple Currency, or a 20% chance of an extra Atziri Unique. (poe2db lists the four with no “pick one” wording)",
-          "does": "Adds one more reward to the Vault. The Atziri uniques below are the ones poe.ninja prices; poe2db does not say which of them the Vault holds, so this is a list of what could be there, not what you will get.",
+          "does": "Adds one more reward to the Vault: a Vaal unique, a Medallion, Temple Currency, or a chance of an extra Atziri unique. No guide updated since November 2026 names the unique pool, so no uniques are listed. The items shown are the Temple currency a recent guide names, and the Lineage Support Atziri drops.",
           "drops": [
             {
-              "name": "Atziri's Splendour",
-              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
+              "name": "Architect's Orb",
+              "src": "Named as Temple currency by guides-factory (updated Dec 8, 2026, patch 1.0)."
             },
             {
-              "name": "Atziri's Step",
-              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
+              "name": "Crystallised Corruption",
+              "src": "Named as Temple currency by guides-factory (updated Dec 8, 2026, patch 1.0)."
             },
             {
-              "name": "Atziri's Disdain",
-              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
-            },
-            {
-              "name": "Atziri's Acuity",
-              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
-            },
-            {
-              "name": "Atziri's Contempt",
-              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
-            },
-            {
-              "name": "Atziri's Rule",
-              "src": "An Atziri unique. poe2db does not list which ones the Vault gives."
+              "name": "Atziri's Communion",
+              "src": "A Lineage Support Atziri drops (guides-factory (updated Dec 8, 2026, patch 1.0)); the guide does not say it is in the Vault."
             }
           ]
         },
         {
           "name": "Temple rewards",
           "kind": "Atlas passives",
-          "text": "Passives that raise what the Temple pays out. None of the rewards are priced on poe.ninja (Medallions and Temple Currency are not listed), so no prices here.",
+          "text": "Passives that raise what the Temple pays out. Temple Currency (Architect’s Orb, Crystallised Corruption) is priced; Atziri’s Medallion is not listed on poe.ninja.",
           "does": "Take them in the order the guides give, if they give one. They stack; none of them excludes another.",
           "options": [
             {
@@ -2043,17 +2248,34 @@
               "rec": {
                 "rank": 1,
                 "why": "Overgear (Dec 2026) names it as its first Temple pick."
-              }
+              },
+              "drops": [
+                {
+                  "name": "Atziri's Medallion",
+                  "src": "The only Medallion guides-factory (updated Dec 8, 2026, patch 1.0) names; Atziri drops it. Not priced on poe.ninja."
+                }
+              ]
             },
             {
               "name": "Riches of the Empire",
-              "note": "Requires defeating Atziri in the Temple. Temple Currency found inside the Temple has a 15% chance to be duplicated. (poe2db)"
+              "note": "Requires defeating Atziri in the Temple. Temple Currency found inside the Temple has a 15% chance to be duplicated. (poe2db)",
+              "drops": [
+                {
+                  "name": "Architect's Orb",
+                  "src": "Named as Temple currency by guides-factory (updated Dec 8, 2026, patch 1.0)."
+                },
+                {
+                  "name": "Crystallised Corruption",
+                  "src": "Named as Temple currency by guides-factory (updated Dec 8, 2026, patch 1.0)."
+                }
+              ]
             },
             {
               "name": "The Lost Architect",
               "note": "Requires defeating Atziri in the Temple. Zantipi’s Medallion can be found from Unique Monsters in the Temple. (poe2db)"
             }
-          ]
+          ],
+          "list": true
         },
         {
           "name": "Vaal Beacons",
@@ -2133,6 +2355,10 @@
         }
       ],
       "sources": [
+        [
+          "guides-factory: Temple guide (Dec 8, 2026)",
+          "https://guides-factory.com/guides/poe2-temple-guide"
+        ],
         [
           "poe2db: Atlas passives (Incursion)",
           "https://poe2db.tw/us/Atlas_passive_skill"
