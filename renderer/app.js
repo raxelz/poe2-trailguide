@@ -3361,7 +3361,7 @@ const Money = {
       const spot = (L.spot || []).length ? `<p class="mocl">You will know it by</p><ul class="molist">${L.spot.map((x) => `<li>${this.rich(x)}</li>`).join('')}</ul>` : '';
       const avoid = (L.mistakes || []).length ? `<p class="mocl">Do not</p><ul class="molist">${L.mistakes.map((x) => `<li>${this.rich(x)}</li>`).join('')}</ul>` : '';
       return `<div class="mocard3 moidea"><p class="mocl">The idea</p><p class="mocbig">${this.rich(p.why || '')}</p>${(L.how || []).map((x) => `<p>${this.rich(x)}</p>`).join('')}${spot}${avoid}</div>`
-        + `<div class="monav"><span></span><button type="button" class="moprimary" data-go="1">${n} steps › Start</button></div>`;
+        + `<div class="monav"><span></span><button type="button" class="moprimary" data-go="1">Start step 1 ›</button></div>`;
     }
     if (i > n) {
       const f = this.finished(p), left = n - this.prog(p).d, nx = this.next();

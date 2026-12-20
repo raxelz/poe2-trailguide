@@ -1728,3 +1728,8 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 .mhlist li .exb { font-style: normal; margin-left: 6px; padding: 0 5px; cursor: pointer; opacity: 0; color: var(--muted); border-radius: 4px; } .mhlist li:hover .exb, .mhlist li .exb:focus-visible { opacity: .85; } .mhlist li .exb:hover { color: var(--gold2); opacity: 1; }
 .mhlist li .exon { font-style: normal; margin-left: 6px; padding: 0 6px; cursor: pointer; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; border: 1px solid var(--muted); border-radius: 999px; color: var(--muted); } .mhlist li .exon:hover { color: var(--gold2); border-color: var(--gold2); }
 .mhlist li.ex:not(.hd):not(.day) { opacity: .55; } .mhlist li.ex .mc, .mhlist li.ex .md { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 70%, transparent); }
+
+/* dark text on a gold button: no text glow (buttons inherit one meant for light text, and it smears dark letters), a darker ink, and a firm edge */
+#moBody .moprimary { text-shadow: none; color: #120d02; font-weight: 800; font-size: 14.5px; letter-spacing: .01em; border-color: #fff0b8; box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 0 12px color-mix(in srgb, var(--ac) 35%, transparent); }
+#moBody .motabs button.on { text-shadow: none; color: #120d02; font-weight: 800; }
+#moBody .mostatus button.on { text-shadow: none; }
