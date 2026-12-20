@@ -3048,7 +3048,7 @@ const Atlas = {
       if (it) { if (it.dataset.id) this.toggle(it); return; }
       if (e.target.closest('a, button')) return;
       const h = e.target.closest('.atopt[data-k]'); // anywhere on the option picks it
-      if (h) { this.exp.delete(h.dataset.k); this.sel[h.dataset.k] = +h.dataset.i; store.set('atlasSel', this.sel); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); }
+      if (h) { this.exp.delete(h.dataset.k); if (this.sel[h.dataset.k] === +h.dataset.i) delete this.sel[h.dataset.k]; else this.sel[h.dataset.k] = +h.dataset.i; store.set('atlasSel', this.sel); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); }
     });
     $('#atUnit').onchange = () => { Prices.unitId = $('#atUnit').value; store.set('punitId', Prices.unitId); if (Prices.ready) { Prices.drawMovers(); Prices.draw(); } this.draw(); if (this.open) { const r = this.row(this.open.split('|').slice(1).join('|')); if (r) Prices.drawDetail($('#atdetail'), r, true); } };
   },
