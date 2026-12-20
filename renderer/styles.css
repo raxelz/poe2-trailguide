@@ -1736,3 +1736,19 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 
 /* no "you are here" line (in the hideout): the card sits right under the top bar, without the gap that belonged between the line and the card */
 body.compact .nowbar:has(> #nowTitle.hidden) ~ #nextStep .nx:first-child { margin-top: 0; }
+
+/* Money: My progress and Words, kept short and big */
+#moBody .mobigno { margin: 6px 0 2px; font-size: 34px; font-weight: 800; line-height: 1.1; color: var(--ac2); text-shadow: 0 0 12px color-mix(in srgb, var(--ac) 40%, transparent); font-variant-numeric: tabular-nums; } #moBody .mobigno .mozero { font-size: 22px; font-weight: 600; color: color-mix(in srgb, var(--bone) 55%, transparent); text-shadow: none; }
+#moBody .mobigno img, #moBody .mobigno .ph { width: 24px; height: 24px; vertical-align: -3px; }
+#moBody .morange { display: inline-flex; margin: 8px 0 2px; border: 1px solid #473b2a; border-radius: 999px; overflow: hidden; }
+#moBody .morange button { min-height: 0; padding: 4px 14px; border: 0; border-right: 1px solid #473b2a; border-radius: 0; background: transparent; color: color-mix(in srgb, var(--bone) 70%, transparent); font-size: 12px; font-weight: 600; cursor: pointer; text-shadow: none; } #moBody .morange button:last-child { border-right: 0; }
+#moBody .morange button.on { background: var(--ac); color: #120d02; font-weight: 800; }
+#moBody .mosub { margin: 6px 0 0; font-size: 12px; color: color-mix(in srgb, var(--bone) 60%, transparent); }
+#moBody .mometers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+#moBody .mometer { padding: 10px 12px; border: 1px solid #473b2a; border-radius: 12px; background: rgba(0, 0, 0, .28); }
+#moBody .momtop { display: flex; align-items: baseline; gap: 6px; margin-bottom: 7px; } #moBody .momtop b { font-size: 24px; line-height: 1; color: var(--ac2); } #moBody .momtop span { font-size: 12px; color: color-mix(in srgb, var(--bone) 75%, transparent); }
+#moBody .mostashline { margin: 0 0 10px; font-size: 13px; text-align: center; color: color-mix(in srgb, var(--bone) 75%, transparent); } #moBody .mostashline b { color: var(--ac2); margin-left: 4px; }
+#moBody .moprimary.wide { display: block; width: 100%; margin: 0 0 6px; text-align: center; }
+#moBody .mohint { margin: 8px 0 10px; text-align: center; font-size: 13px; color: color-mix(in srgb, var(--bone) 60%, transparent); }
+#moBody .moworddef p { margin: 0 0 6px; } #moBody .moworddef p:last-child { margin-bottom: 0; }
+#moBody .moall { justify-content: center; text-align: center; } #moBody a.moterm.pill { padding: 5px 12px; font-size: 12.5px; } #moBody a.moterm.pill.on { background: var(--ac); color: #120d02; border-color: var(--ac); font-weight: 700; text-shadow: none; }

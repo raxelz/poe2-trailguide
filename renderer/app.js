@@ -3160,7 +3160,7 @@ const Atlas = {
 // Everything you tick or type is kept on this PC; prices come from the same poe.ninja lists as the Atlas tab.
 // ═════════════════════════════════════════════════════════════════════════
 const Money = {
-  data: null, ready: false, busy: null, open: '', openU: '', view: 'home', sub: 'coach', idx: 0, qi: 0, wrong: {}, defOpen: '',
+  data: null, ready: false, busy: null, open: '', openU: '', view: 'home', sub: 'coach', range: 'all', word: '', idx: 0, qi: 0, wrong: {}, defOpen: '',
   status: store.get('moneyStatus', {}), steps: store.get('moneySteps', {}), log: store.get('moneyLog', []), stash: store.get('moneyStash', {}), quiz: store.get('moneyQuiz', {}),
   save() { store.set('moneyStatus', this.status); store.set('moneySteps', this.steps); store.set('moneyLog', this.log); store.set('moneyStash', this.stash); store.set('moneyQuiz', this.quiz); },
   async show() {
@@ -3197,6 +3197,9 @@ const Money = {
     if (t.closest('a[href="#"]')) e.preventDefault();
     if ((el = hit('.atd'))) { if (el.dataset.id) this.toggle(el); return; }
     if ((el = hit('a[data-url]'))) { e.preventDefault(); window.api.open(el.dataset.url); return; }
+    if ((el = hit('[data-word]'))) { this.word = el.dataset.word === this.word ? '' : el.dataset.word; this.draw(); return; }
+    if ((el = hit('[data-range]'))) { this.range = el.dataset.range; this.draw(); return; }
+    if ((el = hit('[data-open]'))) { this.nav(el.dataset.open); return; }
     if ((el = hit('.moterm'))) { e.preventDefault(); this.term(el); return; }
     if ((el = hit('[data-vend]'))) { const s = this.vendorString(el.dataset.vend); if (s) window.api.copy(s).then(() => toast('Copied — paste into the in-game search (Ctrl+F)')); return; }
     if ((el = hit('[data-atlas]'))) { Atlas.map = el.dataset.atlas; store.set('atlasMap', Atlas.map); $('#tabs [data-tab="atlas"]').click(); return; }
@@ -3425,24 +3428,28 @@ const Money = {
     return `<div class="molog"><span class="mold">${esc(when)}</span><span class="moln">${pl ? `<b>${esc(pl.title)}</b> ` : ''}${esc(x.note || '')}</span>${this.money(x.div)}<button type="button" class="model" data-del="${x.t}" title="Delete this entry" aria-label="Delete this entry">✕</button></div>`;
   },
   tracker() {
-    const plays = this.data.plays || [], now = Date.now(), day = new Date(); day.setHours(0, 0, 0, 0);
-    let sd = 0, sn = 0; for (const p of plays) { const q = this.prog(p); sd += q.d; sn += q.n; }
-    const learned = plays.filter((p) => this.learned(p)).length, going = plays.filter((p) => this.prog(p).d && !this.finished(p)).length, fin = plays.filter((p) => this.finished(p)).length;
-    const stash = plays.reduce((s, p) => s + this.stashOf(p), 0);
-    const by = plays.map((p) => [p, this.earned(p.id)]).filter(([, e]) => e > 0).sort((a, b) => b[1] - a[1]), top = by.length ? by[0][1] : 1;
-    const nx = this.next();
-    const card = (k, val, sub) => `<div class="mocard2"><small>${k}</small><b>${val}</b>${sub ? `<span>${sub}</span>` : ''}</div>`;
-    const recent = [...this.log].sort((a, b) => b.t - a.t).slice(0, 12);
-    return `<div class="mocards">${card('Today', this.money(this.earned('', day.getTime())))}${card('Last 7 days', this.money(this.earned('', now - 7 * 864e5)))}${card('All time', this.money(this.earned('')), `${this.log.length} sale${this.log.length === 1 ? '' : 's'}`)}</div>`
-      + `<div class="mocards">${card('Ways done', `${fin}<small>/${plays.length}</small>`, going ? `${going} in progress` : '')}${card('Learned', `${learned}<small>/${plays.length}</small>`, 'quizzes passed')}${card('In stash', this.money(stash))}</div>`
-      + (nx ? `<div class="monext" data-open="${esc(nx.id)}" role="button" tabindex="0"><small>${this.prog(nx).d ? 'Carry on' : 'Try next'}</small><b>${esc(nx.title)}</b><span>${this.rich(nx.headline || '')}</span></div>` : '')
-      + `<h4 class="moh">What each one earned</h4>`
-      + (by.length ? by.map(([p, e]) => `<div class="mobarrow" data-open="${esc(p.id)}"><span>${esc(p.title)}</span><div class="mobar"><span style="width:${Math.max(3, Math.round((e / top) * 100))}%"></span></div>${this.money(e)}</div>`).join('') : '<p class="muted small moempty">Nothing logged yet. Open a way, then “What I earned”.</p>')
-      + (recent.length ? `<h4 class="moh">Latest sales</h4>${recent.map((x) => this.logRow(x, true)).join('')}` : '');
+    const plays = this.data.plays || [], N = plays.length, now = Date.now(), day = new Date(); day.setHours(0, 0, 0, 0);
+    const rg = this.range, since = rg === 'today' ? day.getTime() : rg === 'week' ? now - 7 * 864e5 : 0, total = this.earned('', since), sales = this.log.filter((x) => !since || x.t >= since).length;
+    const fin = plays.filter((p) => this.finished(p)).length, learned = plays.filter((p) => this.learned(p)).length, stash = plays.reduce((s, p) => s + this.stashOf(p), 0);
+    const by = plays.map((p) => [p, this.earned(p.id, since)]).filter(([, e]) => e > 0).sort((a, b) => b[1] - a[1]).slice(0, 5), top = by.length ? by[0][1] : 1;
+    const nx = this.next(), recent = [...this.log].sort((a, b) => b.t - a.t).slice(0, 5);
+    const r = (id, label) => `<button type="button" data-range="${id}" class="${rg === id ? 'on' : ''}">${label}</button>`;
+    const meter = (n, label, of) => `<div class="mometer"><div class="momtop"><b>${n}</b><span>${label}</span></div><div class="mobar"><span style="width:${of ? Math.round((n / of) * 100) : 0}%"></span></div></div>`;
+    return `<div class="mohero"><small>Earned</small><div class="mobigno">${total > 0 ? this.money(total) : '<span class="mozero">Nothing yet</span>'}</div>`
+      + `<div class="morange">${r('today', 'Today')}${r('week', '7 days')}${r('all', 'All time')}</div>`
+      + (sales ? `<p class="mosub">${sales} sale${sales === 1 ? '' : 's'} · in ${esc(this.nameOf(Prices.uid))}</p>` : '<p class="mosub">Log a sale on any way to start.</p>') + '</div>'
+      + `<div class="mometers">${meter(fin, `of ${N} ways done`, N)}${meter(learned, `of ${N} learned`, N)}</div>`
+      + (stash > 0 ? `<p class="mostashline">In my stash <b>${this.money(stash)}</b></p>` : '')
+      + (nx ? `<button type="button" class="moprimary wide" data-open="${esc(nx.id)}">${this.prog(nx).d ? 'Carry on' : 'Next'}: ${esc(nx.title)} ›</button>` : '')
+      + (by.length ? `<h4 class="moh">Best earners</h4>` + by.map(([p, e]) => `<div class="mobarrow" data-open="${esc(p.id)}"><span>${esc(p.title)}</span><div class="mobar"><span style="width:${Math.max(4, Math.round((e / top) * 100))}%"></span></div>${this.money(e)}</div>`).join('') : '')
+      + (recent.length ? `<h4 class="moh">Latest</h4>${recent.map((x) => this.logRow(x, true)).join('')}` : '');
   },
+  // the words: press one to read it big, with the ways that use it
   terms() {
-    const t = [...(this.data.terms || [])].sort((a, b) => a.name.localeCompare(b.name));
-    return `<p class="atintro">The words the video uses. They also open when you press them in the steps.</p>` + t.map((x) => `<div class="moterm-row"><b>${esc(x.name)}</b><span>${esc(x.def)}</span></div>`).join('');
+    const t = [...(this.data.terms || [])].sort((a, b) => a.name.localeCompare(b.name)), w = t.find((x) => x.name === this.word);
+    const used = w ? (this.data.plays || []).filter((p) => (p.terms || []).includes(w.name)) : [];
+    return (w ? `<div class="mocard3 moworddef"><p class="mocl">Word</p><p class="mocbig">${esc(w.name)}</p><p>${esc(w.def)}</p>${used.length ? `<p class="mocl">Used in</p><div class="moterms">${used.map((p) => `<a href="#" class="moterm pill" data-open="${esc(p.id)}">${esc(p.title)}</a>`).join('')}</div>` : ''}</div>` : '<p class="mohint">Press a word</p>')
+      + `<div class="moterms moall">${t.map((x) => `<a href="#" class="moterm pill${x.name === this.word ? ' on' : ''}" data-word="${esc(x.name)}">${esc(x.name)}</a>`).join('')}</div>`;
   },
   place(it) { (it.closest('.moitem') || it).insertAdjacentElement('afterend', $('#modetail')); $('#modetail').classList.remove('hidden'); },
   toggle(it) {
