@@ -1,6 +1,492 @@
 {
   "maps": [
     {
+      "id": "core",
+      "name": "Core",
+      "intro": "The main Atlas tree: 80 passives, 40 points, not tied to one kind of content. It is the largest tree and none of it gives a drop with a price, so this page lists what each passive does, grouped by theme. I shortened the long ones and left out their level requirements.",
+      "theme": {
+        "ac": "#6aa6d8",
+        "ac2": "#b6d6ee",
+        "deep": "#080c10",
+        "mid": "#111b26",
+        "bone": "#dde8f0",
+        "hi": "#e0a040",
+        "line": "#46688a"
+      },
+      "nodes": [
+        {
+          "name": "Content chances",
+          "kind": "Atlas passives",
+          "text": "Each one makes one kind of map content far more likely (300% increased chance) and adds a small bonus.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Serle’s Legacy",
+              "note": "300% increased chance of Summoning Circles. 10% chance to upgrade the boss of a nearby Map into a Powerful Map Boss when completing Summoning Circles. (poe2db)"
+            },
+            {
+              "name": "Edict’s Aftermath",
+              "note": "300% increased chance of Essences. Essence Monsters have a 15% chance to have an additional Essence. (poe2db)"
+            },
+            {
+              "name": "Fellow Outcasts",
+              "note": "300% increased chance of Rogue Exiles. 10% chance for Rogue Exiles to drop an additional Waystone. (poe2db)"
+            },
+            {
+              "name": "Delwyn’s Tracking",
+              "note": "300% increased chance of Azmeri Spirits. 10% increased Rarity of Items dropped by Spirit-Influenced Monsters. (poe2db)"
+            },
+            {
+              "name": "Scattered Relics",
+              "note": "300% increased chance of Shrines. 15% increased Rarity of Items dropped by Shrine Worshippers. (poe2db)"
+            },
+            {
+              "name": "Treasured Caches",
+              "note": "300% increased chance of Strongboxes. Strongboxes are guarded by 1 additional monster pack. (poe2db)"
+            },
+            {
+              "name": "The Chosen Path",
+              "note": "Choose one content type (Strongboxes, Shrines, Azmeri Spirits, Rogue Exiles, Essences or Summoning Circles) for 300% increased chance. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Precursors and Waystones",
+          "kind": "Atlas passives",
+          "text": "The passives about Ancient Modifiers, Precursor Towers and Tablets, and the Waystones that Map Bosses drop.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Precursor Influence",
+              "note": "50% chance to add an Ancient Modifier to a nearby Map when completing Ancient Modifier Maps. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "outputlag (1.0 guide) names it among the first points to take."
+              }
+            },
+            {
+              "name": "Spires of the Precursors",
+              "note": "33% increased Precursor Tower reveal radius. Completing Precursor Towers adds 3 Ancient Modifiers to 3 different nearby Maps. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "outputlag (1.0 guide) names it among the first points to take."
+              }
+            },
+            {
+              "name": "Eons of Domination",
+              "note": "20% increased Rarity of Items dropped by Map Bosses. Overseer Precursor Tablets can drop from Powerful Map Bosses. 10% increased Quantity of Waystones dropped by Map Bosses. 15% increased Rarity of Items dropped by Unique Monsters. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "bo3.gg (1.0 guide) puts it among the first points to take."
+              }
+            },
+            {
+              "name": "Eons of Contamination",
+              "note": "Irradiated Precursor Tablets may now be found. 5% increased Rarity of Items dropped by Magic Monsters per Monster Modifier. 10% increased Quantity of Waystones dropped by Map Bosses. 110% increased Magic Monsters. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "bo3.gg (1.0 guide) puts it among the first points to take."
+              }
+            },
+            {
+              "name": "Eons of Escalation",
+              "note": "1 Rare Monster per Area is Duplicated. 10% increased Quantity of Waystones dropped by Map Bosses. Tablets also provide 10% increased Rarity of Items dropped by monsters from their mechanic. 75% increased Rare Monsters. (poe2db)"
+            },
+            {
+              "name": "Environment of the Exceptional",
+              "note": "Your Tablets may be upgraded to Rare and have +1 Maximum Modifier. Weapons and Armour may be found as Exceptional Items. 15% increased Quantity of Waystones dropped by Map Bosses. (poe2db)"
+            },
+            {
+              "name": "Divine Power",
+              "note": "Your Tablets may be upgraded to Rare and have +1 Maximum Modifier. 8% chance to not consume Tablet uses when opening Maps. 15% chance Anomaly Map Bosses drop an extra Lineage Support found in a different Anomaly Map. (poe2db)"
+            },
+            {
+              "name": "Patriarch’s Power",
+              "note": "3% increased effect of Explicit Modifiers on your Waystones for each Tablet affecting the Map area. 2% increased Rarity of Items dropped by Monsters per Explicit Modifier on the Map. 18% increased Rarity of Items dropped by Unique Monsters. Unique Monsters have 20% increased chance to drop Exceptional Items in your Maps. (poe2db)"
+            },
+            {
+              "name": "Matriarch’s Power",
+              "note": "15% increased Quantity of Items dropped by Map Bosses. 12% increased Rarity of Items found. 5% increased effect of Explicit Modifiers on Tablets for each Tablet affecting the Map area. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Monsters",
+          "kind": "Atlas passives",
+          "text": "Passives that make the monsters of your maps tougher or richer. Three of them make you choose.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Mutating Monsters",
+              "note": "+1 to maximum Monster Modifiers on Rare Monsters. Each Monster Modifier grants at least 100% increased Rarity of Items dropped. Rare Monsters have 65% increased chance of Monster Modifiers. 10% increased Quantity of Waystones dropped by Map Bosses. 10% increased Quantity of Tablets found. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "bo3.gg (1.0 guide) puts it among the first points to take."
+              }
+            },
+            {
+              "name": "Adaptive Biology",
+              "note": "The same effects as Mutating Monsters. (poe2db)",
+              "rec": {
+                "rank": 1,
+                "why": "bo3.gg (1.0 guide) puts it among the first points to take."
+              }
+            },
+            {
+              "name": "The Journey Ahead",
+              "note": "Choose one: 10% increased Pack Size, 25% increased Effectiveness of Monsters in your Maps, or 15% item drop rarity. (outputlag suggests Rarity early and Effectiveness once your build is strong.) (poe2db)"
+            },
+            {
+              "name": "Nemesis Rising",
+              "note": "Choose one for Rare Monsters: 25% increased Effectiveness; 50% increased chance of Monster Modifiers; 75% increased chance of an Additional Rare Monster in packs; or 15% increased Rarity of Items they drop. (poe2db)"
+            },
+            {
+              "name": "Evolving Throngs",
+              "note": "Choose one for Magic packs: 25% chance of an additional Modifier, or 30% increased Magic Pack Size. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Map Bosses",
+          "kind": "Atlas passives",
+          "text": "More content at Powerful Map Bosses, and what they can bring.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Overlord’s Domain",
+              "note": "Add additional content to areas with Powerful Map Bosses: 1 additional Essence, a Summoning Circle with Reactivation Runes, or 1 additional Rogue Exile. (poe2db)"
+            },
+            {
+              "name": "Overlord’s Influence",
+              "note": "Add additional content to areas with Powerful Map Bosses: 1 additional Strongbox, Shrine or Azmeri Spirit. (poe2db)"
+            },
+            {
+              "name": "Fabled Showdown",
+              "note": "Choose one: 25% chance Shrine Buffs are reapplied when entering the Boss arena, or 25% chance Shrine Buffs are applied to the Boss when activated, granting an additional reward. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Summoning Circles",
+          "kind": "Atlas passives",
+          "text": "Passives for Summoning Circle bosses.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Blood on the Stones",
+              "note": "Summoning Circles summon packs or a more powerful Boss: Summoning Circle Bosses are Powerful, or the Runes are guarded by 2 packs of random monsters. (poe2db)"
+            },
+            {
+              "name": "Energised Runes",
+              "note": "Summoning Circle Bosses have a 25% chance to have an additional Monster Modifier. Summoning Circles have a 10% chance to summon an additional boss. (poe2db)"
+            },
+            {
+              "name": "Irregular Stones",
+              "note": "Summoning Circles have a 10% chance to be encrusted with Essences, adding multiple Essences to the boss. Overseer Tablets also provide 20% increased Effectiveness to Summoning Circle Bosses. Summoning Circles in non-City Areas have a 5% chance to summon a random Deadly Map Boss. (poe2db)"
+            },
+            {
+              "name": "Lord of the Runes",
+              "note": "Ezomyte Cities contain a Summoning Circle and Reactivation Runes. City Areas have 100% increased chance to contain Summoning Circles; 5% chance for them to summon a random Citadel Boss. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Essences",
+          "kind": "Atlas passives",
+          "text": "Essence Monsters and which Essences you find.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Essence Dowsing",
+              "note": "150% increased chance to find certain Essence types: choose Body, Mind, Enhancement, Abrasion, Flames/Insulation, Ice/Thawing, Electricity/Grounding or Ruin (Greater and Perfect). (poe2db)"
+            },
+            {
+              "name": "Crystalline Patterns",
+              "note": "150% increased chance to find certain Essence types: choose Battle, Sorcery, Haste/Alacrity, Infinite, Seeking, Opulence or Command (Greater and Perfect). (poe2db)"
+            },
+            {
+              "name": "Multi-Dimensional Lattice",
+              "note": "Essence Monster Packs have 50% increased chance to have an Additional Rare Monster. Rare Essence Monsters have 40% increased chance of Monster Modifiers. Exalted Orbs may be used to add 1 additional Essence to Essence Monsters. (poe2db)"
+            },
+            {
+              "name": "Crystalline Overgrowth",
+              "note": "25% chance for Essence Monsters to have double Pack Size. 30% increased chance to find Perfect Essences. 2% chance for their minions to drop a random Greater Essence. Their minions are Empowered. (poe2db)"
+            },
+            {
+              "name": "Corrupted Lattices",
+              "note": "Choose one when Corrupting Essence Monsters: they can’t be released immediately and always change their Essences; released monsters have 25% chance to be Duplicated; Corrupting adds an additional time; or released Rare Monsters are killed instead. (poe2db)"
+            },
+            {
+              "name": "Intensifying Energies",
+              "note": "Vaal Cities contain 1 additional Essence. 37% chance when Corrupting Essences to Corrupt them an additional time. Essence Monsters have a 10% Surpassing chance for an additional Essence per Explicit Modifier on the Map. Possessed Essence Monsters have 0.5% chance per empowerment to release Spirits on death. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Rogue Exiles",
+          "kind": "Atlas passives",
+          "text": "Passives that change which Rogue Exiles appear and what they drop.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Well-equipped Opponents",
+              "note": "Rogue Exiles have 100% increased chance to use items requiring a certain attribute, and 20% increased Rarity of items they drop. Choose Strength, Dexterity or Intelligence. (poe2db)"
+            },
+            {
+              "name": "Dressed in Fineries",
+              "note": "15% increased Rarity of Items dropped by Rogue Exiles. Their items have maximum Sockets. 20% increased chance to have equipped Unique Items. (poe2db)"
+            },
+            {
+              "name": "Legendary Duels",
+              "note": "Rogue Exiles have 200% increased chance to have certain types of uniques. Choose Weapons, Armour or Jewellery. (poe2db)"
+            },
+            {
+              "name": "Uncommon Alliances",
+              "note": "5% chance for Rogue Exiles to drop an additional Tablet. 5% chance to flee to an adjacent Map and upgrade their equipment. 10% chance to appear in Pairs. (poe2db)"
+            },
+            {
+              "name": "Famous Locals",
+              "note": "City Areas have 100% increased chance of Rogue Exiles. 15% chance for them to appear in Pairs. 6% increased Rarity of Items dropped per Explicit Modifier on the Map. 100% increased chance to drop Exceptional Items. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Azmeri Spirits",
+          "kind": "Atlas passives",
+          "text": "Passives for Azmeri Spirits and the monsters they possess.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Unseen Rivers",
+              "note": "100% increased chance to encounter certain Azmeri Spirits (choose Primal, Wild or Vivid; Sacred Spirits unaffected). 15% increased Rarity of Items dropped by monsters possessed by that type. (poe2db)"
+            },
+            {
+              "name": "Light of the Draíocht",
+              "note": "Azmeri Spirits may Possess Map Bosses and may be Sacred Spirits. 20% increased Rarity of Items dropped by Possessed Monsters. (poe2db)"
+            },
+            {
+              "name": "On the Wind",
+              "note": "Choose one: Azmeri Spirits have 50% increased Movement Speed, or no longer dematerialise when no players are nearby. (poe2db)"
+            },
+            {
+              "name": "Viridi’s Sacrifice",
+              "note": "50% increased maximum empowerment and Influence Area of Azmeri Spirits. More empowerment from defeating Spirit-Influenced Monsters (25%, 50% for Magic ones). (poe2db)"
+            },
+            {
+              "name": "Sacred Sap",
+              "note": "Choose one: 25% increased chance for Spirits to be Sacred; Sacred-Possessed monsters also get another random Spirit; or 50% increased empowerment from defeating Spirit-Influenced Monsters. (poe2db)"
+            },
+            {
+              "name": "Spirit-Touched Spoils",
+              "note": "Possessed Monsters have 50% increased chance to drop Idols and Rites of Passage, and 0.1% chance per empowerment to release Spirits on death. +50% to minimum empowerment of Azmeri Spirits. (poe2db)"
+            },
+            {
+              "name": "Symbiotic Strongboxes",
+              "note": "Azmeri Spirits may seek out and Possess Strongboxes. Strongboxes have a 15% chance to be openable twice, may roll Greater suffixes and cannot be Basic. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Shrines and Strongboxes",
+          "kind": "Atlas passives",
+          "text": "Shrine buffs and Strongbox contents.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Divined Blessing",
+              "note": "100% increased chance to encounter a chosen Shrine (Seeking, Enlightening or Gloom), which also gives all Shrine Worshippers a bonus: 15% Rarity, 15% Experience or 15% of damage as extra Chaos. (poe2db)"
+            },
+            {
+              "name": "Seasonal Blessing",
+              "note": "50% increased Duration and 50% increased Effect of Buffs granted by Shrines. 33% chance for Shrine Worshippers to be Magic. (poe2db)"
+            },
+            {
+              "name": "Curious Spirits",
+              "note": "Shrines have 10% chance to manifest an Azmeri Spirit. Shrines are Worshipped by 1 additional pack. 25% chance for an additional Effect. (poe2db)"
+            },
+            {
+              "name": "Gathered Masses",
+              "note": "Faridun Cities contain 1 additional Shrine. Shrines have 10% chance to be Worshipped by a Rogue Exile and are Worshipped by at least one Rare pack. (poe2db)"
+            },
+            {
+              "name": "Craftsman’s Creed",
+              "note": "20% increased Quantity of Items in Blacksmith’s, Armourer’s and Basic Strongboxes; choose Strength, Dexterity, Intelligence or no additional prefixes for the items they hold. (poe2db)"
+            },
+            {
+              "name": "Bardiyan Craftsmanship",
+              "note": "+1 maximum Prefixes and Suffixes (and total Modifiers) on Rare Strongboxes. Arcane, Cartographer’s, Jeweller’s and Researcher’s Strongboxes can roll more prefixes. 50% increased chance to be guarded by Magic packs. (poe2db)"
+            },
+            {
+              "name": "Adversary’s Hoard",
+              "note": "+1 maximum Suffixes on Rare Strongboxes. 20% chance for Secured Strongboxes. 25% increased chance to be guarded by Rare packs. 2% increased Item Quantity per Modifier. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Biome masteries",
+          "kind": "Atlas passives, choose one in each",
+          "text": "One bonus for each kind of area. Each of these passives makes you choose one of three.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Forest Mastery",
+              "note": "Choose one: 60% increased chance to find Uncut Gems; 60% increased chance to find Lineage Supports; or 18% increased Rare Monsters. (poe2db)"
+            },
+            {
+              "name": "Swamp Mastery",
+              "note": "Choose one: 30% chance Chaos Orbs drop as Exalted Orbs; 15% chance Exalted Orbs drop as Chaos Orbs; or 8% increased Pack Size. (poe2db)"
+            },
+            {
+              "name": "Mountain Mastery",
+              "note": "Choose one: 60% increased Quantity of Tablets; 60% increased Quantity of Runes; or 8% increased Rarity of Items. (poe2db)"
+            },
+            {
+              "name": "Grass Mastery",
+              "note": "Choose one: 12% chance Basic Currencies upgrade to Greater; 6% chance Greater Currencies upgrade to Perfect; or 20% increased Effectiveness of Monsters. (poe2db)"
+            },
+            {
+              "name": "Water Mastery",
+              "note": "Choose one: Chests contain 20% increased Currency; Chests contain 20% increased Jewellery; or 60% increased Gold found. (poe2db)"
+            },
+            {
+              "name": "Desert Mastery",
+              "note": "Choose one: 20% chance base Regal Orbs drop as Alchemy Orbs; 20% chance Alchemy Orbs drop as base Regal Orbs; or 10% increased Effectiveness of Monsters. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Biome adepts",
+          "kind": "Atlas passives",
+          "text": "Each makes one kind of content far more likely in one kind of area.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Forest Adept",
+              "note": "100% increased chance of Rogue Exiles in Forest Areas. 10% chance for Forest Areas to be a Rogue Exile Hunting Ground. 30% increased Rare Monsters. Possessed Beasts may release Spirits on death. (poe2db)"
+            },
+            {
+              "name": "Swamp Adept",
+              "note": "100% increased chance of Summoning Circles in Swamp Areas. 1 Rare Monster has 15% chance to become a random Map Boss. More Rarity from Unique Monsters (12%, plus 5% per Monster Modifier). (poe2db)"
+            },
+            {
+              "name": "Mountain Adept",
+              "note": "100% increased chance of Strongboxes in Mountain Areas. 20% increased Quantity of Items in Chests. 60% increased Effect of Shrine Buffs. Strongboxes grant a random Shrine Buff. (poe2db)"
+            },
+            {
+              "name": "Grass Adept",
+              "note": "100% increased chance of Azmeri Spirits in Grass Areas. 6% increased Pack Size. 20% increased chance for Spirits to be Sacred. Summoning Circles have a 10% chance to also summon a Spirit. (poe2db)"
+            },
+            {
+              "name": "Water Adept",
+              "note": "100% increased chance of Shrines in Water Areas. Magic packs have a 25% chance of an additional Modifier. 20% increased Magic Monsters. Shrines are Worshipped by 1 additional pack. (poe2db)"
+            },
+            {
+              "name": "Desert Adept",
+              "note": "100% increased chance of Essences in Desert Areas. 15% increased chance of an Additional Rare Monster in Rare packs. 30% increased chance for Essences to be Perfect. 20% increased chance of Monster Modifiers on Rare Monsters. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Corruption and cleansing",
+          "kind": "Atlas passives",
+          "text": "Corrupted and Cleansed areas.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Heart of Corruption",
+              "note": "Choose one for Corruption Areas: Rogue Exiles (100% more, Corrupted); Essences (100% more, an additional Essence on Essence Monsters); or Strongboxes (100% more, Rare, Corrupted, maximum Modifiers, 2% Item Quantity per Modifier). (poe2db)"
+            },
+            {
+              "name": "Cataclysm’s Wake",
+              "note": "Areas with Powerful Map Bosses have 20% chance to contain Corruption when entered. Rare Monsters in Corrupted Nexuses and Corruption Areas have 35% and 65% increased chance of Monster Modifiers. (poe2db)"
+            },
+            {
+              "name": "Gift of the Cleansed",
+              "note": "Choose one content type for Cleansed Areas: Shrines, Summoning Circles (5% chance for a Fracturing Orb on bosses with extra Modifiers) or Azmeri Spirits, each with 100% increased chance and a bonus. (poe2db)"
+            },
+            {
+              "name": "Healing the Land",
+              "note": "Cleansed Areas contain 8 additional packs of Cleansed Monsters. Cleansed Monsters have a chance to drop Fracturing Orbs. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Cities",
+          "kind": "Atlas passives",
+          "text": "City Areas, the Citadels and their Bosses.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "History of the Precursors",
+              "note": "Choose one Precursor energy bonus for City Areas: an additional Tablet may be used, or 25% reduced effect of Explicit Modifiers on Tablets, plus Citadel Boss effects. (poe2db)"
+            },
+            {
+              "name": "Civil Contentment",
+              "note": "City Areas have 20% chance to be Invaded; Invaded Cities have 20% chance to include an invading Citadel Boss. Humanoids have 30% increased chance to drop Exceptional Items. 20% increased chance of Monster Modifiers on Rare Monsters. (poe2db)"
+            },
+            {
+              "name": "Civil Turmoil",
+              "note": "75% increased chance of an Additional Rare Monster in Rare packs in City Areas. 6% increased Pack Size. 15% chance for City Areas to be Abandoned and occupied by the Undead. (poe2db)"
+            },
+            {
+              "name": "History of the Vaal",
+              "note": "Vaal Cities are also considered to be another Biome: choose Forest or Water. (poe2db)"
+            },
+            {
+              "name": "History of the Ezomytes",
+              "note": "Ezomyte Cities are also considered to be another Biome: choose Grass or Swamp. (poe2db)"
+            },
+            {
+              "name": "History of the Faridun",
+              "note": "Faridun Cities are also considered to be another Biome: choose Desert or Mountain. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Unique maps",
+          "kind": "Atlas passives",
+          "text": "One passive for each of a few unique maps.",
+          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "options": [
+            {
+              "name": "Distant Origins",
+              "note": "10% chance to reveal a distant The Ezomyte Megaliths Map when completing Summoning Circles. (poe2db)"
+            },
+            {
+              "name": "Shattered Questions",
+              "note": "Rare Monsters in The Fractured Lake Map have 1% chance to drop an additional Fragmented Mirror Jewellery item. (poe2db)"
+            },
+            {
+              "name": "Verdant Growth",
+              "note": "15% increased number of Monster Packs in Untainted Paradise. (poe2db)"
+            },
+            {
+              "name": "Mysteries of Silence",
+              "note": "Essence Monsters in the Silent Cave Unique Maps have 20% Surpassing chance to have an additional Essence. (poe2db)"
+            },
+            {
+              "name": "Greater Gifts",
+              "note": "35% increased Unique item options from the Nameless Seer in the Moment of Zen. (poe2db)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
+        [
+          "outputlag: Atlas tree",
+          "https://outputlag.com/guides/path-of-exile-2-atlas-passive-points/"
+        ],
+        [
+          "bo3.gg: Atlas points",
+          "https://bo3.gg/games/articles/how-to-get-atlas-passive-points-in-poe-2-10-and-what-to-take-first"
+        ]
+      ]
+    },
+    {
       "id": "abyss",
       "name": "Abyss",
       "intro": "The Atlas passives that change what the Abyss drops. Prices are poe.ninja’s. Point at an item to see what it does; press it for its price history.",
