@@ -680,9 +680,93 @@
             }
           ],
           "does": "Changes which reward chests each faction gives. It does not change the omens or Gazes."
+        },
+        {
+          "name": "Pits and Abysses",
+          "kind": "Atlas passives",
+          "text": "The passives that add Pits and more Abysses to your maps.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "Lord of the Pit",
+              "note": "Abyss Pits are scattered throughout Areas with Abysses. Abyssal Monsters have 10% increased Effectiveness for each closed Pit, up to 100%. Abysses have a 20% chance to contain an additional Abyss. (poe2db)"
+            },
+            {
+              "name": "Dark Depths",
+              "note": "Abysses have a 30% chance to contain 2 additional Pits, 20% for 3, 10% for 4. (poe2db)"
+            },
+            {
+              "name": "From Below",
+              "note": "Abysses contain 1 additional Pit. (poe2db)"
+            },
+            {
+              "name": "Sprawling Rupture",
+              "note": "Abysses spawn 25% increased Monsters. (poe2db)"
+            },
+            {
+              "name": "Depths Chance",
+              "note": "10% increased chance for an Abyss to lead to an Abyssal Depths. (A small passive: Quantity 17.) (poe2db)"
+            },
+            {
+              "name": "Close to the Surface",
+              "note": "Explicit Modifiers on your Waystones apply to Abyssal Depths in the Map area. Abyss Tablets also grant Abyssal Depths 25% increased chance for Abyssal and for Lichborn Modifiers on monsters, and 4% increased Pack Size. (poe2db)"
+            },
+            {
+              "name": "Abyssal Ire",
+              "note": "25% chance for Abyssal Depths in Level 78+ Areas to contain a Boss. 25% chance for an Ulaman pit near the Map Boss to have the Incubator Queen. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Abyssal monsters and chests",
+          "kind": "Atlas passives",
+          "text": "What the monsters and chests of an Abyss give. Several need an Abyssal Wound closed first.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "Rotting Bones",
+              "note": "25% increased chance to find Ancient Desecrated Currency. (poe2db)"
+            },
+            {
+              "name": "Ghastly Relics",
+              "note": "Large Abyssal Chests from Abyss Pits are instead an Abyssal Strongbox. (poe2db)"
+            },
+            {
+              "name": "Armaments of Evil",
+              "note": "Needs the Northern Abyssal Wounds closed. Tier 5 Rare Equipment dropped by Abyssal monsters has a Desecrated Modifier. (poe2db)"
+            },
+            {
+              "name": "Blessing of the Source",
+              "note": "Needs the Northern Abyssal Wounds closed. Heart of the Well Jewels found have a 5% chance to have an additional Desecrated Modifier. (poe2db)"
+            },
+            {
+              "name": "Shadow of Undeath",
+              "note": "Needs the Northern Abyssal Wounds closed. 50% increased chance of Rogue Exiles and of Essences being influenced by Abysses. (poe2db)"
+            },
+            {
+              "name": "Dark Bloodlines",
+              "note": "Needs the Northern Abyssal Wounds closed. Abyss Pits and Abyss Cracks have a 25% chance to spawn all Monsters as at least Magic. (poe2db)"
+            },
+            {
+              "name": "Unholy Influence",
+              "note": "Needs the Northern Abyssal Wounds closed. 100% increased chance for Abyssal monsters to have Abyssal Modifiers, and Lichborn Modifiers. (poe2db)"
+            },
+            {
+              "name": "Endless War",
+              "note": "Needs the Southern Abyssal Wounds closed. 50% chance on completing Overrun Abysses for an adjacent map to be Overrun by the Abyssal. (poe2db)"
+            },
+            {
+              "name": "Stir the Swarm",
+              "note": "Needs the Southern Abyssal Wounds closed. 5% chance on completing Abysses in your Maps for a nearby map to be Overrun by the Abyssal. (poe2db)"
+            }
+          ]
         }
       ],
       "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
         [
           "poe2db: Abyss",
           "https://poe2db.tw/Abyss"
@@ -856,9 +940,101 @@
               "name": "Omen of Refreshment"
             }
           ]
+        },
+        {
+          "name": "Favours and Tribute",
+          "kind": "Atlas passives",
+          "text": "How you spend Tribute at the altars and what you get for it.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "Tempting Offers",
+              "note": "Ritual Altars allow rerolling Favours 1 additional time. (poe2db)"
+            },
+            {
+              "name": "Magnanimous Offerings",
+              "note": "Needs the Ritual Pinnacle Boss defeated. Rerolling Favours at Ritual Altars has a 20% chance to be a Free Reroll. (poe2db)"
+            },
+            {
+              "name": "Patient Devotion",
+              "note": "Deferring Favours costs 50% reduced Tribute, and Favours Deferred reappear 50% sooner. (poe2db)"
+            },
+            {
+              "name": "Increased Tribute",
+              "note": "Monsters Sacrificed at Ritual Altars grant 5% increased Tribute. (A small passive: Quantity 18.) (poe2db)"
+            },
+            {
+              "name": "Ancient Enmities",
+              "note": "25% increased Tribute from Spirit-Influenced or Possessed Monsters Sacrificed at Ritual Altars. Azmeri Spirits prefer to materialise within Ritual Circles. (poe2db)"
+            },
+            {
+              "name": "Reborn in Shadow",
+              "note": "Revived Monsters from Ritual Altars have 40% increased chance to be Magic, and 40% to be Rare. (poe2db)"
+            },
+            {
+              "name": "Spreading Darkness",
+              "note": "Needs the Ritual Pinnacle Boss defeated. Unique Items have a 50% chance to be specific types, by Ritual: Contaminated, Weapons and Offhands; Infested, Body and Boots; Sapping, Gloves and Rings; Smothered, Helmets and Amulets; Tainted, Belts, Charms and Flasks. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "The Rite of the Nameless and the King",
+          "kind": "Atlas passives",
+          "text": "The Rite is a series of maps; the Audience With The King is its goal. All of these need the Rite started.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "Royal Lenience",
+              "note": "Needs the Rite of the Nameless started. Tribute already offered to the King may be used to Defer items, at 500% more Offered Tribute. (poe2db)"
+            },
+            {
+              "name": "Umbral Gathering",
+              "note": "Needs the Rite of the Nameless started. Rite of the Nameless Map options have a 20% chance to have an additional Modifier. (poe2db)"
+            },
+            {
+              "name": "Ongoing Chants",
+              "note": "Needs the Rite of the Nameless started. The Rite lasts 1 additional map. (poe2db)"
+            },
+            {
+              "name": "Prayer and Pledge",
+              "note": "Needs the Rite of the Nameless started. 10% of Tribute spent also provides progress towards an Audience With The King. (poe2db)"
+            },
+            {
+              "name": "Royal Tithe",
+              "note": "Needs the Rite of the Nameless started. 15% increased progress towards an Audience With The King when offering Tribute. (poe2db)"
+            },
+            {
+              "name": "Mysterious Rites",
+              "note": "Needs the Ritual Pinnacle Boss defeated. Rituals have an 8% chance to be the Queen’s Ritual, which has more Favours to choose from, 10 additional Omens in the first set of Favours, and an additional Idol from the Queen. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Extra monsters at the altars",
+          "kind": "Atlas passives",
+          "text": "Extra enemies and helpers at Ritual Altars.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "Bring Forth the Unseen",
+              "note": "Ritual Altars have a 15% chance to be built on Summoning Circles, summoning an additional Boss when activated. (poe2db)"
+            },
+            {
+              "name": "Between Two Worlds",
+              "note": "Ritual Altars spawn a Wildwood Wisp. (poe2db)"
+            },
+            {
+              "name": "From the Mists",
+              "note": "Rituals contain 1 additional pack of Wildwood Monsters. (poe2db)"
+            }
+          ]
         }
       ],
       "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
         [
           "poe2db: Ritual",
           "https://poe2db.tw/us/Ritual"
@@ -1082,9 +1258,85 @@
               "name": "The Pandemonius"
             }
           ]
+        },
+        {
+          "name": "Breaches and Hives",
+          "kind": "Atlas passives",
+          "text": "How Breaches and Breach Hives behave.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "Moment of Risk",
+              "note": "Wombgifts have a 5% chance to drop one Level higher per Explicit Modifier on the Map. Unstable Breaches spawn 2 additional Rare Monsters when Stabilised. (poe2db)"
+            },
+            {
+              "name": "Reality Wound",
+              "note": "Unstable Breaches take 10 additional seconds to collapse after the timer is filled. (poe2db)"
+            },
+            {
+              "name": "Frantic Invasion",
+              "note": "Unstable Breaches have 100% increased chance to contain Vruun, Marshal of Xesht. (poe2db)"
+            },
+            {
+              "name": "Swelling Hives",
+              "note": "Needs a Breach Stronghold revealed. Breach Hives have 1 additional wave of Hiveborn Monsters. (poe2db)"
+            },
+            {
+              "name": "Reactive Hiveseeding",
+              "note": "Needs a Breach Stronghold revealed. Completing Breaches has a 10% chance to add a Hive to a nearby map. (poe2db)"
+            },
+            {
+              "name": "Essence Transference",
+              "note": "Essences near Breaches or in areas with Hives have a 20% chance to gain an Essence of the Breach. (poe2db)"
+            },
+            {
+              "name": "Hiveblood Quantity",
+              "note": "5% increased Quantity of Hiveblood found. (A small passive: Quantity 8.) (poe2db)"
+            },
+            {
+              "name": "Wombgift Quantity",
+              "note": "5% increased Quantity of Wombgifts found. (A small passive: Quantity 8.) (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Ailith and the Genesis Tree",
+          "kind": "Atlas passives",
+          "text": "Passives for Ailith’s skills and for the Genesis Tree.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "Sole Purpose",
+              "note": "Needs the Breach Pinnacle Boss defeated. Specialise in skills created by Ailith within Breach Hives: 100% increased damage of skills created, or 50% increased number of skills created. (poe2db)"
+            },
+            {
+              "name": "Provoke the Swarm",
+              "note": "Needs a Breach Stronghold revealed. Ailith gains skills which can summon additional Breach Monsters, and creates 25% more skills within Breach Hives. (poe2db)"
+            },
+            {
+              "name": "Diverse Control",
+              "note": "The Genesis Tree has 2 extra passive points for each Womb. (poe2db)"
+            },
+            {
+              "name": "Exquisite Design",
+              "note": "The Genesis Tree has 5 extra passive points for the Amulet Womb. (poe2db)"
+            },
+            {
+              "name": "Growing Wealth",
+              "note": "The Genesis Tree has 5 extra passive points for the Currency Womb. (poe2db)"
+            },
+            {
+              "name": "Flesh Flower",
+              "note": "Needs Vruun defeated. Killing Vruun lets you return his Head to The Genesis Tree to unlock the Grasping Orchid. (poe2db)"
+            }
+          ]
         }
       ],
       "sources": [
+        [
+          "poe2db: Atlas passives",
+          "https://poe2db.tw/us/Atlas_passive_skill"
+        ],
         [
           "poe2db: Breach",
           "https://poe2db.tw/us/Breach"
@@ -1263,6 +1515,66 @@
             },
             {
               "name": "Megalomaniac"
+            }
+          ]
+        },
+        {
+          "name": "Delirium Fog and Mirrors",
+          "kind": "Atlas passives",
+          "text": "How the Fog spreads and how many Mirrors you get.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "There’s nowhere to hide...",
+              "note": "Delirium Fog always spreads to all maps surrounding Simulacrums. (poe2db)"
+            },
+            {
+              "name": "The mirrors... the mirrors!",
+              "note": "50% increased Fracturing Mirrors manifested within Delirium Fog. (poe2db)"
+            },
+            {
+              "name": "I’m not alone anymore!",
+              "note": "Azmeri Spirits within Delirium Fog manifest a Fracturing Mirror every 10 seconds. (poe2db)"
+            },
+            {
+              "name": "Grand Mirror Chance",
+              "note": "5% increased chance for a Grand Mirror to appear on a nearby Map when Map Bosses are slain within Fog. (A small passive: Quantity 16.) (poe2db)"
+            },
+            {
+              "name": "Are you sure you want to do that?",
+              "note": "Needs a Grand Mirror activated. Areas with Grand Mirrors also have a Delirium Mirror. 20% chance Shards within Simulacrums allow multiple selections. (poe2db)"
+            },
+            {
+              "name": "You thought you were free?",
+              "note": "Needs a Simulacrum completed. 25% chance an additional Simulacrum is transformed when Delirium Fog reaches 100% Deliriousness. (poe2db)"
+            }
+          ]
+        },
+        {
+          "name": "Shards and monsters",
+          "kind": "Atlas passives",
+          "text": "The Shards that appear in the Fog, and what the monsters in it do.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "I see your true nature now!",
+              "note": "Needs a Grand Mirror activated. Delirium Fog may now manifest Shards which add an additional Boss to the Map Boss arena or a guaranteed Grand Mirror. (poe2db)"
+            },
+            {
+              "name": "Is that the best you’ve got?!",
+              "note": "Needs a Grand Mirror activated. 50% increased chance to manifest additional Escalation Shards within Delirium Fog. (poe2db)"
+            },
+            {
+              "name": "Come on! Face me!",
+              "note": "25% increased chance to manifest additional Unique Boss Shards. Slaying Unique Monsters pauses the Delirium Mirror Timer for 10 seconds. (poe2db)"
+            },
+            {
+              "name": "These demons are all your own...",
+              "note": "Rare Monsters always Manifest Delirium Demons when within Fog. (poe2db)"
+            },
+            {
+              "name": "Get out of my head!",
+              "note": "Magic Monsters within Delirium Fog have a 25% chance to have an additional Delirium Modifier. (poe2db)"
             }
           ]
         }
@@ -1456,6 +1768,38 @@
             },
             {
               "name": "Olroth's Resolve"
+            }
+          ]
+        },
+        {
+          "name": "Other Expedition passives",
+          "kind": "Atlas passives",
+          "text": "The Expedition passives not covered above.",
+          "does": "They stack unless it says choose one. None has a price to show.",
+          "options": [
+            {
+              "name": "Gaining Traction",
+              "note": "Verisium Remnants have 50% increased Monster Rarity per Remnant completed in the Area. (poe2db)"
+            },
+            {
+              "name": "Strategic Advantage",
+              "note": "Explosives only wait for 50% of Monsters to be slain before continuing. Runic Monsters spawn with an additional 20% of Life missing. (poe2db)"
+            },
+            {
+              "name": "Buried Ambition",
+              "note": "Expeditions may now contain Verisium Sentries. (poe2db)"
+            },
+            {
+              "name": "Face the Past",
+              "note": "The Tomb of the Fallen Knight can be found in Expeditions. (poe2db)"
+            },
+            {
+              "name": "The Quest Continues",
+              "note": "Grand Expeditions may have up to 3 Modifiers and +1 Area Level. (poe2db)"
+            },
+            {
+              "name": "Cultivate the Sea",
+              "note": "Ocean and Island Areas are also considered to be another Biome: Water, Mountain, Grass, Forest, Swamp or Desert. (poe2db)"
             }
           ]
         }
