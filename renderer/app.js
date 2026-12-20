@@ -3301,9 +3301,12 @@ const Money = {
   },
   // the pictures of what a way is about: its items' icons with today's price under each, else the way's own symbol
   icons(p, big) {
-    const rows = (p.items || []).map((it) => this.row(it.name)).filter(Boolean).slice(0, big ? 4 : 1);
+    // the things the video put a price on come first; each one gets its name and its price today
+    const its = (p.items || []).slice().sort((a, b) => (b.vid ? 1 : 0) - (a.vid ? 1 : 0));
+    const priced = its.filter((it) => it.vid); // only the ones the video gave a price for, else the list
+    const rows = (big && priced.length ? priced : its).map((it) => this.row(it.name)).filter(Boolean).slice(0, big ? 3 : 1);
     if (!rows.length) return `<span class="moemoji">${esc(p.icon || '💰')}</span>`;
-    return rows.map((r) => `<span class="moico" title="${esc(r.name)}">${iconHtml(r.icon, r.name)}${big ? `<small>${Prices.fmt(Prices.val(r.v))}</small>` : ''}</span>`).join('');
+    return rows.map((r) => `<span class="moico" title="${esc(r.name)}">${iconHtml(r.icon, r.name)}${big ? `<b class="moname">${esc(r.name)}</b><small>${this.money(r.v)} now</small>` : ''}</span>`).join('');
   },
   // ── drawing ──
   draw() {
