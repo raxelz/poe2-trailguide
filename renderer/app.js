@@ -3385,7 +3385,7 @@ const Money = {
       ...(p.copy || []).map((c) => `<button type="button" class="mobtn big" data-vend="${esc(c.vendor)}" title="${esc(this.vendorString(c.vendor))}">📋 ${esc(c.label)}</button>`),
       ...(p.go || []).map((c) => `<button type="button" class="mobtn big" data-atlas="${esc(c.atlas)}">➜ ${esc(c.label)}</button>`),
     ].join('') : '';
-    return `<div class="mocard3"><p class="mocl">Step ${i} of ${n}${on ? ' · done ✓' : ''}</p><p class="mocstep">${this.rich(s.t)}</p>${s.tip ? `<p class="motip">💡 ${this.rich(s.tip)}</p>` : ''}${btns ? `<div class="mobtns">${btns}</div>` : ''}</div>`
+    return `<div class="mocard3"><p class="mocl">Step ${i} of ${n}${on ? ' · done ✓' : ''}</p><p class="mocstep">${this.rich(s.t)}</p>${s.tip ? `<p class="motip">💡 ${this.rich(s.tip)}</p>` : ''}${s.decide ? `<div class="modecide">${s.decide.map((d) => `<div class="modrow ${esc(d.cls || '')}"><b class="modtag">${esc(d.tag)}</b><p class="modwhen"><i>When:</i> ${this.rich(d.when)}</p><p>${this.rich(d.what)}</p></div>`).join('')}</div>` : ''}${btns ? `<div class="mobtns">${btns}</div>` : ''}</div>`
       + `<div class="monav"><button type="button" class="mobtn" data-go="${i - 1}">‹ Back</button>`
       + (on ? `<span><a href="#" class="moundo" data-undo="1">untick</a> <button type="button" class="moprimary" data-go="${i + 1}">Next ›</button></span>` : `<button type="button" class="moprimary" data-done="1">Done ✓ Next ›</button>`) + '</div>';
   },

@@ -1752,3 +1752,10 @@ body.compact .nowbar:has(> #nowTitle.hidden) ~ #nextStep .nx:first-child { margi
 #moBody .mohint { margin: 8px 0 10px; text-align: center; font-size: 13px; color: color-mix(in srgb, var(--bone) 60%, transparent); }
 #moBody .moworddef p { margin: 0 0 6px; } #moBody .moworddef p:last-child { margin-bottom: 0; }
 #moBody .moall { justify-content: center; text-align: center; } #moBody a.moterm.pill { padding: 5px 12px; font-size: 12.5px; } #moBody a.moterm.pill.on { background: var(--ac); color: #120d02; border-color: var(--ac); font-weight: 700; text-shadow: none; }
+
+/* which orb to use: one small card per choice */
+#moBody .modecide { display: grid; gap: 8px; margin-top: 12px; }
+#moBody .modrow { border: 1px solid color-mix(in srgb, var(--ac) 30%, transparent); border-left: 4px solid var(--ac); border-radius: 8px; padding: 8px 10px; background: rgba(0,0,0,.25); }
+#moBody .modrow.none { border-left-color: #8a8f98; } #moBody .modrow.vaal { border-left-color: #c8423a; } #moBody .modrow.exalt { border-left-color: #e6c260; }
+#moBody .modrow .modtag { display: block; font-size: 14px; color: var(--ac2); margin-bottom: 2px; }
+#moBody .modrow p { margin: 3px 0; font-size: 13px; line-height: 1.45; } #moBody .modrow .modwhen i { font-style: normal; font-weight: 700; color: var(--ac2); }

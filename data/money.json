@@ -221,8 +221,28 @@
           "tip": "The other option is “cannot immediately release the monster and will always change their Essences”. The video takes the gamble."
         },
         {
-          "t": "When an [[Essence Monster]] holds something worthless (**Greater Essence of the Mind**, **of the Infinite**), [[Corrupt]] it with a **Vaal Orb**.",
-          "tip": "It might upgrade, change, or free the monster. It can even turn a Greater into a Perfect."
+          "t": "When you meet an **[[Essence Monster]]**, look at which essence it holds. Then pick one: do nothing, spend a **Vaal Orb**, or spend an **Exalted Orb**.",
+          "tip": "Most of the time the answer is “do nothing”. The orbs are for two specific cases, below.",
+          "decide": [
+            {
+              "tag": "Do nothing",
+              "cls": "none",
+              "when": "It holds an essence that is worth money: any **Perfect** one, or a **Greater Essence of Abrasion**.",
+              "what": "Break the crystal and kill it. Every orb is a risk, and you already have what you wanted."
+            },
+            {
+              "tag": "Vaal Orb",
+              "cls": "vaal",
+              "when": "It holds something worth next to nothing, like a **Greater Essence of the Mind** or **of the Infinite**.",
+              "what": "A gamble. It can upgrade the essence (even a Greater into a Perfect), change it, or let the monster out at once. The fight can get harder, so skip it if your build is weak."
+            },
+            {
+              "tag": "Exalted Orb",
+              "cls": "exalt",
+              "when": "It already holds something good, and you want one more. This button only shows if you took the Atlas point that says “Exalted Orbs may be used to add an additional Essence to Essence Monsters”.",
+              "what": "Adds one more essence to the same monster, so you get another drop when it dies. You cannot choose which one. It costs 1 Exalted, and a Greater Essence of Abrasion sells for about 3 and a Perfect Essence of Battle for about 50, so it usually pays back. This is my reading: the video does not talk about it."
+            }
+          ]
         },
         {
           "t": "Put three spare **Perfect Essences** into the [[Forgemaster’s bench]] instead of leaving them in your stash.",
