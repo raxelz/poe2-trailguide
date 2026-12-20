@@ -44,6 +44,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   $$('.toolsnav button').forEach((x) => x.classList.toggle('on', x.dataset.tool === b.dataset.tab));
   if (b.dataset.tab === 'prices') { Prices.ensure(); Prices.freshen(); }
   if (b.dataset.tab === 'atlas') Atlas.show();
+  if (b.dataset.tab === 'money') Money.show();
   if (b.dataset.tab === 'character') CharPage.draw();
   store.set('tab', b.dataset.tab);
 }));
@@ -3147,6 +3148,95 @@ const Atlas = {
     if (this.open === key && this.openU === u) { this.open = ''; box.classList.add('hidden'); return; }
     const r = this.row(key.split('|').slice(1).join('|')); if (!r) return;
     this.open = key; this.openU = u; this.place(it); box.classList.remove('hidden');
+    Prices.drawDetail(box, r, true);
+  }
+};
+
+// ═════════════════════════════════════════════════════════════════════════
+// MONEY: ways to earn currency, taken from one video (data/money.json). Each play lists what to do, the items it is about with today's price next to what the
+// video said, a button that copies the vendor search for it, and a button to the Atlas page that helps. It is drawn like the Atlas tab and shares its prices.
+// ═════════════════════════════════════════════════════════════════════════
+const Money = {
+  data: null, ready: false, busy: null, open: '', openU: '', done: store.get('moneyDone', {}),
+  async show() {
+    if (!this.ready) { this.ready = true; this.init(); }
+    if (!this.data) this.data = (await window.api.data('money')) || { plays: [] };
+    this.draw();
+    return this.load();
+  },
+  async load() {
+    while (this.busy) await this.busy;
+    this.busy = this.loadRows().finally(() => { this.busy = null; });
+    await this.busy; this.draw();
+  },
+  init() {
+    ItemTip.init(); ItemTip.watch($('#tab-money'));
+    $('#moBody').addEventListener('click', async (e) => {
+      const it = e.target.closest('.atd'); if (it) { if (it.dataset.id) this.toggle(it); return; }
+      const cp = e.target.closest('[data-vend]');
+      if (cp) { const s = this.vendorString(cp.dataset.vend); if (s) { await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); } return; }
+      const go = e.target.closest('[data-atlas]');
+      if (go) { Atlas.map = go.dataset.atlas; store.set('atlasMap', Atlas.map); $('#tabs [data-tab="atlas"]').click(); return; }
+      const dn = e.target.closest('[data-done]');
+      if (dn) { const k = dn.dataset.done; if (this.done[k]) delete this.done[k]; else this.done[k] = true; store.set('moneyDone', this.done); this.draw(); return; }
+      const a = e.target.closest('a[data-url]'); if (a) { e.preventDefault(); window.api.open(a.dataset.url); }
+    });
+    $('#moUnit').onchange = () => { Prices.unitId = $('#moUnit').value; store.set('punitId', Prices.unitId); if (Prices.ready) { Prices.drawMovers(); Prices.draw(); } this.draw(); if (this.open) { const r = this.row(this.open.split('|').slice(1).join('|')); if (r) Prices.drawDetail($('#modetail'), r, true); } };
+  },
+  // the same market rows the Atlas uses (each list is kept by the app for a day)
+  async loadRows() {
+    await Prices.ensure();
+    const league = $('#league').value;
+    for (const k of this.data.lists || []) {
+      if (Atlas.got.has(k)) continue;
+      const [kind, t] = k.split(':');
+      try { const r = await Prices.fetchType(kind, t, league, false); Atlas.got.add(k); for (const row of r.rows) Atlas.rows.set(row.name.toLowerCase(), row); } catch {}
+    }
+    Prices.extra = [...Atlas.rows.values()];
+  },
+  row(name) { return Atlas.row(name); },
+  // the search to paste in the game for a button of the Regex tab: "Group|Label" → the string that tab would build for it
+  vendorString(ref) {
+    const [gn, label] = String(ref).split('|'), g = (Regex.vendor?.groups || []).find((x) => x.name === gn), o = g?.options.find((x) => x.label === label);
+    if (!o) return '';
+    return Array.isArray(o.and) ? o.and.map((t) => `"${t}"`).join(' ') : `"${o.re}"`;
+  },
+  chip(d, u) { return Atlas.item.call(this, d, u); },
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+  draw() {
+    const D = this.data; if (!D || !$('#moBody')) return;
+    const th = D.theme || {}, v = D.video || {};
+    // the currency picker, shared with the Market tab
+    const opts = Prices.units().map((id) => '<option value="' + esc(id) + '">' + esc((Prices.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
+    if ($('#moUnit').dataset.o !== opts) { $('#moUnit').innerHTML = opts; $('#moUnit').dataset.o = opts; }
+    if (opts) $('#moUnit').value = Prices.uid;
+    $('#moUnitBox').classList.toggle('hidden', !opts);
+    const box = $('#modetail'); $('#moHold').append(box);
+    $('#moBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, x]) => x).map(([k, x]) => `--at-${k}:${x}`).join(';');
+    const link = (t) => `${v.url}&t=${t}s`;
+    const play = (p, i) => {
+      const mine = !!this.done[p.id];
+      const chips = (p.items || []).map((it, j) => `<div class="moi">${this.chip({ name: it.name }, p.id + '|' + j)}${it.says ? `<span class="mosays">${esc(it.says)}</span>` : ''}</div>`).join('');
+      const btns = [
+        ...(p.copy || []).map((c) => `<button type="button" class="mobtn" data-vend="${esc(c.vendor)}" title="${esc(this.vendorString(c.vendor))}">📋 ${esc(c.label)}</button>`),
+        ...(p.go || []).map((c) => `<button type="button" class="mobtn" data-atlas="${esc(c.atlas)}">➜ ${esc(c.label)}</button>`),
+      ].join('');
+      return `<section class="atnode mocard${mine ? ' modone' : ''}"><div class="atnh"><i class="nd">${i + 1}</i><h3>${esc(p.title)}</h3><small><a href="#" data-url="${esc(link(p.at))}" title="Open the video at this part">▶ ${this.mmss(p.at)}</a></small>`
+        + `<label class="mochk" title="Mark the ones you already do"><input type="checkbox" data-done="${esc(p.id)}"${mine ? ' checked' : ''}> I do this</label></div>`
+        + `<p class="atdo">${esc(p.why || '')}</p><ol class="mosteps">${(p.steps || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`
+        + (p.says || []).map((s) => `<p class="atx mosay">In the video: ${esc(s)}</p>`).join('')
+        + (chips ? `<div class="atl mol">${chips}</div>` : '') + (btns ? `<div class="moacts">${btns}</div>` : '') + '</section>';
+    };
+    $('#moBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 40 L30 46 L58 30 L92 44 L128 24 L160 40 L196 20 L232 38 L268 26 L304 42 L340 30 L372 44 L400 36 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Money <b>›</b> ${esc(v.title || '')}</div></div>`
+      + `<p class="atintro">${esc(D.intro || '')} <a href="#" data-url="${esc(v.url)}">Watch it</a> (${esc(v.channel || '')}, ${esc(v.date || '')}).</p>`
+      + (D.plays || []).map(play).join('')
+      + (D.outro ? `<p class="atsrc muted small">${esc(D.outro)} Source: <a href="#" data-url="${esc(v.url)}">${esc(v.title || '')}</a>. Prices change every day, so check one before you spend a lot of time on it.</p>` : '');
+  },
+  toggle(it) {
+    const box = $('#modetail'), key = it.dataset.id, u = it.dataset.u || '';
+    if (this.open === key && this.openU === u) { this.open = ''; box.classList.add('hidden'); return; }
+    const r = this.row(key.split('|').slice(1).join('|')); if (!r) return;
+    this.open = key; this.openU = u; (it.closest('.mol') || it).insertAdjacentElement('afterend', box); box.classList.remove('hidden');
     Prices.drawDetail(box, r, true);
   }
 };

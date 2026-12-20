@@ -1,0 +1,150 @@
+{
+  "_note": "Every item name must match the poe.ninja name exactly to get a live price. 'says' is what the video said, kept as heard; the prices beside it are poe.ninja's now.",
+  "video": { "title": "10 Cheap and Simple Ways to Get Rich in PoE 2 1.0", "channel": "P4wnyhof", "date": "Dec 19, 2026", "url": "https://www.youtube.com/watch?v=MLUyeAt9V8U" },
+  "intro": "Things worth doing in Path of Exile 2 1.0 to earn currency without juicing maps or heavy investment: what is already in your stash and what you walk past on every map. From the video above, in its order. Its prices are from December 19, 2026 and were heard in the automatic captions, so a few are unclear; the prices next to each item are today’s from poe.ninja.",
+  "lists": ["ex:Currency", "ex:Essences", "ex:UncutGems", "ex:Expedition"],
+  "theme": { "ac": "#e0b040", "ac2": "#f4dc8a", "deep": "#0b0905", "mid": "#1c1608", "bone": "#eadfc0", "hi": "#7fdc2e", "line": "#8a7030" },
+  "plays": [
+    {
+      "id": "quality", "title": "Turn gold into Exalted Orbs", "at": 22,
+      "why": "The simplest one: buy every item that has quality, salvage it, and sell the materials.",
+      "steps": [
+        "In your hideout, open the vendor and search for “quality”.",
+        "Buy every item that has some quality on it (it costs gold).",
+        "Take them to the salvage bench and turn them into Blacksmith’s Whetstones (weapons) and Armourer’s Scraps (armour).",
+        "Sell the materials at the currency exchange.",
+        "On maps, never walk past an item marked “Superior”, armour or weapon: it is the easiest currency on the ground, and people always want to upgrade."
+      ],
+      "items": [
+        { "name": "Armourer's Scrap", "says": "20 scraps ≈ 44 Exalted" },
+        { "name": "Blacksmith's Whetstone", "says": "20 whetstones ≈ 20 of something the captions garbled (probably Exalted)" }
+      ],
+      "copy": [{ "label": "Copy the vendor search for items with quality", "vendor": "Quality|Any quality" }]
+    },
+    {
+      "id": "essences", "title": "Essences: force the valuable ones", "at": 67,
+      "why": "Some essences are worth a lot, and the Atlas can make them far more likely.",
+      "steps": [
+        "Take the Atlas points that raise the chance of Essences (Edict’s Aftermath, Essence Dowsing, Crystalline Patterns).",
+        "With the big nodes, pick the ones you want to find: Greater Essence of Abrasion with Essence Dowsing, and Perfect Essence of Battle with Crystalline Patterns (it also raises the chance of the Perfect one).",
+        "For the corruption passive, the video takes “corrupt Essences an additional time” (a gamble). If you always want the Essences changed, take the other option, “cannot immediately release the monster and will always change their Essences”.",
+        "When an Essence Monster holds something worthless (Greater Essence of the Mind, Greater Essence of the Infinite), corrupt it with a Vaal Orb: it can upgrade, change, or release the monster, and it can turn a Greater into a Perfect.",
+        "Perfect Essences you will not use: put three in the Forgemaster’s bench and they are re-forged into a different Perfect Essence (a gamble: could be Grounding, Thawing, Battle, anything). Better than leaving them in your stash."
+      ],
+      "items": [
+        { "name": "Greater Essence of Abrasion", "says": "≈ 3 Exalted" },
+        { "name": "Perfect Essence of Battle", "says": "≈ 50 (Exalted, as heard)" },
+        { "name": "Perfect Essence of Insulation", "says": "the example to re-forge into Battle" },
+        { "name": "Greater Essence of the Mind", "says": "worth next to nothing: corrupt it" },
+        { "name": "Greater Essence of the Infinite", "says": "worth next to nothing: corrupt it" },
+        { "name": "Vaal Orb", "says": "to corrupt the unwanted ones" }
+      ],
+      "go": [{ "label": "Open the Atlas Core page (Essences)", "atlas": "core" }]
+    },
+    {
+      "id": "doryani", "title": "Doryani’s waystones on every level-up", "at": 193,
+      "why": "Easy currency each time you level up: his waystones sell for more than they cost.",
+      "steps": [
+        "Every time you level up, buy Doryani’s stock in your hideout.",
+        "Then sell the maps in your shop, each for about 4 Exalted.",
+        "Low tiers still sell: tier 4 waystones go for about 1 Chaos each, so you can keep doing it while levelling.",
+        "Watch your gold: his stock is expensive, so do not spend it all at once."
+      ],
+      "items": [],
+      "says": ["Tier 14 waystone ≈ 4 Exalted; tier 7 ≈ 7 (as heard); tier 4 ≈ 1 Chaos"]
+    },
+    {
+      "id": "flasks", "title": "Flasks with two good stats", "at": 239,
+      "why": "A flask can be worth 20 Divine, if it has the right two stats.",
+      "steps": [
+        "The two stats that matter on a flask: Amount Recovered, and Charges per Second gained.",
+        "Charges per second alone, even at its highest (0.25), is worth about one Orb of Augmentation.",
+        "Add Amount Recovered and it climbs: around 70% was already a lot, and 0.25 charges with 80%+ was listed at 22 Divine, with only four listings. That is the jackpot.",
+        "Check your hideout vendor (Sebastian) for a flask with either stat.",
+        "Or take a plain flask, slap on a Transmutation and an Augmentation (a Greater Orb of Augmentation to aim at Amount Recovered), and see what you get.",
+        "A flask with only 0.25 charges per second sells for about 1 Chaos each: easy money for not ignoring flasks on the ground."
+      ],
+      "items": [
+        { "name": "Orb of Transmutation", "says": "to make a plain flask magic" },
+        { "name": "Orb of Augmentation", "says": "a 0.25-charges-only flask ≈ one of these" },
+        { "name": "Greater Orb of Augmentation", "says": "used in the video to roll Amount Recovered" }
+      ],
+      "copy": [
+        { "label": "Copy the jackpot search (0.25 charges + 80%+)", "vendor": "Flasks (valuable stats)|Jackpot: 0.25 + 80%+" },
+        { "label": "Copy: charges per second", "vendor": "Flasks (valuable stats)|Charges per second" }
+      ]
+    },
+    {
+      "id": "bases", "title": "Weapon bases: swords and daggers", "at": 333,
+      "why": "The next easiest currency is item bases. One good base can be worth a lot.",
+      "steps": [
+        "Pick up every sword you see, whatever you play: swords are very popular right now.",
+        "Look for increased Physical Damage at tier 1 or tier 2. A base with around 100% at item level 54 sold for a fair sum, and higher item levels sold for 18, 25, 26, 39 and 45 Divine.",
+        "Every blue (magic) blade on the ground counts, whichever base: “of the vampire” (as heard), a balanced longsword, a greatsword. One find can set you up for the league.",
+        "It applies to every weapon type, but less: a good crossbow was about 5 Divine.",
+        "After swords, daggers are probably the second most wanted."
+      ],
+      "items": [],
+      "says": ["Item level 54, around 100% increased Physical Damage: the price was unclear in the captions; higher levels: 18, 25, 26, 39, 45 Divine; good crossbow ≈ 5 Divine"]
+    },
+    {
+      "id": "gems", "title": "Spirit, skill and support gems", "at": 398,
+      "why": "Gems are worth a lot, but only specific ones.",
+      "steps": [
+        "Spirit gems: a tier 14 uncut spirit gem was about 31 Exalted. A tier 8 one was about 148 Exalted: it is the lowest tier that can give the new spirit skills (level 26), and people want the lowest version of a skill.",
+        "Skill gems: level 7 uncut skill gems are very popular, as are level 11 and 13. The real money is in the early spirit gems.",
+        "Uncut support gems of level 5 are worth about 5 Exalted each. Do not let gems pile up: reshape them into level 5 supports and sell them when you need funds (the captions say at Doryani)."
+      ],
+      "items": [
+        { "name": "Uncut Spirit Gem (Level 8)", "says": "≈ 148 Exalted" },
+        { "name": "Uncut Spirit Gem (Level 14)", "says": "≈ 31 Exalted" },
+        { "name": "Uncut Skill Gem (Level 7)", "says": "very popular" },
+        { "name": "Uncut Skill Gem (Level 11)", "says": "popular" },
+        { "name": "Uncut Skill Gem (Level 13)", "says": "popular" },
+        { "name": "Uncut Support Gem (Level 5)", "says": "≈ 5 Exalted each" }
+      ]
+    },
+    {
+      "id": "exceptional", "title": "Exceptional white items", "at": 455,
+      "why": "The white items you run past can be worth the most: exceptional ones, with extra sockets or more quality than is normally possible.",
+      "steps": [
+        "An exceptional dagger with two sockets instead of one, or with quality up to 20%, can fetch several Divine (one sold for 175; the captions do not say in which currency).",
+        "Every exceptional item is worth at least a Chaos Orb, so pick them all up.",
+        "To get them, take Environment of the Exceptional in the Atlas: weapons and armour may be found as exceptional items in level 75+ areas.",
+        "Then raise the chance: the video says another 30% in City Areas, Rogue Exiles that drop more of them, and bosses that drop even more. By my reading of the tree those are Civil Contentment, Famous Locals and Patriarch’s Power; the video does not name them.",
+        "You need level 75+ maps for this, but once you are there, take those nodes and watch for them."
+      ],
+      "items": [],
+      "go": [{ "label": "Open the Atlas Core page (Exceptional items)", "atlas": "core" }]
+    },
+    {
+      "id": "army", "title": "Army battle currencies", "at": 523,
+      "why": "Some of the currencies from the league’s army battles are worth a lot, and many of us leave them in the inventory.",
+      "steps": [
+        "Incurable Hide applies a Greater Forge Mark to armour and belts.",
+        "Auric Gold is for amulets and rings.",
+        "Blood Vials give Blood Marks that turn a suffix into a skill.",
+        "Crimson Iron is the cheap one.",
+        "Keep your base going: buy and upgrade your troops consistently and you earn without trying. Doing only the seasonal questline to the final castle is already worth a couple of Divine, enough to build your character."
+      ],
+      "items": [],
+      "says": ["Incurable Hide ≈ 90 Exalted each; Crimson Iron ≈ 1 Exalted each; Auric Gold ≈ 371 Exalted (almost 2 Divine); Blood Vial ≈ 90 Exalted each"]
+    },
+    {
+      "id": "expedition", "title": "Expedition: Grand Expeditions in tier 15 maps", "at": 576,
+      "why": "Once your character is upgraded, another simple way to earn a lot of currency.",
+      "steps": [
+        "Do Expeditions, preferably in tier 15 maps.",
+        "Look for the star symbol: that is a Grand Expedition.",
+        "In tier 15 you can get Verisium Remnants that give Divine Orbs themselves, and ones that drop level 20 uncut skill gems.",
+        "A level 20 uncut skill gem was worth almost four Divine at the time, and it is only one of the many currencies Expedition gives."
+      ],
+      "items": [
+        { "name": "Uncut Skill Gem (Level 20)", "says": "≈ 3 to almost 4 Divine" },
+        { "name": "Divine Orb", "says": "from the Remnants themselves" }
+      ],
+      "go": [{ "label": "Open the Atlas Expedition page", "atlas": "expedition" }]
+    }
+  ],
+  "outro": "The video ends with a reminder to spend it on a build: the Mercenary that breaks the endgame, and the Duelist that sits at pinnacle bosses with ease."
+}

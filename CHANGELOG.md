@@ -2,6 +2,9 @@
 
 ## 0.16.35
 
+### Money
+- **A new Money tab: ways to earn currency, from the 1.0 money video.** One card per way, in the video’s order, each with what to do, the items it is about (today’s poe.ninja price next to what the video said, press one for its price history), and a link to that part of the video. Gold into Exalted Orbs (buy items with quality, salvage them), forcing the valuable Essences, Doryani’s waystones on every level-up, flasks with two good stats, weapon bases, spirit and support gems, exceptional white items, the army battle currencies, and Grand Expeditions in tier 15 maps. Buttons copy the vendor search for the ones that have one (items with quality, the jackpot flask) and jump to the Atlas page that helps (Core, Expedition). “I do this” marks the ones you already do. The numbers are as the captions gave them; a few were unclear and are marked, and the Atlas passives for exceptional items are my reading of what the video describes.
+
 ### Atlas
 - **A new Atlas tab, drawn like the Abyss.** It has a page for each kind of atlas map; the first is Abyss. Each page is the passive tree: every passive is a node, its options branch from it as numbered nodes, and the option you pick is lit and shows its drops right there. For Abyss: Vile Treasures (Abyssal Eyes, Omens or Lineage Supports), Balance of Power (which faction you fight) and Strange Aversions (the kind of chest each faction gives).
 - **Every option says what it is worth.** The number is one of each of its drops added up at today’s price (in the currency picked at the top, the same one as the Market tab) with the week’s change, plus the best single drop and how much less it is than the best option. Drop chances are not known, so this is the potential, not an expected income. Every drop is a market item: its price, the hover card (what it does), and pressing it opens its price history.
