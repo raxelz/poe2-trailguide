@@ -216,6 +216,29 @@
       ]
     },
     {
+      "name": "Quality",
+      "type": "single",
+      "note": "Highlights items that have quality on them (the \"Quality: +20%\" line). Like the mods above, it is one more thing to highlight, not a filter.",
+      "options": [
+        {
+          "label": "Any quality",
+          "re": "quality: \\+"
+        },
+        {
+          "label": "10%+",
+          "re": "quality: \\+\\d\\d"
+        },
+        {
+          "label": "15%+",
+          "re": "quality: \\+(1[5-9]|[2-9]\\d)"
+        },
+        {
+          "label": "20%+",
+          "re": "quality: \\+[2-9]\\d"
+        }
+      ]
+    },
+    {
       "name": "Weapon / base types",
       "type": "multi",
       "types": true,
