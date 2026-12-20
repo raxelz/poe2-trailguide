@@ -3333,20 +3333,20 @@ const Money = {
     const logs = this.log.filter((x) => x.id === p.id).length;
     const body = this.sub === 'learn' ? this.learn(p) : this.sub === 'prices' ? this.pricesTab(p) : this.sub === 'earn' ? this.earn(p) : this.doit(p);
     return `<div class="modh"><button type="button" class="mobtn" data-view="plays">‹ All ways</button><a href="#" data-url="${esc(`${v.url}&t=${p.at}s`)}" title="Open the video at this part">▶ Watch this part (${this.mmss(p.at)})</a></div>`
-      + `<section class="atnode mocard"><div class="atnh"><i class="nd">${i + 1}</i><h3>${esc(p.title)}</h3></div>`
+      + `<section class="atnode mocard"><div class="atnh"><i class="nd">${i + 1}</i><h3>${esc(p.title)}</h3>`
+      + `<div class="mostatus" role="group" aria-label="Where you are with this one">${['try', 'doing', 'skip'].map((k) => `<button type="button" data-status="${esc(p.id)}:${k}" class="${s === k ? 'on s-' + k : ''}">${this.LABEL[k]}</button>`).join('')}</div></div>`
       + `<p class="mohead big">${this.rich(p.headline || '')}</p>`
-      + `<div class="mostatus" role="group" aria-label="Where you are with this one">${['try', 'doing', 'skip'].map((k) => `<button type="button" data-status="${esc(p.id)}:${k}" class="${s === k ? 'on s-' + k : ''}">${this.LABEL[k]}</button>`).join('')}</div>`
       + `<div class="motabs sub">${sub('do', 'Do it')}${sub('learn', 'Learn' + (this.learned(p) ? ' ✓' : ''))}${sub('prices', 'Prices')}${sub('earn', 'Earnings' + (logs ? ` <i>${logs}</i>` : ''))}</div>`
       + body + '</section>';
   },
   doit(p) {
     const g = p.glance || {}, { d, n } = this.prog(p);
-    const glance = [['Payoff', g.payoff], ['Effort', g.effort], ['When', g.when], ['You need', g.needs]].filter((x) => x[1]).map(([k, x]) => `<div><small>${k}</small><b>${esc(x)}</b></div>`).join('');
+    const glance = [['Payoff', g.payoff], ['Effort', g.effort], ['When', g.when], ['You need', g.needs]].filter((x) => x[1]).map(([k, x]) => `<i class="mob"><small>${k}</small> ${esc(x)}</i>`).join('');
     const btns = [
       ...(p.copy || []).map((c) => `<button type="button" class="mobtn" data-vend="${esc(c.vendor)}" title="${esc(this.vendorString(c.vendor))}">📋 ${esc(c.label)}</button>`),
       ...(p.go || []).map((c) => `<button type="button" class="mobtn" data-atlas="${esc(c.atlas)}">➜ ${esc(c.label)}</button>`),
     ].join('');
-    return `<p class="atdo">${this.rich(p.why || '')}</p><div class="moglance">${glance}</div>`
+    return `<p class="atdo">${this.rich(p.why || '')}</p><div class="mobadges moglance">${glance}</div>`
       + `<div class="moprog"><div class="mobar"><span style="width:${n ? Math.round((d / n) * 100) : 0}%"></span></div><span>${d} of ${n} steps</span>${d ? `<a href="#" class="moreset" data-stepreset="${esc(p.id)}">start over</a>` : ''}</div>`
       + `<ol class="mosteps">${(p.steps || []).map((s, k) => {
         const key = p.id + ':' + k, on = !!this.steps[key];

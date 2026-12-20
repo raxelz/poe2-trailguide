@@ -1629,20 +1629,8 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 
 /* one way */
 #moBody .modh { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; } #moBody .modh a { color: var(--ac2); font-size: 12px; font-weight: 600; text-decoration: none; } #moBody .modh a:hover { text-decoration: underline; }
-#moBody .mostatus { display: flex; gap: 5px; margin-bottom: 8px; }
-#moBody .mostatus button { flex: 1; min-height: 0; padding: 5px 4px; border: 1px solid #5a4a32; border-radius: 8px; background: rgba(0, 0, 0, .3); color: color-mix(in srgb, var(--bone) 75%, transparent); font-size: 12px; font-weight: 600; cursor: pointer; }
-#moBody .mostatus button.on { color: #1a1405; background: var(--ac); border-color: var(--ac); } #moBody .mostatus button.on.s-doing { background: var(--hi); border-color: var(--hi); } #moBody .mostatus button.on.s-skip { background: #6d6551; border-color: #6d6551; color: #fff; }
 #moBody .atdo { font-size: 13px; line-height: 1.45; }
-#moBody .moglance { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 5px; margin: 6px 0 8px; }
-#moBody .moglance > div { padding: 5px 8px; border: 1px solid #473b2a; border-radius: 8px; background: rgba(0, 0, 0, .3); } #moBody .moglance small { display: block; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: color-mix(in srgb, var(--bone) 55%, transparent); } #moBody .moglance b { font-size: 12.5px; color: var(--bone); font-weight: 600; }
 #moBody .moprog { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; font-size: 11.5px; color: color-mix(in srgb, var(--bone) 70%, transparent); } #moBody .moprog .mobar { flex: 1; } #moBody .moreset { color: var(--ac2); }
-#moBody .mosteps { list-style: none; margin: 0; padding: 0; }
-#moBody .mosteps li { display: flex; gap: 10px; margin: 0 0 8px; padding: 8px 9px; border: 1px solid #473b2a; border-radius: 9px; background: rgba(0, 0, 0, .25); }
-#moBody .mosteps li.done { border-color: color-mix(in srgb, var(--hi) 55%, #473b2a); } #moBody .mosteps li.done .mot { opacity: .6; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ac) 55%, transparent); }
-#moBody .mochk { flex: none; width: 26px; height: 26px; min-height: 0; padding: 0; border: 2px solid #6d6551; border-radius: 50%; background: radial-gradient(circle, #12170c 0 55%, #07090a); color: var(--ac); font-size: 12px; font-weight: 700; cursor: pointer; }
-#moBody .mochk:hover { border-color: var(--ac); } #moBody li.done .mochk { border-color: var(--hi); color: #ffc98c; background: radial-gradient(circle, #2b1a0b 0 55%, #120a04); box-shadow: 0 0 8px var(--hi); }
-#moBody .mot { font-size: 13px; line-height: 1.4; color: var(--bone); } #moBody .mot b { color: var(--ac2); font-weight: 600; }
-#moBody .motip { margin-top: 3px; font-size: 11.5px; line-height: 1.4; color: color-mix(in srgb, var(--bone) 62%, transparent); } #moBody .motip b { color: var(--bone); font-weight: 600; }
 #moBody .mowin { margin: 6px 0; padding: 6px 9px; border-left: 3px solid var(--hi); background: color-mix(in srgb, var(--hi) 9%, transparent); border-radius: 3px; font-size: 12px; } #moBody .mowin a { color: var(--ac2); }
 #moBody .moacts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 #moBody .mobtn { min-height: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 7px; background: rgba(0, 0, 0, .35); color: var(--ac2); font-size: 11.5px; font-weight: 600; cursor: pointer; } #moBody .mobtn:hover { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, transparent); }
@@ -1685,3 +1673,18 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #moBody .monext { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--ac); border-radius: 9px; background: color-mix(in srgb, var(--ac) 10%, #060705); cursor: pointer; } #moBody .monext small { display: block; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ac); } #moBody .monext b { color: var(--ac2); font-size: 14px; } #moBody .monext span { display: block; font-size: 11.5px; color: color-mix(in srgb, var(--bone) 70%, transparent); }
 #moBody .mobarrow { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; font-size: 12px; cursor: pointer; } #moBody .mobarrow > span { flex: 0 0 38%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--bone); } #moBody .mobarrow:hover > span { color: var(--ac2); }
 #moBody .momoney { white-space: nowrap; }
+
+/* one page: the title row carries a small status control; the four parts are the only big tabs; steps are a flat list, not a card each */
+#moBody .atnh .mostatus { margin-left: auto; display: inline-flex; gap: 0; border: 1px solid #473b2a; border-radius: 999px; overflow: hidden; flex: none; }
+#moBody .mostatus button { min-height: 0; padding: 2px 9px; border: 0; border-right: 1px solid #473b2a; border-radius: 0; background: transparent; color: color-mix(in srgb, var(--bone) 65%, transparent); font-size: 10.5px; font-weight: 600; cursor: pointer; } #moBody .mostatus button:last-child { border-right: 0; } #moBody .mostatus button:hover { color: var(--bone); }
+#moBody .mostatus button.on { background: color-mix(in srgb, var(--ac) 22%, transparent); color: var(--ac2); } #moBody .mostatus button.on.s-doing { background: color-mix(in srgb, var(--hi) 28%, transparent); color: #ffd9aa; } #moBody .mostatus button.on.s-skip { background: rgba(255, 255, 255, .1); color: var(--bone); }
+#moBody .mohead.big { margin: 4px 0 2px; font-size: 14px; }
+#moBody .moglance { margin: 4px 0 6px; } #moBody .moglance .mob small { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--bone) 50%, transparent); margin-right: 2px; }
+#moBody .moprog { margin: 6px 0 2px; }
+#moBody .mosteps { list-style: none; margin: 0; padding: 0; border-top: 1px solid #3a3022; }
+#moBody .mosteps li { display: flex; gap: 10px; margin: 0; padding: 10px 2px; border-bottom: 1px solid #3a3022; }
+#moBody .mosteps li.done .mot { opacity: .55; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ac) 55%, transparent); } #moBody .mosteps li.done .motip { opacity: .55; }
+#moBody .mochk { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; border: 2px solid #6d6551; border-radius: 50%; background: transparent; color: color-mix(in srgb, var(--bone) 65%, transparent); font-size: 11px; font-weight: 700; cursor: pointer; }
+#moBody .mochk:hover { border-color: var(--ac); color: var(--ac2); } #moBody li.done .mochk { border-color: var(--hi); background: var(--hi); color: #1a1405; box-shadow: none; }
+#moBody .mot { font-size: 13.5px; line-height: 1.4; color: #f1e8d0; } #moBody .mot b { color: var(--ac2); font-weight: 700; }
+#moBody .motip { margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: color-mix(in srgb, var(--bone) 78%, transparent); } #moBody .motip b { color: var(--bone); font-weight: 600; }
