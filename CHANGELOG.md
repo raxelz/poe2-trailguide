@@ -20,6 +20,7 @@
 - Data for the pages is in `data/atlas.json`, so more map types can be added without changing the app.
 
 ### Smaller
+- **Ctrl+D on a skill or support gem shows the price popup again**, instead of opening poe.ninja’s builds page in its own window. The poe.ninja page is one press away on the popup’s 🔗 button. (A setting `gemDirect: true` in the settings file brings the old behaviour back.)
 - **Like and dislike a map.** The ★ on the map card is now a 👍 and a 👎 (a map is liked or disliked, not both; the maps you had as favorites are now liked). The card says Liked or Disliked, a disliked map gets a red edge, and the small thumbs are in the Maps and By map lists too. The Mapping tab has a new 👍 👎 view with the list of liked maps and the list of disliked ones, each with the runs, average time, deaths and success from your whole history (a map you have not played yet says so). The Character tab’s list is now “Liked maps”.
 - The map line under the next step (Current, Last or Favorite) now joins the next step card with no gap, like the numbers line does with the card above it.
 
