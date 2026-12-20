@@ -3087,8 +3087,8 @@ const Atlas = {
   choice(m, n) {
     const opts = n.options || [], st = opts.map((o) => this.stat(o)), top = Math.max(0, ...st.map((x) => (x ? x.div : 0)));
     const best = st.filter(Boolean).length > 1 ? st.findIndex((x) => x && x.div === top) : -1;
-    const key = m.id + '|' + n.name; let on = this.sel[key];
-    if (!(on >= 0 && on < opts.length && (opts[on].drops || []).length)) { const g = opts.findIndex((o) => o.rec && o.rec.rank === 1 && (o.drops || []).length); on = g >= 0 ? g : best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length); } // until you pick, the guides' first choice is lit
+    const key = m.id + '|' + n.name, pk = /pick one/i.test(n.kind || ''), can = (o) => pk || (o.drops || []).length > 0; let on = this.sel[key];
+    if (!(on >= 0 && on < opts.length && can(opts[on]))) { const g = opts.findIndex((o) => o.rec && o.rec.rank === 1 && can(o)); on = g >= 0 ? g : best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length); } // until you pick, the guides' first choice is lit
     return { opts, st, top, best, key, on };
   },
   // the options in the order the guides rank them (the ones no guide ranks follow, in the order of the file)
@@ -3100,18 +3100,18 @@ const Atlas = {
     const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
     if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
     // a list of passives that stack; one that names items poe.ninja prices shows them under it
-    if (n.list || !(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}${this.recTag(o)}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + o.name + '|' + j)).join('')}</div>` : ''}</li>`).join('')}</ul></section>`;
+    if (n.list || (!pick && !(n.options || []).some((o) => (o.drops || []).length))) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}${this.recTag(o)}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + o.name + '|' + j)).join('')}</div>` : ''}</li>`).join('')}</ul></section>`;
     const { opts, st, top, best, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
     // once you have picked, the other options fold away ("Change pick" opens them again)
-    const order = this.order(opts), sv = this.sel[key], mine = sv >= 0 && sv < opts.length && (opts[sv].drops || []).length > 0, fold = mine && !this.exp.has(key);
+    const order = this.order(opts), sv = this.sel[key], mine = sv >= 0 && sv < opts.length && (pick || (opts[sv].drops || []).length > 0), fold = mine && !this.exp.has(key);
     return `<section class="atnode">${head}<div class="atbranch">` + (fold ? order.filter((i) => i === on) : order).map((i) => {
-      const o = opts[i], x = st[i], has = (o.drops || []).length, isOn = i === on;
+      const o = opts[i], x = st[i], has = (o.drops || []).length, can = has || pick, isOn = i === on;
       const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
       const gap = x && best >= 0 ? (i === best ? `<em class="atbest" title="Adds up one of each drop’s price today. It ignores how often each drops, so it can disagree with the guides.">Highest prices</em>` : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
       const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)}${x.got < x.n ? ` · ${x.got} of ${x.n} priced` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
-      return `<div class="atopt${isOn ? ' on' : ''}${has ? '' : ' none'}">`
-        + `<div class="aoh"${has ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${order.indexOf(i) + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
+      return `<div class="atopt${isOn ? ' on' : ''}${can ? '' : ' none'}">`
+        + `<div class="aoh"${can ? ` data-k="${esc(key)}" data-i="${i}"` : ''}${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${order.indexOf(i) + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
         + `<div class="aos"><span>${sub}</span><span class="attags">${isOn && mine ? '<em class="atmine">Your pick</em>' : ''}${this.recTag(o)}${gap}${mine && isOn ? `<button type="button" class="atchg" data-chg="${esc(key)}">${fold ? 'Change pick' : 'Collapse'}</button>` : ''}</span></div>`
         + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
     }).join('') + '</div></section>';
