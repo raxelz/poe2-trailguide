@@ -44,12 +44,12 @@
       "def": "A currency with a type (Battle, Abrasion, Haste…) and a tier (Greater, Perfect, and rare Corrupted ones). Prices differ a lot between them and move every day, so check the top five in the pictures."
     },
     {
-      "name": "Essence Monster",
-      "def": "A monster trapped in an essence crystal. It holds an essence you can free by killing it, or change by corrupting it."
+      "name": "Imprisoned essence",
+      "def": "A monster locked inside an essence in a map. Point at it and the game names the essence (for example “Greater Essence of Abrasion”) and says the monster is imprisoned. You can break it open and kill the monster to get the essence, or spend an orb on the essence first."
     },
     {
       "name": "Corrupt",
-      "def": "Using a Vaal Orb on an Essence Monster’s essence changes the outcome unpredictably: it may upgrade it (even a Greater into a Perfect), change it, or release the monster at once."
+      "def": "Using a Vaal Orb on an imprisoned essence changes the outcome unpredictably: it may upgrade it (even a Greater into a Perfect), change it, or release the monster at once."
     },
     {
       "name": "Forgemaster’s bench",
@@ -222,26 +222,26 @@
           "tip": "The other option is “cannot immediately release the monster and will always change their Essences”. The video takes the gamble."
         },
         {
-          "t": "When you meet an **[[Essence Monster]]**, look at which essence it holds. Then pick one: do nothing, spend a **Vaal Orb**, or spend an **Exalted Orb**.",
+          "t": "When you point at an **[[Imprisoned essence]]** in a map, the game names the essence. Read the name, then pick one: do nothing, spend a **Vaal Orb** on it, or spend an **Exalted Orb** on it.",
           "tip": "Most of the time the answer is “do nothing”. The orbs are for two specific cases, below.",
           "decide": [
             {
               "tag": "Do nothing",
               "cls": "none",
               "when": "It holds an essence that is worth money: one of the five at the top, or any other that is worth more than an orb.",
-              "what": "Break the crystal and kill it. Every orb is a risk, and you already have what you wanted."
+              "what": "Just free the monster and kill it to get the essence. Every orb is a risk, and you already have what you wanted."
             },
             {
               "tag": "Vaal Orb",
               "cls": "vaal",
               "when": "It holds something worth next to nothing, like a **Greater Essence of the Mind** or **of the Infinite**.",
-              "what": "A gamble. It can upgrade the essence (even a Greater into a Perfect), change it, or let the monster out at once. The fight can get harder, so skip it if your build is weak."
+              "what": "A gamble. It can upgrade the essence (even a Greater into a Perfect), change it, or let the monster out at once. The monster can end up harder to kill, so skip it if your build is weak."
             },
             {
               "tag": "Exalted Orb",
               "cls": "exalt",
               "when": "It already holds something good, and you want one more. This button only shows if you took the Atlas point that says “Exalted Orbs may be used to add an additional Essence to Essence Monsters”.",
-              "what": "Adds one more essence to the same monster, so you get another drop when it dies. You cannot choose which one. It costs 1 Exalted, so it only pays back if the essence you get is worth more than that: look at the prices at the top. This is my reading: the video does not talk about it."
+              "what": "Adds one more essence inside the same prison, so you get another drop when the monster dies. You cannot choose which one. It costs 1 Exalted, so it only pays back if the essence you get is worth more than that: look at the prices at the top. This is my reading: the video does not talk about it."
             }
           ]
         },
@@ -256,7 +256,7 @@
           "The ones you cannot use are not wasted: corrupt them or re-forge them for another chance at a good one."
         ],
         "spot": [
-          "An Essence Monster in a map: look at which essence it holds before you kill it."
+          "A monster locked in an essence in a map: point at it and read which essence it is before you kill it."
         ],
         "mistakes": [
           "Letting Perfect Essences sit unused in the stash."
@@ -264,7 +264,7 @@
       },
       "quiz": [
         {
-          "q": "An Essence Monster holds a Greater Essence of the Mind, worth almost nothing. What do you do?",
+          "q": "You point at an imprisoned essence and it is a Greater Essence of the Mind, worth almost nothing. What do you do?",
           "o": [
             "Corrupt it with a Vaal Orb",
             "Kill it and vendor the essence",
@@ -330,7 +330,7 @@
       ],
       "terms": [
         "Essence",
-        "Essence Monster",
+        "Imprisoned essence",
         "Corrupt",
         "Forgemaster’s bench"
       ],
