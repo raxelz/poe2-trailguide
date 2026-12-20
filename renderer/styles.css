@@ -1760,3 +1760,7 @@ body.compact .nowbar:has(> #nowTitle.hidden) ~ #nextStep .nx:first-child { margi
 #moBody .modrow .modtag { display: block; font-size: 14px; color: var(--ac2); margin-bottom: 2px; }
 #moBody .modrow p { margin: 3px 0; font-size: 13px; line-height: 1.45; } #moBody .modrow .modwhen i { font-style: normal; font-weight: 700; color: var(--ac2); }
 #moBody .mochase { flex-basis: 100%; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ac2); } #moBody .moicons:has(.mochase) { gap: 8px 10px; } #moBody .moicons:has(.mochase) .moico { width: 84px; } #moBody .moicons:has(.mochase) .moname { font-size: 11px; max-width: 84px; }
+/* in a map: the card starts with the map's name and level (no separate "you are here" line) */
+#nextStep .nx.mapnow > .lml.mname { min-width: 0; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--gold2); font-weight: 700; white-space: normal; }
+#nextStep .nx.mapnow > .lml.mname small { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+#nextStep .nx.mapnow > .lml.mname.favl { color: #ffd966; } #nextStep .nx.mapnow > .lml.mname.disl { color: #f08a7a; }
