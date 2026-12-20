@@ -1689,3 +1689,37 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #moBody .mot { font-size: 13.5px; line-height: 1.4; color: #f1e8d0; } #moBody .mot b { color: var(--ac2); font-weight: 700; }
 #moBody .motip { margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: color-mix(in srgb, var(--bone) 78%, transparent); } #moBody .motip b { color: var(--bone); font-weight: 600; }
 #moBody .motile .mob small { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--bone) 50%, transparent); margin-right: 2px; }
+
+/* ── Money, the coach: a big card for what to do next, and one step at a time ── */
+#moBody .mohero { margin: 8px 0 12px; padding: 14px 14px 16px; text-align: center; border: 1px solid var(--ac); border-radius: 14px; background: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 70%), color-mix(in srgb, #060705 88%, transparent); box-shadow: 0 0 22px color-mix(in srgb, var(--ac) 16%, transparent); }
+#moBody .mohero > small { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ac); }
+#moBody .mohero h2, #moBody .mocoach h2 { margin: 6px 0 2px; font-size: 20px; line-height: 1.2; color: var(--ac2); text-shadow: 0 0 10px color-mix(in srgb, var(--ac) 45%, transparent); }
+#moBody .mobig { margin: 2px 0 6px; font-size: 14.5px; font-weight: 600; color: var(--bone); }
+#moBody .mowhy { margin: 6px 4px 12px; font-size: 13.5px; line-height: 1.5; color: color-mix(in srgb, var(--bone) 85%, transparent); }
+#moBody .moicons { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 8px 0 2px; }
+#moBody .moico { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; } #moBody .moico img, #moBody .moico .ph { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ac) 40%, transparent)); } #moBody .moico small { font-size: 11px; font-weight: 700; color: var(--ac2); }
+#moBody .moemoji { font-size: 40px; line-height: 46px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ac) 50%, transparent)); }
+#moBody .moprimary { min-height: 0; padding: 9px 18px; border: 1px solid var(--ac2); border-radius: 10px; background: linear-gradient(180deg, color-mix(in srgb, var(--ac) 92%, #fff), var(--ac)); color: #1a1405; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 0 14px color-mix(in srgb, var(--ac) 40%, transparent); } #moBody .moprimary:hover { filter: brightness(1.1); }
+#moBody .mogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#moBody .motile2 { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; text-align: center; border: 1px solid #473b2a; border-radius: 12px; background: rgba(0, 0, 0, .28); cursor: pointer; }
+#moBody .motile2:hover, #moBody .motile2:focus-visible { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 9%, #060705); outline: none; }
+#moBody .motile2 .moicons.sm { margin: 0; } #moBody .motile2 .moico img, #moBody .motile2 .moico .ph { width: 34px; height: 34px; } #moBody .motile2 .moemoji { font-size: 30px; line-height: 36px; }
+#moBody .motile2 b { font-size: 12.5px; line-height: 1.25; color: var(--bone); } #moBody .mostate { font-size: 10.5px; color: color-mix(in srgb, var(--bone) 55%, transparent); }
+#moBody .motile2.fin { border-color: var(--hi); } #moBody .motile2.fin .mostate { color: #ffc98c; font-weight: 700; } #moBody .motile2.skip { opacity: .45; }
+
+#moBody .mocoach { text-align: center; }
+#moBody .modots { display: flex; justify-content: center; gap: 8px; margin: 8px 0 12px; }
+#moBody .modot { width: 14px; height: 14px; min-height: 0; padding: 0; border: 2px solid #6d6551; border-radius: 50%; background: transparent; cursor: pointer; } #moBody .modot:hover { border-color: var(--ac2); }
+#moBody .modot.done { background: var(--hi); border-color: var(--hi); } #moBody .modot.cur { border-color: var(--ac2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 40%, transparent); }
+#moBody .mocard3 { margin: 6px 0 10px; padding: 14px 14px 14px; text-align: left; border: 1px solid #5a4a32; border-radius: 12px; background: color-mix(in srgb, #060705 86%, transparent); }
+#moBody .mocl { margin: 0 0 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ac); }
+#moBody .mocstep { margin: 0 0 10px; font-size: 17px; line-height: 1.4; font-weight: 600; color: #f6eed6; } #moBody .mocstep b { color: var(--ac2); }
+#moBody .mocbig { margin: 0 0 10px; font-size: 15.5px; line-height: 1.45; font-weight: 600; color: #f6eed6; }
+#moBody .mocard3 p { font-size: 13.5px; line-height: 1.5; } #moBody .mocard3 p.mocl { font-size: 10.5px; } #moBody .mocard3 p.mocstep { font-size: 17px; } #moBody .mocard3 p.mocbig { font-size: 15.5px; }
+#moBody .motip { margin: 0; padding: 8px 10px; border-left: 3px solid var(--ac); border-radius: 3px; background: color-mix(in srgb, var(--ac) 9%, transparent); font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--bone) 88%, transparent); } #moBody .mocard3 .motip { font-size: 13px; }
+#moBody .mobtns { display: grid; gap: 7px; margin-top: 12px; } #moBody .mobtn.big { padding: 9px 12px; font-size: 13px; text-align: left; }
+#moBody .monav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; } #moBody .monav > span { display: inline-flex; align-items: center; gap: 12px; } #moBody .moundo { font-size: 12px; color: var(--ac2); }
+#moBody .mofoot { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #3a3022; font-size: 12px; } #moBody .mofoot a { color: var(--ac2); text-decoration: none; } #moBody .mofoot a:hover { text-decoration: underline; }
+#moBody .moreset { margin: 12px 0 0; font-size: 12px; } #moBody .moreset a { color: color-mix(in srgb, var(--bone) 55%, transparent); }
+#moBody .moidea .molist { margin-bottom: 8px; }
+#moBody .moo { padding: 10px 12px; font-size: 13.5px; }

@@ -192,7 +192,8 @@
         "Superior",
         "Salvage bench",
         "Currency exchange"
-      ]
+      ],
+      "icon": "⚒️"
     },
     {
       "id": "essences",
@@ -311,7 +312,8 @@
         "Essence Monster",
         "Corrupt",
         "Forgemaster’s bench"
-      ]
+      ],
+      "icon": "✨"
     },
     {
       "id": "doryani",
@@ -385,7 +387,8 @@
       ],
       "terms": [
         "Waystone"
-      ]
+      ],
+      "icon": "🗺️"
     },
     {
       "id": "flasks",
@@ -483,7 +486,8 @@
         "Charges per second",
         "Amount recovered",
         "Transmutation and Augmentation"
-      ]
+      ],
+      "icon": "⚗️"
     },
     {
       "id": "bases",
@@ -556,7 +560,8 @@
       "video": [
         "Item level 54 with around 100% physical damage: a fair sum (the price was unclear in the captions). Higher levels: 18, 25, 26, 39, 45 Divine. A good crossbow about 5 Divine."
       ],
-      "terms": []
+      "terms": [],
+      "icon": "⚔️"
     },
     {
       "id": "gems",
@@ -665,7 +670,8 @@
       "terms": [
         "Uncut gem",
         "Spirit gem"
-      ]
+      ],
+      "icon": "💎"
     },
     {
       "id": "exceptional",
@@ -743,7 +749,8 @@
       ],
       "terms": [
         "Exceptional item"
-      ]
+      ],
+      "icon": "⭐"
     },
     {
       "id": "army",
@@ -821,7 +828,8 @@
       ],
       "terms": [
         "Army battle"
-      ]
+      ],
+      "icon": "🏰"
     },
     {
       "id": "expedition",
@@ -911,7 +919,8 @@
       "terms": [
         "Grand Expedition",
         "Verisium Remnant"
-      ]
+      ],
+      "icon": "🧭"
     }
   ],
   "outro": "The video ends with a reminder to spend it on a build: the Mercenary that breaks the endgame, and the Duelist that sits at pinnacle bosses with ease."
