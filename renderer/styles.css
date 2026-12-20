@@ -1688,3 +1688,4 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #moBody .mochk:hover { border-color: var(--ac); color: var(--ac2); } #moBody li.done .mochk { border-color: var(--hi); background: var(--hi); color: #1a1405; box-shadow: none; }
 #moBody .mot { font-size: 13.5px; line-height: 1.4; color: #f1e8d0; } #moBody .mot b { color: var(--ac2); font-weight: 700; }
 #moBody .motip { margin-top: 4px; font-size: 12.5px; line-height: 1.45; color: color-mix(in srgb, var(--bone) 78%, transparent); } #moBody .motip b { color: var(--bone); font-weight: 600; }
+#moBody .motile .mob small { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, var(--bone) 50%, transparent); margin-right: 2px; }

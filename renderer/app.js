@@ -3323,7 +3323,7 @@ const Money = {
     return `<div class="motile st-${s}" data-open="${esc(p.id)}" role="button" tabindex="0"><i class="nd${d === n && n ? ' on' : ''}">${d === n && n ? '✓' : i + 1}</i>`
       + `<div class="motb"><div class="motop"><h3>${esc(p.title)}</h3><span class="mostat s-${s}">${this.LABEL[s]}</span></div>`
       + `<div class="mohead">${this.rich(p.headline || '')}</div>`
-      + `<div class="mobadges">${g.payoff ? `<i class="mob pay-${esc(String(g.payoff).toLowerCase().replace(/\W/g, ''))}">${esc(g.payoff)}</i>` : ''}${g.effort ? `<i class="mob">${esc(g.effort)}</i>` : ''}${g.when ? `<i class="mob">${esc(g.when)}</i>` : ''}</div>`
+      + `<div class="mobadges">${g.payoff ? `<i class="mob pay-${esc(String(g.payoff).toLowerCase().replace(/W/g, ''))}"><small>Pays</small> ${esc(g.payoff)}</i>` : ''}${g.effort ? `<i class="mob"><small>Effort</small> ${esc(g.effort)}</i>` : ''}${g.when ? `<i class="mob"><small>When</small> ${esc(g.when)}</i>` : ''}</div>`
       + (n ? `<div class="mobar"><span style="width:${Math.round((d / n) * 100)}%"></span></div>` : '') + (meta ? `<div class="mometa">${meta}</div>` : '') + '</div></div>';
   },
   // one way, in four parts
