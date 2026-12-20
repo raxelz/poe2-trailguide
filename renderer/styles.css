@@ -1733,3 +1733,6 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #moBody .moprimary { text-shadow: none; color: #120d02; font-weight: 800; font-size: 14.5px; letter-spacing: .01em; border-color: #fff0b8; box-shadow: 0 1px 0 rgba(255, 255, 255, .35) inset, 0 0 12px color-mix(in srgb, var(--ac) 35%, transparent); }
 #moBody .motabs button.on { text-shadow: none; color: #120d02; font-weight: 800; }
 #moBody .mostatus button.on { text-shadow: none; }
+
+/* no "you are here" line (in the hideout): the card sits right under the top bar, without the gap that belonged between the line and the card */
+body.compact .nowbar:has(> #nowTitle.hidden) ~ #nextStep .nx:first-child { margin-top: 0; }
