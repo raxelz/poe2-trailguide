@@ -3099,7 +3099,8 @@ const Atlas = {
     const pick = /pick one/i.test(n.kind || '');
     const head = `<div class="atnh"><span class="nd big"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
     if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
-    if (!(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}${this.recTag(o)}</li>`).join('')}</ul></section>`;
+    // a list of passives that stack; one that names items poe.ninja prices shows them under it
+    if (n.list || !(n.options || []).some((o) => (o.drops || []).length)) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li><b>${esc(o.name)}</b> ${esc(o.note || '')}${this.recTag(o)}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + o.name + '|' + j)).join('')}</div>` : ''}</li>`).join('')}</ul></section>`;
     const { opts, st, top, best, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
     // once you have picked, the other options fold away ("Change pick" opens them again)

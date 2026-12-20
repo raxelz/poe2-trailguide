@@ -1590,3 +1590,6 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #tab-atlas > .row { flex-wrap: wrap; }
 #atSeg { flex-wrap: wrap; min-width: 0; flex: 1 1 100% !important; } #atSeg button { flex: 1 1 auto; white-space: nowrap; }
 #tab-atlas > .row #atUnitBox { margin-left: auto; }
+
+/* priced items under a passive in a plain list */
+#atBody .atplain li { margin-bottom: 6px; } #atBody .atplain li > .atl { margin: 5px 0 8px; }

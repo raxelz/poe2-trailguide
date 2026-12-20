@@ -3,7 +3,7 @@
     {
       "id": "core",
       "name": "Core",
-      "intro": "The main Atlas tree: 80 passives, 40 points, not tied to one kind of content. It is the largest tree and none of it gives a drop with a price, so this page lists what each passive does, grouped by theme. I shortened the long ones and left out their level requirements.",
+      "intro": "The main Atlas tree: 80 passives, 40 points, not tied to one kind of content. It is the largest tree and few of its passives give a drop, so this page mostly lists what each passive does, grouped by theme. Where one names an item with a price, you see it under the passive. I shortened the long ones and left out their level requirements.",
       "theme": {
         "ac": "#6aa6d8",
         "ac2": "#b6d6ee",
@@ -18,7 +18,7 @@
           "name": "Content chances",
           "kind": "Atlas passives",
           "text": "Each one makes one kind of map content far more likely (300% increased chance) and adds a small bonus.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Serle’s Legacy",
@@ -54,7 +54,7 @@
           "name": "Precursors and Waystones",
           "kind": "Atlas passives",
           "text": "The passives about Ancient Modifiers, Precursor Towers and Tablets, and the Waystones that Map Bosses drop.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Precursor Influence",
@@ -114,7 +114,7 @@
           "name": "Monsters",
           "kind": "Atlas passives",
           "text": "Passives that make the monsters of your maps tougher or richer. Three of them make you choose.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Mutating Monsters",
@@ -150,7 +150,7 @@
           "name": "Map Bosses",
           "kind": "Atlas passives",
           "text": "More content at Powerful Map Bosses, and what they can bring.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Overlord’s Domain",
@@ -170,7 +170,7 @@
           "name": "Summoning Circles",
           "kind": "Atlas passives",
           "text": "Passives for Summoning Circle bosses.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Blood on the Stones",
@@ -194,15 +194,95 @@
           "name": "Essences",
           "kind": "Atlas passives",
           "text": "Essence Monsters and which Essences you find.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Essence Dowsing",
-              "note": "150% increased chance to find certain Essence types: choose Body, Mind, Enhancement, Abrasion, Flames/Insulation, Ice/Thawing, Electricity/Grounding or Ruin (Greater and Perfect). (poe2db)"
+              "note": "150% increased chance to find certain Essence types: choose Body, Mind, Enhancement, Abrasion, Flames/Insulation, Ice/Thawing, Electricity/Grounding or Ruin (Greater and Perfect). (poe2db)",
+              "drops": [
+                {
+                  "name": "Perfect Essence of the Body",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of the Mind",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Enhancement",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Abrasion",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Flames",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Insulation",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Ice",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Thawing",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Electricity",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Grounding",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Ruin",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                }
+              ]
             },
             {
               "name": "Crystalline Patterns",
-              "note": "150% increased chance to find certain Essence types: choose Battle, Sorcery, Haste/Alacrity, Infinite, Seeking, Opulence or Command (Greater and Perfect). (poe2db)"
+              "note": "150% increased chance to find certain Essence types: choose Battle, Sorcery, Haste/Alacrity, Infinite, Seeking, Opulence or Command (Greater and Perfect). (poe2db)",
+              "drops": [
+                {
+                  "name": "Perfect Essence of Battle",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Sorcery",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Haste",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Alacrity",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of the Infinite",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Seeking",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Opulence",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                },
+                {
+                  "name": "Perfect Essence of Command",
+                  "src": "One of the types you can choose here (the Greater one is boosted too)."
+                }
+              ]
             },
             {
               "name": "Multi-Dimensional Lattice",
@@ -220,13 +300,14 @@
               "name": "Intensifying Energies",
               "note": "Vaal Cities contain 1 additional Essence. 37% chance when Corrupting Essences to Corrupt them an additional time. Essence Monsters have a 10% Surpassing chance for an additional Essence per Explicit Modifier on the Map. Possessed Essence Monsters have 0.5% chance per empowerment to release Spirits on death. (poe2db)"
             }
-          ]
+          ],
+          "list": true
         },
         {
           "name": "Rogue Exiles",
           "kind": "Atlas passives",
           "text": "Passives that change which Rogue Exiles appear and what they drop.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Well-equipped Opponents",
@@ -254,7 +335,7 @@
           "name": "Azmeri Spirits",
           "kind": "Atlas passives",
           "text": "Passives for Azmeri Spirits and the monsters they possess.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Unseen Rivers",
@@ -290,7 +371,7 @@
           "name": "Shrines and Strongboxes",
           "kind": "Atlas passives",
           "text": "Shrine buffs and Strongbox contents.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Divined Blessing",
@@ -326,7 +407,7 @@
           "name": "Biome masteries",
           "kind": "Atlas passives, choose one in each",
           "text": "One bonus for each kind of area. Each of these passives makes you choose one of three.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Forest Mastery",
@@ -334,7 +415,17 @@
             },
             {
               "name": "Swamp Mastery",
-              "note": "Choose one: 30% chance Chaos Orbs drop as Exalted Orbs; 15% chance Exalted Orbs drop as Chaos Orbs; or 8% increased Pack Size. (poe2db)"
+              "note": "Choose one: 30% chance Chaos Orbs drop as Exalted Orbs; 15% chance Exalted Orbs drop as Chaos Orbs; or 8% increased Pack Size. (poe2db)",
+              "drops": [
+                {
+                  "name": "Chaos Orb",
+                  "src": "The two currencies the choices turn into each other."
+                },
+                {
+                  "name": "Exalted Orb",
+                  "src": "The two currencies the choices turn into each other."
+                }
+              ]
             },
             {
               "name": "Mountain Mastery",
@@ -350,15 +441,26 @@
             },
             {
               "name": "Desert Mastery",
-              "note": "Choose one: 20% chance base Regal Orbs drop as Alchemy Orbs; 20% chance Alchemy Orbs drop as base Regal Orbs; or 10% increased Effectiveness of Monsters. (poe2db)"
+              "note": "Choose one: 20% chance base Regal Orbs drop as Alchemy Orbs; 20% chance Alchemy Orbs drop as base Regal Orbs; or 10% increased Effectiveness of Monsters. (poe2db)",
+              "drops": [
+                {
+                  "name": "Regal Orb",
+                  "src": "The two currencies the choices turn into each other."
+                },
+                {
+                  "name": "Orb of Alchemy",
+                  "src": "The two currencies the choices turn into each other."
+                }
+              ]
             }
-          ]
+          ],
+          "list": true
         },
         {
           "name": "Biome adepts",
           "kind": "Atlas passives",
           "text": "Each makes one kind of content far more likely in one kind of area.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Forest Adept",
@@ -390,7 +492,7 @@
           "name": "Corruption and cleansing",
           "kind": "Atlas passives",
           "text": "Corrupted and Cleansed areas.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Heart of Corruption",
@@ -402,19 +504,32 @@
             },
             {
               "name": "Gift of the Cleansed",
-              "note": "Choose one content type for Cleansed Areas: Shrines, Summoning Circles (5% chance for a Fracturing Orb on bosses with extra Modifiers) or Azmeri Spirits, each with 100% increased chance and a bonus. (poe2db)"
+              "note": "Choose one content type for Cleansed Areas: Shrines, Summoning Circles (5% chance for a Fracturing Orb on bosses with extra Modifiers) or Azmeri Spirits, each with 100% increased chance and a bonus. (poe2db)",
+              "drops": [
+                {
+                  "name": "Fracturing Orb",
+                  "src": "The Summoning Circles choice gives a chance at one."
+                }
+              ]
             },
             {
               "name": "Healing the Land",
-              "note": "Cleansed Areas contain 8 additional packs of Cleansed Monsters. Cleansed Monsters have a chance to drop Fracturing Orbs. (poe2db)"
+              "note": "Cleansed Areas contain 8 additional packs of Cleansed Monsters. Cleansed Monsters have a chance to drop Fracturing Orbs. (poe2db)",
+              "drops": [
+                {
+                  "name": "Fracturing Orb",
+                  "src": "Cleansed Monsters have a chance to drop it."
+                }
+              ]
             }
-          ]
+          ],
+          "list": true
         },
         {
           "name": "Cities",
           "kind": "Atlas passives",
           "text": "City Areas, the Citadels and their Bosses.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "History of the Precursors",
@@ -446,7 +561,7 @@
           "name": "Unique maps",
           "kind": "Atlas passives",
           "text": "One passive for each of a few unique maps.",
-          "does": "They stack unless it says choose one. None of them has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Distant Origins",
@@ -484,6 +599,9 @@
           "bo3.gg: Atlas points",
           "https://bo3.gg/games/articles/how-to-get-atlas-passive-points-in-poe-2-10-and-what-to-take-first"
         ]
+      ],
+      "lists": [
+        "ex:Essences"
       ]
     },
     {
@@ -685,7 +803,7 @@
           "name": "Pits and Abysses",
           "kind": "Atlas passives",
           "text": "The passives that add Pits and more Abysses to your maps.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Lord of the Pit",
@@ -721,11 +839,25 @@
           "name": "Abyssal monsters and chests",
           "kind": "Atlas passives",
           "text": "What the monsters and chests of an Abyss give. Several need an Abyssal Wound closed first.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Rotting Bones",
-              "note": "25% increased chance to find Ancient Desecrated Currency. (poe2db)"
+              "note": "25% increased chance to find Ancient Desecrated Currency. (poe2db)",
+              "drops": [
+                {
+                  "name": "Ancient Jawbone",
+                  "src": "Ancient Desecrated Currency: the passive raises the chance to find these."
+                },
+                {
+                  "name": "Ancient Rib",
+                  "src": "Ancient Desecrated Currency: the passive raises the chance to find these."
+                },
+                {
+                  "name": "Ancient Collarbone",
+                  "src": "Ancient Desecrated Currency: the passive raises the chance to find these."
+                }
+              ]
             },
             {
               "name": "Ghastly Relics",
@@ -737,7 +869,13 @@
             },
             {
               "name": "Blessing of the Source",
-              "note": "Needs the Northern Abyssal Wounds closed. Heart of the Well Jewels found have a 5% chance to have an additional Desecrated Modifier. (poe2db)"
+              "note": "Needs the Northern Abyssal Wounds closed. Heart of the Well Jewels found have a 5% chance to have an additional Desecrated Modifier. (poe2db)",
+              "drops": [
+                {
+                  "name": "Heart of the Well",
+                  "src": "The unique jewel this passive can give a Desecrated Modifier."
+                }
+              ]
             },
             {
               "name": "Shadow of Undeath",
@@ -759,7 +897,8 @@
               "name": "Stir the Swarm",
               "note": "Needs the Southern Abyssal Wounds closed. 5% chance on completing Abysses in your Maps for a nearby map to be Overrun by the Abyssal. (poe2db)"
             }
-          ]
+          ],
+          "list": true
         }
       ],
       "sources": [
@@ -800,7 +939,10 @@
         "bone": "#dcd5c0",
         "hi": "#e8903f",
         "line": "#8e8c4c"
-      }
+      },
+      "lists": [
+        "st:UniqueJewels"
+      ]
     },
     {
       "id": "ritual",
@@ -945,7 +1087,7 @@
           "name": "Favours and Tribute",
           "kind": "Atlas passives",
           "text": "How you spend Tribute at the altars and what you get for it.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Tempting Offers",
@@ -981,7 +1123,7 @@
           "name": "The Rite of the Nameless and the King",
           "kind": "Atlas passives",
           "text": "The Rite is a series of maps; the Audience With The King is its goal. All of these need the Rite started.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Royal Lenience",
@@ -1013,7 +1155,7 @@
           "name": "Extra monsters at the altars",
           "kind": "Atlas passives",
           "text": "Extra enemies and helpers at Ritual Altars.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Bring Forth the Unseen",
@@ -1263,7 +1405,7 @@
           "name": "Breaches and Hives",
           "kind": "Atlas passives",
           "text": "How Breaches and Breach Hives behave.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Moment of Risk",
@@ -1303,7 +1445,7 @@
           "name": "Ailith and the Genesis Tree",
           "kind": "Atlas passives",
           "text": "Passives for Ailith’s skills and for the Genesis Tree.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Sole Purpose",
@@ -1522,7 +1664,7 @@
           "name": "Delirium Fog and Mirrors",
           "kind": "Atlas passives",
           "text": "How the Fog spreads and how many Mirrors you get.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "There’s nowhere to hide...",
@@ -1554,7 +1696,7 @@
           "name": "Shards and monsters",
           "kind": "Atlas passives",
           "text": "The Shards that appear in the Fog, and what the monsters in it do.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "I see your true nature now!",
@@ -1775,7 +1917,7 @@
           "name": "Other Expedition passives",
           "kind": "Atlas passives",
           "text": "The Expedition passives not covered above.",
-          "does": "They stack unless it says choose one. None has a price to show.",
+          "does": "They stack unless it says choose one. Where a passive names an item with a price, it is shown under it.",
           "options": [
             {
               "name": "Gaining Traction",
@@ -1916,7 +2058,7 @@
         {
           "name": "Vaal Beacons",
           "kind": "Atlas passives",
-          "text": "Passives that change what happens when you light a Vaal Beacon in a map. No drops of their own, so no prices. No guide I found ranks these.",
+          "text": "Passives that change what happens when you light a Vaal Beacon in a map. Where a passive names an item with a price, it is shown under it. No guide I found ranks these.",
           "does": "They stack; none excludes another.",
           "options": [
             {
