@@ -1113,7 +1113,7 @@ const Campaign = {
   // Inside a map (an endgame character): the route's steps are for somewhere else. The area is all there is to say.
   mapNow() {
     const a = Xp.area;
-    if (!a || !/^Map/i.test(String(a.id)) || !this.campaignDone()) return null;
+    if (!a || !/^Map|Endgame/i.test(String(a.id)) || !this.campaignDone()) return null; // the endgame's story zones (the Conquerors' villages) are not on the route either: played like a map, not as the last route stop
     if (this.flat.some((z) => this.acts[z.act].endless && this.norm(z.name) === this.inZone)) return null; // the quest's own zones keep their steps
     return a;
   },
@@ -3859,7 +3859,7 @@ const MapRun = {
   drawLast() {
     this.drawStats();
     const el = $('#lastMap'); if (!el) return;
-    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map/i.test(String(Xp.area?.id || '')) && !this.isFolded();
+    const r = this.run, show = !!r && Campaign.flat.length && Campaign.campaignDone() && !/^Map|Endgame/i.test(String(Xp.area?.id || '')) && !this.isFolded();
     el.classList.toggle('hidden', !show);
     if (!show) return;
     if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
