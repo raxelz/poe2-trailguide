@@ -200,17 +200,17 @@
       <div class="row">
         <div class="seg" id="pview" style="margin:0;flex:1"><button data-v="list" class="on">List</button><button data-v="heat">Heatmap</button><button data-v="flip">Flips</button><button data-v="alerts">🔔 Alerts</button><button data-v="saved">★ Favorites</button></div>
       </div>
-      <div class="pchint">
-        <b>Price check an item</b>
+      <details class="pchint">
+        <summary><b>Price check an item</b> <span class="pcs">press <span id="pcSum">its key</span> on an item in the game</span></summary>
         <div class="pcway">Point at it in the game and press <span id="pcKey" class="keys"><kbd>Ctrl</kbd>+<kbd>D</kbd></span></div>
         <div class="pcway">Or copy it with <span class="keys"><kbd>Ctrl</kbd>+<kbd>C</kbd></span>, then click <button id="pcClip">Check copied item</button></div>
-      </div>
-      <div class="prow"><input id="psearch" type="search" placeholder="Search every category… e.g. idol of ralakesh, divine, essence"><select id="psort" title="Order of the list"><option value="price">Price: high to low</option><option value="priceAsc">Price: low to high</option><option value="name">Item: A to Z</option><option value="nameDesc">Item: Z to A</option><option value="gain">Change: biggest gain first</option><option value="loss">Change: biggest fall first</option><option value="move">Change: biggest move first (+ or −)</option></select></div>
-      <div id="pfilters" class="pfilters hidden"><div class="pftype"><button type="button" id="ptypeBtn" class="pfbtn" title="Choose which kinds of item to show">All types ▾</button><div id="ptypeMenu" class="ptypemenu hidden"></div></div><span class="pfprice" title="Only items worth this much, in the currency shown at the top">Price <input id="pmin" type="number" min="0" step="any" placeholder="min"> – <input id="pmax" type="number" min="0" step="any" placeholder="max"> <span id="pplu"></span></span><button type="button" id="pclear" class="pfclear hidden">✕ Clear</button></div>
+      </details>
+      <div class="ptools"><div class="prow"><input id="psearch" type="search" placeholder="Search all items…" title="Searches every category, e.g. idol of ralakesh, divine, essence"><select id="psort" title="Order of the list"><option value="price">Price ↓</option><option value="priceAsc">Price ↑</option><option value="name">Name A–Z</option><option value="nameDesc">Name Z–A</option><option value="gain">Gainers first</option><option value="loss">Fallers first</option><option value="move">Biggest move</option></select></div>
+      <div id="pfilters" class="pfilters hidden"><div class="pftype"><button type="button" id="ptypeBtn" class="pfbtn" title="Choose which kinds of item to show">All types ▾</button><div id="ptypeMenu" class="ptypemenu hidden"></div></div><span class="pfprice" title="Only items worth this much, in the currency shown at the top">Price <input id="pmin" type="number" min="0" step="any" placeholder="min"> – <input id="pmax" type="number" min="0" step="any" placeholder="max"> <span id="pplu"></span></span><button type="button" id="pclear" class="pfclear hidden">✕ Clear</button></div></div>
       <div id="pcompare" class="hidden"></div>
       <div id="pdetail" class="hidden"></div>
-      <div id="pstatus" class="muted small"></div>
-      <div id="pseason" class="hidden"></div>
+      <div class="pinfo"><div id="pstatus" class="muted small"></div>
+      <div id="pseason" class="hidden"></div></div>
       <table id="ptable"><thead><tr><th></th><th data-s="name" title="Sort by name">Item</th><th>Last 7 days</th><th data-s="price" title="Sort by price">Price</th><th data-s="change" title="Sort by change">Change</th></tr></thead><tbody></tbody></table>
       <div id="pheat" class="hidden"></div>
       <div id="pflip" class="hidden"></div>

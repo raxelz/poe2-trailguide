@@ -2162,7 +2162,7 @@ const Prices = {
   async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
   freshen() { if (this.ready && this.fetchedAt && Date.now() - this.fetchedAt > 864e5) this.load(); },
   async init() {
-    const pk = () => { $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
+    const pk = () => { $('#pcSum').textContent = (S.hotkeys?.priceCheck || 'its hotkey (not set)').replace(/Control/g, 'Ctrl'); $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
     pk(); this.pk = pk; ItemTip.init();
     $('#pcClip').onclick = async () => {
       const r = await window.api.priceClip();
@@ -2268,7 +2268,7 @@ const Prices = {
       // base currencies (for cross-rate checks) — cached, so cheap
       try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); this.curRows = c.rows; this.drawMovers(); } catch {}
       this.rows.sort((a, b) => b.v - a.v);
-      this.stat = `${this.rows.length} entries · ${league} · updated ${at ? new Date(at).toLocaleTimeString() : 'now'} · data: poe.ninja`; this.paintStatus(); this.loadSeason(league);
+      this.stat = `${this.rows.length} entries · updated ${at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'now'}`; this.paintStatus(); this.loadSeason(league);
     } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
     if ($('#psearch').value.trim().length >= 3) this.loadAll(league);
     this.draw();
@@ -2734,7 +2734,7 @@ const Prices = {
       if (on && m && !m.matches(':hover')) m.dataset.s = m.dataset.s === '0' ? '1' : '0';
     }, 2500);
   },
-  paintStatus() { $('#pstatus').textContent = (this.stat || '') + (this.seasonTxt ? ' · ' + this.seasonTxt : ''); },
+  paintStatus() { $('#pstatus').textContent = this.stat || ''; $('#pstatus').title = 'Data: poe.ninja, ' + $('#league').value; },
   // how old the league is: poe.ninja keeps a daily price history from the first day of a league, so the oldest day in it is the start
   async loadSeason(league) {
     this.seasonTxt = ''; this.seasonHtml = ''; $('#pseason').innerHTML = '';
@@ -2759,7 +2759,7 @@ const Prices = {
       : d <= 28 ? ['Weeks 2 to 4', 'Exalted keeps sliding against Divine as more of them enter the game; most of the fall is over by about week 4. Divines and rare items settle. Selling extra Exalted early beats waiting.']
         : d <= 70 ? ['Mid season', 'Prices move slowly now. Divine is what to store value in. Items that few people have (Mirror level) tend to creep up as currency piles up.']
           : ['Late season', 'Prices are steady and trades are fewer. Expect gentle drifts, and a rush of selling near the end as players quit.'];
-    return '<details><summary><b>Season day ' + d + '</b> <small>(since ' + esc(when) + ') · ' + stage[0] + ': what usually happens</small></summary><div class="small">' + stage[1] + '<div class="muted">A rule of thumb from past leagues, not a promise. The chart and tips below use this league\u2019s own prices. Click an item in the list to see them.</div></div></details>';
+    return '<details><summary><b>Season day ' + d + '</b> <small>' + stage[0] + ' ▾</small></summary><div class="small">' + stage[1] + '<div class="muted">A rule of thumb from past leagues, not a promise. The chart and tips below use this league\u2019s own prices. Click an item in the list to see them.</div></div></details>';
   },
   // the history of one item (every day of the league), cached
   async hist(r) {
