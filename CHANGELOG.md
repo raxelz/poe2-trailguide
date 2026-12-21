@@ -5,6 +5,7 @@
 ### Market
 - **Sort the price list by its column titles.** Press **Item** (A to Z, then Z to A), **Price** (high to low, then low to high) or **Change** (biggest gain first, then biggest fall); an arrow shows which is on. The list box above it has the same choices, plus the new name and low-to-high orders.
 - **The Market opens on every currency-exchange list together.** The category box now starts with **All of these** (it was hidden above the list and not the default); pick one list from it to narrow down. If you already picked one, that choice stays. The gainers and losers carousels at the top (early, mid and late season) follow the same choice: they show the movers of the list you are looking at, not only Currency.
+- **Runes, soul cores, idols and abyssal eyes say what they do.** The hover card used to say only that the item goes into a socket. It now lists the effect for each kind of item it fits (for example Soul Core of Opiloti: Helmet, 25% increased Pin Duration; Martial Weapon, 40% increased Magnitude of Bleeding you inflict), with the bonded effect of runes. From the game data (RePoE augments); 318 items, and the app refreshes it the same way as the other descriptions.
 
 ## 0.16.35
 

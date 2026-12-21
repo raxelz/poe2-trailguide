@@ -1766,3 +1766,6 @@ body.compact .nowbar:has(> #nowTitle.hidden) ~ #nextStep .nx:first-child { margi
 #nextStep .nx.mapnow > .lml.mname.favl { color: #ffd966; } #nextStep .nx.mapnow > .lml.mname.disl { color: #f08a7a; }
 /* the price list's column titles sort the list */
 #ptable thead th[data-s] { cursor: pointer; user-select: none; } #ptable thead th[data-s]:hover { color: var(--gold2); } #ptable thead th.sorted { color: var(--gold2); } #ptable thead th.sorted::after { content: ' ' attr(data-dir); font-size: 9px; }
+/* the hover card of a rune / soul core / idol: what it does in each kind of item */
+#itip .itfx { margin-top: 6px; display: grid; gap: 6px; } #itip .itfx > div { border-left: 3px solid var(--gold); padding: 1px 0 1px 8px; }
+#itip .itfx b { display: block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--gold2); } #itip .itfx span { display: block; color: #8fb8ff; font-size: 12.5px; line-height: 1.35; } #itip .itfx small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; }

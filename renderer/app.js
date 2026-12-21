@@ -3008,7 +3008,7 @@ const ItemTip = {
     t = this.row || t; // the row as it is now, if the list was drawn again
     const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
     this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
-      + (info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
+      + (info && info.x ? this.fx(info.x) + (info.d ? `<p class="itu">${esc(info.d)}</p>` : '') : info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
       + this.note(t) + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
     // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
     const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
@@ -3017,6 +3017,8 @@ const ItemTip = {
     this.strip(t);
     this.el.classList.remove('hidden'); this.place(); this.chOn = this.cht; this.chart(this.cht);
   },
+  // what a rune, soul core or idol does, for each kind of item it goes into
+  fx(x) { return `<div class="itfx">${x.map(([slot, lines, bonded]) => `<div><b>${esc(slot)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}${(bonded || []).length ? `<small>Bonded: ${bonded.map(esc).join('; ')}</small>` : ''}</div>`).join('')}</div>`; },
   note(t) { // what the Atlas page says about this drop (where it comes from, or a warning)
     const a = t.dataset && t.dataset.src, u = t.dataset && t.dataset.unv;
     return a || u ? `<div class="ittier">${a ? `<span class="itwhy">${esc(a)}</span>` : ''}${u ? `<span class="itwhy unv">\u26A0 ${esc(u)}</span>` : ''}</div>` : '';

@@ -708,10 +708,11 @@ ipcMain.handle('itemInfo:refresh', async () => {
   try { if (Date.now() - Number(fs.readFileSync(stamp, 'utf8')) < 30 * 24 * 60 * 60 * 1000) return false; } catch {}
   try {
     fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(stamp, String(Date.now())); // marked first, so a failed try is not repeated until next month
-    const { compact, SOURCE } = require('./iteminfo');
+    const { compact, SOURCE, AUGMENTS } = require('./iteminfo');
     const res = await fetch(SOURCE, { headers: { 'User-Agent': `PoE2Trailguide/${APP_VERSION}` } });
     if (!res.ok) return false;
-    const out = compact(await res.json());
+    let aug = null; try { const ar = await fetch(AUGMENTS, { headers: { 'User-Agent': `PoE2Trailguide/${APP_VERSION}` } }); if (ar.ok) aug = await ar.json(); } catch {} // without it the cards just lack the socket effects
+    const out = compact(await res.json(), aug);
     if (Object.keys(out).length < 200) return false; // not the list we expected
     fs.writeFileSync(path.join(dir, 'item-info.json'), JSON.stringify(out));
     return true;
