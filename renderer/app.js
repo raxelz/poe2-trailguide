@@ -3105,6 +3105,8 @@ const Atlas = {
   init() {
     ItemTip.init(); ItemTip.watch($('#tab-atlas'));
     $('#atBody').addEventListener('click', (e) => {
+      const go = e.target.closest('a[data-goto]');
+      if (go) { e.preventDefault(); const t = go.dataset.goto && $('#atBody .atopt[data-take="' + CSS.escape(go.dataset.goto) + '"]'); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); } return; }
       const tkb = e.target.closest('.attake[data-take]') || (e.target.closest('.atd, a') ? null : e.target.closest('.atopt[data-take]'));
       if (tkb) { const k = tkb.dataset.take; if (this.taken[k]) delete this.taken[k]; else this.taken[k] = true; store.set('atlasTaken', this.taken); this.draw(); return; }
       const c = e.target.closest('.atchg[data-chg]');
@@ -3143,6 +3145,7 @@ const Atlas = {
   },
   sel: store.get('atlasSel', {}),
   taken: store.get('atlasTaken', {}), // the passives you have taken on your Atlas tree (key: map|passive, or map|passive|option)
+  needTag(m, name) { const k = this.needKey(m, name), met = !!(k && this.taken[k]); return `<div class="atneed${met ? ' met' : ''}"><span>${met ? '\u2713' : '\u2192'}</span> Needs <a href="#" data-goto="${esc(k)}" title="${met ? 'You have marked it as taken.' : 'Take it first. Press to jump to it.'} (From the game\u2019s Atlas tree.)">${esc(name)}</a>${met ? ' <em>taken</em>' : ' first'}</div>`; },
   takeBtn(k, small) { const on = !!this.taken[k]; return `<button type="button" class="attake${small ? ' sm' : ''}${on ? ' on' : ''}" data-take="${esc(k)}" title="${on ? 'You have taken this passive. Press to unmark it.' : 'Press if you have taken this passive on your Atlas tree. It is only a mark here: the game is not read.'}">${on ? '✓ Taken' : 'Mark as taken'}</button>`; },
   // what one of each drop of a list is worth now (in the chosen currency), its best single drop and its change this week
   stat(o) {
@@ -3164,11 +3167,13 @@ const Atlas = {
   recTag(o) { return o.rec ? `<em class="atrec${o.rec.rank === 1 ? ' first' : ''}" title="${esc(o.rec.why)}">${o.rec.rank === 1 ? '★ ' : ''}Guides: ${['', '1st', '2nd', '3rd', '4th'][o.rec.rank] || o.rec.rank + 'th'}${o.rec.guess ? ' (my guess)' : ''}</em>` : ''; },
   // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
   isRef(n) { return /^(always|boss rewards)/i.test(n.kind || ''); }, // not a passive: what always drops, or a boss's loot
+  // the key of a passive named in another passive's "needs" (it is an option inside a list on the same page)
+  needKey(m, name) { const h = (m.nodes || []).find((x) => (x.options || []).some((o) => o.name === name)); return h ? m.id + '|' + h.name + '|' + name : ''; },
   node(m, n) {
     const pick = /pick one/i.test(n.kind || '');
     const tk = m.id + '|' + n.name, atl = /atlas passive/i.test(n.kind || ''), plain = atl && !pick && !(n.list || (n.options || []).length), took = plain && !!this.taken[tk];
     const ref = this.isRef(n);
-    const head = `<div class="atnh">${ref ? '<span class="atri" aria-hidden="true">◆</span>' : `<span class="nd big${took ? ' on' : ''}"></span>`}<h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}${plain ? this.takeBtn(tk) : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
+    const head = `<div class="atnh">${ref ? '<span class="atri" aria-hidden="true">◆</span>' : `<span class="nd big${took ? ' on' : ''}"></span>`}<h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}${plain ? this.takeBtn(tk) : ''}</div>${n.needs ? this.needTag(m, n.needs) : ''}${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
     if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode${took ? ' taken' : ''}${ref ? ' atref' : ''}">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
     // a list of passives that stack; one that names items poe.ninja prices shows them under it
     // passives that stack: each is a node on the branch like the choices, lit when you have taken it (press anywhere on it)

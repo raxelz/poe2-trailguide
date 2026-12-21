@@ -16,6 +16,7 @@
 
 ### Atlas
 - **Mark the passives you have taken.** Each Atlas passive (the ones that are not a pick-one choice) has a **Mark as taken** button; press it and the passive lights up with a ✓ Taken tag. Passives that sit in a list (such as Breaches and Hives) are now drawn like the pick-one ones, each a node on the branch with its own box; press anywhere on it (or its button) to light it as taken. It is only a mark you set, the game is not read. Pick-one passives already show “Your pick”.
+- **Which passive needs which.** On the Breach page, Breeding Program shows “Needs Moment of Risk first”, Tear Open the Rift “Needs Reality Wound first” and Study the Chains “Needs Frantic Invasion first” (from the game’s Atlas tree). Press the name to jump to that passive; once you have marked it as taken the line turns green with a ✓.
 - **Cards that are not passives look different.** What always drops (Always in Breach, What Remnants give, Omens in the Favours, Vessel of Kulemak) and the boss loot cards (Xesht, the Delirium boss, Olroth, the Simulacrum) used to look like tree nodes. They now sit under a **Loot** heading (“What this content drops, whatever you pick above”) at the bottom of the page, with a dashed edge and a small diamond instead of the round node.
 
 ### Guides

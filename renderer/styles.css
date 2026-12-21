@@ -1840,3 +1840,8 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atri { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: color-mix(in srgb, var(--at-bone, #ddd) 14%, transparent); color: color-mix(in srgb, var(--at-bone, #ddd) 70%, transparent); font-size: 11px; }
 :is(#atBody) .atopt[data-take] { cursor: pointer; } :is(#atBody) .atopt[data-take]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgba(0, 0, 0, .3)); }
 :is(#atBody) .atopt.atli .aoh > i.nd { width: 20px; height: 20px; }
+
+/* Atlas: a passive that needs another taken first */
+:is(#atBody) .atneed { margin: 0 0 4px 32px; font-size: 11.5px; color: var(--at-hi, #e0a040); } :is(#atBody) .atneed a { color: inherit; font-weight: 700; text-decoration: underline dotted; }
+:is(#atBody) .atneed.met { color: #7fdc8a; } :is(#atBody) .atneed em { font-style: normal; opacity: .8; }
+:is(#atBody) .atopt.flash { animation: atflash 1.4s ease; } @keyframes atflash { 0%, 60% { box-shadow: 0 0 0 2px var(--at-hi, #e0a040), 0 0 18px var(--at-hi, #e0a040); } 100% { box-shadow: none; } }

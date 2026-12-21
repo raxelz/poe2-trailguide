@@ -1302,6 +1302,7 @@
       "nodes": [
         {
           "name": "Breeding Program",
+          "needs": "Moment of Risk",
           "kind": "Atlas passive, pick one",
           "text": "100% increased chance to find the Wombgift you pick (poe2db): Lavish, Ornate, Banded or Signet.",
           "does": "Pick which Wombgift you find more of. Each grows on the Genesis Tree into something different: Lavish gives currency and Catalysts, Ornate amulets, Banded belts, Signet rings.",
@@ -1411,6 +1412,7 @@
         },
         {
           "name": "Tear Open the Rift",
+          "needs": "Reality Wound",
           "kind": "Atlas passive, pick one",
           "text": "Needs the Breach boss defeated (poe2db). Revealing Breach Strongholds adds modifiers to maps.",
           "does": "Decides whether revealing a Stronghold costs a second Breachstone for modifiers on every revealed map, or adds a modifier to one. It adds no drops of its own.",
@@ -1431,6 +1433,7 @@
         },
         {
           "name": "Study the Chains",
+          "needs": "Frantic Invasion",
           "kind": "Atlas passive",
           "text": "Vruun, Marshal of Xesht has 50% increased chance to drop Lineage Supports. (poe2db)",
           "does": "Makes Vruun drop Lineage Supports more often. No source says which ones Vruun drops, so these are the four Maxroll lists as Xesht’s.",
