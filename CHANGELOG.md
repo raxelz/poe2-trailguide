@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.36
+
+### Market
+- **Sort the price list by its column titles.** Press **Item** (A to Z, then Z to A), **Price** (high to low, then low to high) or **Change** (biggest gain first, then biggest fall); an arrow shows which is on. The list box above it has the same choices, plus the new name and low-to-high orders.
+
 ## 0.16.35
 
 ### Money

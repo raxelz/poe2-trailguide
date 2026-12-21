@@ -204,12 +204,12 @@
         <div class="pcway">Point at it in the game and press <span id="pcKey" class="keys"><kbd>Ctrl</kbd>+<kbd>D</kbd></span></div>
         <div class="pcway">Or copy it with <span class="keys"><kbd>Ctrl</kbd>+<kbd>C</kbd></span>, then click <button id="pcClip">Check copied item</button></div>
       </div>
-      <div class="prow"><input id="psearch" type="search" placeholder="Search every category… e.g. idol of ralakesh, divine, essence"><select id="psort" title="Order of the list"><option value="price">Price: high to low</option><option value="gain">Change: biggest gain first</option><option value="loss">Change: biggest fall first</option><option value="move">Change: biggest move first (+ or −)</option></select></div>
+      <div class="prow"><input id="psearch" type="search" placeholder="Search every category… e.g. idol of ralakesh, divine, essence"><select id="psort" title="Order of the list"><option value="price">Price: high to low</option><option value="priceAsc">Price: low to high</option><option value="name">Item: A to Z</option><option value="nameDesc">Item: Z to A</option><option value="gain">Change: biggest gain first</option><option value="loss">Change: biggest fall first</option><option value="move">Change: biggest move first (+ or −)</option></select></div>
       <div id="pcompare" class="hidden"></div>
       <div id="pdetail" class="hidden"></div>
       <div id="pstatus" class="muted small"></div>
       <div id="pseason" class="hidden"></div>
-      <table id="ptable"><thead><tr><th></th><th>Item</th><th>Last 7 days</th><th>Price</th><th>Change</th></tr></thead><tbody></tbody></table>
+      <table id="ptable"><thead><tr><th></th><th data-s="name" title="Sort by name">Item</th><th>Last 7 days</th><th data-s="price" title="Sort by price">Price</th><th data-s="change" title="Sort by change">Change</th></tr></thead><tbody></tbody></table>
       <div id="pheat" class="hidden"></div>
       <div id="pflip" class="hidden"></div>
       <div id="palerts" class="hidden"></div>

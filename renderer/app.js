@@ -2176,6 +2176,8 @@ const Prices = {
     // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on
     $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.draw(); }, 300); };
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
+    // the column titles sort too: press one for its first order, again for the other way
+    $('#ptable thead').onclick = (e) => { const th = e.target.closest('th[data-s]'); if (!th) return; const cur = $('#psort').value, k = th.dataset.s, next = { name: cur === 'name' ? 'nameDesc' : 'name', price: cur === 'price' ? 'priceAsc' : 'price', change: cur === 'gain' ? 'loss' : 'gain' }[k]; $('#psort').value = next; store.set('psort', next); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
     $('#punit').onchange = () => { this.unitId = $('#punit').value; store.set('punitId', this.unitId); this.drawMovers(); this.draw(); }; // prices, changes and charts all follow this one currency
@@ -2326,6 +2328,8 @@ const Prices = {
     let rows = this.rows;
     if (q) { rows = this.pool().filter((r) => hit((r.name + ' ' + r.sub + ' ' + (r.cat || '')).toLowerCase())); rows = rows.sort((a, b) => (hit(b.name.toLowerCase()) - hit(a.name.toLowerCase())) || b.v - a.v); }
     if (by === 'price') return rows;
+    if (by === 'priceAsc') return rows.slice().sort((a, b) => a.v - b.v);
+    if (by === 'name' || by === 'nameDesc') return rows.slice().sort((a, b) => a.name.localeCompare(b.name) * (by === 'name' ? 1 : -1));
     const key = (r) => (r.ch == null || !isFinite(r.ch) ? null : by === 'gain' ? r.ch : by === 'loss' ? -r.ch : Math.abs(r.ch));
     return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
   },
@@ -2346,6 +2350,8 @@ const Prices = {
     if ($('#heatLegend')) $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
     if (this.view === 'heat') return this.drawHeat();
     if (this.view === 'flip') return this.drawFlip();
+    const by = $('#psort')?.value || 'price', sk = { name: 'name', nameDesc: 'name', price: 'price', priceAsc: 'price', gain: 'change', loss: 'change', move: 'change' }[by];
+    $$('#ptable thead th[data-s]').forEach((th) => { const on = th.dataset.s === sk; th.classList.toggle('sorted', on); th.dataset.dir = on ? { name: '▲', nameDesc: '▼', price: '▼', priceAsc: '▲', gain: '▼', loss: '▲', move: '▼' }[by] : ''; });
     const rows = this.filtered().slice(0, 250), q = $('#psearch').value.trim(), A = this.all, left = q && A.league === $('#league').value && A.done < A.total;
     $('#ptable tbody').innerHTML = rows.map((r) => `<tr data-id="${esc(r.id + '|' + r.name)}" class="${this.picks.some((p) => p.id === r.id && p.name === r.name) ? 'pick' : ''}">
       <td class="ic">${iconHtml(r.icon, r.name)}</td>

@@ -1764,3 +1764,5 @@ body.compact .nowbar:has(> #nowTitle.hidden) ~ #nextStep .nx:first-child { margi
 #nextStep .nx.mapnow > .lml.mname { min-width: 0; font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--gold2); font-weight: 700; white-space: normal; }
 #nextStep .nx.mapnow > .lml.mname small { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
 #nextStep .nx.mapnow > .lml.mname.favl { color: #ffd966; } #nextStep .nx.mapnow > .lml.mname.disl { color: #f08a7a; }
+/* the price list's column titles sort the list */
+#ptable thead th[data-s] { cursor: pointer; user-select: none; } #ptable thead th[data-s]:hover { color: var(--gold2); } #ptable thead th.sorted { color: var(--gold2); } #ptable thead th.sorted::after { content: ' ' attr(data-dir); font-size: 9px; }
