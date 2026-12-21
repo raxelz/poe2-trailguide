@@ -1838,3 +1838,5 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atnode.atref { border: 1px dashed color-mix(in srgb, var(--at-line, #6f4a8c) 70%, transparent); background: color-mix(in srgb, #060705 55%, transparent); box-shadow: none; }
 :is(#atBody) .atnode.atref h3 { color: var(--at-bone, #ddd); font-size: 13px; }
 :is(#atBody) .atri { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; background: color-mix(in srgb, var(--at-bone, #ddd) 14%, transparent); color: color-mix(in srgb, var(--at-bone, #ddd) 70%, transparent); font-size: 11px; }
+:is(#atBody) .atopt[data-take] { cursor: pointer; } :is(#atBody) .atopt[data-take]:not(.on):hover { border-color: var(--hi); background: color-mix(in srgb, var(--hi) 6%, rgba(0, 0, 0, .3)); }
+:is(#atBody) .atopt.atli .aoh > i.nd { width: 20px; height: 20px; }

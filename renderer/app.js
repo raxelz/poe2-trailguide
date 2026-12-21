@@ -3105,7 +3105,7 @@ const Atlas = {
   init() {
     ItemTip.init(); ItemTip.watch($('#tab-atlas'));
     $('#atBody').addEventListener('click', (e) => {
-      const tkb = e.target.closest('.attake[data-take]');
+      const tkb = e.target.closest('.attake[data-take]') || (e.target.closest('.atd, a') ? null : e.target.closest('.atopt[data-take]'));
       if (tkb) { const k = tkb.dataset.take; if (this.taken[k]) delete this.taken[k]; else this.taken[k] = true; store.set('atlasTaken', this.taken); this.draw(); return; }
       const c = e.target.closest('.atchg[data-chg]');
       if (c) { const k = c.dataset.chg; if (this.exp.has(k)) this.exp.delete(k); else this.exp.add(k); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
@@ -3171,6 +3171,15 @@ const Atlas = {
     const head = `<div class="atnh">${ref ? '<span class="atri" aria-hidden="true">◆</span>' : `<span class="nd big${took ? ' on' : ''}"></span>`}<h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}${plain ? this.takeBtn(tk) : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
     if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode${took ? ' taken' : ''}${ref ? ' atref' : ''}">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
     // a list of passives that stack; one that names items poe.ninja prices shows them under it
+    // passives that stack: each is a node on the branch like the choices, lit when you have taken it (press anywhere on it)
+    if (atl && !pick && (n.options || []).length && (n.list || !(n.options || []).some((o) => (o.drops || []).length))) {
+      return `<section class="atnode">${head}<div class="atbranch">` + this.order(n.options).map((i) => n.options[i]).map((o) => {
+        const k = tk + '|' + o.name, on = !!this.taken[k];
+        return `<div class="atopt atli${on ? ' on' : ''}" data-take="${esc(k)}"><div class="aoh"><i class="nd${on ? ' on' : ''}"></i><b>${esc(o.name)}</b></div>`
+          + `<div class="aos"><span>${esc(o.note || '')}</span><span class="attags">${this.recTag(o)}${this.takeBtn(k, true)}</span></div>`
+          + ((o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, k + '|' + j)).join('')}</div>` : '') + '</div>';
+      }).join('') + '</div></section>';
+    }
     if (n.list || (!pick && !(n.options || []).some((o) => (o.drops || []).length))) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li${this.taken[tk + '|' + o.name] ? ' class="taken"' : ''}><b>${esc(o.name)}</b> ${esc(o.note || '')}${atl ? this.takeBtn(tk + '|' + o.name, true) : ''}${this.recTag(o)}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + o.name + '|' + j)).join('')}</div>` : ''}</li>`).join('')}</ul></section>`;
     const { opts, st, top, best, key, on } = this.choice(m, n);
     const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
