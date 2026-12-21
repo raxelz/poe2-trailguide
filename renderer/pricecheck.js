@@ -197,15 +197,17 @@ const PC = {
       if (want.has(t) || (wantRes && /^#% to (fire|cold|lightning|all elemental) resistances?$/.test(t))) return true;
       return SW.some(([a, b]) => want.has(t.replace(new RegExp('\\b' + a + '\\b'), b)) || want.has(t.replace(new RegExp('\\b' + b + '\\b'), a)));
     };
-    const lines = (a, cls) => (a || []).map((m) => `<div class="${cls}${hit(m) ? ' hl' : ''}">${esc(m)}</div>`).join('');
+    // the numbers and percentages stand out from the words (a range like 15 to 23 and a sign like +16% count as one number)
+    const nz = (t) => String(t).split(/([+-]?\d+(?:\.\d+)?(?:\s+to\s+[+-]?\d+(?:\.\d+)?)?%?)/).map((p, i) => i % 2 ? `<span class="n">${esc(p)}</span>` : esc(p)).join('');
+    const lines = (a, cls) => (a || []).map((m) => `<div class="${cls}${hit(m) ? ' hl' : ''}">${nz(m)}</div>`).join('');
     // one item as a card; c = { name, base, rarity, icon, props, reqs, mods by kind, extra, desc, corrupted, unidentified, foot }
     const card = (c) => {
-      const props = (c.props || []).filter((p) => p.name || p.value).map((p) => `<div class="pr">${p.name && p.value ? `${esc(p.name)}: <b>${esc(p.value)}</b>` : `<b>${esc(p.name || p.value)}</b>`}</div>`).join('');
-      const reqs = (c.reqs || []).length ? `<div class="pr">Requires ${c.reqs.map((q) => esc(q.name) + (q.value ? ' <b>' + esc(q.value) + '</b>' : '')).join(', ')}</div>` : '';
+      const props = (c.props || []).filter((p) => p.name || p.value).map((p) => `<div class="pr">${p.name && p.value ? `${esc(p.name)}: <b>${nz(p.value)}</b>` : `<b>${esc(p.name || p.value)}</b>`}</div>`).join('');
+      const reqs = (c.reqs || []).length ? `<div class="pr">Requires ${c.reqs.map((q) => esc(q.name) + (q.value ? ' <b>' + nz(q.value) + '</b>' : '')).join(', ')}</div>` : '';
       const mods = [lines(c.enchant, 'enc'), lines(c.implicit, 'imp'), lines(c.rune, 'rn'), lines(c.fractured, 'frac'), lines(c.explicit, 'ex'), lines(c.desecrated, 'des')].filter(Boolean);
       return `<div class="tc"><div class="tl ${c.who}">${esc(c.label)}</div>`
         + `<div class="th">${c.icon ? `<img src="${esc(iconUrl(c.icon))}" alt="">` : ''}<div class="tn ${esc(c.rarity || '')}"><b>${esc(c.name || c.base || '')}</b>${c.name && c.base ? `<span>${esc(c.base)}</span>` : ''}</div></div>`
-        + (props || reqs || c.extra ? `<div class="tb">${props}${reqs}${c.extra ? `<div class="pr muted${wantDps && /DPS/.test(c.extra) ? ' hl' : ''}">${esc(c.extra)}</div>` : ''}</div>` : '')
+        + (props || reqs || c.extra ? `<div class="tb">${props}${reqs}${c.extra ? `<div class="pr muted${wantDps && /DPS/.test(c.extra) ? ' hl' : ''}">${nz(c.extra)}</div>` : ''}</div>` : '')
         + (mods.length ? `<div class="tb">${mods.join('')}</div>` : '')
         + (c.desc ? `<div class="tb muted small">${esc(c.desc)}</div>` : '')
         + (c.unidentified || c.corrupted ? `<div class="tb">${c.unidentified ? '<div class="unid">Unidentified</div>' : ''}${c.corrupted ? '<div class="corr">Corrupted</div>' : ''}</div>` : '')

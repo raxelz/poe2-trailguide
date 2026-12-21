@@ -9,6 +9,9 @@
 - **The three main rates at the top of the Market:** 1 Divine in Exalted, 1 Chaos in Exalted, and 1 Divine in Chaos, from the same poe.ninja data.
 - **A tighter Market top.** Search, sort, types and price sit on one line (they wrap only on a narrow window); the update time and the season day share one line (press the season to read what usually happens); and the price check folds to a single line (press it to open the two ways to check an item).
 
+### Price check
+- **Numbers and percentages are coloured** in the two item cards you get when you hover a listing (white on the mods, gold in the stats and on the marked lines), so values are easy to compare. A range such as 15 to 23 and a sign such as +16% count as one number.
+
 ### Compact mode
 - **Less space between the top bar and the card.** The gap above the next-step card is 2 pixels now (it was about 5).
 
