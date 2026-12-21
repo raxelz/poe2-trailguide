@@ -14,6 +14,9 @@
 - **The cards compare the rolls.** A mod that both items have shows its number in green on the item with the higher roll and in red on the one with the lower roll (equal rolls stay white). The listing also says how many mods are better and how many worse than yours, and a short key sits under the cards.
 - **A 7-day price chart** under the poe.ninja value for currency, fragments and uniques that poe.ninja prices: the line, the starting level dashed, the change over the week, the low and the high. Hover a point for that day’s price.
 
+### Tools
+- **Each tool card has a drawn icon** (a magnifier for the regex builder, a stopwatch for the timer, an anvil for Craft of Exile, a coin for poe.ninja prices, a bar chart for builds, a book, a database, a globe, a shield, a filter, a skill tree and an exchange arrow for the trade site) instead of two letters.
+
 ### Compact mode
 - **The map statistics fold away after 10 seconds.** In a map the Stats line (total maps, average time, average deaths) shows when you enter, then gets out of the way; it comes back in the hideout as the Today line. The small window now shrinks to the map card when the line folds away (it used to stay at least 80 pixels tall, which left an empty band under the card).
 - **Less space between the top bar and the card.** The gap above the next-step card is 2 pixels now (it was about 5).

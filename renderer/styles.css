@@ -1792,3 +1792,6 @@ details.pchint > summary b { margin: 0; display: inline; } details.pchint .pcs {
 #tab-prices .ptools #psearch { flex: 1 1 110px; min-width: 100px; } #tab-prices .ptools #psort { max-width: 130px; } #tab-prices .pfprice { gap: 3px; } #tab-prices .pfprice input { width: 50px; padding: 3px 4px; }
 details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pinfo #pseason summary { list-style: none; cursor: pointer; } .pinfo #pseason summary::-webkit-details-marker { display: none; }
+
+/* Tools: a drawn icon in each card's round badge instead of letters */
+.tcard .tc-i svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
