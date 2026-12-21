@@ -2168,9 +2168,9 @@ const Prices = {
       const r = await window.api.priceClip();
       if (!r || !r.ok) toast(r && r.seen ? `Not an item on the clipboard: "${r.seen}…" — hover an item in the game, press Ctrl+C, then try again` : 'The clipboard is empty — hover an item in the game, press Ctrl+C, then try again', 6000);
     };
-    $('#ptype').innerHTML = `<option value="ALL">All currency exchange</option><optgroup label="Currency exchange">${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
+    $('#ptype').innerHTML = `<optgroup label="Currency exchange"><option value="ALL">All of these</option>${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
-    $('#ptype').value = store.get('ptype', 'ex:Currency');
+    $('#ptype').value = store.get('ptype', 'ALL');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
     $('#league').onchange = () => { this.all = { league: '', rows: [], done: 0, total: 0 }; S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
     // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on

@@ -4,6 +4,7 @@
 
 ### Market
 - **Sort the price list by its column titles.** Press **Item** (A to Z, then Z to A), **Price** (high to low, then low to high) or **Change** (biggest gain first, then biggest fall); an arrow shows which is on. The list box above it has the same choices, plus the new name and low-to-high orders.
+- **The Market opens on every currency-exchange list together.** The category box now starts with **All of these** (it was hidden above the list and not the default); pick one list from it to narrow down. If you already picked one, that choice stays.
 
 ## 0.16.35
 
