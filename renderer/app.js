@@ -1583,6 +1583,8 @@ const Tips = {
     }
     $$('#tipCards > details').forEach((d) => (d.open = true)); // on the Guides tab, their tabs show and hide them
     $$('#tipTabs button').forEach((b) => (b.onclick = () => this.section(b.dataset.tip)));
+    $$('#breachGuide .bgtabs button').forEach((b) => (b.onclick = () => this.breach(b.dataset.bg)));
+    this.breach(store.get('bgTab', 'start'));
     this.section(store.get('tipTab', 'basics'));
     $('#stepTip').onclick = (e) => {
       const act = e.target.closest('button')?.dataset.act;
@@ -1596,6 +1598,12 @@ const Tips = {
     $('#showTips').checked = this.enabled();
     $('#showTips').onchange = (e) => { this.enable(e.target.checked); this.draw(); };
     Campaign.render();
+  },
+  // the Breach page has four parts, one at a time
+  breach(id) {
+    $$('#breachGuide .bgtabs button').forEach((b) => b.classList.toggle('on', b.dataset.bg === id));
+    $$('#breachGuide .bgpane').forEach((p) => { p.hidden = p.dataset.bgp !== id; });
+    store.set('bgTab', id);
   },
   // the three tips on the Guides tab: one at a time, and the one you were on is remembered
   section(id) {
