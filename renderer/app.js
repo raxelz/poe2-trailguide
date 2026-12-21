@@ -3163,11 +3163,13 @@ const Atlas = {
   order(opts) { const r = (o) => (o.rec && o.rec.rank > 0 ? o.rec.rank : 1e9); return opts.map((_, i) => i).sort((a, b) => r(opts[a]) - r(opts[b]) || a - b); },
   recTag(o) { return o.rec ? `<em class="atrec${o.rec.rank === 1 ? ' first' : ''}" title="${esc(o.rec.why)}">${o.rec.rank === 1 ? '★ ' : ''}Guides: ${['', '1st', '2nd', '3rd', '4th'][o.rec.rank] || o.rec.rank + 'th'}${o.rec.guess ? ' (my guess)' : ''}</em>` : ''; },
   // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
+  isRef(n) { return /^(always|boss rewards)/i.test(n.kind || ''); }, // not a passive: what always drops, or a boss's loot
   node(m, n) {
     const pick = /pick one/i.test(n.kind || '');
     const tk = m.id + '|' + n.name, atl = /atlas passive/i.test(n.kind || ''), plain = atl && !pick && !(n.list || (n.options || []).length), took = plain && !!this.taken[tk];
-    const head = `<div class="atnh"><span class="nd big${took ? ' on' : ''}"></span><h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}${plain ? this.takeBtn(tk) : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
-    if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode${took ? ' taken' : ''}">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
+    const ref = this.isRef(n);
+    const head = `<div class="atnh">${ref ? '<span class="atri" aria-hidden="true">◆</span>' : `<span class="nd big${took ? ' on' : ''}"></span>`}<h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}${plain ? this.takeBtn(tk) : ''}</div>${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
+    if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode${took ? ' taken' : ''}${ref ? ' atref' : ''}">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
     // a list of passives that stack; one that names items poe.ninja prices shows them under it
     if (n.list || (!pick && !(n.options || []).some((o) => (o.drops || []).length))) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li${this.taken[tk + '|' + o.name] ? ' class="taken"' : ''}><b>${esc(o.name)}</b> ${esc(o.note || '')}${atl ? this.takeBtn(tk + '|' + o.name, true) : ''}${this.recTag(o)}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + o.name + '|' + j)).join('')}</div>` : ''}</li>`).join('')}</ul></section>`;
     const { opts, st, top, best, key, on } = this.choice(m, n);
@@ -3200,7 +3202,8 @@ const Atlas = {
     $('#atBody').className = 'at-' + m.id;
     $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
       + `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
-      + (m.nodes || []).map((n) => this.node(m, n)).join('')
+      + (m.nodes || []).filter((n) => !this.isRef(n)).map((n) => this.node(m, n)).join('')
+      + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Not passives</span> What drops here, whatever you pick</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else { this.open = ''; box.classList.add('hidden'); } }

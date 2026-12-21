@@ -16,6 +16,7 @@
 
 ### Atlas
 - **Mark the passives you have taken.** Each Atlas passive (the ones that are not a pick-one choice) has a **Mark as taken** button; press it and the passive lights up with a ✓ Taken tag. Passives that sit in a list (such as Breaches and Hives) have one for each line. It is only a mark you set, the game is not read. Pick-one passives already show “Your pick”.
+- **Cards that are not passives look different.** What always drops (Always in Breach, What Remnants give, Omens in the Favours, Vessel of Kulemak) and the boss loot cards (Xesht, the Delirium boss, Olroth, the Simulacrum) used to look like tree nodes. They now sit under a **Not passives** heading at the bottom of the page, with a dashed edge and a small diamond instead of the round node.
 
 ### Guides
 - **A new Tips page: Breach and the Genesis Tree**, in four parts you flip between: **Get started** (six numbered steps from Ailith’s Breachstone to Xesht, with your screenshots of her reward window and the Atlas prompt, and a fold-out for making more Breachstones), **The tree** (the four branches as tiles, what the faded nodes mean, and where the points come from as badges), **Hiveblood**, and **Each womb**. The first Breachstone is Ailith’s quest reward (the Atlas hand stays grey until you take it), and the reveal uses a Breachstone up. Compiled from search summaries of ConquestCapped, MetaRoad, Maxroll, Mobalytics and Game8, so some numbers are not confirmed.
