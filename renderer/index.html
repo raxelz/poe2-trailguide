@@ -205,8 +205,7 @@
         <div class="pcway">Or copy it with <span class="keys"><kbd>Ctrl</kbd>+<kbd>C</kbd></span>, then click <button id="pcClip">Check copied item</button></div>
       </div>
       <div class="prow"><input id="psearch" type="search" placeholder="Search every category… e.g. idol of ralakesh, divine, essence"><select id="psort" title="Order of the list"><option value="price">Price: high to low</option><option value="priceAsc">Price: low to high</option><option value="name">Item: A to Z</option><option value="nameDesc">Item: Z to A</option><option value="gain">Change: biggest gain first</option><option value="loss">Change: biggest fall first</option><option value="move">Change: biggest move first (+ or −)</option></select></div>
-      <div id="ptypes" class="ptypes hidden"></div>
-      <div id="pprice" class="pprice hidden"><span class="ptl">Price</span> from <input id="pmin" type="number" min="0" step="any" placeholder="any"> to <input id="pmax" type="number" min="0" step="any" placeholder="any"> <span id="pplu" class="muted"></span></div>
+      <div id="pfilters" class="pfilters hidden"><div class="pftype"><button type="button" id="ptypeBtn" class="pfbtn" title="Choose which kinds of item to show">All types ▾</button><div id="ptypeMenu" class="ptypemenu hidden"></div></div><span class="pfprice" title="Only items worth this much, in the currency shown at the top">Price <input id="pmin" type="number" min="0" step="any" placeholder="min"> – <input id="pmax" type="number" min="0" step="any" placeholder="max"> <span id="pplu"></span></span><button type="button" id="pclear" class="pfclear hidden">✕ Clear</button></div>
       <div id="pcompare" class="hidden"></div>
       <div id="pdetail" class="hidden"></div>
       <div id="pstatus" class="muted small"></div>
