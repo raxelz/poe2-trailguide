@@ -136,7 +136,7 @@ function setCompact(on) {
 function fitCompact(h) {
   if (!compact || collapsed || !win || win.isDestroyed() || win.isMinimized()) return;
   const room = screen.getDisplayMatching(win.getBounds()).workAreaSize.height; // tall enough for the setup checklist
-  compactH = Math.round(Math.min(Math.max(h, 80), 900, room));
+  compactH = Math.round(Math.min(Math.max(h, 50), 900, room));
   const b = win.getBounds();
   // Only the height follows the content. The width is the one you chose (compactW), never read back from the window: on
   // screens with fractional scaling (125%, 150%) the window can come back a pixel off, and feeding that in again made it

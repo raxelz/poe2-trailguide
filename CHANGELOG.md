@@ -15,7 +15,7 @@
 - **A 7-day price chart** under the poe.ninja value for currency, fragments and uniques that poe.ninja prices: the line, the starting level dashed, the change over the week, the low and the high. Hover a point for that day’s price.
 
 ### Compact mode
-- **The map statistics fold away after 10 seconds.** In a map the Stats line (total maps, average time, average deaths) shows when you enter, then gets out of the way; it comes back in the hideout as the Today line.
+- **The map statistics fold away after 10 seconds.** In a map the Stats line (total maps, average time, average deaths) shows when you enter, then gets out of the way; it comes back in the hideout as the Today line. The small window now shrinks to the map card when the line folds away (it used to stay at least 80 pixels tall, which left an empty band under the card).
 - **Less space between the top bar and the card.** The gap above the next-step card is 2 pixels now (it was about 5).
 
 ## 0.16.35
