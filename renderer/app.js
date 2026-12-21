@@ -3201,6 +3201,12 @@ const Atlas = {
         + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
     }).join('') + '</div></section>';
   },
+  // Breach only: the order to take the Genesis Tree nodes of each womb, as the guides say
+  genesis(m) {
+    const g = m.genesis, tags = (s) => (s.from ? `<em class="atrec" title="${esc(s.src || '')}">${esc(s.from)}</em>` : '');
+    return `<p class="atintro">${esc(g.intro)}</p>` + g.wombs.map((w) => `<section class="atnode"><div class="atnh"><span class="nd big"></span><h3>${esc(w.name)}</h3><small>${esc(w.gift)} \u00B7 up to ${w.points} points</small></div>${w.note ? `<p class="atdo">${esc(w.note)}</p>` : ''}<div class="atbranch">` + w.steps.map((st, i) => `<div class="atopt"><div class="aoh"><i class="nd">${i + 1}</i><b>${esc(st.name)}</b></div><div class="aos"><span>${esc(st.note || '')}</span><span class="attags">${tags(st)}</span></div></div>`).join('') + '</div></section>').join('');
+  },
+  sub: store.get('atlasSub', 'passives'),
   draw() {
     const D = this.data; if (!D) return;
     const maps = D.maps || [], m = maps.find((x) => x.id === this.map) || maps[0]; if (!m) return;
@@ -3215,10 +3221,12 @@ const Atlas = {
     const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
     $('#atBody').className = 'at-' + m.id;
     $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
-      + `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
+      + (m.genesis ? `<div class="seg atsub"><button type="button" data-sub="passives"${this.sub !== 'genesis' ? ' class="on"' : ''}>Atlas passives</button><button type="button" data-sub="genesis"${this.sub === 'genesis' ? ' class="on"' : ''}>Genesis Tree order</button></div>` : '')
+      + (m.genesis && this.sub === 'genesis' ? this.genesis(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
       + (m.nodes || []).filter((n) => !this.isRef(n)).map((n) => this.node(m, n)).join('')
-      + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Loot</span> What this content drops, whatever you pick above</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')
+      + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Loot</span> What this content drops, whatever you pick above</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')) // the closing bracket ends the passives view
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
+    $$('#atBody .atsub button').forEach((b) => (b.onclick = () => { this.sub = b.dataset.sub; store.set('atlasSub', this.sub); this.open = ''; this.draw(); }));
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else { this.open = ''; box.classList.add('hidden'); } }
   },

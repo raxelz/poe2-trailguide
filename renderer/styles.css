@@ -1845,3 +1845,5 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atneed { margin: 0 0 4px 32px; font-size: 11.5px; color: var(--at-hi, #e0a040); } :is(#atBody) .atneed a { color: inherit; font-weight: 700; text-decoration: underline dotted; }
 :is(#atBody) .atneed.met { color: #7fdc8a; } :is(#atBody) .atneed em { font-style: normal; opacity: .8; }
 :is(#atBody) .atopt.flash { animation: atflash 1.4s ease; } @keyframes atflash { 0%, 60% { box-shadow: 0 0 0 2px var(--at-hi, #e0a040), 0 0 18px var(--at-hi, #e0a040); } 100% { box-shadow: none; } }
+
+:is(#atBody) .atsub { display: flex; gap: 4px; margin: 0 0 8px; } :is(#atBody) .atsub button { flex: 1; padding: 5px 10px; font-size: 12.5px; } :is(#atBody) .atsub button.on { background: linear-gradient(color-mix(in srgb, var(--at-hi, #e070c8) 70%, #000), color-mix(in srgb, var(--at-hi, #e070c8) 35%, #000)); color: #fff; text-shadow: none; font-weight: 700; }
