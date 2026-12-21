@@ -2178,6 +2178,7 @@ const Prices = {
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     // the column titles sort too: press one for its first order, again for the other way
     $('#ptable thead').onclick = (e) => { const th = e.target.closest('th[data-s]'); if (!th) return; const cur = $('#psort').value, k = th.dataset.s, next = { name: cur === 'name' ? 'nameDesc' : 'name', price: cur === 'price' ? 'priceAsc' : 'price', change: cur === 'gain' ? 'loss' : 'gain' }[k]; $('#psort').value = next; store.set('psort', next); this.draw(); };
+    $('#ptypes').onclick = (e) => { const b = e.target.closest('button[data-t]'); if (!b) return; const t = b.dataset.t, s = this.typeSel(); store.set('ptypes', !t ? [] : s.includes(t) ? s.filter((x) => x !== t) : [...s, t]); this.drawTypes(); this.drawMovers(); this.draw(); };
     $('#pfull').onclick = () => window.api.openEconomy();
     $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
     $('#punit').onchange = () => { this.unitId = $('#punit').value; store.set('punitId', this.unitId); this.drawMovers(); this.draw(); }; // prices, changes and charts all follow this one currency
@@ -2328,7 +2329,16 @@ const Prices = {
     const ws = q.split(/\s+/).filter(Boolean), hit = (s) => ws.every((w) => s.includes(w));
     let rows = this.rows;
     if (q) { rows = this.pool().filter((r) => hit((r.name + ' ' + r.sub + ' ' + (r.cat || '')).toLowerCase())); rows = rows.sort((a, b) => (hit(b.name.toLowerCase()) - hit(a.name.toLowerCase())) || b.v - a.v); }
+    const ts = this.typeSel(); if (ts.length) rows = rows.filter((x) => ts.includes(x.cat)); // the type buttons (only when every list is shown)
     return rows;
+  },
+  // the kinds picked with the type buttons (none picked = every kind); they only count while "All of these" is the category
+  typeSel() { return $('#ptype')?.value === 'ALL' ? store.get('ptypes', []).filter((t) => EXCHANGE_TYPES.some((x) => pretty(x) === t)) : []; },
+  drawTypes() {
+    const box = $('#ptypes'); if (!box) return;
+    const on = $('#ptype').value === 'ALL' && this.view === 'list', sel = this.typeSel();
+    box.classList.toggle('hidden', !on); if (!on) return;
+    box.innerHTML = '<span class="ptl">Show</span>' + EXCHANGE_TYPES.map((t) => `<button type="button" data-t="${esc(pretty(t))}" class="${sel.includes(pretty(t)) ? 'on' : ''}">${esc(pretty(t))}</button>`).join('') + (sel.length ? '<button type="button" data-t="" class="clr">Show all</button>' : '');
   },
   filtered() {
     const by = $('#psort')?.value || 'price', rows = this.searched();
@@ -2348,8 +2358,9 @@ const Prices = {
     const al = this.view === 'alerts', sv = this.view === 'saved', away = al || sv; // these two pages have no price list, search or season box
     $('#palerts').classList.toggle('hidden', !al); $('#psaved').classList.toggle('hidden', !sv); $('#psearch').classList.toggle('hidden', away); $('.prow', $('#tab-prices')).classList.toggle('hidden', away); $('#pstatus').classList.toggle('hidden', away);
     $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); if ($('#pmovers')) $('#pmovers').classList.toggle('hidden', away || !$('#pmovers').firstChild); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
-    if (away) { $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
+    if (away) { $('#ptypes').classList.add('hidden'); $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
     $('#pstatus').classList.remove('hidden');
+    this.drawTypes();
     this.drawCompare();
 
     if ($('#heatLegend')) $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
