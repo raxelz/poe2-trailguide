@@ -2114,6 +2114,10 @@ const Regex = {
         if (o) (Array.isArray(o.and) || g.join === 'and' ? ands : g.types ? types : parts).push(o); // a group with join "and": everything picked in it is needed together
       });
       const mods = parts.map((o) => o.re);
+      // the game ANDs quoted terms, so "needs all" stats on top of other picks would ask for one item that has both (a flask with +skills: nothing
+      // matches). So with other picks too, those stats are highlighted like the rest (any of), and the note under the text says so. Alone they need all.
+      this.mixed = false;
+      if (ands.length && (mods.length || types.length || sv.custom)) { this.mixed = true; mods.push(...ands.flatMap((o) => (Array.isArray(o.and) ? o.and : [o.re]))); ands.length = 0; }
       if (sv.custom) mods.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
       const pickedWeapons = types.filter((o) => o.weapon);
       let hide = [];
@@ -2138,6 +2142,7 @@ const Regex = {
     const s = this.build();
     $('#rxString').textContent = s || 'Pick options below…';
     const l = $('#rxLen'); l.textContent = s ? `${s.length} / 250 characters` : ''; l.classList.toggle('over', s.length > 250);
+    const mn = $('#rxMixed'); if (mn) { mn.classList.toggle('hidden', !(this.mode === 'vendor' && this.mixed && s)); }
     this.syncButton();
   },
   // compact mode: a copy button in the header, only while something is picked

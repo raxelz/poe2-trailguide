@@ -14,6 +14,9 @@
 - **The cards compare the rolls.** A mod that both items have shows its number in green on the item with the higher roll and in red on the one with the lower roll (equal rolls stay white). The listing also says how many mods are better and how many worse than yours, and a short key sits under the cards.
 - **A 7-day price chart** under the poe.ninja value for currency, fragments and uniques that poe.ninja prices: the line, the starting level dashed, the change over the week, the low and the high. Hover a point for that day’s price.
 
+### Regex builder
+- **Flask stats no longer wipe out the rest of the search.** The two flask stats (charges per second, amount recovered) were joined to your other picks as “and”, so picked together with skill levels, movement speed or quality the text asked for one item with all of them and highlighted nothing. Now, with other options picked, the flask stats are highlighted like the rest (any of them), with a note under the text. Pick only the flask stats and they still need all of them on one flask.
+
 ### Tools
 - **Each tool card has a drawn icon** (a magnifier for the regex builder, a stopwatch for the timer, an anvil for Craft of Exile, a coin for poe.ninja prices, a bar chart for builds, a book, a database, a globe, a shield, a filter, a skill tree and an exchange arrow for the trade site) instead of two letters.
 
