@@ -219,9 +219,9 @@ details.foldcard[open] > summary::before { content: '▾'; }
 .checkcard .hd small { display: block; margin-top: 1px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .checkcard .st { flex: none; color: var(--muted); font-size: 11.5px; }
 /* their rows: an icon, a title and a line about it */
-#basics ul, #wayBody ul { list-style: none; margin: 0; padding: 0; }
-#basics li, #wayBody li, #prefs label.row { display: flex; gap: 11px; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
-#basics li:first-child { margin-top: 5px; } #prefs { margin-top: 5px; }
+#basics ul, #wayBody ul, #breachGuide ul { list-style: none; margin: 0; padding: 0; }
+#basics li, #wayBody li, #breachGuide li, #prefs label.row { display: flex; gap: 11px; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
+#basics li:first-child, #breachGuide li:first-child { margin-top: 5px; } #prefs { margin-top: 5px; }
 #basics .tx a { text-decoration: underline; font-weight: 600; }
 /* finding your way around: the area you are in, then tricks for any area, then every area by act */
 #wayBody .wayhere { margin-top: 7px; padding: 8px 10px; background: color-mix(in srgb, #2a2012 var(--solid), transparent); border: 1px solid var(--gold); border-radius: 8px; }
@@ -1795,3 +1795,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 
 /* Tools: a drawn icon in each card's round badge instead of letters */
 .tcard .tc-i svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Guides: the Breach page's headings and small notes */
+#breachGuide .bgh { margin: 12px 0 4px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--gold2); font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; } #breachGuide .bgh:first-of-type { margin-top: 4px; border-top: 0; padding-top: 0; }
+#breachGuide .bgn { margin: 2px 0 6px; color: var(--muted); font-size: 11.5px; line-height: 1.45; }

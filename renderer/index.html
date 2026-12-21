@@ -108,6 +108,7 @@
         <button data-tip="basics" role="tab">Fundamentals</button>
         <button data-tip="wayfinding" role="tab">Finding your way around</button>
         <button data-tip="setupTips" role="tab">Game Settings Recommendations</button>
+        <button data-tip="breachGuide" role="tab">Breach and the Genesis Tree</button>
       </div>
       <div id="tipCards">
       <details class="checkcard foldcard" id="basics">
@@ -124,6 +125,56 @@
       <details class="checkcard foldcard" id="wayfinding">
         <summary><span class="hd"><b>Finding your way around</b><small>Landmarks that lead to the exit, area by area</small></span></summary>
         <div id="wayBody"></div>
+      </details>
+      <details class="checkcard foldcard" id="breachGuide">
+        <summary><span class="hd"><b>Breach and the Genesis Tree</b><small>Lighting up the tree, getting Hiveblood, reaching the Stronghold</small></span></summary>
+        <h4 class="bgh">How the tree works</h4>
+        <ul>
+          <li><span class="ic" aria-hidden="true">🌳</span><div class="tx"><b>Four branches, one Wombgift for each</b><span>Lavish Wombgift: Currency (up to 15 points). Ornate: Amulets (15). Signet: Rings (10). Banded: Belts (10). The middle womb takes Revelatory Wombgifts and makes Breachstones; it has no nodes.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🌑</span><div class="tx"><b>Three kinds of node</b><span>Fully faded: still hidden. Partly faded: shown, and they light up as you birth. Bright: you can click it to spend a point.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🔓</span><div class="tx"><b>Birthing lights nodes, points let you take them</b><span>Each birth in a branch lights 3 to 5 faded nodes in a fixed order, so about 10 to 15 births open a whole branch. The Wombgift’s level does not matter for that, so use your cheapest gifts. Points are separate (see below), and you can respec for free.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🩸</span><div class="tx"><b>Hiveblood is fuel, not points</b><span>Every birth uses one Wombgift and some Hiveblood. Hiveblood cannot be traded and is capped at 100,000. The cost goes up with the Wombgift’s item level.</span></div></li>
+          <li><span class="ic" aria-hidden="true">⚡</span><div class="tx"><b>Quicker births</b><span>Hold Ctrl and click the birth button for quick mode, then click Wombgifts in your inventory. Ctrl-click also puts a gift into its matching womb.</span></div></li>
+        </ul>
+        <h4 class="bgh">Where the points to spend come from</h4>
+        <p class="bgn">Numbers from the guides listed at the bottom; I have not checked every one in the game.</p>
+        <ul>
+          <li><span class="ic" aria-hidden="true">📍</span><div class="tx"><b>Breach quests and bosses (every womb)</b><span>Enter a map with a Breach Hive: 2. Finish your first Hive: 1. Finish a Hive Fortress: 1. Kill It That Was Tul and It That Was Esh: 2. Kill Xesht: 2. That is 8 for every womb.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🗺️</span><div class="tx"><b>Atlas passives (see the Atlas tab, Breach)</b><span>Diverse Control: 2 more in every womb. Growing Wealth: 5 more in Currency. Exquisite Design: 5 more in Amulets. With them, Rings and Belts reach 10 and Currency and Amulets reach 15.</span></div></li>
+          <li><span class="ic" aria-hidden="true">❓</span><div class="tx"><b>If you can only take 2 nodes</b><span>You have only the starting points. Running more ordinary Breach Hive maps does not add any: only your first finished Hive counts. The rest are in the Stronghold (below).</span></div></li>
+        </ul>
+        <h4 class="bgh">Reaching the Stronghold (Hive Fortress, Tul and Esh, Xesht)</h4>
+        <ul>
+          <li><span class="ic" aria-hidden="true">1️⃣</span><div class="tx"><b>Get a Breachstone</b><span>The Atlas button that reveals a Stronghold needs one (it shows “Requires Breachstone” in red when you have none). Ailith gives a first one for her quest at the Monastery of the Keepers (turn on quest tracking in Options, UI). Later ones are made from Breach Splinters (next section).</span></div></li>
+          <li><span class="ic" aria-hidden="true">2️⃣</span><div class="tx"><b>Reveal it on the Atlas</b><span>Open the Atlas and press <b>Reveal Breach Stronghold</b> (the hand icon; it says Requires Breachstone). It marks a Stronghold cluster in the fog of war. Expect the Breachstone to be used up: the Atlas passive Tear Open the Rift talks about using a second one.</span></div></li>
+          <li><span class="ic" aria-hidden="true">3️⃣</span><div class="tx"><b>Run the maps inward</b><span>Work from the edge of the cluster towards the middle. Along the way you earn Breach Atlas passive points (Diverse Control, Growing Wealth, Exquisite Design).</span></div></li>
+          <li><span class="ic" aria-hidden="true">4️⃣</span><div class="tx"><b>Hive Fortress</b><span>A map near the middle (a Tier 6 or higher Waystone). Fight to the centre, defend Ailith through the waves, then run straight back to the exit once the last wave ends. Dying or leaving early in that escape fails it.</span></div></li>
+          <li><span class="ic" aria-hidden="true">5️⃣</span><div class="tx"><b>Hive Colony: Nest of the Lords</b><span>At the very centre. Kill It That Was Tul and It That Was Esh, who share one health bar from 40% life. You get 2 points per womb and a Breachlord Sac.</span></div></li>
+          <li><span class="ic" aria-hidden="true">6️⃣</span><div class="tx"><b>Xesht</b><span>Back in the Monastery of the Keepers, take the hidden doorway in the wall just left of the Genesis Tree to the Dreamer, put the Breachlord Sac in the receptacle behind him, and clear the Twisted Domain. Xesht gives the last 2 points per womb.</span></div></li>
+        </ul>
+        <h4 class="bgh">Making a Breachstone and finding Breach Splinters</h4>
+        <ul>
+          <li><span class="ic" aria-hidden="true">🪨</span><div class="tx"><b>The recipe</b><span>300 Breach Splinters combine into a Revelatory Wombgift. Put it into the middle womb of the Genesis Tree and birth it (it costs Hiveblood, about 3,400 for an item level 80 gift) and you get a Breachstone. Revelatory Wombgifts can also drop from Breach monsters, and you can buy gifts, splinters or Breachstones from other players.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🎒</span><div class="tx"><b>Combine them in your inventory</b><span>Take the 300 out of your stash tab first. A stash tab does not combine them. One source says to split one splinter off and drop it back on the stack if nothing happens (reported, not confirmed).</span></div></li>
+          <li><span class="ic" aria-hidden="true">📦</span><div class="tx"><b>Where splinters go in your stash</b><span>The Breach Stash Tab holds splinters, Breachstones, Breachlord Sacs, Catalysts and Wombgifts. A Fragment Stash Tab also has a Breach space, which is where yours turned up. Wombgifts in the Breach tab can be used from the Genesis Tree screen without taking them out.</span></div></li>
+        </ul>
+        <h4 class="bgh">Getting more Hiveblood</h4>
+        <ul>
+          <li><span class="ic" aria-hidden="true">🗝️</span><div class="tx"><b>Run Breach maps with Breach Tablets</b><span>Each tablet adds more Breaches to the map. Look for “increased Hiveblood found in Maps” on them (30% to 60% on a tablet is the good range), and for more than one tablet stack them. Higher Waystone tiers (15 and 16) with plenty of modifiers raise the drops too.</span></div></li>
+          <li><span class="ic" aria-hidden="true">💀</span><div class="tx"><b>Kill the rare monsters and the Breach bosses</b><span>Hiveblood drops from them. Killing the extra monsters in a Breach gave about 15% more than closing it right away.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🌿</span><div class="tx"><b>Passives</b><span>Hiveblood Quantity on the Atlas (5%, small), and on the tree the small Wombgift and Hiveblood passives on the right side. Rebirth on the Currency branch gives a 10% chance a birth does not use Hiveblood.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🧑‍🌾</span><div class="tx"><b>Atlas Master</b><span>One video picks Jedo (Jado) with Partial Translations to raise the tablets’ modifiers (reported, not confirmed).</span></div></li>
+        </ul>
+        <h4 class="bgh">Improving each womb</h4>
+        <ul>
+          <li><span class="ic" aria-hidden="true">🪙</span><div class="tx"><b>Currency (Lavish)</b><span>Take Additional Item Chance first. For steady profit lean on the Catalyst nodes (and the jewel or Refined Catalyst conversion when prices favour it) rather than only raw currency.</span></div></li>
+          <li><span class="ic" aria-hidden="true">💍</span><div class="tx"><b>Rings (Signet)</b><span>Raise the Breach and Refined ring chances and the minimum modifier level, so low tiers are filtered out. Then aim at strong caster, minion or attack and crit rolls.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🎗️</span><div class="tx"><b>Belts (Banded)</b><span>Go for high-tier bases and the nodes that force modifiers, like Necrosis for minion mods or Sorcerer’s Scar for caster mods, and watch the minimum level.</span></div></li>
+          <li><span class="ic" aria-hidden="true">📿</span><div class="tx"><b>Amulets (Ornate)</b><span>Look for the special bases and the nodes that save Hiveblood or max-roll (Bloodless, and the prefix or suffix max-roll notables when they exist).</span></div></li>
+          <li><span class="ic" aria-hidden="true">💎</span><div class="tx"><b>Breachstones (Revelatory)</b><span>Stack splinters into gifts to reveal Strongholds on the Atlas.</span></div></li>
+          <li><span class="ic" aria-hidden="true">🧭</span><div class="tx"><b>Wombgift level</b><span>It follows the map it drops from, which sets the item level and the highest modifier tiers. Higher-tier maps give better gifts for the items you want to keep.</span></div></li>
+        </ul>
+        <p class="bgn">Compiled from search summaries of ConquestCapped, MetaRoad, Maxroll, Mobalytics, Game8 and a few videos (Dec 2026, patch 1.0). The numbers have not all been checked in the game; where they disagree with what you see, trust the game.</p>
       </details>
       <div id="setupTips" class="checkcard setup"></div>
       </div>
