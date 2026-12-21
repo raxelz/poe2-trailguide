@@ -2174,7 +2174,7 @@ const Prices = {
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
     $('#league').onchange = () => { this.all = { league: '', rows: [], done: 0, total: 0 }; S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
     // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on
-    $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.draw(); }, 300); };
+    $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.drawMovers(); this.draw(); }, 300); };
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     // the column titles sort too: press one for its first order, again for the other way
     $('#ptable thead').onclick = (e) => { const th = e.target.closest('th[data-s]'); if (!th) return; const cur = $('#psort').value, k = th.dataset.s, next = { name: cur === 'name' ? 'nameDesc' : 'name', price: cur === 'price' ? 'priceAsc' : 'price', change: cur === 'gain' ? 'loss' : 'gain' }[k]; $('#psort').value = next; store.set('psort', next); this.draw(); };
@@ -2312,7 +2312,7 @@ const Prices = {
       const have = this.rows.filter((r) => r.cat === pretty(t));
       try { mine.rows.push(...(have.length ? have : (await this.fetchType(k, t, league, false)).rows)); } catch {}
       mine.done++;
-      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts' && this.view !== 'saved') this.draw();
+      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts' && this.view !== 'saved') { this.drawMovers(); this.draw(); }
     }
   },
   // search, then the order chosen: price, or by the 7-day change (items with no change come last)
@@ -2321,12 +2321,17 @@ const Prices = {
     const seen = new Set(this.rows.map((r) => r.id + '|' + r.name)), more = A.rows.filter((r) => !seen.has(r.id + '|' + r.name));
     return [...this.rows, ...more];
   },
-  filtered() {
-    const q = $('#psearch').value.trim().toLowerCase(), by = $('#psort')?.value || 'price';
+  // what the filters leave: the category (or all of them) and the words typed in the search box. The price list and the gainers and losers at the top both start from this.
+  searched() {
+    const q = $('#psearch').value.trim().toLowerCase();
     // every word has to appear; an item whose name has the words comes before one that only matches its category
-    const ws = q.split(/s+/).filter(Boolean), hit = (s) => ws.every((w) => s.includes(w));
+    const ws = q.split(/\s+/).filter(Boolean), hit = (s) => ws.every((w) => s.includes(w));
     let rows = this.rows;
     if (q) { rows = this.pool().filter((r) => hit((r.name + ' ' + r.sub + ' ' + (r.cat || '')).toLowerCase())); rows = rows.sort((a, b) => (hit(b.name.toLowerCase()) - hit(a.name.toLowerCase())) || b.v - a.v); }
+    return rows;
+  },
+  filtered() {
+    const by = $('#psort')?.value || 'price', rows = this.searched();
     if (by === 'price') return rows;
     if (by === 'priceAsc') return rows.slice().sort((a, b) => a.v - b.v);
     if (by === 'name' || by === 'nameDesc') return rows.slice().sort((a, b) => a.name.localeCompare(b.name) * (by === 'name' ? 1 : -1));
@@ -2672,8 +2677,8 @@ const Prices = {
   drawMovers() {
     const box = $('#pmovers'); if (!box) return;
     clearInterval(this.mvT);
-    const cur = (this.rows || []).filter((r) => r.ty && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
-    if (cur.length < 6) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+    const cur = this.searched().filter((r) => r.ty && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
+    if (!cur.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
     const chip = (r) => `<span class="mvc" data-id="${esc(r.id + '|' + r.name)}">${iconHtml(r.icon, r.name)}<b class="${r.ch > 0 ? 'up' : 'down'}">${this.pct(r.ch)}</b></span>`;
     box.innerHTML = this.TIERS.map(([name, lo, hi, tip], i) => {
       const rows = cur.filter((r) => { const d = this.divOf(r.v); return d >= lo && d < hi; });
