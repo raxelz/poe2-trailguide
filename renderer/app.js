@@ -2672,7 +2672,7 @@ const Prices = {
   drawMovers() {
     const box = $('#pmovers'); if (!box) return;
     clearInterval(this.mvT);
-    const cur = (this.curRows || []).filter((r) => r.ty === 'Currency' && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
+    const cur = (this.rows || []).filter((r) => r.ty && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
     if (cur.length < 6) { box.innerHTML = ''; box.classList.add('hidden'); return; }
     const chip = (r) => `<span class="mvc" data-id="${esc(r.id + '|' + r.name)}">${iconHtml(r.icon, r.name)}<b class="${r.ch > 0 ? 'up' : 'down'}">${this.pct(r.ch)}</b></span>`;
     box.innerHTML = this.TIERS.map(([name, lo, hi, tip], i) => {
