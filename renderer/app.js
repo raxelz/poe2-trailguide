@@ -3839,7 +3839,8 @@ const MapRun = {
   drawStats() {
     const el = $('#mapStats'); if (!el) return;
     const endgame = Campaign.flat.length && Campaign.campaignDone(), inMap = !!this.run && /^Map/i.test(String(this.run.id)) && (!!this.run.since || (!!this.run.done && /^Map/i.test(String(Xp.area?.id || ''))));
-    const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, show = endgame && (inMap ? !!A : S.n > 0); // nothing to say: no line
+    const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, fresh = inMap && this.run.since && Date.now() - this.run.since < 10000, show = endgame && (inMap ? !!A && !!fresh : S.n > 0); // nothing to say: no line. In a map the numbers are there for the first 10 seconds, then they fold away
+    this.statsOpen = !!(show && inMap);
     el.classList.toggle('hidden', !show);
     document.body.classList.toggle('mapjoin', show && !this.isFolded()); // the card or the last-map line above and this one are drawn as one box (not once the card has folded away)
     if (!show) return;
@@ -4024,7 +4025,7 @@ const MapRun = {
   save() { store.set('mapRun', this.run); },
   ms() { const r = this.run; return r ? r.spent + (r.since ? Date.now() - r.since : 0) : 0; },
   fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
-  tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
+  tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } else if (this.statsOpen && Date.now() - r.since >= 10000) this.drawStats(); } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
 };
 // one time: the maps saved before this with level 71 or more were saved with the log's level; take the usual extra level off them (a level 71 map was a Tier 6 waystone)
 if (!store.get('mapLvFix', false)) {

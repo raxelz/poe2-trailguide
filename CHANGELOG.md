@@ -11,8 +11,11 @@
 
 ### Price check
 - **Numbers and percentages are coloured** in the two item cards you get when you hover a listing (white on the mods, gold in the stats and on the marked lines), so values are easy to compare. A range such as 15 to 23 and a sign such as +16% count as one number.
+- **The cards compare the rolls.** A mod that both items have shows its number in green on the item with the higher roll and in red on the one with the lower roll (equal rolls stay white). The listing also says how many mods are better and how many worse than yours, and a short key sits under the cards.
+- **A 7-day price chart** under the poe.ninja value for currency, fragments and uniques that poe.ninja prices: the line, the starting level dashed, the change over the week, the low and the high. Hover a point for that day’s price.
 
 ### Compact mode
+- **The map statistics fold away after 10 seconds.** In a map the Stats line (total maps, average time, average deaths) shows when you enter, then gets out of the way; it comes back in the hideout as the Today line.
 - **Less space between the top bar and the card.** The gap above the next-step card is 2 pixels now (it was about 5).
 
 ## 0.16.35
