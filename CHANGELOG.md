@@ -14,6 +14,9 @@
 - **The cards compare the rolls.** A mod that both items have shows its number in green on the item with the higher roll and in red on the one with the lower roll (equal rolls stay white). The listing also says how many mods are better and how many worse than yours, and a short key sits under the cards.
 - **A 7-day price chart** under the poe.ninja value for currency, fragments and uniques that poe.ninja prices: the line, the starting level dashed, the change over the week, the low and the high. Hover a point for that day’s price.
 
+### Atlas
+- **Mark the passives you have taken.** Each Atlas passive (the ones that are not a pick-one choice) has a **Mark as taken** button; press it and the passive lights up with a ✓ Taken tag. Passives that sit in a list (such as Breaches and Hives) have one for each line. It is only a mark you set, the game is not read. Pick-one passives already show “Your pick”.
+
 ### Guides
 - **A new Tips page: Breach and the Genesis Tree**, in four parts you flip between: **Get started** (six numbered steps from Ailith’s Breachstone to Xesht, with your screenshots of her reward window and the Atlas prompt, and a fold-out for making more Breachstones), **The tree** (the four branches as tiles, what the faded nodes mean, and where the points come from as badges), **Hiveblood**, and **Each womb**. The first Breachstone is Ailith’s quest reward (the Atlas hand stays grey until you take it), and the reveal uses a Breachstone up. Compiled from search summaries of ConquestCapped, MetaRoad, Maxroll, Mobalytics and Game8, so some numbers are not confirmed.
 
