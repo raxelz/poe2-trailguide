@@ -164,7 +164,7 @@ const Campaign = {
       return there.length && !there.some((x) => x.act === own) ? there[0].act : own;
     };
     this.flat.forEach((z) => z.tasks.forEach((t) => {
-      const en = [...t.text.matchAll(/\benter \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
+      const en = [...t.text.matchAll(/\b(?:enter|path towards the) \{loc:([^}]+)\}/gi)], last = en[en.length - 1];
       if (last) this.enterIdx.push({ id: t.id, act: actOf(this.norm(last[1]), z.act), zone: this.norm(last[1]), name: this.plain(t.text), exact: !t.text.slice(last.index + last[0].length).includes('→'), from: z.id });
       const tk = t.text.match(/^(?:teleport back to \{loc:[^}]+\} and )?talk to \{npc:([^}]+)\}/i); // "Talk to X", or "Teleport back to Y and talk to X"
       if (tk) {
@@ -259,7 +259,7 @@ const Campaign = {
   // only suggested. Steps you ticked, unticked or dismissed are left alone. Returns how many steps it changed.
   plainStep(id) {
     const t = this.stepMap[id];
-    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|use|travel to|teleport(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
+    return !!t && !t.boss && !t.count && !this.isPower(t) && /^(?:talk to|enter|path towards the|use|travel to|teleport(?: back)? to|exit to|sail to|return to)\b/i.test(this.plain(t.text));
   },
   infer() {
     const seen = new Set(); let n = 0;
@@ -742,7 +742,7 @@ const Campaign = {
   howTo(nx, z) {
     if (!nx || !z) return null;
     const town = (z.tags || []).includes('town'), ni = this.flat.indexOf(nx);
-    const dest = /(?:sail to|travel to|teleport to|waypoint to|exit to|return to|enter|go back to)\s+\{loc:([^}]+)\}/i;
+    const dest = /(?:sail to|travel to|teleport to|waypoint to|exit to|return to|enter|path towards the|go back to)\s+\{loc:([^}]+)\}/i;
     const starts = /^(Use|Talk|Take|Teleport|Sail|Travel|Go back to the ship)/i;
     const found = [];
     this.flat.forEach((x, xi) => { if (xi !== ni) x.tasks.forEach((t) => {
@@ -1219,7 +1219,19 @@ const Campaign = {
   nextTask(gi) {
     const trip = gi === this.cur && this.sideTrip(gi);
     if (trip) return trip;
-    const open = this.steps(gi).filter((t) => !this.done[t.id] && !this.done[t.before] && !this.snoozed[t.id]);
+    const all = this.steps(gi), z = this.flat[gi];
+    const open = all.filter((t) => !this.done[t.id] && !this.done[t.before] && !this.snoozed[t.id]);
+    // "waits" in route.json: steps of another zone that must be done first (the arena opens only once both Enigma Chambers are done).
+    // A step that waits, or follows one that does, is not offered yet; if that leaves nothing, the first thing still missing is.
+    const waiting = (t, seen = {}) => !seen[t.id] && ((t.waits || []).some((w) => !this.done[w]) || (this.needs[t.id] || []).some((n) => { const p = all.find((x) => x.id === n); return p && !this.done[p.id] && waiting(p, { ...seen, [t.id]: 1 }); }));
+    const ready = open.filter((t) => !waiting(t));
+    const pick = ready.find((t) => !t.optional || t.before) || ready.find((t) => t.worth) || ready[0] || null;
+    if (pick || !open.length) return pick;
+    const missing = (id) => { if (this.done[id] || !this.stepMap[id]) return null; for (const n of this.needs[id] || []) { const m = n.startsWith('z:') ? null : missing(n); if (m) return m; } return id; };
+    for (const t of open) for (const w of t.waits || []) {
+      const id = missing(w), m = id && this.stepMap[id];
+      if (m) { const zn = this.flat.find((x) => x.tasks.some((y) => y.id === id))?.name; return { ...m, text: `Still to do first${zn && !/^(go back|speak|place)/i.test(m.text) ? `, in {loc:${zn}}` : ''}: ${m.text}` }; }
+    }
     return open.find((t) => !t.optional || t.before) || open.find((t) => t.worth) || open[0] || null;
   },
   // A stop's steps in the order to do them, with a town's errands. Back in a town you have been beyond, how far you have
@@ -1228,7 +1240,7 @@ const Campaign = {
   steps(gi) {
     const z = this.flat[gi], own = z?.tasks || [], errands = this.errands(gi);
     if (!((z?.tags || []).includes('town') && this.maxReach() > gi)) return own.concat(errands);
-    const leaving = /^(enter|exit to|teleport to|travel to|sail to|talk to \{npc:Makoru\} on the ship and sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
+    const leaving = /^(enter|path towards the|exit to|teleport to|travel to|sail to|talk to \{npc:Makoru\} on the ship and sail to) \{loc:[^}]+\}( \([^)]*\))?$/i;
     return errands.concat(own.filter((t) => !this.done[t.id] && !leaving.test(t.text)));
   },
   // Marks, in the list of steps, the one you are on and how far you have got
@@ -1938,8 +1950,9 @@ const Xp = {
   onLevel(d) { this.char = { name: d.name, level: d.level }; store.set('xp.char', this.char); this.manual.char = null; this.render(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); },
   // a new character has no level until its first level-up; the old one's would be wrong
   forgetLevel() { this.char = null; store.set('xp.char', null); this.manual.char = null; this.render(); },
-  onArea(d) { this.area = { level: d.level, id: d.id, name: '' }; this.manual.area = null; this.pendingName = true; store.set('xp.area', this.area); this.render(); },
-  onZoneName(n, quiet) { if (this.area && this.pendingName) { this.area.name = n; MapRun.setName(this.area.id, n); MapRun.draw(); this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); } },
+  onArea(d) { this.area = { level: d.level, id: d.id, name: '', time: d.time || '' }; this.manual.area = null; this.pendingName = true; store.set('xp.area', this.area); this.render(); },
+  // time: when the log said so. A scene line older than the area cannot be its name: the hideout's line is still the newest one when the game has only just logged the new map (a reload then replays the log), and the map's own line follows a moment later
+  onZoneName(n, quiet, time) { if (this.area && this.pendingName && !(time && this.area.time && time < this.area.time)) { this.area.name = n; MapRun.setName(this.area.id, n); MapRun.draw(); this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); } },
   // short warning when you walk into an area that costs XP
   warn() {
     const L = this.char?.level, A = this.area?.level; if (!L || !A) return;
@@ -3100,7 +3113,7 @@ const Atlas = {
     $('#atBody').addEventListener('click', (e) => {
       const go = e.target.closest('a[data-goto]');
       if (go) { e.preventDefault(); const t = go.dataset.goto && $('#atBody .atopt[data-take="' + CSS.escape(go.dataset.goto) + '"]'); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); } return; }
-      const tkb = e.target.closest('.attake[data-take]') || (e.target.closest('.atd, a') ? null : e.target.closest('.atopt[data-take]'));
+      const tkb = e.target.closest('.attake[data-take]') || (this.mdrag ? null : e.target.closest('.tnode[data-take]')) || (e.target.closest('.atd, a') ? null : e.target.closest('.atopt[data-take]'));
       if (tkb) { const k = tkb.dataset.take; if (this.taken[k]) delete this.taken[k]; else this.taken[k] = true; store.set('atlasTaken', this.taken); this.draw(); return; }
       const c = e.target.closest('.atchg[data-chg]');
       if (c) { const k = c.dataset.chg; if (this.exp.has(k)) this.exp.delete(k); else this.exp.add(k); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
@@ -3215,8 +3228,67 @@ const Atlas = {
   },
   sub: store.get('atlasSub', 'passives'),
   route: store.get('atlasRoute', {}), // which route of a Next steps page you follow
-  psub: store.get('atlasPSub', {}), // maps with a "Next steps" page: which page you are on (it opens on the steps)
   // what to take next: the guide's order as steps; the first one you have not finished is open
+  // The Core tree as it is in the game (node places and links from the game's own tree data, data/atlas-tree.json): the
+  // route you chose is drawn on it, the step you are on is numbered, and a node can be pressed to mark it taken.
+  treeMap(m, steps, cur) {
+    if (m.id !== 'core') return '';
+    if (this.tree === undefined) { this.tree = null; window.api.data('atlas-tree').then((t) => { this.tree = t || false; if (t && this.map === m.id) this.draw(); }); }
+    const T = this.tree; if (!T) return '';
+    const nz = (x) => String(x).replace(/’/g, "'"), keyOf = {};
+    (m.nodes || []).forEach((n) => (n.options || []).forEach((o) => { keyOf[nz(o.name)] = m.id + '|' + n.name + '|' + o.name; }));
+    const stepOf = {}, num = {}; let k = 0;
+    steps.forEach((st, i) => st.take.forEach((t) => { stepOf[nz(t[1])] = i; num[nz(t[1])] = ++k; }));
+    const xs = T.nodes.map((n) => n[2]), ys = T.nodes.map((n) => n[3]), x0 = Math.min(...xs) - 120, y0 = Math.min(...ys) - 120, w = Math.max(...xs) - x0 + 120, h = Math.max(...ys) - y0 + 120;
+    this.mf = { x: x0, y: y0, w, h }; // the whole tree
+    // what you see first: the start of the tree and the step you are on (the part of it you have moved or zoomed to is kept in this.mv)
+    const near = T.nodes.filter((n) => n[4] === 3 || (steps[cur] && steps[cur].take.some((t) => nz(t[1]) === nz(n[1])))), fx = near.map((n) => n[2]), fy = near.map((n) => n[3]);
+    const fw = Math.max(1100, Math.max(...fx) - Math.min(...fx) + 700), fh = Math.max(900, Math.max(...fy) - Math.min(...fy) + 700);
+    this.mfocus = { x: (Math.min(...fx) + Math.max(...fx)) / 2 - fw / 2, y: (Math.min(...fy) + Math.max(...fy)) / 2 - fh / 2, w: fw, h: fh };
+    const v = this.mv || this.mfocus;
+    const by = {}; T.nodes.forEach((n) => (by[n[0]] = n));
+    const state = (n) => { const nm = nz(n[1]), key = keyOf[nm]; return n[4] === 3 ? 'root' : key && this.taken[key] ? 'got' : stepOf[nm] === cur ? 'now' : stepOf[nm] !== undefined ? 'plan' : 'off'; };
+    const lit = (n) => ['root', 'got', 'now', 'plan'].includes(state(n));
+    const edges = T.edges.map(([a, b]) => { const A = by[a], B = by[b], on = lit(A) && lit(B); return `<line class="te${on ? ' on' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`; });
+    const nodes = T.nodes.map((n) => {
+      const st = state(n), nm = nz(n[1]), r = [26, 46, 62, 70][n[4]], key = keyOf[nm];
+      const label = n[4] === 3 ? 'The start of the tree' : n[1] + (stepOf[nm] !== undefined ? ' (point ' + num[nm] + (st === 'got' ? ', taken' : '') + ')' : '');
+      const sq = n[4] === 2 ? `<rect x="${n[2] - r * 0.85}" y="${n[3] - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${n[2]} ${n[3]})"/>` : `<circle cx="${n[2]}" cy="${n[3]}" r="${r}"/>`;
+      return `<g class="tn ${st}${key ? ' tnode' : ''}"${key ? ` data-take="${esc(key)}"` : ''}><title>${esc(label)}</title>${sq}${st === 'now' ? `<text x="${n[2]}" y="${n[3] + 34}" text-anchor="middle">${num[nm]}</text>` : ''}</g>`;
+    });
+    const got = T.nodes.filter((n) => state(n) === 'got').length;
+    return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The Core Atlas tree">${edges.join('')}${nodes.join('')}</svg>`
+      + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="Back to your step" aria-label="Back to your step">⤢</button><button type="button" data-z="all" title="Show the whole tree" aria-label="Show the whole tree">▥</button></div>`
+      + `<div class="atmapk"><span><i class="k now"></i>this step</span><span><i class="k plan"></i>later steps</span><span><i class="k got"></i>taken</span><span><i class="k off"></i>not in this route</span></div>`
+      + `<p class="muted small">Press a node to mark it. Scroll to move, Ctrl+scroll or + / − to zoom, drag to pan.</p></div>`;
+  },
+  // zoom (+ − buttons, the wheel over the map) and move (drag) the Core tree: this changes the part of the drawing in view
+  bindMap() {
+    const svg = $('#atBody .atmap svg'), F = this.mf; if (!svg || !F) return;
+    const view = () => this.mv || this.mfocus || F, show = () => svg.setAttribute('viewBox', `${view().x} ${view().y} ${view().w} ${view().h}`);
+    const at = (cx, cy) => { const m = svg.getScreenCTM(); if (!m) return null; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()); return { x: p.x, y: p.y }; };
+    // zoom by a factor around a point of the drawing (the middle when none is given): that point stays where it is on screen
+    const zoom = (f, p) => { const v = view(), c = p || { x: v.x + v.w / 2, y: v.y + v.h / 2 }, w = Math.min(F.w * 1.05, Math.max(F.w / 12, v.w / f)), k = w / v.w; this.mv = { x: c.x - (c.x - v.x) * k, y: c.y - (c.y - v.y) * k, w, h: v.h * k }; svg.setAttribute('viewBox', `${this.mv.x} ${this.mv.y} ${this.mv.w} ${this.mv.h}`); };
+    $$('#atBody .atzoom button').forEach((b) => (b.onclick = () => { if (b.dataset.z === 'reset') { this.mv = null; show(); } else if (b.dataset.z === 'all') { this.mv = { ...F }; show(); } else zoom(b.dataset.z === 'in' ? 1.4 : 1 / 1.4); }));
+    svg.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.ctrlKey || e.metaKey) { zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, at(e.clientX, e.clientY)); return; } // Ctrl+wheel (also a pinch on a trackpad) zooms; the plain wheel moves up and down (Shift: sideways)
+      const v = view(), m = svg.getScreenCTM(); if (!m) return;
+      const nv = { ...v }; if (e.shiftKey) nv.x += (e.deltaY || e.deltaX) / m.a; else nv.y += e.deltaY / m.d;
+      nv.y = Math.max(F.y - v.h * 0.25, Math.min(F.y + F.h - v.h * 0.75, nv.y)); this.mv = nv; show();
+    }, { passive: false });
+    let drag = null;
+    svg.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, v: { ...view() }, moved: false, id: e.pointerId }; });
+    svg.addEventListener('pointermove', (e) => {
+      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+      if (!drag.moved) { drag.moved = true; try { svg.setPointerCapture(drag.id); } catch {} svg.classList.add('drag'); }
+      const m = svg.getScreenCTM(); if (!m) return;
+      this.mv = { ...drag.v, x: drag.v.x - dx / m.a, y: drag.v.y - dy / m.d }; svg.setAttribute('viewBox', `${this.mv.x} ${this.mv.y} ${this.mv.w} ${this.mv.h}`);
+    });
+    const end = () => { if (drag && drag.moved) { this.mdrag = true; setTimeout(() => (this.mdrag = false), 0); } drag = null; svg.classList.remove('drag'); };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  },
   path(m) {
     const p = m.path, rt = p.routes.find((r) => r.id === this.route[m.id]) || p.routes[0], key = (t) => m.id + '|' + t[0] + '|' + t[1], got = (t) => !!this.taken[key(t)];
     const steps = rt.steps; // the route you chose
@@ -3233,16 +3305,14 @@ const Atlas = {
         + (s.alts ? `<p class="atdo">${esc(s.altTitle)} ${s.alts.map(([nm, w]) => `<b>${esc(nm)}</b>${w ? ` (${esc(w)})` : ''}`).join(', ')}.</p>` : '')
         + `<div class="atbranch">${s.take.map(row).join('')}</div><p class="atsrc muted small">Order from ${esc(s.src)}.</p></details>`;
     };
-    return `<p class="atintro">${esc(p.intro)}</p>`
-      + `<div class="seg atroutes">${p.routes.map((r) => `<button type="button" data-route="${esc(r.id)}"${r === rt ? ' class="on"' : ''}>${esc(r.title)}</button>`).join('')}</div><p class="atdo atblurb">${esc(rt.blurb)}</p>`
-      + `<div class="atpg"><div><b>${cur < 0 ? 'All steps done' : 'Next: ' + esc(steps[cur].title)}</b><small>${fin} of ${n} steps done</small></div><div class="atbar"><span style="width:${Math.round((fin / n) * 100)}%"></span></div></div>`
-      + steps.map(card).join('') + (rt.tail ? `<p class="atdo attip">${esc(rt.tail)}</p>` : '')
+    return `<div class="seg atroutes">${p.routes.map((r) => `<button type="button" data-route="${esc(r.id)}"${r === rt ? ' class="on"' : ''}>${esc(r.title)}</button>`).join('')}</div><p class="atdo atblurb">${esc(rt.blurb)}</p>`
+      + this.treeMap(m, steps, cur) + steps.map(card).join('') + (rt.tail ? `<p class="atdo attip">${esc(rt.tail)}</p>` : '')
       + (p.tips || []).map((t) => `<p class="atdo attip">\u{1F4A1} ${esc(t)}</p>`).join('');
   },
   draw() {
     const D = this.data; if (!D) return;
     const maps = D.maps || [], m = maps.find((x) => x.id === this.map) || maps[0]; if (!m) return;
-    $('#atSeg').innerHTML = maps.map((x) => `<button type="button" data-m="${esc(x.id)}"${x.id === m.id ? ' class="on"' : ''}>${esc(x.name)}</button>`).join('');
+    $('#atSeg').innerHTML = maps.map((x) => `<button type="button" data-m="${esc(x.id)}"${x.id === m.id ? ' class="on"' : ''}${x.theme?.ac ? ` style="--bc:${esc(x.theme.ac)};--bc2:${esc(x.theme.ac2 || x.theme.ac)}"` : ''}>${esc(x.name)}</button>`).join('');
     $$('#atSeg button').forEach((b) => (b.onclick = () => { this.map = b.dataset.m; store.set('atlasMap', this.map); this.open = ''; this.draw(); this.load(); }));
     // the currency picker, shared with the Market tab
     const opts = Prices.units().map((id) => '<option value="' + esc(id) + '">' + esc((Prices.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
@@ -3252,16 +3322,15 @@ const Atlas = {
     const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
     const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
     $('#atBody').className = 'at-' + m.id;
-    $('#atBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 38 L22 48 L40 30 L66 46 L96 22 L122 40 L150 18 L176 36 L204 14 L232 38 L262 20 L292 42 L322 24 L352 44 L380 28 L400 40 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Atlas passive tree <b>›</b> ${esc(m.name)}</div></div>`
+    $('#atBody').innerHTML = ''
       + (m.genesis ? `<div class="seg atsub">${[['howto', 'How to'], ['passives', 'Atlas passives'], ['genesis', 'Genesis Tree order']].map(([k, l]) => `<button type="button" data-sub="${k}"${(this.sub || 'passives') === k ? ' class="on"' : ''}>${l}</button>`).join('')}</div>` : '')
-      + (m.path ? `<div class="seg atsub">${[['path', 'Next steps'], ['passives', 'All passives']].map(([k, l]) => `<button type="button" data-psub="${k}"${(this.psub[m.id] || 'path') === k ? ' class="on"' : ''}>${l}</button>`).join('')}</div>` : '')
-      + (m.genesis && this.sub === 'howto' && m.howto ? this.howto(m) : m.genesis && this.sub === 'genesis' ? this.genesis(m) : m.path && (this.psub[m.id] || 'path') === 'path' ? this.path(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
+      + (m.genesis && this.sub === 'howto' && m.howto ? this.howto(m) : m.genesis && this.sub === 'genesis' ? this.genesis(m) : m.path ? this.path(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
       + (m.nodes || []).filter((n) => !this.isRef(n)).map((n) => this.node(m, n)).join('')
       + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Loot</span> What this content drops, whatever you pick above</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')) // the closing bracket ends the passives view
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
+    this.bindMap();
     $$('#atBody .bgtabs button').forEach((b) => (b.onclick = () => { this.how = b.dataset.how; store.set('atlasHow', this.how); this.draw(); }));
     $$('#atBody .atroutes button').forEach((b) => (b.onclick = () => { this.route[m.id] = b.dataset.route; store.set('atlasRoute', this.route); this.draw(); }));
-    $$('#atBody .atsub button[data-psub]').forEach((b) => (b.onclick = () => { this.psub[m.id] = b.dataset.psub; store.set('atlasPSub', this.psub); this.open = ''; this.draw(); }));
     $$('#atBody .atsub button[data-sub]').forEach((b) => (b.onclick = () => { this.sub = b.dataset.sub; store.set('atlasSub', this.sub); this.open = ''; this.draw(); }));
     $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else { this.open = ''; box.classList.add('hidden'); } }
@@ -3424,7 +3493,7 @@ const Money = {
   },
   // the pictures of what a way is about: its items' icons with today's price under each, else the way's own symbol
   icons(p, big) {
-    // a way that chases the top of a list (the five dearest essences) shows those, priced in the unit it names (Exalted), whatever is picked at the top
+    // a way that chases the top of a list (the ten dearest essences) shows those, priced in the unit it names (Exalted), whatever is picked at the top
     if (big && p.chase) {
       const re = new RegExp(p.chase.cat, 'i'), rows = [...Atlas.rows.values()].filter((r) => re.test(r.cat || '') && re.test(r.name)).sort((a, b) => b.v - a.v).slice(0, p.chase.n || 5), rt = Prices.rateOf(p.chase.unit), ic = Prices.icons.get(p.chase.unit);
       if (rows.length && rt) return `<span class="mochase">The ${rows.length} dearest right now, in Exalted</span>` + rows.map((r) => `<span class="moico" title="${esc(r.name)}">${iconHtml(r.icon, r.name)}<b class="moname">${esc(r.name)}</b><small>${Prices.fmt(r.v * rt)}${ic ? iconHtml(ic, Prices.nm[p.chase.unit], 'ui') : ''}</small></span>`).join('');
@@ -4772,7 +4841,7 @@ const Juice = {
   Juice.init();
   window.api.onZone((d) => Chars.onZone(d.zone, d.catchup)); // before the next line: a new character's Riverbank must not move the old one's progress
   window.api.onZone((d) => { if (!d.catchup && Chars.live()) Vendors.onZone(d.zone); });
-  window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup); });
+  window.api.onZone((d) => { if (Chars.live()) Campaign.onZone(d.zone, d.catchup); Xp.onZoneName(d.zone, d.catchup, d.time); });
   window.api.onZone((d) => { if (Chars.live()) Campaign.onEnter(d.zone); });
   window.api.onZone((d) => Trial.onZone(d.zone));
   window.api.onKey((d) => Trial.onKey(d));
@@ -4793,7 +4862,7 @@ const Juice = {
     else if (cu.name) { Chars.onLevel({ name: cu.name }); if (Xp.char?.name !== cu.name) Xp.forgetLevel(); }
     else if (cu.fresh) Chars.onFreshLog(); // the log ends at the start of a campaign, with nobody named yet
     if (cu.area) { Xp.onArea(cu.area); MapRun.onArea(MapRun.adj(cu.area), true); Trial.onArea(cu.area); }
-    if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true); Trial.onZone(cu.zone.zone); }
+    if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true, cu.zone.time); Trial.onZone(cu.zone.zone); }
   }
   // in the background: look through the log of the current campaign run for steps that look done
   window.api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
