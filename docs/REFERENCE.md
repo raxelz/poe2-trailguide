@@ -15,7 +15,7 @@ A page for each atlas tree (Core, Abyss, Ritual, Breach, Delirium, Expedition, T
 - The data is in `data/atlas.json`, so more pages can be added without changing the app.
 
 ## Money tab
-A coach for the ways to earn currency in the 1.0 money video. The first page suggests the one to try next, with today's price for each; below it are all nine ways as tiles. A way is walked through step by step (the idea, each step with a **Done** button, then a short quiz, today's prices next to what the video said, and a log of what you earned). The text is in `data/money.json`.
+A coach for the ways to earn currency in the 1.0 money video. The first page suggests the one to try next, with today's price for each; below it are all nine ways as tiles. Each way is one page: the pictures and the headline, the idea, every step (press its number to tick it off), today's prices next to what the video said with a count of what is in your stash, a log of what you earned, and a short quiz at the bottom. The text is in `data/money.json`.
 
 ## Tools tab
 Starts on an overview with cards for the in-app tools (the **Regex** builder and the **Timer**) and for the sites everyone uses: Craft of Exile, poe.ninja (prices and builds), Mobalytics, PoE2DB, the PoE2 wiki, Maxroll, FilterBlade, Path of Building and the official trade site. They open in your browser.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.38
+
+### Money
+- **Press the Money tab again to get back to the start page** from inside a way (no need for All ways). The unit choice (Prices in) and the Watch link share one top row, and the banner and caption above them are removed.
+- **Each way is one page.** The idea, all the steps (press a step's number to tick it), the prices and your stash, what you earned and the quiz are on the same page, under the pictures and headline, with no more stepping through with Back and Next. Your ticked steps and quiz answers are kept.
+- **Prices are asked for only by the page that is open, every half hour.** Market, Money and Atlas ask poe.ninja again every 30 minutes while they are on screen (the dearest essences, gems and battle currencies in the Money guides follow). A folded or hidden window and every other tab ask for nothing and use what the app has kept. Opening Money or Atlas no longer loads the whole Market in the background: that happens when you open the Market tab. The app itself still only goes to poe.ninja when its copy is 15 minutes old, with a “has it changed?” request first.
+
 ## 0.16.37
 
 ### Price check

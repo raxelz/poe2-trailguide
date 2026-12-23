@@ -1900,3 +1900,10 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 .mhlist.mhtierl li { grid-template-columns: 62px 44px 1fr 54px 56px 44px; }
 :is(body, body.fantasy) .mhlist.mhtierl li:not(.hd) .mn { font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0; color: #ffe9a8; text-align: center; padding: 3px 4px; background: #0d0a07; border: 1px solid color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 6px; text-shadow: 0 1px 2px #000; overflow: visible; }
 :is(body, body.fantasy) .mhlist.mhtierl li.sweet:not(.hd) .mn { border-color: var(--gold); color: #fff3c4; }
+
+/* Money: a way is one page, its steps a ticked list */
+#moBody .mosteps { border-top: 0; margin-top: 2px; } #moBody .mosteps li { align-items: flex-start; } #moBody .mosteps li > div { flex: 1; min-width: 0; }
+#moBody .mosteps .mot { margin: 3px 0 0; } #moBody .mosteps .motip { margin-top: 6px; } #moBody .mosteps .modecide { margin-top: 8px; }
+#moBody .mocoach > .mocard3, #moBody .mocoach > .mobtns { text-align: left; }
+#moBody .modh .atunit, #moBody .motabs .atunit { margin-left: auto; } #moBody .modh { gap: 10px; }
+#moBody .motabs { align-items: center; }

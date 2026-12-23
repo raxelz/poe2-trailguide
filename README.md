@@ -125,7 +125,7 @@ Live data from [poe.ninja](https://poe.ninja), with a chart in every row, the pe
 - **Three carousels of this week's biggest movers**: early, mid and late season currency.
 - Click an item for a **full price chart** (7 days, 14 days, 30 days or the whole season) and **tips**: worth converting, worth keeping, near its high or low, with the **day of the season** and what past leagues usually did.
 - **Heatmap** and **Flips** views, a **watchlist** with alerts, **★ Favorites** for items you want to remember (paste an item from the game and note what you sold it for), and a full-size **economy tracker** window (`Ctrl+Shift+E`).
-- It asks poe.ninja **at most once a day** and keeps the answer on disk, so it is gentle on their servers.
+- It asks poe.ninja only for the page you have open (Market, Money or Atlas), every half hour at most, and keeps every answer on disk; a page you are not looking at asks for nothing. The app itself goes to their servers only when its copy is 15 minutes old, so it is gentle on them.
 
 ### Price check any item
 
@@ -183,7 +183,7 @@ Press `Ctrl+Shift+↓` to shrink the overlay to just the zone, its level, your n
 <img src="docs/screenshots/money.webp" alt="The Money tab" width="100%">
 
 **💰 Money**<br>
-A coach for the ways to earn currency in the 1.0 money video: Gold into Exalted Orbs, forcing valuable Essences, Doryani's waystones, flasks with two good stats and more. It suggests the one to try next with today's prices, walks you through it step by step and lets you log what you earned.
+A coach for the ways to earn currency in the 1.0 money video: Gold into Exalted Orbs, forcing valuable Essences, Doryani's waystones, flasks with two good stats and more. It suggests the one to try next with today's prices, gives each way one page (the idea, the steps to tick off, today's prices and what you earned) and lets you log what you earned.
 
 </td>
 <td width="50%" valign="top">
