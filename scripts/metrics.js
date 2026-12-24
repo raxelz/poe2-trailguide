@@ -7,11 +7,11 @@ const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
 
 const SOURCES = ['main.js', 'preload.js', 'pricecheck.js', 'alerts.js', 'ratelimit.js', 'updater.js', 'iteminfo.js']
-  .concat(rendererFiles());
+  .concat(jsFiles('main'), jsFiles('renderer'));
 
-// every script of the page, in renderer/ and its folders (the page is being split into modules)
-function rendererFiles(dir = 'renderer') {
-  return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? rendererFiles(dir + '/' + e.name) : e.name.endsWith('.js') ? [dir + '/' + e.name] : []));
+// every script in a folder and its sub-folders (renderer/: the page; main/: what is being taken out of main.js)
+function jsFiles(dir) {
+  return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? jsFiles(dir + '/' + e.name) : e.name.endsWith('.js') ? [dir + '/' + e.name] : []));
 }
 
 const files = {};
@@ -37,7 +37,7 @@ function objectsOf(fileList) {
 }
 
 // the page's own code: app.js and the modules taken out of it (economy.js and pricecheck.js are other windows)
-const PAGE = rendererFiles().filter((f) => f === 'renderer/app.js' || f.startsWith('renderer/lib/') || f.startsWith('renderer/features/'));
+const PAGE = jsFiles('renderer').filter((f) => f === 'renderer/app.js' || f.startsWith('renderer/lib/') || f.startsWith('renderer/features/'));
 const app = PAGE.map(read).join('\n');
 const count = (re) => (app.match(re) || []).length;
 const objects = objectsOf(PAGE);

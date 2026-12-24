@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.49
+
+### Under the hood
+- **Nothing changes for you in this version.** The first piece of `main.js` (the part of the app that is not the page) has moved into its own file with its own tests: `main/ninja.js`, which keeps poe.ninja’s price lists for a day, asks the server “has it changed?” before downloading again, makes one request at a time per address, holds the manual refresh buttons back for 15 minutes, and saves what it knows to disk so a restart does not start from nothing. It is handed the clock, the network and the disk instead of reaching for them, so the tests can check each rule.
+
 ## 0.16.48
 
 ### Under the hood
