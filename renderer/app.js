@@ -12,6 +12,7 @@ import * as pflips from './features/prices/flips.js';
 import * as pninja from './features/prices/ninja.js';
 import * as pcharts from './features/prices/charts.js';
 import * as match from './features/campaign/matching.js';
+import * as perms from './features/campaign/perms.js';
 import { RES_ICONS, finaleArt, TICK_ICON } from './lib/art.js';
 installIconFallback();
 let S = {}; // settings
@@ -879,30 +880,11 @@ const Campaign = {
   },
   // power-ups = steps that give something that makes the character stronger
   KIND_ORDER: { perm: 0, gem: 1, item: 2, currency: 3, unlock: 4 },
-  isPower(t) { return (t.rewards || []).length > 0; },
-  zonePower(z) {
-    const kinds = new Set(); z.tasks.forEach((t) => (t.rewards || []).forEach((r) => kinds.add(r.kind)));
-    return kinds.has('perm') ? 'perm' : kinds.size ? 'loot' : '';
-  },
-  // permanent-buff rewards of a step, without the "(alt)" alternatives
-  mainPerms(t) { return (t.rewards || []).filter((r) => r.kind === 'perm' && !/\(alt\)/.test(r.text)); },
-  // "+10% Cold Res" style rewards are added up ("+20% Cold Res"); anything else is listed as it is
-  sumPerms(rewards) { return this.permChips(rewards).map((c) => c.text); },
-  // the same, with progress: rewards may carry done:true; a chip is 'done' when all of it is obtained, 'part' when some is ("+10/20% Cold Res")
-  permChips(rewards) {
-    const sums = new Map(), other = new Map();
-    for (const r of rewards) {
-      const m = r.text.match(/^\+(\d+)(%?) (.+?)(?: \(.*\))?$/);
-      if (m) { const k = m[2] + '|' + m[3], e = sums.get(k) || { v: 0, got: 0 }; e.v += +m[1]; if (r.done) e.got += +m[1]; sums.set(k, e); }
-      else { const e = other.get(r.text) || { n: 0, got: 0 }; e.n++; if (r.done) e.got++; other.set(r.text, e); }
-    }
-    const rank = (k) => (/Skill Points/.test(k) ? 0 : /Spirit/.test(k) ? 1 : /Life/.test(k) ? 2 : 3);
-    const state = (got, all) => (!got ? '' : got === all ? 'done' : 'part');
-    return [...sums].sort((a, b) => rank(a[0]) - rank(b[0])).map(([k, e]) => {
-      const [pct, label] = k.split('|'), s = state(e.got, e.v);
-      return { text: s === 'part' ? `+${e.got}/${e.v}${pct} ${label}` : `+${e.v}${pct} ${label}`, state: s };
-    }).concat([...other].map(([text, e]) => ({ text, state: state(e.got, e.n) })));
-  },
+  isPower(t) { return perms.isPower(t); },
+  zonePower(z) { return perms.zonePower(z); },
+  mainPerms(t) { return perms.mainPerms(t); },
+  sumPerms(rewards) { return perms.sumPerms(rewards); },
+  permChips(rewards) { return perms.permChips(rewards); },
   // compact mode's top line: how many of this act's permanent buffs you have, e.g. the up chevrons and "3/7" (the full window shows them under the map)
   buffPill(ai) {
     const all = this.permList(), ps = all.filter((p) => p.z.act === ai), got = (p) => !!this.done[p.t.id], n = ps.filter(got).length, el = $('#buffPill');
@@ -940,15 +922,7 @@ const Campaign = {
     const done = chips.filter((c) => c.state === 'done').map(chip).join(''), todo = chips.filter((c) => c.state !== 'done').map(chip).join('');
     return done ? `<span class="got">${lbl}${done}</span>${todo}` : lbl + todo;
   },
-  // every step that gives a permanent buff, in route order
-  permList() {
-    const out = [];
-    this.flat.forEach((z, gi) => z.tasks.forEach((t) => {
-      const main = this.mainPerms(t);
-      if (main.length) out.push({ gi, z, t, main, alt: (t.rewards || []).filter((r) => r.kind === 'perm' && /\(alt\)/.test(r.text)) });
-    }));
-    return out;
-  },
+  permList() { return perms.permList(this.flat); },
   // "Buffs" view (chevron icon): every permanent buff of the whole campaign, one card per act; tick them off as you get them.
   // A collected buff shrinks to one green line. An act with everything collected folds away.
   drawBuffs() {
