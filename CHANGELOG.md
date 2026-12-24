@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.44
+
+### Under the hood
+- **Nothing changes for you in this version.** The Market tab’s code that reads poe.ninja’s answers (the lists, the price history) and the code that draws the small price charts in each row are now separate files with their own tests, instead of being mixed into the code that fetches and draws the page. The week-long chart now also has a test that its prices are worked back from today’s price.
+
 ## 0.16.43
 
 ### Under the hood

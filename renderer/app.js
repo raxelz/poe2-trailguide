@@ -9,6 +9,8 @@ import * as pfmt from './features/prices/format.js';
 import * as prates from './features/prices/rates.js';
 import * as pchange from './features/prices/change.js';
 import * as pflips from './features/prices/flips.js';
+import * as pninja from './features/prices/ninja.js';
+import * as pcharts from './features/prices/charts.js';
 import { RES_ICONS, finaleArt, TICK_ICON } from './lib/art.js';
 installIconFallback();
 let S = {}; // settings
@@ -2149,21 +2151,14 @@ const Prices = {
   icons: new Map(),
   img(u) { return iconUrl(u); },
   async fetchType(kind, t, league, force) {
-    const base = kind === 'ex' ? '/exchange/current/overview' : '/stash/current/item/overview';
-    const r = await window.api.ninja(`${base}?league=${encodeURIComponent(league)}&type=${encodeURIComponent(t)}`, force);
+    const r = await window.api.ninja(pninja.overviewUrl(kind, t, league), force);
     if (!r.ok) throw new Error(r.error);
-    // poe.ninja lists item names/icons in d.items (and the reference currencies in core.items)
-    const d = r.data, core = d.core || {}, all = [...(core.items || []), ...(d.items || [])], names = new Map(all.map((i) => [i.id, i]));
-    for (const it of all) this.nm[it.id] = it.name;
-    for (const it of all) if (it.image) this.icons.set(it.id, it.image);
-    if (core.primary) { this.unit = names.get(core.primary)?.name || core.primary; this.primaryId = core.primary; this.secondaryId = core.secondary; this.unit2 = core.secondary ? names.get(core.secondary)?.name || core.secondary : ''; this.rate2 = core.rates?.[core.secondary] || 0; this.rates = core.rates || {}; }
-    const rows = (d.lines || []).map((l) => {
-      const ci = names.get(l.id) || {}, sp = l.sparkline || l.sparkLine || {};
-      return { cat: pretty(t), id: l.id, name: l.name || ci.name || l.id, sub: l.baseType || pretty(t), icon: this.img(l.icon || ci.image), v: l.primaryValue ?? l.divineValue ?? 0,
-        chRaw: sp.totalChange, sparkRaw: Array.isArray(sp.data) ? sp.data : [], get ch() { return Prices.adj(this).ch; }, get spark() { return Prices.adj(this).data; }, n: l.listingCount, vol: l.volumePrimaryValue || 0, mvc: l.maxVolumeCurrency, mvr: l.maxVolumeRate, det: ci.detailsId, ty: kind === 'ex' ? t : '' };
-    });
-    if (t === 'Currency') for (const x of rows) this.refRows[x.id] = x; // the currencies themselves, which other items' weekly change is measured in (see adj)
-    return { at: r.at, rows };
+    const p = pninja.parseOverview(kind, t, r.data, { img: (u) => this.img(u), label: pretty, adj: (row) => this.adj(row) });
+    Object.assign(this.nm, p.nm);
+    for (const [id, image] of p.icons) this.icons.set(id, image);
+    if (p.info) Object.assign(this, p.info); // unit, primaryId, secondaryId, unit2, rate2, rates
+    if (t === 'Currency') for (const x of p.rows) this.refRows[x.id] = x; // the currencies themselves, which other items' weekly change is measured in (see adj)
+    return { at: r.at, rows: p.rows };
   },
   // poe.ninja gives the week's change in the currency an item trades most against (an Arcanist's Etcher in Exalted Orbs, say), not in Divine. When Exalted fell 80% in a week,
   // an item that held its price in Exalted shows a big gain, while its price in Divine, and its chart, went down. So the change is converted through that currency's own week:
@@ -2214,28 +2209,9 @@ const Prices = {
   units() { return prates.units(this); },
   // price + small currency picture (falls back to the unit's name)
   money(v) { const ic = this.icons.get(this.uid); return `${this.fmt(this.val(v))}${ic ? iconHtml(ic, this.uname, 'ui') : ` <span class="muted">${esc(this.uname || '')}</span>`}`; },
-  spark(data) {
-    const d = data.filter((x) => x != null); if (d.length < 2) return '';
-    const mn = Math.min(...d), mx = Math.max(...d), w = 54, h = 14, k = mx - mn || 1;
-    const pts = d.map((y, i) => `${((i / (d.length - 1)) * w).toFixed(1)},${(h - ((y - mn) / k) * h).toFixed(1)}`).join(' ');
-    const up = d[d.length - 1] >= d[0];
-    return `<svg class="spark" width="${w}" height="${h}"><title>Last 7 days. Click the row for the full chart.</title><polyline points="${pts}" fill="none" stroke="${up ? '#6cbf6a' : '#d2553f'}" stroke-width="1.4"/></svg>`;
-  },
+  spark(data) { return pcharts.spark(data); },
   // a small real chart in the row: the last 7 days as prices (poe.ninja gives them as % change from the first day, so the prices are worked out from today's price), the start level dashed, the days in the tooltip
-  rowChart(r) {
-    const d = r.spark || [], pts = []; let lastPct = null;
-    d.forEach((p, i) => { if (p != null && isFinite(p)) { pts.push({ i, p }); lastPct = p; } });
-    if (pts.length < 2 || !(r.v > 0) || 1 + lastPct / 100 <= 0) return '';
-    const base = this.val(r.v) / (1 + lastPct / 100), n = d.length, W = 112, H = 52, px = 4, py = 5, up = lastPct >= pts[0].p;
-    const vals = pts.map((q) => base * (1 + q.p / 100)), mn = Math.min(...vals, base), mx = Math.max(...vals, base), k = mx - mn || 1;
-    const X = (i) => px + (i / Math.max(1, n - 1)) * (W - px * 2), Y = (v) => py + (1 - (v - mn) / k) * (H - 12 - py * 2);
-    const line = pts.map((q, j) => X(q.i).toFixed(1) + ',' + Y(vals[j]).toFixed(1)).join(' '), col = up ? '#6cbf6a' : '#d2553f', by = Y(base).toFixed(1);
-    const bot = H - 12 - py, area = 'M' + X(pts[0].i).toFixed(1) + ',' + bot + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts[pts.length - 1].i).toFixed(1) + ',' + bot + ' Z', d0 = new Date(Date.now() - (n - 1) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-    const day = (q) => new Date(Date.now() - (n - 1 - q.i) * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-    const tip = 'Last 7 days (in ' + (this.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + this.fmt(vals[j])).join('\n') + '\nClick the row for the full chart.';
-    const last = pts[pts.length - 1];
-    return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/>' + '<text x="' + px + '" y="' + (H - 2) + '" class="rd">' + d0 + '</text><text x="' + (W - px) + '" y="' + (H - 2) + '" class="rd" text-anchor="end">Today</text></svg>';
-  },
+  rowChart(r) { return pcharts.rowChart(r, { val: (v) => this.val(v), uname: this.uname, fmt: (v) => this.fmt(v), now: () => Date.now() }); },
   // a search looks through every category, not only the one on show: the other lists are fetched once (poe.ninja is asked at most once a day per list) and kept
   all: { league: '', rows: [], done: 0, total: 0 },
   async loadAll(league) {
@@ -2694,14 +2670,12 @@ const Prices = {
     if (!r || !r.det || !r.ty) return null;
     const league = $('#league').value, key = league + '|' + r.ty + '|' + r.det; if (this.hc.has(key)) return this.hc.get(key);
     const res = await window.api.ninja('/exchange/current/details?league=' + encodeURIComponent(league) + '&type=' + encodeURIComponent(r.ty) + '&id=' + encodeURIComponent(r.det));
-    const out = res && res.ok ? (res.data.pairs || []).map((p) => ({ id: p.id, pts: (p.history || []).map((h) => ({ t: Date.parse(h.timestamp), v: h.rate, vol: h.volumePrimaryValue || 0 })).filter((x) => x.t > 0 && x.v > 0).sort((a, b) => a.t - b.t) })).filter((p) => p.pts.length) : [];
+    const out = res && res.ok ? pninja.parseHistory(res.data) : [];
     if (res && res.ok) this.hc.set(key, out);
     return res && res.ok ? out : null;
   },
   // the price series in the unit you chose (falls back to the currency it trades most against)
-  seriesFor(h, wantId) {
-    return h.find((p) => p.id === wantId) || h.slice().sort((a, b) => b.pts.length - a.pts.length || b.pts.reduce((x, y) => x + y.vol, 0) - a.pts.reduce((x, y) => x + y.vol, 0))[0] || null;
-  },
+  seriesFor(h, wantId) { return pninja.seriesFor(h, wantId); },
   async drawDetail(box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null, own = false) { // own: a chart for an item picked elsewhere (the Atlas tab), not the Market list's pick
     if (!r || (!own && (this.view === 'alerts' || this.view === 'saved'))) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
