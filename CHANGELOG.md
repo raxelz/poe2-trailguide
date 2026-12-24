@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.54
+
+### Builds
+- Importing a build whose file is named like a Windows serial or printer port (COM1 to COM9, LPT1 to LPT9) now works: the app saves it as “Build COM1” instead of using a name Windows refuses. Before, only the names CON, PRN, AUX and NUL were handled.
+
 ## 0.16.53
 
 ### Under the hood
