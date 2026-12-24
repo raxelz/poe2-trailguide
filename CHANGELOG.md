@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.51
+
+### Under the hood
+- **Nothing changes for you in this version.** Reading the game’s log file (Client.txt) has moved out of `main.js` into `main/logtail.js`: working out who is playing and where when the app starts (the “catch-up”), following new lines as the game writes them, the scan of the current character’s run for the “potentially done” hints, and the list of area loads for the speedrun timer. It is handed the file system and a way to send events to the page instead of reaching for them, so the tests can run it on real temporary log files, including logs several steps long. Finding where the log file is stays in `main.js` for now.
+
 ## 0.16.50
 
 ### Under the hood
