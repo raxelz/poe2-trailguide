@@ -1,0 +1,143 @@
+{
+  "files": {
+    "main.js": {
+      "lines": 953,
+      "kb": 62
+    },
+    "preload.js": {
+      "lines": 85,
+      "kb": 4
+    },
+    "pricecheck.js": {
+      "lines": 357,
+      "kb": 26
+    },
+    "alerts.js": {
+      "lines": 104,
+      "kb": 6
+    },
+    "ratelimit.js": {
+      "lines": 69,
+      "kb": 4
+    },
+    "updater.js": {
+      "lines": 41,
+      "kb": 2
+    },
+    "iteminfo.js": {
+      "lines": 40,
+      "kb": 2
+    },
+    "renderer/app.js": {
+      "lines": 4934,
+      "kb": 435
+    },
+    "renderer/economy.js": {
+      "lines": 260,
+      "kb": 18
+    },
+    "renderer/itemparse.js": {
+      "lines": 218,
+      "kb": 14
+    },
+    "renderer/pricecheck.js": {
+      "lines": 409,
+      "kb": 31
+    }
+  },
+  "renderer": {
+    "objects": 26,
+    "biggest": [
+      {
+        "name": "Campaign",
+        "lines": 1253,
+        "methods": 118,
+        "knows": 10
+      },
+      {
+        "name": "Prices",
+        "lines": 802,
+        "methods": 64,
+        "knows": 5
+      },
+      {
+        "name": "CharPage",
+        "lines": 393,
+        "methods": 24,
+        "knows": 6
+      },
+      {
+        "name": "Money",
+        "lines": 340,
+        "methods": 50,
+        "knows": 4
+      },
+      {
+        "name": "MapRun",
+        "lines": 328,
+        "methods": 50,
+        "knows": 4
+      },
+      {
+        "name": "Atlas",
+        "lines": 259,
+        "methods": 26,
+        "knows": 2
+      },
+      {
+        "name": "Timer",
+        "lines": 163,
+        "methods": 16,
+        "knows": 0
+      },
+      {
+        "name": "Regex",
+        "lines": 140,
+        "methods": 7,
+        "knows": 1
+      },
+      {
+        "name": "Juice",
+        "lines": 139,
+        "methods": 6,
+        "knows": 19
+      },
+      {
+        "name": "Update",
+        "lines": 124,
+        "methods": 6,
+        "knows": 2
+      }
+    ],
+    "mostEntangled": [
+      {
+        "name": "Juice",
+        "knows": 19
+      },
+      {
+        "name": "Campaign",
+        "knows": 10
+      },
+      {
+        "name": "CharPage",
+        "knows": 6
+      },
+      {
+        "name": "Prices",
+        "knows": 5
+      },
+      {
+        "name": "Chars",
+        "knows": 5
+      }
+    ],
+    "windowApi": 106,
+    "storeCalls": 153,
+    "dateNow": 70,
+    "domQueries": 582
+  },
+  "main": {
+    "ipcHandlers": 39,
+    "lines": 953
+  }
+}

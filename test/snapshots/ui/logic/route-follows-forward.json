@@ -1,0 +1,58 @@
+[
+ {
+  "entered": "Riverbank",
+  "stop": 0,
+  "real": 0,
+  "sel": null,
+  "view": 0,
+  "name": "Riverbank"
+ },
+ {
+  "entered": "Clearfell Encampment",
+  "stop": 1,
+  "real": 1,
+  "sel": null,
+  "view": 0,
+  "name": "Clearfell Encampment"
+ },
+ {
+  "entered": "Clearfell",
+  "stop": 2,
+  "real": 2,
+  "sel": null,
+  "view": 0,
+  "name": "Clearfell"
+ },
+ {
+  "entered": "The Grelwood",
+  "stop": 3,
+  "real": 3,
+  "sel": null,
+  "view": 0,
+  "name": "The Grelwood"
+ },
+ {
+  "entered": "The Red Vale",
+  "stop": 3,
+  "real": 3,
+  "sel": null,
+  "view": 0,
+  "name": "The Grelwood"
+ },
+ {
+  "entered": "Grim Tangle",
+  "stop": 3,
+  "real": 3,
+  "sel": null,
+  "view": 0,
+  "name": "The Grelwood"
+ },
+ {
+  "entered": "Cemetery of the Eternals",
+  "stop": 6,
+  "real": 6,
+  "sel": null,
+  "view": 0,
+  "name": "Cemetery of the Eternals"
+ }
+]

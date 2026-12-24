@@ -1,0 +1,124 @@
+{
+ "rareRing": {
+  "dmg": {
+   "phys": 0,
+   "ele": 0,
+   "chaos": 0
+  },
+  "aps": 0,
+  "cls": "Rings",
+  "rarity": "Rare",
+  "name": "Doom Loop",
+  "base": "Sapphire Ring",
+  "ilvl": 82,
+  "quality": 0,
+  "gemLevel": 0,
+  "stack": 0,
+  "corrupted": false,
+  "unidentified": false,
+  "mods": [
+   {
+    "line": "+12% to Cold Resistance",
+    "tag": "implicit"
+   },
+   {
+    "line": "+45 to maximum Life",
+    "tag": "explicit"
+   },
+   {
+    "line": "+30% to Fire Resistance",
+    "tag": "explicit"
+   },
+   {
+    "line": "+22% to Lightning Resistance",
+    "tag": "explicit"
+   },
+   {
+    "line": "12% increased Rarity of Items found",
+    "tag": "explicit"
+   }
+  ],
+  "category": "accessory.ring"
+ },
+ "currency": {
+  "dmg": {
+   "phys": 0,
+   "ele": 0,
+   "chaos": 0
+  },
+  "aps": 0,
+  "cls": "Stackable Currency",
+  "rarity": "Currency",
+  "name": "",
+  "base": "Divine Orb",
+  "ilvl": 0,
+  "quality": 0,
+  "gemLevel": 0,
+  "stack": 3,
+  "corrupted": false,
+  "unidentified": false,
+  "mods": [
+   {
+    "line": "Randomises the numeric values of the random modifiers on an item",
+    "tag": "explicit"
+   }
+  ],
+  "category": ""
+ },
+ "magicSword": {
+  "dmg": {
+   "phys": 29,
+   "ele": 0,
+   "chaos": 0
+  },
+  "aps": 1.45,
+  "cls": "One Hand Swords",
+  "rarity": "Magic",
+  "name": "",
+  "base": "Sharp Rusted Sword of Speed",
+  "ilvl": 30,
+  "quality": 0,
+  "gemLevel": 0,
+  "stack": 0,
+  "corrupted": false,
+  "unidentified": false,
+  "mods": [
+   {
+    "line": "+25% increased Physical Damage",
+    "tag": "explicit"
+   },
+   {
+    "line": "6% increased Attack Speed",
+    "tag": "explicit"
+   }
+  ],
+  "category": "weapon.onesword"
+ },
+ "waystone": {
+  "dmg": {
+   "phys": 0,
+   "ele": 0,
+   "chaos": 0
+  },
+  "aps": 0,
+  "cls": "Waystones",
+  "rarity": "Rare",
+  "name": "Doom Passage",
+  "base": "Waystone (Tier 15)",
+  "ilvl": 79,
+  "quality": 0,
+  "gemLevel": 0,
+  "stack": 0,
+  "corrupted": false,
+  "unidentified": false,
+  "mods": [
+   {
+    "line": "+40% increased Pack Size",
+    "tag": "explicit"
+   }
+  ],
+  "category": "map.waystone"
+ },
+ "notAnItem": null,
+ "empty": null
+}

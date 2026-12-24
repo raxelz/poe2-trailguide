@@ -1,0 +1,78 @@
+{
+ "first": {
+  "logPath": "",
+  "league": "",
+  "ninjaBase": "https://poe.ninja/poe2/api/economy",
+  "opacity": 0.94,
+  "bounds": {
+   "width": 480,
+   "height": 760
+  },
+  "hotkeys": {
+   "priceCheck": "Control+D",
+   "timerPause": "Control+Shift+P",
+   "timerFinish": "",
+   "timerSplit": "",
+   "timerReset": "",
+   "economy": "Control+Shift+E",
+   "toggle": "Control+Shift+Space",
+   "clickThrough": "Control+Shift+X",
+   "compact": "Control+Shift+Down",
+   "next": "Control+Shift+Right",
+   "prev": "Control+Shift+Left"
+  },
+  "version": "<version>",
+  "defaultHotkeys": {
+   "priceCheck": "Control+D",
+   "timerPause": "Control+Shift+P",
+   "timerFinish": "",
+   "timerSplit": "",
+   "timerReset": "",
+   "economy": "Control+Shift+E",
+   "toggle": "Control+Shift+Space",
+   "clickThrough": "Control+Shift+X",
+   "compact": "Control+Shift+Down",
+   "next": "Control+Shift+Right",
+   "prev": "Control+Shift+Left"
+  }
+ },
+ "after": {},
+ "again": {
+  "logPath": "",
+  "league": "Other League",
+  "ninjaBase": "https://poe.ninja/poe2/api/economy",
+  "opacity": 0.5,
+  "bounds": {
+   "width": 480,
+   "height": 760
+  },
+  "hotkeys": {
+   "priceCheck": "Control+D",
+   "timerPause": "Control+Shift+P",
+   "timerFinish": "",
+   "timerSplit": "",
+   "timerReset": "",
+   "economy": "Control+Shift+E",
+   "toggle": "Control+Shift+Space",
+   "clickThrough": "Control+Shift+X",
+   "compact": "Control+Shift+Down",
+   "next": "Control+Shift+Right",
+   "prev": "Control+Shift+Left"
+  },
+  "version": "<version>",
+  "defaultHotkeys": {
+   "priceCheck": "Control+D",
+   "timerPause": "Control+Shift+P",
+   "timerFinish": "",
+   "timerSplit": "",
+   "timerReset": "",
+   "economy": "Control+Shift+E",
+   "toggle": "Control+Shift+Space",
+   "clickThrough": "Control+Shift+X",
+   "compact": "Control+Shift+Down",
+   "next": "Control+Shift+Right",
+   "prev": "Control+Shift+Left"
+  }
+ },
+ "saved": true
+}

@@ -1,0 +1,176 @@
+<section id="tab-timer" class="tab on">
+<div class="seg toolsnav" role="tablist" aria-label="Tools">
+<button data-tool="tools">
+Overview
+</button>
+<button data-tool="regex" class="">
+Regex
+</button>
+<button data-tool="timer" class="on">
+Timer
+</button>
+</div>
+<div id="tmRun">
+<div class="tclock">
+<div id="tTotal" class="running">
+0:00.00
+</div>
+<div id="tState" class="muted small">
+Act 1
+</div>
+</div>
+<table id="tSplits">
+<thead>
+<tr>
+<th>
+</th>
+<th>
+Segment
+</th>
+<th>
+Split
+</th>
+<th>
+vs PB
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class="cur">
+<td>
+Act 1
+</td>
+<td class="">
+0:00.00
+</td>
+<td>
+0:00.00
+</td>
+<td>
+</td>
+</tr>
+<tr class="">
+<td>
+Act 2
+</td>
+<td class="">
+—
+</td>
+<td>
+—
+</td>
+<td>
+</td>
+</tr>
+<tr class="">
+<td>
+Act 3
+</td>
+<td class="">
+—
+</td>
+<td>
+—
+</td>
+<td>
+</td>
+</tr>
+<tr class="">
+<td>
+Act 4
+</td>
+<td class="">
+—
+</td>
+<td>
+—
+</td>
+<td>
+</td>
+</tr>
+<tr class="">
+<td>
+Act 5
+</td>
+<td class="">
+—
+</td>
+<td>
+—
+</td>
+<td>
+</td>
+</tr>
+<tr class="">
+<td>
+Act 6
+</td>
+<td class="">
+—
+</td>
+<td>
+—
+</td>
+<td>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="row tbtns">
+<button id="tStart" data-shows="playStart">
+<svg class="bi" viewBox="0 0 16 16" aria-hidden="true">
+<path d="M4 2.5v11l9-5.5z">
+</path>
+</svg>
+Start
+</button>
+<button id="tPause" data-shows="pausePause">
+<svg class="bi" viewBox="0 0 16 16" aria-hidden="true">
+<path d="M3.5 3h3.2v10H3.5zM9.3 3h3.2v10H9.3z">
+</path>
+</svg>
+Pause
+</button>
+<button id="tSplit" data-shows="splitSplit">
+<svg class="bi" viewBox="0 0 16 16" aria-hidden="true">
+<path d="M2 2.5h6.5a4 4 0 0 1 4 4V8H15l-3.700 5.500L7.600 8h2.700V6.500a1.800 1.800 0 0 0-1.800-1.800H2z">
+</path>
+</svg>
+Split
+</button>
+<button id="tFinish" data-shows="stopFinish">
+<svg class="bi" viewBox="0 0 16 16" aria-hidden="true">
+<path d="M3.5 3.5h9v9h-9z">
+</path>
+</svg>
+Finish
+</button>
+<button id="tReset" data-shows="resetReset">
+<svg class="bi" viewBox="0 0 16 16" aria-hidden="true">
+<path d="M8.500 3.200a5.400 5.400 0 1 1-5.400 5.400h2.200a3.200 3.200 0 1 0 3.200-3.200v2.700L4.300 4.300l4.200-3.800z">
+</path>
+</svg>
+Reset
+</button>
+</div>
+<label class="row">
+<input type="checkbox" id="tCompact">
+Show the timer in compact mode
+</label>
+<div class="muted small" id="tPbInfo">
+No personal best yet.
+<br>
+Hotkeys: none set (change under ⚙)
+</div>
+<div class="muted small" style="margin-top:6px">
+Press
+<b>
+▶ Start
+</b>
+(or your start hotkey) to begin. While it runs, it splits by itself when you enter each new act (read from the game log) and finishes at your first endgame map. Collapse (◉) while on this tab to shrink the overlay into a small timer.
+<a href="#" id="tClearPb">
+Clear personal best
+</a>
+</div>
+</div>
+</section>

@@ -1,0 +1,19 @@
+2026/12/24 10:00:00 111111 aaaa [INFO Client 1234] Generating level 1 area "G1_1" with seed 1001
+2026/12/24 10:00:01 111112 aaaa [INFO Client 1234] [SCENE] Set Source [Riverbank]
+2026/12/24 10:00:02 111113 aaaa [INFO Client 1234] : Tester (Ranger) is now level 2
+2026/12/24 10:00:03 111114 aaaa [INFO Client 1234] Una: Hello there, exile.
+2026/12/24 10:00:04 111115 aaaa [INFO Client 1234] Enumerated adapter: something noisy
+2026/12/24 10:00:10 111116 aaaa [INFO Client 1234] Generating level 2 area "G1_2" with seed 1002
+2026/12/24 10:00:11 111117 aaaa [INFO Client 1234] : You have entered Clearfell Encampment.
+2026/12/24 10:00:20 111118 aaaa [INFO Client 1234] : Collected a Silver Key
+2026/12/24 10:00:21 111119 aaaa [INFO Client 1234] : Requires a Gold Key to open
+2026/12/24 10:00:30 111120 aaaa [INFO Client 1234] : Tester has been slain.
+2026/12/24 10:00:31 111121 aaaa [INFO Client 1234] : You have received 3 Passive Skill Points.
+2026/12/24 10:00:32 111122 aaaa [INFO Client 1234] Successfully allocated passive skill id: AscendancyHuntress2Small1, hash: 12
+2026/12/24 10:00:33 111123 aaaa [INFO Client 1234] : 3 Death Crystals remaining
+2026/12/24 10:00:34 111124 aaaa [INFO Client 1234] : The entrance to the Temple of Chaos has been revealed.
+2026/12/24 10:00:40 111125 aaaa [INFO Client 1234] : Friend (Witch) is now level 40
+2026/12/24 10:00:41 111126 aaaa [INFO Client 1234] : Friend has joined the area.
+2026/12/24 10:00:50 111127 aaaa [INFO Client 1234] Generating level 3 area "G1_3" with seed 1003
+2026/12/24 10:00:51 111128 aaaa [INFO Client 1234] : You have entered Clearfell.
+2026/12/24 10:00:52 111129 aaaa [INFO Client 1234] : Tester (Ranger) is now level 3

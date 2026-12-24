@@ -1,0 +1,2 @@
+# the snapshots are compared as text but must not be changed by git on checkout
+test/snapshots/** -text

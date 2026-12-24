@@ -123,7 +123,7 @@ Under ⚙ → **Open data folder**, put an edited `route.json`, `wayfinding.json
 ## For developers
 
 ### Develop
-`npm install` then `npm start`. The project is plain JS with no build step. `main.js` is the overlay, hotkeys, Client.txt and poe.ninja code. `renderer/` is the UI. `data/` is the route and regex data.
+`npm install` then `npm start`. `npm test` runs the tests (see [TESTING.md](TESTING.md)). The project is plain JS with no build step. `main.js` is the overlay, hotkeys, Client.txt and poe.ninja code. `renderer/` is the UI. `data/` is the route and regex data.
 
 ### Publish a new version
 In the pull request that is to become the release:

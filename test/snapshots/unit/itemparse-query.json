@@ -1,0 +1,212 @@
+{
+ "rareRing": {
+  "filters": {
+   "filters": [
+    {
+     "id": "implicit.stat_1",
+     "text": "+12% to Cold Resistance",
+     "tag": "implicit",
+     "value": 12,
+     "local": false,
+     "alts": null,
+     "on": false,
+     "min": 10
+    },
+    {
+     "id": "explicit.stat_3299347043",
+     "text": "+45 to maximum Life",
+     "tag": "explicit",
+     "value": 45,
+     "local": false,
+     "alts": null,
+     "on": true,
+     "min": 38
+    },
+    {
+     "id": "explicit.stat_3372524247",
+     "text": "+30% to Fire Resistance",
+     "tag": "explicit",
+     "value": 30,
+     "local": false,
+     "alts": null,
+     "on": true,
+     "min": 25
+    },
+    {
+     "id": "explicit.stat_1",
+     "text": "12% increased Rarity of Items found",
+     "tag": "explicit",
+     "value": 12,
+     "local": false,
+     "alts": null,
+     "on": false,
+     "min": 10
+    }
+   ],
+   "unmatched": [
+    "+22% to Lightning Resistance"
+   ]
+  },
+  "query": {
+   "query": {
+    "status": {
+     "option": "available"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": [
+       {
+        "id": "explicit.stat_3299347043",
+        "value": {
+         "min": 38
+        }
+       },
+       {
+        "id": "explicit.stat_3372524247",
+        "value": {
+         "min": 25
+        }
+       }
+      ]
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "accessory.ring"
+       },
+       "ilvl": {
+        "min": 82
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ "magicSword": {
+  "filters": {
+   "filters": [
+    {
+     "equip": "dps",
+     "text": "Total DPS 42.1",
+     "value": 42.1,
+     "on": true,
+     "tag": "weapon",
+     "min": 37
+    },
+    {
+     "equip": "pdps",
+     "text": "Physical DPS 42.1",
+     "value": 42.1,
+     "on": false,
+     "tag": "weapon",
+     "min": 37
+    }
+   ],
+   "unmatched": [
+    "+25% increased Physical Damage",
+    "6% increased Attack Speed"
+   ]
+  },
+  "query": {
+   "query": {
+    "status": {
+     "option": "available"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": []
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "weapon.onesword"
+       },
+       "ilvl": {
+        "min": 30
+       }
+      }
+     },
+     "equipment_filters": {
+      "filters": {
+       "dps": {
+        "min": 37
+       }
+      }
+     }
+    }
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ "currency": {
+  "filters": {
+   "filters": [],
+   "unmatched": []
+  },
+  "query": {
+   "query": {
+    "status": {
+     "option": "available"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": []
+     }
+    ],
+    "filters": {},
+    "type": "Divine Orb"
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ },
+ "waystone": {
+  "filters": {
+   "filters": [],
+   "unmatched": []
+  },
+  "query": {
+   "query": {
+    "status": {
+     "option": "available"
+    },
+    "stats": [
+     {
+      "type": "and",
+      "filters": []
+     }
+    ],
+    "filters": {
+     "type_filters": {
+      "filters": {
+       "category": {
+        "option": "map.waystone"
+       },
+       "ilvl": {
+        "min": 79
+       }
+      }
+     }
+    },
+    "type": "Waystone (Tier 15)"
+   },
+   "sort": {
+    "price": "asc"
+   }
+  }
+ }
+}

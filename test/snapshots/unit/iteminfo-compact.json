@@ -1,0 +1,18 @@
+{
+ "orb of testing": {
+  "d": "Makes a Mirrored thing",
+  "h": "Use it",
+  "s": 20,
+  "l": 12
+ },
+ "rune": {
+  "x": [
+   [
+    "Weapon, Wand",
+    [
+     "+10 Damage"
+    ]
+   ]
+  ]
+ }
+}

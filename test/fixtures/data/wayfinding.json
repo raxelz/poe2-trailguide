@@ -1,0 +1,280 @@
+{
+  "about": "Landmarks for each area, shown under Tips > Finding your way around, and on the steps they belong to (on hovering a step, and in the list of steps). The keys under \"areas\" are zone ids from route.json; each line is [what you are looking for, how to find it] and sits on the step that names the same {loc:}, {boss:}, {npc:} or {item:}. A third item, a list of step ids, puts the line on those steps instead. A line with neither (\"The way through\", \"The boss\") sits on the zone's boss step, or else on its first step. Gathered from community guides (Odealo, Maxroll, Definitive Guide) and this route's own notes.",
+  "general": [
+    ["🗺️", "Check the World Map", "If the next area is to the left of yours on the World Map, the way there is usually on the left side too."],
+    ["🚪", "Head away from where you came in", "The way on is usually at the far end of the area."],
+    ["👣", "Follow what's on the ground", "Roads, rails, trails and cracks usually lead somewhere that matters."],
+    ["🚩", "A new checkpoint is a good sign", "They often sit right by the way on, or by something worth finding."]
+  ],
+  "areas": {
+    "riverbank": [
+      ["The way on", "There's only one path. The boss waits at the end, with {loc:Clearfell Encampment} just behind."]
+    ],
+    "clearfell": [
+      ["To {loc:The Grelwood}", "Usually near the top of the map, often top right. Follow the outside edge on that side. The entrance is lit by fire, so look for an orange glow."],
+      ["{boss:Beira of the Rotten Pack}", "Toward the top of the map. Listen for singing."],
+      ["{loc:Mud Burrow}", "Usually on the right side."],
+      ["{loc:Mysterious Campsite}", "A small camp with tents. Its campfire glows orange in the dark, and the chest there holds a free skill gem. Often across from the {loc:Mud Burrow}."]
+    ],
+    "the-grelwood": [
+      ["Tree of Souls", "Follow the glowing roots in the ground.", ["act1-the-grelwood-find-una"]],
+      ["To {loc:Grim Tangle}", "Follow the mushrooms. They get thicker as you get close, and the way in is a hole in the ground. It's usually on the opposite side from the Tree of Souls."],
+      ["To {loc:The Red Vale}", "Follow the river. {boss:Brambleghast} is often nearby."]
+    ],
+    "the-red-vale": [
+      ["The three Obelisks of Rust", "They're spread around the area. Circle the outside first, then work your way in.", ["act1-the-red-vale-find-obelisks"]]
+    ],
+    "grim-tangle": [
+      ["To {loc:Cemetery of the Eternals}", "See which side it's on in the World Map and head that way. If a path opens up wider, you're usually going right."]
+    ],
+    "cemetery-of-the-eternals": [
+      ["The two tombs", "Start at the Waypoint and circle the area. One tomb entrance is often on the same wall as the {item:Memorial Gate}.", ["act1-cemetery-kill-draven","act1-cemetery-kill-asinia"]],
+      ["{boss:Draven}, in the Mausoleum", "Find the round room with four exits, near the middle. The boss is usually further on, in a straight line from the entrance through that room."],
+      ["{boss:Asinia}, in the Tomb", "Follow the long walls. The boss room is usually deep inside."]
+    ],
+    "hunting-grounds": [
+      ["To {loc:Freythorn}", "Follow the trail of locusts. Walking the outside edge usually finds it too."],
+      ["{boss:The Crowbell}", "Follow the trails of blood."],
+      ["To {loc:Ogham Farmlands}", "Follow the road. A signpost points the way."]
+    ],
+    "freythorn": [
+      ["The small Ritual Altars", "Smoke from the big altar drifts toward them. Follow it. Each sits on a square platform.", ["act1-freythorn-activate-altars"]],
+      ["The big altar", "Usually toward the top of the area.", ["act1-freythorn-kill-king-in-mists"]]
+    ],
+    "ogham-farmlands": [
+      ["Una's lute", "Follow the main dirt road to Una's house. Wagons blocking the road mean you're close; go around behind them.", ["act1-ogham-farmlands-unas-lute"]],
+      ["To {loc:Ogham Village}", "Check which side it's on in the World Map. If the road doesn't take you there, try the far edge from where you came in."]
+    ],
+    "ogham-village": [
+      ["The way through", "Follow the road. It leads you to what you need to do here."],
+      ["{boss:The Executioner}", "Usually along the top of the map."],
+      ["The smith's workshop", "Look for an anvil sign and a checkpoint. It can be on either side.", ["act1-ogham-village-salvage-bench","act1-ogham-village-blacksmiths-chest"]]
+    ],
+    "manor-ramparts": [
+      ["To {loc:Ogham Manor}", "The area is a big U shape. From the first checkpoint, follow the inner wall."],
+      ["Forks", "Paths around buildings usually join up again, so take whichever looks shorter."]
+    ],
+    "ogham-manor": [
+      ["Each floor", "Head to the far side from where you came in and look for a bridge or stairs."],
+      ["{boss:Candlemass}", "On the first floor."],
+      ["{boss:Geonor}", "On the last floor. Go toward the top of the map when you can, and right when you can't."]
+    ],
+    "vastiri-outskirts": [
+      ["{boss:Rathbreaker}", "Start along the side with the Waypoint. The way to the boss is a narrow passage with a sharp bend."]
+    ],
+    "mawdun-quarry": [
+      ["To {loc:Mawdun Mine}", "The path winds in an S shape. Checkpoints mark the way on, and a bridge over the last stretch leads to the mine."],
+      ["Dead ends", "A bridge into a small closed-off corner goes nowhere. Head back."]
+    ],
+    "mawdun-mine": [
+      ["{boss:Rudja}", "Follow the rails. At a split, take the way where the rails carry on. The boss is at the far end, usually toward the top, in the Munitions Bunker."]
+    ],
+    "traitors-passage": [
+      ["The {item:Ancient Seal} door", "About halfway in, past the first checkpoint, you reach a sealed door and a large pillar to interact with. Balbala waits beyond it.", ["act2-traitors-passage-runic-seals"]],
+      ["To {loc:The Halani Gates}", "Look for a staircase with statues on both sides. Opening the {item:Ancient Seal} door gives you a shortcut: follow the torches.", ["act2-traitors-passage-runic-seals", "act2-traitors-passage-enter-halani"]],
+      ["{boss:Balbala}", "Yellow paper seals on the cave walls mark the way.", ["act2-traitors-passage-runic-seals", "act2-traitors-passage-kill-balbala"]]
+    ],
+    "the-halani-gates": [
+      ["The way through", "Keep going the way the first bridge points, away from where you came in."],
+      ["{boss:Jamanra}", "At the far end of the area, past the gate Asala opens for you. Stay close to her on the way."]
+    ],
+    "mastodon-badlands": [
+      ["To {loc:The Bone Pits}", "Follow the cracks in the ground. They also lead to the {loc:Lightless Passage}."],
+      ["If you lose the cracks", "Follow the edge of the area that has the Waypoint, on the side where {loc:The Bone Pits} is in the World Map."]
+    ],
+    "the-bone-pits": [
+      ["The boss", "Walk under the giant skull to the pit full of bones, go around it, and carry on to the far end."]
+    ],
+    "keth": [
+      ["{item:Kabala Clan Relic}", "Snakes are all over the area, so kill them as you move through. The relic is a rare drop, so do not go back for it. If you leave without it, the snakes in {loc:The Lost City} may drop it too.", ["act2-keth-kabala-relic"]],
+      ["The boss", "Kabala waits in the Venom Pit, usually around the middle of the area. Look for a raised wall with a V-shaped sandy roof next to the arena."],
+      ["To {loc:The Lost City}", "Usually in the opposite corner from where you came in. Sand turning into paved ruins means you're getting closer."]
+    ],
+    "the-lost-city": [
+      ["{boss:Ninth Treasure of Keth}", "A giant beetle with jewels on its shell. Guides place it in the Galleria, a side area of The Lost City, but where it is changes each time you enter, so do not spend long looking. Stay on the move, because its swarm of small beetles can pin you in a corner."],
+      ["To {loc:Buried Shrines}", "The exit is on the far side from the entrance. The area has two halves joined by a bridge, so find the bridge first."]
+    ],
+    "buried-shrines": [
+      ["Choose Offering", "In a statue room right next to the Checkpoint by the entrance, in the first or second room. Look for three golden urns around the seated statues, one for each offering. You can only take one, so pick the resistance you are short of. Lightning is a good choice before Jamanra, Fire before Azarian.", ["act2-buried-shrines-offering"]],
+      ["Which wall to follow", "Look at the first room. If it leans right, follow the smooth wall. If it leans left, follow the jagged one."],
+      ["To {loc:The Heart of Keth}", "Always along the top right edge."]
+    ],
+    "valley-of-the-titans": [
+      ["The three Ancient Seals", "Look for the giant stone heads half buried in the sand. The seals are in passages near them.", ["act2-valley-ancient-seals"]],
+      ["The Medallion", "Near the Waypoint, up the stairs to the temple.", ["act2-valley-place-relics"]]
+    ],
+    "the-titan-grotto": [
+      ["The boss", "Start along the side with the checkpoint and keep moving away from the entrance. The boss is along the far edge."]
+    ],
+    "deshar": [
+      ["To {loc:Path of Mourning}", "On the far side from where you came in. Look for a building with lit fire bowls."],
+      ["The fallen Dekhara's body", "Check around the bottom of the towers.", ["act2-deshar-fallen-dekhara"]]
+    ],
+    "path-of-mourning": [
+      ["To {loc:The Spires of Deshar}", "Round platforms joined by narrow bridges. Keep going the way you started; at the far wall, turn toward the opposite corner, not back."]
+    ],
+    "spires-of-deshar": [
+      ["{boss:Tor Gul}", "Keep going straight from the entrance to the far side."],
+      ["Sisters of Garukhan", "On a platform near the middle, easy to miss if you only walk the edge.", ["act2-spires-sisters-shrine"]]
+    ],
+    "the-dreadnought": [
+      ["The way through", "Keep moving toward the front of the caravan, taking the bridges that lead away from where you started."]
+    ],
+    "sandswept-marsh": [
+      ["To {loc:Ziggurat Encampment}", "Get through the sandy part to where the trees start. The exit is in a corner there."],
+      ["Orok Campsite", "In the opposite corner of the tree area from the exit.", ["act3-sandswept-marsh-basket"]],
+      ["The hanging tree", "A dead tree in the sandy part, about halfway.", ["act3-sandswept-marsh-hanging-corpse"]]
+    ],
+    "jungle-ruins": [
+      ["Summon {npc:Alva}", "A beam of golden light beside a stone altar, close to the Waypoint.", ["act3-jungle-ruins-talk-alva"]],
+      ["Gwendolyn's camp", "Called the Troubled Camp. Tents with several chests; help fight off the attackers first.", ["act3-jungle-ruins-field-vendor"]],
+      ["To {loc:Infested Barrens}", "Help at an explorer camp and the way is revealed on your minimap. Otherwise head away from where you came in."],
+      ["To {loc:The Venom Crypts}", "Follow the way the snakes are slithering. The entrance is right beside a Waypoint."]
+    ],
+    "infested-barrens": [
+      ["To {loc:Chimeral Wetlands}", "Keep going until the sand turns green, and carry on. If you find Sebastian at the Troubled Camp, he points you toward it. The way in has a checkpoint beside it."]
+    ],
+    "venom-crypts": [
+      ["The body you need", "Follow the wall you came in by. If both ways dead-end, try the opposite wall. More and more enemies means you're close.", ["act3-venom-crypts-loot-venom"]],
+      ["What to look for", "A group of stone coffins.", ["act3-venom-crypts-sarcophagus"]]
+    ],
+    "chimeral-wetlands": [
+      ["Where to look", "Walk around the outside edge."],
+      ["{loc:Temple of Chaos}", "Look for a big stone building with a staircase. Reading the {item:Lost Temple Logbook} in the {b:Ravaged Camp} marks its location on your map."],
+      ["To {loc:Jiquani's Machinarium}", "Deep in the area, behind the boss."]
+    ],
+    "jiquanis-machinarium": [
+      ["Shape of the map", "A squared U, with the things you need at the two tips."],
+      ["If rubble blocks the main hall", "Go through the rooms beside it until you're back in the hall."],
+      ["{boss:Blackjaw}", "Usually in a far corner."]
+    ],
+    "jiquanis-sanctum": [
+      ["The two Generators", "At opposite ends of the map, each by a checkpoint. Square symbols on the floor lead to them.", ["act3-sanctum-medium-cores"]]
+    ],
+    "infested-barrens-2": [
+      ["To {loc:The Matlan Waterways}", "Use the Stone Altar where you first met Alva. The entrance is close by."]
+    ],
+    "matlan-waterways": [
+      ["Water in your way", "Step on the eight-sided floor plates with a red edge to drain it.", ["act3-matlan-pressure-pads"]],
+      ["The Canal Mechanism", "At the far end. It's mostly one winding path.", ["act3-matlan-tp-town"]]
+    ],
+    "the-drowned-city": [
+      ["Getting across", "Follow the paved road down the middle, over the bridge, to the second large area."],
+      ["{loc:Apex of Filth}", "In the second area, usually toward a corner. Look for a very wide flight of stairs with a checkpoint on it."],
+      ["{loc:The Molten Vault}", "Often on the opposite side from {loc:Apex of Filth}, near the edge. Look for stairs going up, with a checkpoint at the bottom."]
+    ],
+    "azak-bog": [
+      ["The boss", "Always toward the top right."]
+    ],
+    "molten-vault": [
+      ["The way through", "Follow the flowing molten gold. Check the side rooms at dead ends."],
+      ["{item:Frost Core}", "Optional. Look for a Stone Altar near a Molten Flow that blocks the way. Use a Frost Core on it to open the path to a Gold Chest."]
+    ],
+    "apex-of-filth": [
+      ["{boss:The Queen of Filth}", "Go through the narrow gap with a checkpoint, then check the far corners."]
+    ],
+    "temple-of-kopec": [
+      ["Stairs up", "Each floor is a triangle with the stairs in a corner. Try the far corner first."],
+      ["Second floor", "The stairs are often past the big break in the floor."]
+    ],
+    "utzaal": [
+      ["The way through", "Follow the paved road. It leads you to the boss."]
+    ],
+    "aggorat": [
+      ["Which way", "Follow the sound of chanting toward the big crowd of worshippers."],
+      ["The boss", "At the edge of the pyramid."]
+    ],
+    "black-chambers": [
+      ["{boss:Doryani}", "At the opposite end from the entrance. After the second big bridge, stick to the middle."]
+    ],
+    "whakapanu-island": [
+      ["To {loc:Singing Caverns}", "Follow the coast and see which way it bends. It doesn't always lead straight across: some islands curve back round."]
+    ],
+    "singing-caverns": [
+      ["The boss", "Follow the singing to find her. The cave wraps around a lake. Follow either wall to the side across from the entrance."],
+      ["Fighting Diamora", "Most of her attacks are cold, so cold resistance helps (they also chill you). A Thawing Charm is suggested in case you get frozen. Stay near the arena entrance to dodge her leaps.", ["act4-singing-caverns-kill-diamora"]],
+      ["Her song", "Below 60% life she sings a wide beam that slowly turns you to stone. Step out of it, and watch for the small monsters it spawns.", ["act4-singing-caverns-kill-diamora"]]
+    ],
+    "shrike-island": [
+      ["The way up", "Follow the main path around its bends. Short side paths only lead to loot."],
+      ["The Corpse Nest", "There's a checkpoint next to it.", ["act4-shrike-impaled-karui"]],
+      ["Fighting the Scourge of the Skies", "Its hits are {dmg:physical} (blood sprays, mortars, slams, spikes), so armour helps more than elemental resistances. Move away when you hear the slam warning sound. The rain of blood follows you, so keep moving.", ["act4-shrike-kill-scourge"]],
+      ["The small ones", "Small plaguelings burst out of its chest and chase you. Kill them or keep moving.", ["act4-shrike-kill-scourge"]]
+    ],
+    "abandoned-prison": [
+      ["To {loc:Solitary Confinement}", "Follow the outside wall on the side where your ship is, even when it curves back."],
+      ["The Chapel", "Its door can be anywhere in the prison, and the layout changes each time you enter. If you cannot find it, skip it: it is optional.", ["act4-prison-kill-forael"]]
+    ],
+    "solitary-confinement": [
+      ["The way through", "Follow the outside wall where the waves crash in. You can skip the flooded cells."]
+    ],
+    "isle-of-kin": [
+      ["To {loc:Volcanic Warrens}", "Cross the quarry from the dock. At the first far wall, follow it away from where you started. The entrance is on the far side."]
+    ],
+    "volcanic-warrens": [
+      ["The boss", "Don't follow a wall here. Stick to the wider tunnels, even when they curve back."],
+      ["Fighting Krutog", "• Club raised overhead, or a thrown corpse flashing red: step aside or leave the spot.\n• Three ground slams: move aside after the first.\nAt 80% life his stomps leave eruptions and puddles: move off them, sidestep the spit cone, and fight near the room's edge.\nRecommended Resistances: {res:lightning ~40–50%}", ["act4-volcanic-warrens-kill-krutog"]]
+    ],
+    "eye-of-hinekora": [
+      ["Hidden chest", "Behind the waterfall.", ["act4-eye-of-hinekora-waterfall-chest"]],
+      ["After the third test", "The path splits. Check the side path before you leave.", ["act4-eye-of-hinekora-three-tests"]]
+    ],
+    "halls-of-the-dead": [
+      ["The three tests", "The area is a long rectangle. Follow the left wall all the way round and you'll pass them, then the boss.", ["act4-halls-trial-ngakanu"]],
+      ["To {loc:Trial of Ancestors}", "Keep going forward, behind Yama's arena.", ["act4-halls-enter-trial-ancestors"]]
+    ],
+    "kedge-bay": [
+      ["To {loc:Journey's End}", "Follow the main coast path away from the ship. Side inlets are optional fights."]
+    ],
+    "journeys-end": [
+      ["The way through", "Keep heading to the far end. The side shipwrecks are only for loot."],
+      ["Finding him", "He waits at the Captain's Chair, a wooden throne in an isolated spot. The layout is random, so explore each side until you find it.", ["act4-journeys-end-kill-harlin"]],
+      ["Fighting Captain Harlin", "• Roll or sidestep his anchor slams and tidal wave. After a close-range slam he pauses: free hit.\n• The undead crew is a distraction: use an area attack.\n• At 80% life, dodge the cannons when the ship's wheel spins, and stay out of the circle where the huge anchor falls.\nRecommended Resistances: {res:cold ~40–50%}", ["act4-journeys-end-kill-harlin"]],
+      ["Fighting Omniphobia", "• Waves of monsters come first. Defeat them and the boss appears.\n• Touching the Fracturing Mirrors spawns more monsters.\n• It is a large boss with an axe.", ["act4-journeys-end-kill-omniphobia"]]
+    ],
+    "arastas": [
+      ["Evening Bell", "From the start, follow the upper wall along the ridge to a checkpoint. The bell is near it.", ["act4-arastas-bells"]],
+      ["Morning Bell", "Roughly straight across the ridge from the Evening Bell.", ["act4-arastas-bells"]],
+      ["Finding Torvian", "Fight through the streets until you reach the cliff where insect-type monsters start spawning.\nFrom there, follow the outer edge. The rest of the zone is a long path.", ["act4-arastas-kill-torvian"]],
+      ["Fighting Torvian", "• Up close his axe combo ends in a ground slam: get behind him, roll out of the slam.\n• He leaps when you are far: leave the landing spot, hit him as he gets up.\n• Priests buff him: bait his rock throw onto a priest's platform to break the buff.\n• At 25% life a Holy Tornado burns: wait for him to come out.\nRecommended Resistances: {res:fire ~40–50%}\nBoss Resistances: none", ["act4-arastas-kill-torvian"]]
+    ],
+    "the-excavation": [
+      ["The boss", "Two halves joined in the middle. Go to the far corner of the first half, then search the far edges of the second."],
+      ["Fighting Benedictus", "• Earth pillars: stay away. If they are destroyed next to you, they explode.\n• Boulders fly in straight lines: sidestep or roll. Hit him while he channels a spell.\n• At 75% life he builds a maze of rock: go to the centre, then leave through the gaps before it blows up.\nRecommended Resistances: {res:lightning ~40–50%}\nBoss Resistances: {res:lightning 90%} (use another damage type)", ["act4-excavation-kill-benedictus"]]
+    ],
+    "ngakanu": [
+      ["To the village", "Go through the first big building and out through a gap in the fence."],
+      ["To the Heart of the Tribe", "Follow the village's outside wall. The huts in the middle are mostly optional.", ["act4-ngakanu-navigate-maze"]],
+      ["Finding Tavakai", "He waits inside the Heart of the Tribe, the area you enter at the end of the maze.", ["act4-ngakanu-kill-tavaki"]],
+      ["Fighting Tavakai", "• At 50% life he heals and runs to a round arena of statues.\n• His axe flashes red before a grappling hook pulls you in: roll as it flashes.\n• Most of his attacks come out in front: fight at his side or behind him.\n• In the later phases, stay out of the ground effects and dash away from the blood spikes.\nRecommended Resistances: {res:fire ~75%} {res:cold ~75%} {res:lightning ~75%}", ["act4-ngakanu-kill-tavaki"]]
+    ],
+    "the-cisterns": [
+      ["Pathing", "Keep going through the Cisterns. Once you see rats, you are on the right path.", ["act5-cisterns-find-blockage"]],
+      ["Fighting The Vermin Lord", "• Stay close to it. If you stay away, the rat swarm deals high damage over time.", ["act5-cisterns-find-blockage"]]
+    ],
+    "estate-of-the-high-templar": [
+      ["Fighting Siro", "• Once his life is low enough, he shoots out dangerous, bloody circular saws that grow bigger.\n• He also powers up and stomps the ground, causing a big blast under him: stay far away when he does.", ["act5-estate-siro"]]
+    ],
+    "the-square-of-the-saviour": [
+      ["Fighting Lumerius", "{phase:Phase 1}\n• Big {dmg:physical} {b:area} damage.\n{phase:Phase 2}\n• He {b:refills his health}, transforming.\n• Many different {b:pattern-based area attacks}: look at the floor and where he points his arms for cues.", ["act5-square-lumerius"]]
+    ],
+    "doryanis-dream": [
+      ["Fighting Doryani", "• Doryani and his chosen use both {dmg:lightning} and {dmg:fire}, but tend to start with {dmg:lightning}.\n• Do not walk into the {b:lasers} shot from the {b:red pillars}: they do major damage.\nRecommended Resistances: {res:lightning ~75%} {res:fire ~75%}", ["act6-dd-doryani"]]
+    ],
+    "tavakais-dream": [
+      ["Fighting Tavakai", "• Damage: {dmg:physical}.\n• Avoid standing in one place: he {b:slams the ground} for big area {dmg:physical} damage.", ["act6-td-tavakai"]]
+    ],
+    "orianas-dream": [
+      ["Fighting Oriana", "• Damage: {dmg:physical} and {dmg:cold}.\n• She {b:teleports} through various {b:portals} while using area and single-target attacks, both {dmg:physical} and {dmg:cold}.\nRecommended Resistances: {res:cold ~75%}", ["act6-or-boss"]]
+    ],
+    "nexus-of-nightmare": [
+      ["Fighting the Beast", "{phase:Phase 1}\n• Damage: {dmg:physical}.\n• It opens with a {b:beam of blood} sweeping from your left to your right. Stand on the leftmost part of the platform and roll left to survive it.\n{phase:Phase 2}\n• Damage: {dmg:physical} as the main one, with {dmg:lightning}, {dmg:fire} and {dmg:cold} as secondary.\n• Order: {b:cone} → {b:ball} → {b:cone}.\n• {b:Cone attack}: stand at the very edge of the cone, left or right.\n• {b:Ball}: it transforms into a ball. Walk clockwise inside the {b:safe circle} and avoid the projectiles.\n• When it leaves the ball it does another {b:cone attack}: stand at the edge again.\n{phase:Phase 3}\n• Damage: {dmg:physical} and {dmg:lightning}.\nRecommended Resistances: {res:fire ~75%} {res:cold ~75%} {res:lightning ~75%}", ["act6-den-beast"]]
+    ],
+    "western-enigma-chamber": [
+      ["Fighting Count Geonor", "{phase:Before you go in}\n• Check your Waystone: extra monster damage makes his hits much bigger.\n• After a death, hover the Attackers circle in the Death Summary to see which attack it was.\n{phase:Phase 1 (human form)}\n• Damage: {dmg:physical} and {dmg:cold}. One swipe can take most of your life, so avoid every hit and only attack after a combo ends.\n• {b:Sword point}: when he points the sword at you, dodge-roll sideways.\n• {b:Cold projectile}: stay out of its line.\n• {b:Icicle Cage} and {b:Lunge}: circle him slowly, clockwise.\n{phase:Phase 2 (wolf form)}\n• He {b:refills his health} at 33%, transforming into a wolf.\n• {b:Cold fog} covers the arena edges and chips you: keep away from the edges.\n• {b:Werewolves} are summoned: kill them first, or pull them to the edge.\nRecommended Resistances: {res:cold ~75%}", ["endgame-western-enigma-chamber-13"]]
+    ],
+    "burning-monolith-2": [
+      ["Fighting Arbiter of Ash", "{phase:Before you go in}\n• From a 0.5 guide, not checked in 1.0. Bring a {item:Dousing Charm} (ignite), and do not chill or freeze him.\n• Dying here did not cost experience in our run.\n{phase:Phase 1}\n• Damage: mostly {dmg:fire}.\n• {b:Flame Seed} and {b:Bullet Hell} cannot be dodge-rolled: stand {b:inside} the ring, or between the orbs.\n• {b:Hallways}: run into the blue-tinted lane. {b:Fire Beam}: strafe sideways.\n{phase:Phase 2 (about 55% life)}\n• He turns immune and moves to the middle.\n• {b:Baiting Flame Seeds}: a beam, then a slam, and either one-shots you. Wait outside the first ring until the beam fires, then step in; stand to the side for the second.\n• Dodge the {b:Sword Beam} and {b:Diving Slam} on the wind-up. Keep minions away from the {b:Pulsing Orb}.\nRecommended Resistances: {res:fire ~75%}", ["endgame-burning-monolith-2-27"]]
+    ]
+  }
+}

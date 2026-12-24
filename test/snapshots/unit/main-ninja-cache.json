@@ -1,0 +1,30 @@
+{
+ "calls": 3,
+ "answers": [
+  {
+   "ok": true,
+   "cached": false,
+   "n": 1
+  },
+  {
+   "ok": true,
+   "cached": true,
+   "n": 1
+  },
+  {
+   "ok": true,
+   "cached": true,
+   "n": 1
+  },
+  {
+   "ok": true,
+   "cached": false,
+   "n": 2
+  },
+  {
+   "ok": true,
+   "cached": false,
+   "n": 3
+  }
+ ]
+}

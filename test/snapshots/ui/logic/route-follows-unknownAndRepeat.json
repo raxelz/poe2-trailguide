@@ -1,0 +1,58 @@
+[
+ {
+  "entered": "Riverbank",
+  "stop": 0,
+  "real": 0,
+  "sel": null,
+  "view": 0,
+  "name": "Riverbank"
+ },
+ {
+  "entered": "Nowhere In Particular",
+  "stop": 0,
+  "real": 0,
+  "sel": null,
+  "view": 0,
+  "name": "Riverbank"
+ },
+ {
+  "entered": "Riverbank",
+  "stop": 0,
+  "real": 0,
+  "sel": null,
+  "view": 0,
+  "name": "Riverbank"
+ },
+ {
+  "entered": "Riverbank",
+  "stop": 0,
+  "real": 0,
+  "sel": null,
+  "view": 0,
+  "name": "Riverbank"
+ },
+ {
+  "entered": "Clearfell Encampment",
+  "stop": 1,
+  "real": 1,
+  "sel": null,
+  "view": 0,
+  "name": "Clearfell Encampment"
+ },
+ {
+  "entered": "Hideout",
+  "stop": 1,
+  "real": 1,
+  "sel": null,
+  "view": 0,
+  "name": "Clearfell Encampment"
+ },
+ {
+  "entered": "Clearfell Encampment",
+  "stop": 1,
+  "real": 1,
+  "sel": null,
+  "view": 0,
+  "name": "Clearfell Encampment"
+ }
+]

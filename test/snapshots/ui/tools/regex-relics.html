@@ -1,0 +1,627 @@
+<section id="tab-regex" class="tab on">
+<div class="seg toolsnav" role="tablist" aria-label="Tools">
+<button data-tool="tools">
+Overview
+</button>
+<button data-tool="regex" class="on">
+Regex
+</button>
+<button data-tool="timer">
+Timer
+</button>
+</div>
+<div class="seg" id="rxMode">
+<button data-m="vendor" class="">
+Vendor
+</button>
+<button data-m="relic" class="on">
+Relics
+</button>
+</div>
+<div class="rxout">
+<code id="rxString">
+Pick options below…
+</code>
+<div id="rxMixed" class="muted small hidden">
+Flask stats picked together with other options: items with
+<b>
+any
+</b>
+of them are highlighted. Pick only the flask stats to need all of them on one flask.
+</div>
+<div class="rxmeta">
+<span id="rxLen">
+</span>
+<button id="rxCopy" class="primary">
+Copy
+</button>
+<button id="rxClear">
+Clear
+</button>
+</div>
+</div>
+<div id="rxVendor" class="hidden">
+<div class="grp">
+<h4>
+Act presets
+<span class="muted">
+(click again to clear)
+</span>
+</h4>
+<div class="chips">
+<span class="chip preset " data-p="Act 1" title="7 buttons">
+Act 1
+</span>
+<span class="chip preset " data-p="Act 2" title="9 buttons">
+Act 2
+</span>
+<span class="chip preset " data-p="Act 3" title="9 buttons">
+Act 3
+</span>
+<span class="chip preset " data-p="Act 4" title="11 buttons">
+Act 4
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Movement speed (boots)
+<span class="muted">
+(pick one)
+</span>
+</h4>
+<div class="chips">
+<span class="chip  " data-k="0:0" data-single="0" title="\d+% i.+mov">
+Any
+</span>
+<span class="chip  " data-k="0:1" data-single="0" title="\d\d% i.+mov">
+10%+
+</span>
+<span class="chip  " data-k="0:2" data-single="0" title="(1[5-9]|[2-9]\d)% i.+mov">
+15%+
+</span>
+<span class="chip  " data-k="0:3" data-single="0" title="[2-9]\d% i.+mov">
+20%+
+</span>
+<span class="chip  " data-k="0:4" data-single="0" title="(2[5-9]|[3-9]\d)% i.+mov">
+25%+
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
++ Skill levels
+</h4>
+<div class="chips">
+<span class="chip  " data-k="1:0" data-single="" title="^\+.*ills$">
+Any +skills
+</span>
+<span class="chip  " data-k="1:1" data-single="" title="all spell">
+Spell
+</span>
+<span class="chip  " data-k="1:2" data-single="" title="all melee">
+Melee
+</span>
+<span class="chip  " data-k="1:3" data-single="" title="all proj">
+Projectile
+</span>
+<span class="chip  " data-k="1:4" data-single="" title="all minion">
+Minion
+</span>
+<span class="chip  " data-k="1:5" data-single="" title="all fire">
+Fire spell
+</span>
+<span class="chip  " data-k="1:6" data-single="" title="all cold">
+Cold spell
+</span>
+<span class="chip  " data-k="1:7" data-single="" title="all light">
+Lightning spell
+</span>
+<span class="chip  " data-k="1:8" data-single="" title="all chaos">
+Chaos spell
+</span>
+<span class="chip  " data-k="1:9" data-single="" title="all phys">
+Physical spell
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Added damage
+</h4>
+<div class="chips">
+<span class="chip  " data-k="2:0" data-single="" title="^adds.*phys">
+Physical
+</span>
+<span class="chip  " data-k="2:1" data-single="" title="^adds.*fire">
+Fire
+</span>
+<span class="chip  " data-k="2:2" data-single="" title="^adds.*cold">
+Cold
+</span>
+<span class="chip  " data-k="2:3" data-single="" title="^adds.*light">
+Lightning
+</span>
+<span class="chip  " data-k="2:4" data-single="" title="to attacks$">
+…to Attacks (jewellery/gloves)
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Defence &amp; life
+</h4>
+<div class="chips">
+<span class="chip  " data-k="3:0" data-single="" title="um life">
+Max Life
+</span>
+<span class="chip  " data-k="3:1" data-single="" title="um mana">
+Max Mana
+</span>
+<span class="chip  " data-k="3:2" data-single="" title="gy shield">
+Energy Shield
+</span>
+<span class="chip  " data-k="3:3" data-single="" title="spirit">
+Spirit
+</span>
+<span class="chip  " data-k="3:4" data-single="" title="armour$">
+Armour
+</span>
+<span class="chip  " data-k="3:5" data-single="" title="evasion r">
+Evasion
+</span>
+<span class="chip  " data-k="3:6" data-single="" title="life regen">
+Life regen
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Resistances
+</h4>
+<div class="chips">
+<span class="chip  " data-k="4:0" data-single="" title="resist">
+Any
+</span>
+<span class="chip  " data-k="4:1" data-single="" title="fire res">
+Fire
+</span>
+<span class="chip  " data-k="4:2" data-single="" title="cold res">
+Cold
+</span>
+<span class="chip  " data-k="4:3" data-single="" title="ning res">
+Lightning
+</span>
+<span class="chip  " data-k="4:4" data-single="" title="chaos res">
+Chaos
+</span>
+<span class="chip  " data-k="4:5" data-single="" title="all elem">
+All elemental
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Offence
+</h4>
+<div class="chips">
+<span class="chip  " data-k="5:0" data-single="" title="attack sp">
+Attack speed
+</span>
+<span class="chip  " data-k="5:1" data-single="" title="cast sp">
+Cast speed
+</span>
+<span class="chip  " data-k="5:2" data-single="" title="critical hit ch">
+Crit chance
+</span>
+<span class="chip  " data-k="5:3" data-single="" title="spell dam">
+Spell damage
+</span>
+<span class="chip  " data-k="5:4" data-single="" title="d physical dam">
+Phys damage %
+</span>
+<span class="chip  " data-k="5:5" data-single="" title="accura">
+Accuracy
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Utility
+</h4>
+<div class="chips">
+<span class="chip  " data-k="6:0" data-single="" title="rarity of">
+Item rarity
+</span>
+<span class="chip  " data-k="6:1" data-single="" title="light rad">
+Light radius
+</span>
+<span class="chip  " data-k="6:2" data-single="" title="mana regen">
+Mana regen
+</span>
+<span class="chip  " data-k="6:3" data-single="" title="^\+\d+ to (str|dex|int|all a)">
+Attributes (Str/Dex/Int)
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Quality
+<span class="muted">
+(pick one)
+</span>
+</h4>
+<div class="muted small" style="margin:-2px 0 5px">
+Highlights items that have quality on them (the "Quality: +20%" line). Like the mods above, it is one more thing to highlight, not a filter.
+</div>
+<div class="chips">
+<span class="chip  " data-k="7:0" data-single="7" title="quality: \+">
+Any quality
+</span>
+<span class="chip  " data-k="7:1" data-single="7" title="quality: \+\d\d">
+10%+
+</span>
+<span class="chip  " data-k="7:2" data-single="7" title="quality: \+(1[5-9]|[2-9]\d)">
+15%+
+</span>
+<span class="chip  " data-k="7:3" data-single="7" title="quality: \+[2-9]\d">
+20%+
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Flasks (valuable stats)
+<span class="muted">
+(needs all you pick)
+</span>
+</h4>
+<div class="muted small" style="margin:-2px 0 5px">
+From P4wnyhof’s “Flasks Worth 20 Divines” (Dec 2026, 1.0): on a flask, “Gains N Charges per Second” and “% increased Amount Recovered” are the two stats that sell. Charges per second alone is worth about an Orb of Augmentation; with 70%+ Amount Recovered it is worth far more, and 0.25 charges with 80%+ was listed at 22 Divine. Pick only these and the flask must have all of them, so Top charges + Amount 80%+ is the jackpot. Picked together with other options (skill levels, movement speed...), the game cannot ask for “one flask with both stats or anything else”, so the stats are highlighted like the rest: any of them.
+</div>
+<div class="chips">
+<span class="chip  " data-k="8:0" data-single="" title="gains \d\.\d+ charges per">
+Charges per second
+</span>
+<span class="chip  " data-k="8:1" data-single="" title="gains 0\.25 charges per">
+Top charges (0.25)
+</span>
+<span class="chip  " data-k="8:2" data-single="" title="\d+% increased amount rec">
+Amount recovered
+</span>
+<span class="chip  " data-k="8:3" data-single="" title="([7-9]\d|\d\d\d)% increased amount rec">
+Amount 70%+
+</span>
+<span class="chip  " data-k="8:4" data-single="" title="([89]\d|\d\d\d)% increased amount rec">
+Amount 80%+
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Weapon / base types
+</h4>
+<div class="muted small" style="margin:-2px 0 5px">
+Weapons you do not pick are hidden. Armour and jewellery with your picked mods still show.
+</div>
+<div class="chips">
+<span class="chip  " data-k="9:0" data-single="" title="wand">
+Wand
+</span>
+<span class="chip  " data-k="9:1" data-single="" title="[^r]staff">
+Staff
+</span>
+<span class="chip  " data-k="9:2" data-single="" title="quarterst">
+Quarterstaff
+</span>
+<span class="chip  " data-k="9:3" data-single="" title="sceptre">
+Sceptre
+</span>
+<span class="chip  " data-k="9:4" data-single="" title="focus">
+Focus
+</span>
+<span class="chip  " data-k="9:5" data-single="" title="[^s]bow">
+Bow
+</span>
+<span class="chip  " data-k="9:6" data-single="" title="crossbow">
+Crossbow
+</span>
+<span class="chip  " data-k="9:7" data-single="" title="spear">
+Spear
+</span>
+<span class="chip  " data-k="9:8" data-single="" title="sword">
+Sword
+</span>
+<span class="chip  " data-k="9:9" data-single="" title="axe">
+Axe
+</span>
+<span class="chip  " data-k="9:10" data-single="" title="dagger">
+Dagger
+</span>
+<span class="chip  " data-k="9:11" data-single="" title="claw">
+Claw
+</span>
+<span class="chip  " data-k="9:12" data-single="" title="flail">
+Flail
+</span>
+<span class="chip  " data-k="9:13" data-single="" title="mace">
+Mace
+</span>
+<span class="chip  " data-k="9:14" data-single="" title="quiver">
+Quiver
+</span>
+<span class="chip  " data-k="9:15" data-single="" title="[^y] shield$|buckler">
+Shield / Buckler
+</span>
+<span class="chip  " data-k="9:16" data-single="" title="talisman">
+Talisman
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Named bases &amp; affixes (used by the act presets)
+</h4>
+<div class="chips">
+<span class="chip  " data-k="10:0" data-single="" title="lacquered">
+Lacquered
+</span>
+<span class="chip  " data-k="10:1" data-single="" title="studded">
+Studded
+</span>
+<span class="chip  " data-k="10:2" data-single="" title="nymph's">
+Nymph's
+</span>
+<span class="chip  " data-k="10:3" data-single="" title="o-wisp's">
+Will-o-wisp's
+</span>
+<span class="chip  " data-k="10:4" data-single="" title="sylph's">
+Sylph's
+</span>
+<span class="chip  " data-k="10:5" data-single="" title="cherub's">
+Cherub's
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Custom terms
+</h4>
+<input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="">
+</div>
+<div class="grp">
+<h4>
+Exclude
+</h4>
+<input id="rxExcl" placeholder="e.g. quiver  → adds a !quiver filter" value="">
+</div>
+</div>
+<div id="rxRelic" class="">
+<div class="muted small">
+Pick the relic mods you want. "Any of" highlights relics with at least one; "All of" needs every pick on the same relic.
+</div>
+<div class="seg" style="margin-top:6px">
+<button data-j="any" class="on">
+Any of
+</button>
+<button data-j="all" class="">
+All of
+</button>
+</div>
+<div class="grp">
+<h4>
+Prefixes
+</h4>
+<div class="chips">
+<span class="chip " data-r="0" title="traps">
+Traps deal x% reduced Damage
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="1" title="ter a">
+Gain x Sacred Water at the start of the Trial
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="2" title="d maximum h">
+x% increased maximum Honour
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="3" title="mum l">
+x% increased maximum Life
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="4" title="sed h">
+x% increased Honour restored
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="5" title="ed mo">
+x% increased Movement Speed
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="6" title="ed de">
+x% increased Defences
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="15" title="e monsters t">
+Rare Monsters take x% increased Damage
+<span class="sz">
+M
+</span>
+</span>
+<span class="chip " data-r="16" title="e monsters d">
+Rare Monsters deal x% reduced Damage
+<span class="sz">
+M
+</span>
+</span>
+<span class="chip " data-r="17" title="ses t">
+Bosses take x% increased Damage
+<span class="sz">
+M
+</span>
+</span>
+<span class="chip " data-r="18" title="ses d">
+Bosses deal x% reduced Damage
+<span class="sz">
+M
+</span>
+</span>
+<span class="chip " data-r="19" title="the m">
+The Merchant has x additional Choices
+<span class="sz">
+M
+</span>
+</span>
+<span class="chip " data-r="21" title="^monsters.*take">
+Monsters take x% increased Damage
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="22" title="^monsters.*deal">
+Monsters deal x% reduced Damage
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="23" title="nce f">
+x% chance for each of your Keys to upgrade on completing a Floor
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="24" title="nce i">
+x% chance if you were to lose all your Honour to have 1 Honour instead
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="25" title="ced a">
+Monsters have x% reduced Attack, Cast and Movement Speed
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="26" title="you g">
+When you gain a Key, x% chance to gain another
+<span class="sz">
+L
+</span>
+</span>
+</div>
+</div>
+<div class="grp">
+<h4>
+Suffixes
+</h4>
+<div class="chips">
+<span class="chip " data-r="7" title="to dr">
+Monsters have x% chance to drop double Sacred Water
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="8" title="of ke">
+x% increased quantity of Keys dropped by Monsters
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="9" title="metre">
++x metres to Dodge Roll distance
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="10" title="to ho">
++x% to Honour Resistance
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="11" title="ced s">
+x% reduced Slowing Potency of Debuffs on You
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="12" title="its a">
+Hits against you have x% reduced Critical Damage Bonus
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="13" title="of re">
+x% increased quantity of Relics dropped by Monsters
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="14" title="fount">
+Fountains have x% chance to grant double Sacred Water
+<span class="sz">
+S
+</span>
+</span>
+<span class="chip " data-r="20" title="on ve">
+Restore x Honour on venerating a Maraketh Shrine
+<span class="sz">
+M
+</span>
+</span>
+<span class="chip " data-r="27" title="an ad">
+An additional Room is revealed on the Trial Map
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="28" title="on pi">
+Restore x Honour on picking up a Key
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="29" title="on ro">
+Restore x Honour on room completion
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="30" title="to av">
+x% chance to Avoid gaining an Affliction
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="31" title="ter w">
+Gain x Sacred Water when you complete a Room
+<span class="sz">
+L
+</span>
+</span>
+<span class="chip " data-r="32" title="to ma">
+x% to Maximum Honour Resistance
+<span class="sz">
+L
+</span>
+</span>
+</div>
+</div>
+<div class="muted small">
+S/M/L = small, medium, large relic.
+</div>
+</div>
+</section>
