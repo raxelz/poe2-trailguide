@@ -37,14 +37,15 @@ function toast(msg, ms = 2200, act) { // act = { label, fn }: a button in the me
 
 // ── tabs ──────────────────────────────────────────────────────────────────
 $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
+  const again = $('#tab-' + b.dataset.tab)?.classList.contains('on'); // pressed while it is already the open tab
   $$('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
   $$('.tab').forEach((t) => t.classList.toggle('on', t.id === 'tab-' + b.dataset.tab));
   // Regex and Timer are pages of the Tools tab: its button stays lit on all three, and the little switch on each page shows where you are
   $('#toolsTab').classList.toggle('on', ['tools', 'regex', 'timer'].includes(b.dataset.tab));
   $$('.toolsnav button').forEach((x) => x.classList.toggle('on', x.dataset.tool === b.dataset.tab));
-  if (b.dataset.tab === 'prices') { Prices.ensure(); Prices.freshen(); }
+  if (b.dataset.tab === 'prices') Prices.ensure().then(() => Prices.open());
   if (b.dataset.tab === 'atlas') Atlas.show();
-  if (b.dataset.tab === 'money') Money.show();
+  if (b.dataset.tab === 'money') { if (again && Money.ready && Money.view !== 'home') Money.nav('home'); Money.show(); } // the Money tab again: back to the start page, not inside a way
   if (b.dataset.tab === 'character') CharPage.draw();
   store.set('tab', b.dataset.tab);
 }));
@@ -2181,9 +2182,14 @@ const PRETTY = { Abyss: 'Abyssal Bones', UncutGems: 'Uncut Gems', LineageSupport
 const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
 const Prices = {
   ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, unitId: store.get('punitId', ''), view: 'list', picks: [], cur: new Map(),
-  async ensure() { if (this.ready) return; this.ready = true; await this.init(); },
-  freshen() { if (this.ready && this.fetchedAt && Date.now() - this.fetchedAt > 864e5) this.load(); },
-  async init() {
+  // Prices come from poe.ninja only for the page that is open: Market, Money and Atlas each ask again every half hour while they are
+  // on screen (the app itself only goes to the server when its copy is 15 minutes old, and keeps every list for a day otherwise).
+  // Money and Atlas only need the prices of their own lists: the whole Market is loaded when the Market tab is opened.
+  EVERY: 30 * 60 * 1000, deferred: false, stamp: 0,
+  async ensure(lite) { if (!this.initP) { this.ready = true; this.initP = this.init(lite); } await this.initP; },
+  open() { if (this.deferred) { this.deferred = false; this.stamp = Date.now(); this.load(); } else this.freshen(); },
+  freshen() { if (this.ready && !this.deferred && Date.now() - this.stamp > this.EVERY) { this.stamp = Date.now(); this.load(true); } },
+  async init(lite) {
     const pk = () => { $('#pcSum').textContent = (S.hotkeys?.priceCheck || 'its hotkey (not set)').replace(/Control/g, 'Ctrl'); $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
     pk(); this.pk = pk; ItemTip.init();
     $('#pcClip').onclick = async () => {
@@ -2218,7 +2224,7 @@ const Prices = {
     $('#league').innerHTML = leagues.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
     $('#league').value = leagues.some((l) => l.id === S.league) ? S.league : leagues[0].id;
     if (!r.ok) $('#pstatus').textContent = 'Could not load leagues: ' + r.error;
-    this.load();
+    if (lite && !$('#tab-prices').classList.contains('on')) { this.deferred = true; $('#pstatus').textContent = ''; } else { this.stamp = Date.now(); this.load(); }
   },
   icons: new Map(),
   img(u) { return iconUrl(u); },
@@ -3104,11 +3110,14 @@ const Atlas = {
     if (!this.ready) { this.ready = true; this.init(); }
     if (!this.data) this.data = (await window.api.data('atlas')) || { maps: [] };
     this.draw(); // the page right away; the prices follow
-    return this.load();
+    return this.load(Date.now() - this.stamp > Prices.EVERY);
   },
-  async load() {
+  stamp: 0,
+  freshen() { if (this.ready && Date.now() - this.stamp > Prices.EVERY) this.load(true); },
+  async load(fresh) {
     while (this.busy) await this.busy;
-    this.busy = this.loadRows().finally(() => { this.busy = null; });
+    this.stamp = Date.now();
+    this.busy = this.loadRows(fresh).finally(() => { this.busy = null; });
     await this.busy; this.draw();
   },
   init() {
@@ -3129,15 +3138,15 @@ const Atlas = {
     $('#atUnit').onchange = () => { Prices.unitId = $('#atUnit').value; store.set('punitId', Prices.unitId); if (Prices.ready) { Prices.drawMovers(); Prices.draw(); } this.draw(); if (this.open) { const r = this.row(this.open.split('|').slice(1).join('|')); if (r) Prices.drawDetail($('#atdetail'), r, true); } };
   },
   // the market rows of the drops: found in the lists the market tab uses (each is kept by the app for a day, so this is not a new request each time)
-  async loadRows() {
-    await Prices.ensure();
+  async loadRows(fresh) {
+    await Prices.ensure(true);
     const league = $('#league').value, m = (this.data.maps || []).find((x) => x.id === this.map) || (this.data.maps || [])[0] || {};
     // the market lists every page needs, plus the ones a page names itself ("st:UniqueAccessories"); each is fetched once
     for (const k of [...ATLAS_TYPES.map((t) => 'ex:' + t), ...(m.lists || [])]) {
-      if (this.got.has(k)) continue;
+      if (this.got.has(k) && !fresh) continue;
       const [kind, t] = k.split(':');
       try {
-        const r = await Prices.fetchType(kind, t, league, false); this.got.add(k);
+        const r = await Prices.fetchType(kind, t, league, !!fresh); this.got.add(k);
         if (t === 'Currency' && !Prices.curRows) { Prices.curRows = r.rows; Prices.drawMovers(); }
         for (const row of r.rows) this.rows.set(row.name.toLowerCase(), row);
       } catch {}
@@ -3355,18 +3364,22 @@ const Atlas = {
 // Everything you tick or type is kept on this PC; prices come from the same poe.ninja lists as the Atlas tab.
 // ═════════════════════════════════════════════════════════════════════════
 const Money = {
-  data: null, ready: false, busy: null, open: '', openU: '', view: 'home', sub: 'coach', range: 'all', word: '', idx: 0, qi: 0, wrong: {}, defOpen: '',
+  data: null, ready: false, busy: null, open: '', openU: '', view: 'home', qopen: false, range: 'all', word: '', qi: 0, wrong: {}, defOpen: '',
   status: store.get('moneyStatus', {}), steps: store.get('moneySteps', {}), log: store.get('moneyLog', []), stash: store.get('moneyStash', {}), quiz: store.get('moneyQuiz', {}),
   save() { store.set('moneyStatus', this.status); store.set('moneySteps', this.steps); store.set('moneyLog', this.log); store.set('moneyStash', this.stash); store.set('moneyQuiz', this.quiz); },
   async show() {
     if (!this.ready) { this.ready = true; this.init(); }
     if (!this.data) this.data = (await window.api.data('money')) || { plays: [] };
     this.draw();
-    return this.load();
+    return this.load(Date.now() - this.stamp > Prices.EVERY); // back on the tab after a while: ask again
   },
-  async load() {
+  // see Prices: only while this tab is open, every half hour; the guide is drawn again with the new prices
+  stamp: 0,
+  freshen() { if (this.ready && Date.now() - this.stamp > Prices.EVERY) this.load(true); },
+  async load(fresh) {
     while (this.busy) await this.busy;
-    this.busy = this.loadRows().finally(() => { this.busy = null; });
+    this.stamp = Date.now();
+    this.busy = this.loadRows(fresh).finally(() => { this.busy = null; });
     await this.busy; this.draw();
   },
   init() {
@@ -3399,15 +3412,10 @@ const Money = {
     if ((el = hit('[data-vend]'))) { const s = this.vendorString(el.dataset.vend); if (s) window.api.copy(s).then(() => toast('Copied — paste into the in-game search (Ctrl+F)')); return; }
     if ((el = hit('[data-atlas]'))) { Atlas.map = el.dataset.atlas; store.set('atlasMap', Atlas.map); $('#tabs [data-tab="atlas"]').click(); return; }
     if ((el = hit('[data-view]'))) { this.nav(el.dataset.view); return; }
-    if ((el = hit('[data-go]'))) { this.sub = 'coach'; this.idx = +el.dataset.go; this.defOpen = ''; this.closeChart(); this.draw(); return; }
-    if ((el = hit('[data-sub]'))) { this.sub = el.dataset.sub; this.qi = this.firstOpenQ(this.play(this.view)); this.closeChart(); this.draw(); this.top(); return; }
-    if ((el = hit('[data-done]'))) { // Done: tick the step and go to the next one
-      const p = this.play(this.view), k = p.id + ':' + (this.idx - 1);
-      this.steps[k] = true; this.idx = Math.min(this.idx + 1, p.steps.length + 1); this.defOpen = ''; this.save(); this.draw(); this.top(); return;
-    }
-    if ((el = hit('[data-undo]'))) { delete this.steps[this.play(this.view).id + ':' + (this.idx - 1)]; this.save(); this.draw(); return; }
+    if ((el = hit('[data-tick]'))) { const k = this.view + ':' + el.dataset.tick; if (this.steps[k]) delete this.steps[k]; else this.steps[k] = true; this.save(); this.draw(); return; } // tick a step, or take the tick off
+    if ((el = hit('[data-quiz]'))) { this.qopen = !this.qopen; if (this.qopen) this.qi = this.firstOpenQ(this.play(this.view)); this.draw(); return; }
     if ((el = hit('[data-status]'))) { const [id, s] = el.dataset.status.split(':'); this.status[id] = s; this.save(); this.draw(); return; }
-    if ((el = hit('[data-stepreset]'))) { const p = this.play(el.dataset.stepreset); (p.steps || []).forEach((_, i) => delete this.steps[p.id + ':' + i]); this.idx = 0; this.save(); this.draw(); return; }
+    if ((el = hit('[data-stepreset]'))) { const p = this.play(el.dataset.stepreset); (p.steps || []).forEach((_, i) => delete this.steps[p.id + ':' + i]); this.save(); this.draw(); return; }
     if ((el = hit('[data-ans]'))) { const [id, q, j] = el.dataset.ans.split(':'); this.answer(id + ':' + q, +j); return; }
     if ((el = hit('[data-nextq]'))) { this.qi = this.firstOpenQ(this.play(this.view)); this.draw(); return; }
     if ((el = hit('[data-sk]')) && el.dataset.d) {
@@ -3419,19 +3427,19 @@ const Money = {
   },
   top() { const b = $('#moBody'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'start' }); },
   nav(view) {
-    this.view = view; this.sub = 'coach'; this.defOpen = ''; this.closeChart();
-    const p = this.play(view); if (p) { this.idx = this.startIdx(p); this.qi = this.firstOpenQ(p); }
+    this.view = view; this.qopen = false; this.defOpen = ''; this.closeChart();
+    const p = this.play(view); if (p) this.qi = this.firstOpenQ(p);
     this.draw(); this.top();
   },
   closeChart() { this.open = ''; this.openU = ''; $('#modetail').classList.add('hidden'); },
   // the same market rows the Atlas uses (each list is kept by the app for a day)
-  async loadRows() {
-    await Prices.ensure();
+  async loadRows(fresh) {
+    await Prices.ensure(true);
     const league = $('#league').value;
     for (const k of this.data.lists || []) {
-      if (Atlas.got.has(k)) continue;
+      if (Atlas.got.has(k) && !fresh) continue;
       const [kind, t] = k.split(':');
-      try { const r = await Prices.fetchType(kind, t, league, false); Atlas.got.add(k); for (const row of r.rows) Atlas.rows.set(row.name.toLowerCase(), row); } catch {}
+      try { const r = await Prices.fetchType(kind, t, league, !!fresh); Atlas.got.add(k); for (const row of r.rows) Atlas.rows.set(row.name.toLowerCase(), row); } catch {}
     }
     Prices.extra = [...Atlas.rows.values()];
   },
@@ -3464,8 +3472,6 @@ const Money = {
   skipped(p) { return this.status[p.id] === 'skip'; },
   prog(p) { const n = (p.steps || []).length; let d = 0; for (let i = 0; i < n; i++) if (this.steps[p.id + ':' + i]) d++; return { d, n }; },
   finished(p) { const { d, n } = this.prog(p); return n > 0 && d === n; },
-  // where to open a way: the idea if nothing is done, the first step left, or the end
-  startIdx(p) { const { d, n } = this.prog(p); if (!d) return 0; if (d === n) return n + 1; for (let i = 0; i < n; i++) if (!this.steps[p.id + ':' + i]) return i + 1; return 0; },
   learned(p) { const q = p.quiz || []; return q.length > 0 && q.every((_, i) => this.quiz[p.id + ':' + i]); },
   firstOpenQ(p) { const q = p?.quiz || []; const i = q.findIndex((_, k) => !this.quiz[p.id + ':' + k]); return i < 0 ? 0 : i; },
   earned(id, since) { return this.log.filter((x) => (!id || x.id === id) && (!since || x.t >= since)).reduce((s, x) => s + x.div, 0); },
@@ -3517,14 +3523,13 @@ const Money = {
     if ($('#moUnit').dataset.o !== opts) { $('#moUnit').innerHTML = opts; $('#moUnit').dataset.o = opts; }
     if (opts) $('#moUnit').value = Prices.uid;
     $('#moUnitBox').classList.toggle('hidden', !opts);
-    const box = $('#modetail'); $('#moHold').append(box);
+    const box = $('#modetail'); $('#moHold').append(box, $('#moUnitBox')); // (both out of the page before it is rebuilt)
     $('#moBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, x]) => x).map(([k, x]) => `--at-${k}:${x}`).join(';');
     const typed = { amt: $('#moAmt')?.value, note: $('#moNote')?.value }; // do not lose what was being typed when the prices arrive
     const p = this.play(this.view);
-    const trail = p ? p.title : this.view === 'tracker' ? 'My progress' : this.view === 'terms' ? 'Words' : 'Ways to earn';
-    $('#moBody').innerHTML = `<div class="atban"><svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 L0 40 L30 46 L58 30 L92 44 L128 24 L160 40 L196 20 L232 38 L268 26 L304 42 L340 30 L372 44 L400 36 L400 70 Z"/></svg><div class="attrail"><span class="nd"></span>Money <b>›</b> ${esc(trail)}</div></div>`
-      + (p ? this.way(p) : this.tabs() + (this.view === 'tracker' ? this.tracker() : this.view === 'terms' ? this.terms() : this.home()))
+    $('#moBody').innerHTML = (p ? this.way(p) : this.tabs() + (this.view === 'tracker' ? this.tracker() : this.view === 'terms' ? this.terms() : this.home()))
       + `<p class="atsrc muted small">Source: <a href="#" data-url="${esc(v.url)}">${esc(v.title || '')}</a> (${esc(v.channel || '')}, ${esc(v.date || '')}). Prices change every day, so check one before you spend a lot of time on it.</p>`;
+    $('#moBody .modh, #moBody .motabs')?.append($('#moUnitBox')); // the "Prices in" choice rides on the top row of the page
     if (typed.amt != null && $('#moAmt')) { $('#moAmt').value = typed.amt; $('#moNote').value = typed.note || ''; }
     if (this.open) { const it = $('#moBody .atd[data-u="' + CSS.escape(this.openU) + '"]'); if (it) this.place(it); else this.closeChart(); }
   },
@@ -3539,7 +3544,7 @@ const Money = {
       ? (() => {
         const { d, n } = this.prog(nx);
         return `<div class="mohero"><small>${d ? 'Carry on' : 'Try this first'}</small><div class="moicons">${this.icons(nx, true)}</div><h2>${esc(nx.title)}</h2><p class="mobig">${this.rich(nx.headline || '')}</p><p class="mowhy">${this.rich(nx.why || '')}</p>`
-          + `<button type="button" class="moprimary" data-open="${esc(nx.id)}">${d ? `Carry on with step ${d + 1} of ${n}` : 'Start'} ›</button></div>`;
+          + `<button type="button" class="moprimary" data-open="${esc(nx.id)}">${d ? `Carry on (${d} of ${n} steps done)` : 'Start'} ›</button></div>`;
       })()
       : `<div class="mohero"><h2>You have done every way</h2><p class="mowhy">Open My progress to see what they earned, or open a way below to do it again.</p></div>`;
     const tile = (p) => {
@@ -3549,45 +3554,26 @@ const Money = {
     };
     return `<p class="atintro">${esc(D.intro || '')}</p>${hero}<h4 class="moh">All ${all.length} ways</h4><div class="mogrid">${all.map(tile).join('')}</div>`;
   },
-  // one way: the idea, each step, then the end
+  // one way, on one page: the pictures and the headline, the idea, every step (tick them as you go), its prices and your stash,
+  // what you earned from it, and the quiz at the bottom
   way(p) {
-    const v = this.data.video || {}, n = (p.steps || []).length, back = this.sub === 'coach' ? '' : `<button type="button" class="mobtn" data-sub="coach">‹ Back to the steps</button>`;
-    const body = this.sub === 'quiz' ? this.quizView(p) : this.sub === 'prices' ? this.pricesTab(p) : this.sub === 'earn' ? this.earn(p) : this.coach(p);
-    const dots = Array.from({ length: n + 2 }, (_, k) => {
-      const done = k === 0 ? this.idx > 0 : k <= n ? !!this.steps[p.id + ':' + (k - 1)] : this.finished(p);
-      return `<button type="button" class="modot${done ? ' done' : ''}${k === this.idx && this.sub === 'coach' ? ' cur' : ''}" data-go="${k}" aria-label="${k === 0 ? 'The idea' : k <= n ? 'Step ' + k : 'The end'}"></button>`;
-    }).join('');
-    return `<div class="modh">${back || `<button type="button" class="mobtn" data-view="home">‹ All ways</button>`}<a href="#" data-url="${esc(`${v.url}&t=${p.at}s`)}" title="Open the video at this part">▶ Watch this part (${this.mmss(p.at)})</a></div>`
-      + `<section class="mocoach"><div class="moicons">${this.icons(p, true)}</div><h2>${esc(p.title)}</h2><p class="mobig">${this.rich(p.headline || '')}</p>`
-      + (this.sub === 'coach' ? `<div class="modots">${dots}</div>` : '') + body
-      + `<div class="mofoot"><a href="#" data-sub="prices">Prices &amp; my stash</a><a href="#" data-sub="quiz">Quiz${this.learned(p) ? ' ✓' : ''}</a><a href="#" data-sub="earn">What I earned</a>`
-      + (this.skipped(p) ? `<a href="#" data-status="${esc(p.id)}:try">Put it back</a>` : `<a href="#" data-status="${esc(p.id)}:skip">Not for me</a>`) + '</div></section>';
-  },
-  coach(p) {
-    const n = (p.steps || []).length, i = Math.min(this.idx, n + 1), L = p.learn || {};
-    if (i === 0) {
-      const spot = (L.spot || []).length ? `<p class="mocl">You will know it by</p><ul class="molist">${L.spot.map((x) => `<li>${this.rich(x)}</li>`).join('')}</ul>` : '';
-      const avoid = (L.mistakes || []).length ? `<p class="mocl">Do not</p><ul class="molist">${L.mistakes.map((x) => `<li>${this.rich(x)}</li>`).join('')}</ul>` : '';
-      return `<div class="mocard3 moidea"><p class="mocl">The idea</p><p class="mocbig">${this.rich(p.why || '')}</p>${(L.how || []).map((x) => `<p>${this.rich(x)}</p>`).join('')}${spot}${avoid}</div>`
-        + `<div class="monav"><span></span><button type="button" class="moprimary" data-go="1">Start step 1 ›</button></div>`;
-    }
-    if (i > n) {
-      const f = this.finished(p), left = n - this.prog(p).d, nx = this.next();
-      return `<div class="mocard3 mofin"><p class="mocl">${f ? '✓ All steps done' : `${left} step${left === 1 ? '' : 's'} not ticked yet`}</p>`
-        + `<p class="mocbig">${f ? 'Now check what stuck, and keep count of what you earn.' : 'Go back to the dots above to finish them.'}</p>`
-        + `<div class="mobtns"><button type="button" class="moprimary" data-sub="quiz">Check what I learned${this.learned(p) ? ' ✓' : ''}</button><button type="button" class="mobtn big" data-sub="prices">See today’s prices and my stash</button><button type="button" class="mobtn big" data-sub="earn">Log what I earned</button>`
-        + (nx && nx !== p ? `<button type="button" class="mobtn big" data-open="${esc(nx.id)}">Next way: ${esc(nx.title)} ›</button>` : '') + '</div>'
-        + `<p class="moreset"><a href="#" data-stepreset="${esc(p.id)}">Start this one over</a></p></div>`
-        + `<div class="monav"><button type="button" class="mobtn" data-go="${n}">‹ Back</button><span></span></div>`;
-    }
-    const s = p.steps[i - 1], on = !!this.steps[p.id + ':' + (i - 1)];
-    const btns = i === 1 ? [
+    const v = this.data.video || {}, n = (p.steps || []).length, L = p.learn || {}, { d } = this.prog(p), list = (a) => (a || []).map((x) => `<li>${this.rich(x)}</li>`).join('');
+    const spot = list(L.spot) ? `<p class="mocl">You will know it by</p><ul class="molist">${list(L.spot)}</ul>` : '', avoid = list(L.mistakes) ? `<p class="mocl">Do not</p><ul class="molist">${list(L.mistakes)}</ul>` : '';
+    const idea = `<div class="mocard3 moidea"><p class="mocl">The idea</p><p class="mocbig">${this.rich(p.why || '')}</p>${(L.how || []).map((x) => `<p>${this.rich(x)}</p>`).join('')}${spot}${avoid}</div>`;
+    const btns = [
       ...(p.copy || []).map((c) => `<button type="button" class="mobtn big" data-vend="${esc(c.vendor)}" title="${esc(this.vendorString(c.vendor))}">📋 ${esc(c.label)}</button>`),
       ...(p.go || []).map((c) => `<button type="button" class="mobtn big" data-atlas="${esc(c.atlas)}">➜ ${esc(c.label)}</button>`),
-    ].join('') : '';
-    return `<div class="mocard3"><p class="mocl">Step ${i} of ${n}${on ? ' · done ✓' : ''}</p><p class="mocstep">${this.rich(s.t)}</p>${s.tip ? `<p class="motip">💡 ${this.rich(s.tip)}</p>` : ''}${s.decide ? `<div class="modecide">${s.decide.map((d) => `<div class="modrow ${esc(d.cls || '')}"><b class="modtag">${esc(d.tag)}</b><p class="modwhen"><i>When:</i> ${this.rich(d.when)}</p><p>${this.rich(d.what)}</p></div>`).join('')}</div>` : ''}${btns ? `<div class="mobtns">${btns}</div>` : ''}</div>`
-      + `<div class="monav"><button type="button" class="mobtn" data-go="${i - 1}">‹ Back</button>`
-      + (on ? `<span><a href="#" class="moundo" data-undo="1">untick</a> <button type="button" class="moprimary" data-go="${i + 1}">Next ›</button></span>` : `<button type="button" class="moprimary" data-done="1">Done ✓ Next ›</button>`) + '</div>';
+    ].join('');
+    const steps = n ? `<div class="mocard3"><p class="mocl">Steps · ${d} of ${n} done</p><ol class="mosteps">${p.steps.map((s, i) => {
+      const on = !!this.steps[p.id + ':' + i];
+      return `<li class="${on ? 'done' : ''}"><button type="button" class="mochk" data-tick="${i}" title="${on ? 'Done: press to untick' : 'Press when done'}" aria-label="Step ${i + 1}${on ? ', done' : ''}">${on ? '✓' : i + 1}</button><div><p class="mot">${this.rich(s.t)}</p>${s.tip ? `<p class="motip">💡 ${this.rich(s.tip)}</p>` : ''}${s.decide ? `<div class="modecide">${s.decide.map((x) => `<div class="modrow ${esc(x.cls || '')}"><b class="modtag">${esc(x.tag)}</b><p class="modwhen"><i>When:</i> ${this.rich(x.when)}</p><p>${this.rich(x.what)}</p></div>`).join('')}</div>` : ''}</div></li>`;
+    }).join('')}</ol>${btns ? `<div class="mobtns">${btns}</div>` : ''}</div>` : '';
+    const quiz = (p.quiz || []).length ? (this.qopen ? this.quizView(p) : `<div class="mobtns"><button type="button" class="mobtn big" data-quiz="1">Check what I learned${this.learned(p) ? ' ✓' : ''}</button></div>`) : '';
+    return `<div class="modh"><button type="button" class="mobtn" data-view="home">‹ All ways</button><a href="#" data-url="${esc(`${v.url}&t=${p.at}s`)}" title="Open the video at this part">▶ Watch this part (${this.mmss(p.at)})</a></div>`
+      + `<section class="mocoach"><div class="moicons">${this.icons(p, true)}</div><h2>${esc(p.title)}</h2><p class="mobig">${this.rich(p.headline || '')}</p>`
+      + idea + steps + this.pricesTab(p) + this.earn(p) + quiz
+      + `<div class="mofoot">${d ? `<a href="#" data-stepreset="${esc(p.id)}">Start this one over</a>` : ''}`
+      + (this.skipped(p) ? `<a href="#" data-status="${esc(p.id)}:try">Put it back</a>` : `<a href="#" data-status="${esc(p.id)}:skip">Not for me</a>`) + '</div></section>';
   },
   // the quiz, one question at a time
   quizView(p) {
@@ -3598,7 +3584,7 @@ const Money = {
     const more = qs.some((_, k) => !this.quiz[p.id + ':' + k]);
     return `<div class="mocard3"><p class="mocl">Question ${qi + 1} of ${qs.length}${this.learned(p) ? ' · learned ✓' : ''}</p><p class="mocstep">${this.rich(q.q)}</p><div class="moqo">${opts}</div>`
       + (solved ? `<p class="moqw">✓ ${this.rich(q.why)}</p>` : bad != null ? '<p class="moqw no">Not quite. Look at the steps and try again.</p>' : '') + '</div>'
-      + `<div class="monav"><span></span>${solved ? (more ? '<button type="button" class="moprimary" data-nextq="1">Next question ›</button>' : '<button type="button" class="moprimary" data-sub="coach">You have learned it ✓ Back</button>') : '<span></span>'}</div>`;
+      + `<div class="monav"><span></span>${solved ? (more ? '<button type="button" class="moprimary" data-nextq="1">Next question ›</button>' : '<button type="button" class="moprimary" data-quiz="1">You have learned it ✓ Close</button>') : '<span></span>'}</div>`;
   },
   pricesTab(p) {
     const items = p.items || [], rows = items.map((it, j) => {
@@ -4887,4 +4873,9 @@ const Juice = {
 })();
 
 // the Prices list is refreshed once a day while the app stays open (it only asks the server when the saved copy is a day old)
-setInterval(() => { if (Prices.ready && $('#tab-prices').classList.contains('on')) Prices.freshen(); }, 30 * 60 * 1000);
+// the open price page asks again every half hour; a hidden or folded window, and every other tab, ask for nothing
+setInterval(() => {
+  if (document.hidden || document.body.classList.contains('collapsed')) return;
+  const on = (id) => $('#tab-' + id).classList.contains('on');
+  if (on('prices')) Prices.freshen(); else if (on('money')) Money.freshen(); else if (on('atlas')) Atlas.freshen();
+}, 60 * 1000);
