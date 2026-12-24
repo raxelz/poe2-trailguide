@@ -183,7 +183,7 @@ Press `Ctrl+Shift+↓` to shrink the overlay to just the zone, its level, your n
 <img src="docs/screenshots/money.webp" alt="The Money tab" width="100%">
 
 **💰 Money**<br>
-A coach for the ways to earn currency in the 1.0 money video: Gold into Exalted Orbs, forcing valuable Essences, Doryani's waystones, flasks with two good stats and more. It suggests the one to try next with today's prices, gives each way one page (the idea, the steps to tick off, today's prices and what you earned) and lets you log what you earned.
+A coach for the ways to earn currency in the 1.0 money video: Gold into Exalted Orbs, forcing valuable Essences, Doryani's waystones, flasks with two good stats and more. Hover a way to see its top sellers at today's prices, then open it for one page (the idea, the steps to tick off, today's prices and what you earned) and lets you log what you earned.
 
 </td>
 <td width="50%" valign="top">

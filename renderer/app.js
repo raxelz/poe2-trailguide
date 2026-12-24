@@ -3113,7 +3113,7 @@ const Atlas = {
     return this.load(Date.now() - this.stamp > Prices.EVERY);
   },
   stamp: 0,
-  freshen() { if (this.ready && Date.now() - this.stamp > Prices.EVERY) this.load(true); },
+  freshen() { if (!this.ready) return; if (Date.now() - this.stamp > Prices.EVERY) this.load(true); this.wsEnsure(); },
   async load(fresh) {
     while (this.busy) await this.busy;
     this.stamp = Date.now();
@@ -3364,14 +3364,16 @@ const Atlas = {
 // Everything you tick or type is kept on this PC; prices come from the same poe.ninja lists as the Atlas tab.
 // ═════════════════════════════════════════════════════════════════════════
 const Money = {
-  data: null, ready: false, busy: null, open: '', openU: '', view: 'home', qopen: false, range: 'all', word: '', qi: 0, wrong: {}, defOpen: '',
+  data: null, ready: false, busy: null, open: '', openU: '', view: 'home', hl: '', qopen: false, range: 'all', word: '', qi: 0, wrong: {}, defOpen: '',
   status: store.get('moneyStatus', {}), steps: store.get('moneySteps', {}), log: store.get('moneyLog', []), stash: store.get('moneyStash', {}), quiz: store.get('moneyQuiz', {}),
   save() { store.set('moneyStatus', this.status); store.set('moneySteps', this.steps); store.set('moneyLog', this.log); store.set('moneyStash', this.stash); store.set('moneyQuiz', this.quiz); },
   async show() {
     if (!this.ready) { this.ready = true; this.init(); }
     if (!this.data) this.data = (await window.api.data('money')) || { plays: [] };
     this.draw();
-    return this.load(Date.now() - this.stamp > Prices.EVERY); // back on the tab after a while: ask again
+    const r = await this.load(Date.now() - this.stamp > Prices.EVERY); // back on the tab after a while: ask again
+    this.wsEnsure();
+    return r;
   },
   // see Prices: only while this tab is open, every half hour; the guide is drawn again with the new prices
   stamp: 0,
@@ -3388,6 +3390,9 @@ const Money = {
     if (old) { store.set('moneyDone', null); }
     const body = $('#moBody');
     body.addEventListener('click', (e) => this.click(e));
+    const tile = (e) => e.target.closest?.('.motile2[data-open]');
+    body.addEventListener('mouseover', (e) => { const t = tile(e); if (t) this.peek(t.dataset.open); });
+    body.addEventListener('focusin', (e) => { const t = tile(e); if (t) this.peek(t.dataset.open); });
     body.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
       if (e.target.matches('#moAmt, #moNote')) { const b = $('#moBody [data-add]'); if (b) this.add(b.dataset.add); }
@@ -3406,13 +3411,13 @@ const Money = {
     if ((el = hit('.atd'))) { if (el.dataset.id) this.toggle(el); return; }
     if ((el = hit('a[data-url]'))) { e.preventDefault(); window.api.open(el.dataset.url); return; }
     if ((el = hit('[data-word]'))) { this.word = el.dataset.word === this.word ? '' : el.dataset.word; this.draw(); return; }
-    if ((el = hit('[data-range]'))) { this.range = el.dataset.range; this.draw(); return; }
     if ((el = hit('[data-open]'))) { this.nav(el.dataset.open); return; }
     if ((el = hit('.moterm'))) { e.preventDefault(); this.term(el); return; }
     if ((el = hit('[data-vend]'))) { const s = this.vendorString(el.dataset.vend); if (s) window.api.copy(s).then(() => toast('Copied — paste into the in-game search (Ctrl+F)')); return; }
     if ((el = hit('[data-atlas]'))) { Atlas.map = el.dataset.atlas; store.set('atlasMap', Atlas.map); $('#tabs [data-tab="atlas"]').click(); return; }
     if ((el = hit('[data-view]'))) { this.nav(el.dataset.view); return; }
     if ((el = hit('[data-tick]'))) { const k = this.view + ':' + el.dataset.tick; if (this.steps[k]) delete this.steps[k]; else this.steps[k] = true; this.save(); this.draw(); return; } // tick a step, or take the tick off
+    if ((el = hit('[data-wsload]'))) { e.preventDefault(); this.wsLoad(); return; }
     if ((el = hit('[data-quiz]'))) { this.qopen = !this.qopen; if (this.qopen) this.qi = this.firstOpenQ(this.play(this.view)); this.draw(); return; }
     if ((el = hit('[data-status]'))) { const [id, s] = el.dataset.status.split(':'); this.status[id] = s; this.save(); this.draw(); return; }
     if ((el = hit('[data-stepreset]'))) { const p = this.play(el.dataset.stepreset); (p.steps || []).forEach((_, i) => delete this.steps[p.id + ':' + i]); this.save(); this.draw(); return; }
@@ -3501,17 +3506,25 @@ const Money = {
     this.save(); this.draw(); toast('Logged');
   },
   // the pictures of what a way is about: its items' icons with today's price under each, else the way's own symbol
-  icons(p, big) {
+  icons(p, big, cap) {
+    if (big && p.trade === 'waystones') return this.wsIcons();
     // a way that chases the top of a list (the ten dearest essences) shows those, priced in the unit it names (Exalted), whatever is picked at the top
     if (big && p.chase) {
-      const re = new RegExp(p.chase.cat, 'i'), rows = [...Atlas.rows.values()].filter((r) => re.test(r.cat || '')).sort((a, b) => b.v - a.v).slice(0, p.chase.n || 5), rt = Prices.rateOf(p.chase.unit), ic = Prices.icons.get(p.chase.unit);
+      const re = new RegExp(p.chase.cat, 'i'), rows = [...Atlas.rows.values()].filter((r) => re.test(r.cat || '')).sort((a, b) => b.v - a.v).slice(0, cap || p.chase.n || 5), rt = Prices.rateOf(p.chase.unit), ic = Prices.icons.get(p.chase.unit);
       if (rows.length && rt) return `<span class="mochase">The ${rows.length} dearest right now, in Exalted</span>` + rows.map((r) => `<span class="moico" title="${esc(r.name)}">${iconHtml(r.icon, r.name)}<b class="moname">${esc(r.name)}</b><small>${Prices.fmt(r.v * rt)}${ic ? iconHtml(ic, Prices.nm[p.chase.unit], 'ui') : ''}</small></span>`).join('');
     }
+    // the small picture of a way that chases a list is the dearest thing on it today
+    if (!big && p.chase) {
+      const re = new RegExp(p.chase.cat, 'i'), top = [...Atlas.rows.values()].filter((r) => re.test(r.cat || '')).sort((x, y) => y.v - x.v)[0];
+      if (top) return `<span class="moico" title="${esc(top.name)}">${iconHtml(top.icon, top.name)}</span>`;
+    }
+    // what sells is not on a price list (a good flask is priced one at a time), and the orbs it is made with are not the product
+    if (cap && p.noList) return `<span class="moemoji">${esc(p.icon || '💰')}</span><span class="mochase">${esc(p.noList)}</span>`;
     // the things the video put a price on come first; each one gets its name and its price today
     const its = (p.items || []).slice().sort((a, b) => (b.vid ? 1 : 0) - (a.vid ? 1 : 0));
     const priced = its.filter((it) => it.vid); // only the ones the video gave a price for, else the list
-    const rows = (big && priced.length ? priced : its).map((it) => this.row(it.name)).filter(Boolean).slice(0, big ? 3 : 1);
-    if (!rows.length) return `<span class="moemoji">${esc(p.icon || '💰')}</span>`;
+    const rows = (big && priced.length && !p.showAll ? priced : its).map((it) => this.row(it.name)).filter(Boolean).slice(0, big ? cap || 3 : 1);
+    if (!rows.length) return `<span class="moemoji">${esc(p.icon || '💰')}</span>` + (cap ? '<span class="mochase">No price list for this one</span>' : '');
     return rows.map((r) => `<span class="moico" title="${esc(r.name)}">${iconHtml(r.icon, r.name)}${big ? `<b class="moname">${esc(r.name)}</b><small>${this.money(r.v)} now</small>` : ''}</span>`).join('');
   },
   // ── drawing ──
@@ -3527,32 +3540,88 @@ const Money = {
     $('#moBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, x]) => x).map(([k, x]) => `--at-${k}:${x}`).join(';');
     const typed = { amt: $('#moAmt')?.value, note: $('#moNote')?.value }; // do not lose what was being typed when the prices arrive
     const p = this.play(this.view);
-    $('#moBody').innerHTML = (p ? this.way(p) : this.tabs() + (this.view === 'tracker' ? this.tracker() : this.view === 'terms' ? this.terms() : this.home()))
+    $('#moBody').innerHTML = (p ? this.way(p) : this.tabs() + (this.view === 'terms' ? this.terms() : this.home()))
       + `<p class="atsrc muted small">Source: <a href="#" data-url="${esc(v.url)}">${esc(v.title || '')}</a> (${esc(v.channel || '')}, ${esc(v.date || '')}). Prices change every day, so check one before you spend a lot of time on it.</p>`;
     $('#moBody .modh, #moBody .motabs')?.append($('#moUnitBox')); // the "Prices in" choice rides on the top row of the page
     if (typed.amt != null && $('#moAmt')) { $('#moAmt').value = typed.amt; $('#moNote').value = typed.note || ''; }
     if (this.open) { const it = $('#moBody .atd[data-u="' + CSS.escape(this.openU) + '"]'); if (it) this.place(it); else this.closeChart(); }
   },
+  // the top row: the Words (back to the start from there) on the left, the "Prices in" choice on the right
   tabs() {
-    const t = (id, label) => `<button type="button" data-view="${id}" class="${this.view === id ? 'on' : ''}">${label}</button>`;
-    return `<div class="motabs">${t('home', 'Start')}${t('tracker', 'My progress')}${t('terms', 'Words')}</div>`;
+    return `<div class="modh">${this.view === 'terms' ? '<a href="#" class="moback" data-view="home" title="Back to the list of ways">← Back to all ways</a>' : '<a href="#" class="mowords" data-view="terms" title="What the words in these guides mean">📖 Words</a>'}</div>`;
+  },
+  // the highlight at the top of the start page: the top sellers of one way, in a box that never changes size. It shows the way under the mouse
+  // (or with the keyboard focus) and stays on it until another is picked; it starts on the essences
+  hlPlay() { return this.play(this.hl) || this.play('essences') || (this.data.plays || [])[0] || null; },
+  hlHtml(p) {
+    return `<small>Top sellers · ${esc(p.title)}</small><div class="moicons peek">${this.icons(p, true, 8)}</div><p class="mohlh">${this.rich(p.headline || '')}</p>`;
+  },
+  peek(id) {
+    const p = this.play(id), box = $('#moHero'); if (!p || !box || this.hl === id) return;
+    this.hl = id; box.innerHTML = this.hlHtml(p);
+    $$('#moBody .motile2').forEach((t) => t.classList.toggle('hl', t.dataset.open === id));
   },
   // home: the one to do next, big, then the others as small tiles
   home() {
-    const all = this.data.plays || [], nx = this.next(), D = this.data;
-    const hero = nx
-      ? (() => {
-        const { d, n } = this.prog(nx);
-        return `<div class="mohero"><small>${d ? 'Carry on' : 'Try this first'}</small><div class="moicons">${this.icons(nx, true)}</div><h2>${esc(nx.title)}</h2><p class="mobig">${this.rich(nx.headline || '')}</p><p class="mowhy">${this.rich(nx.why || '')}</p>`
-          + `<button type="button" class="moprimary" data-open="${esc(nx.id)}">${d ? `Carry on (${d} of ${n} steps done)` : 'Start'} ›</button></div>`;
-      })()
-      : `<div class="mohero"><h2>You have done every way</h2><p class="mowhy">Open My progress to see what they earned, or open a way below to do it again.</p></div>`;
+    const all = this.data.plays || [], D = this.data, hp = this.hlPlay();
+    const hero = hp ? `<div class="mohero mohl" id="moHero">${this.hlHtml(hp)}</div>` : '';
     const tile = (p) => {
       const { d, n } = this.prog(p), fin = this.finished(p);
-      return `<div class="motile2${fin ? ' fin' : ''}${this.skipped(p) ? ' skip' : ''}" data-open="${esc(p.id)}" role="button" tabindex="0"><div class="moicons sm">${this.icons(p, false)}</div><b>${esc(p.title)}</b>`
+      return `<div class="motile2${fin ? ' fin' : ''}${this.skipped(p) ? ' skip' : ''}${hp && hp.id === p.id ? ' hl' : ''}" data-open="${esc(p.id)}" role="button" tabindex="0"><div class="moicons sm">${this.icons(p, false)}</div><b>${esc(p.title)}</b>`
         + `<span class="mostate">${this.skipped(p) ? 'Skipped' : fin ? '✓ Done' : d ? `${d} of ${n} steps` : 'Not started'}</span></div>`;
     };
-    return `<p class="atintro">${esc(D.intro || '')}</p>${hero}<h4 class="moh">All ${all.length} ways</h4><div class="mogrid">${all.map(tile).join('')}</div>`;
+    // what you make is either sold straight to the Currency Exchange (a price for each, at once) or has to be listed on the marketplace and waited for
+    const part = (k, title, note) => { const l = all.filter((p) => (p.sell || 'market') === k); return l.length ? `<h4 class="moh">${title} · ${l.length}</h4><p class="mosell">${note}</p><div class="mogrid">${l.map(tile).join('')}</div>` : ''; };
+    return `${hero}${part('exchange', 'Sell straight to the Currency Exchange', 'Each one has a price on the exchange: sell it as soon as you have it.')}${part('market', 'List it on the marketplace', 'No fixed price: you list each item yourself and wait for a buyer.')}`;
+  },
+  // ── normal waystones by tier, from the trade site (poe.ninja does not list them) ──
+  // One search for each of eight tiers, only when asked for (the trade site has strict limits, which the app keeps; up to a minute), the
+  // price of a tier being the middle of its five cheapest listings, in Exalted. Kept for an hour.
+  WS_TIERS: [16, 15, 14, 13, 12, 11, 10, 9], wsData: store.get('moneyWaystones', null), wsRun: null, wsErr: '',
+  toEx(p) { const re = Prices.rateOf('exalted'), rc = p && Prices.rateOf(p.currency); return p && p.amount > 0 && re && rc ? p.amount * re / rc : null; },
+  // the waystone prices are looked up by themselves while this tab is open: when there is no answer yet or it is older than an hour
+  // (and not within ten minutes of a failed try), one quiet search a tier in the background; the last answer stays on show meanwhile
+  WS_TTL: 60 * 60000, WS_RETRY: 10 * 60000, wsFailAt: 0,
+  wsEnsure() {
+    if (this.wsRun || !this.data || !(this.data.plays || []).some((p) => p.trade === 'waystones') || !Prices.rates) return;
+    const now = Date.now();
+    if (this.wsData && now - this.wsData.at < this.WS_TTL) return;
+    if (now - this.wsFailAt < this.WS_RETRY) return;
+    this.wsLoad();
+  },
+  // show the progress without redrawing the page (it may be in use): only the highlight, when it is the one on show
+  wsPaint() {
+    const box = $('#moHero'), p = this.hlPlay();
+    if (box && p && p.trade === 'waystones') box.innerHTML = this.hlHtml(p);
+  },
+  async wsLoad() {
+    if (this.wsRun) return;
+    this.wsRun = { t: this.WS_TIERS[0], n: 0 }; this.wsErr = ''; this.wsPaint();
+    const rows = [];
+    try {
+      const league = await window.api.priceLeague();
+      for (const t of this.WS_TIERS) {
+        this.wsRun.t = t; this.wsPaint();
+        const q = { query: { status: { option: 'available' }, stats: [{ type: 'and', filters: [] }], filters: { type_filters: { filters: { category: { option: 'map.waystone' }, rarity: { option: 'normal' } } }, map_filters: { filters: { map_tier: { min: t, max: t } } } } }, sort: { price: 'asc' } };
+        const r = await window.api.priceSearch(q, league);
+        this.wsRun.n++;
+        if (!r || !r.ok) { this.wsErr = (r && r.error) || 'no answer'; if (r && r.limited) break; continue; }
+        const ex = (r.listings || []).slice(0, 5).map((l) => this.toEx(l.price)).filter((x) => x != null).sort((x, y) => x - y);
+        if (ex.length) rows.push({ t, ex: ex[Math.floor(ex.length / 2)], n: r.total, icon: (r.listings.find((l) => l.icon) || {}).icon || '' });
+      }
+    } catch (e) { this.wsErr = String((e && e.message) || e); }
+    if (rows.length) { this.wsData = { at: Date.now(), rows }; store.set('moneyWaystones', this.wsData); this.wsErr = ''; this.wsFailAt = 0; }
+    else this.wsFailAt = Date.now();
+    this.wsRun = null; this.draw();
+  },
+  wsIcons() {
+    const ex = Prices.icons.get('exalted'), unit = ex ? iconHtml(ex, 'Exalted', 'ui') : '';
+    if (this.wsRun) return `<span class="moemoji">🗺️</span><span class="mochase">Asking the trade site: tier ${this.wsRun.t} (${Math.min(this.wsRun.n + 1, this.WS_TIERS.length)} of ${this.WS_TIERS.length})…</span>`;
+    const d = this.wsData;
+    if (!d || !d.rows.length) return `<span class="moemoji">🗺️</span><span class="mochase">${this.wsErr ? 'The trade site did not answer: ' + esc(this.wsErr) : 'Waiting for the trade site…'}</span>${this.wsErr ? '<button type="button" class="mobtn" data-wsload="1">Try again</button>' : ''}`;
+    const mins = Math.round((Date.now() - d.at) / 60000), rows = d.rows.slice().sort((x, y) => y.ex - x.ex).slice(0, 8);
+    return `<span class="mochase">Normal waystones in Exalted · ${mins < 2 ? 'just now' : mins + ' min ago'} · <a href="#" data-wsload="1">refresh</a></span>`
+      + rows.map((r) => `<span class="moico" title="${r.n} listed on the trade site">${iconHtml(r.icon, 'Waystone')}<b class="moname">Tier ${r.t}</b><small>${Prices.fmt(r.ex)}${unit}</small></span>`).join('');
   },
   // one way, on one page: the pictures and the headline, the idea, every step (tick them as you go), its prices and your stash,
   // what you earned from it, and the quiz at the bottom
@@ -3569,8 +3638,8 @@ const Money = {
       return `<li class="${on ? 'done' : ''}"><button type="button" class="mochk" data-tick="${i}" title="${on ? 'Done: press to untick' : 'Press when done'}" aria-label="Step ${i + 1}${on ? ', done' : ''}">${on ? '✓' : i + 1}</button><div><p class="mot">${this.rich(s.t)}</p>${s.tip ? `<p class="motip">💡 ${this.rich(s.tip)}</p>` : ''}${s.decide ? `<div class="modecide">${s.decide.map((x) => `<div class="modrow ${esc(x.cls || '')}"><b class="modtag">${esc(x.tag)}</b><p class="modwhen"><i>When:</i> ${this.rich(x.when)}</p><p>${this.rich(x.what)}</p></div>`).join('')}</div>` : ''}</div></li>`;
     }).join('')}</ol>${btns ? `<div class="mobtns">${btns}</div>` : ''}</div>` : '';
     const quiz = (p.quiz || []).length ? (this.qopen ? this.quizView(p) : `<div class="mobtns"><button type="button" class="mobtn big" data-quiz="1">Check what I learned${this.learned(p) ? ' ✓' : ''}</button></div>`) : '';
-    return `<div class="modh"><button type="button" class="mobtn" data-view="home">‹ All ways</button><a href="#" data-url="${esc(`${v.url}&t=${p.at}s`)}" title="Open the video at this part">▶ Watch this part (${this.mmss(p.at)})</a></div>`
-      + `<section class="mocoach"><div class="moicons">${this.icons(p, true)}</div><h2>${esc(p.title)}</h2><p class="mobig">${this.rich(p.headline || '')}</p>`
+    return `<div class="modh"><a href="#" class="moback" data-view="home" title="Back to the list of ways">← Back to all ways</a><a href="#" data-url="${esc(`${v.url}&t=${p.at}s`)}" title="Open the video at this part">▶ Watch this part (${this.mmss(p.at)})</a></div>`
+      + `<section class="mocoach"><div class="moicons">${this.icons(p, true, p.chase ? 0 : 8)}</div><h2>${esc(p.title)}</h2><p class="mobig">${this.rich(p.headline || '')}</p>`
       + idea + steps + this.pricesTab(p) + this.earn(p) + quiz
       + `<div class="mofoot">${d ? `<a href="#" data-stepreset="${esc(p.id)}">Start this one over</a>` : ''}`
       + (this.skipped(p) ? `<a href="#" data-status="${esc(p.id)}:try">Put it back</a>` : `<a href="#" data-status="${esc(p.id)}:skip">Not for me</a>`) + '</div></section>';
@@ -3615,23 +3684,6 @@ const Money = {
   logRow(x, withPlay) {
     const when = new Date(x.t).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }), pl = withPlay && this.play(x.id);
     return `<div class="molog"><span class="mold">${esc(when)}</span><span class="moln">${pl ? `<b>${esc(pl.title)}</b> ` : ''}${esc(x.note || '')}</span>${this.money(x.div)}<button type="button" class="model" data-del="${x.t}" title="Delete this entry" aria-label="Delete this entry">✕</button></div>`;
-  },
-  tracker() {
-    const plays = this.data.plays || [], N = plays.length, now = Date.now(), day = new Date(); day.setHours(0, 0, 0, 0);
-    const rg = this.range, since = rg === 'today' ? day.getTime() : rg === 'week' ? now - 7 * 864e5 : 0, total = this.earned('', since), sales = this.log.filter((x) => !since || x.t >= since).length;
-    const fin = plays.filter((p) => this.finished(p)).length, learned = plays.filter((p) => this.learned(p)).length, stash = plays.reduce((s, p) => s + this.stashOf(p), 0);
-    const by = plays.map((p) => [p, this.earned(p.id, since)]).filter(([, e]) => e > 0).sort((a, b) => b[1] - a[1]).slice(0, 5), top = by.length ? by[0][1] : 1;
-    const nx = this.next(), recent = [...this.log].sort((a, b) => b.t - a.t).slice(0, 5);
-    const r = (id, label) => `<button type="button" data-range="${id}" class="${rg === id ? 'on' : ''}">${label}</button>`;
-    const meter = (n, label, of) => `<div class="mometer"><div class="momtop"><b>${n}</b><span>${label}</span></div><div class="mobar"><span style="width:${of ? Math.round((n / of) * 100) : 0}%"></span></div></div>`;
-    return `<div class="mohero"><small>Earned</small><div class="mobigno">${total > 0 ? this.money(total) : '<span class="mozero">Nothing yet</span>'}</div>`
-      + `<div class="morange">${r('today', 'Today')}${r('week', '7 days')}${r('all', 'All time')}</div>`
-      + (sales ? `<p class="mosub">${sales} sale${sales === 1 ? '' : 's'} · in ${esc(this.nameOf(Prices.uid))}</p>` : '<p class="mosub">Log a sale on any way to start.</p>') + '</div>'
-      + `<div class="mometers">${meter(fin, `of ${N} ways done`, N)}${meter(learned, `of ${N} learned`, N)}</div>`
-      + (stash > 0 ? `<p class="mostashline">In my stash <b>${this.money(stash)}</b></p>` : '')
-      + (nx ? `<button type="button" class="moprimary wide" data-open="${esc(nx.id)}">${this.prog(nx).d ? 'Carry on' : 'Next'}: ${esc(nx.title)} ›</button>` : '')
-      + (by.length ? `<h4 class="moh">Best earners</h4>` + by.map(([p, e]) => `<div class="mobarrow" data-open="${esc(p.id)}"><span>${esc(p.title)}</span><div class="mobar"><span style="width:${Math.max(4, Math.round((e / top) * 100))}%"></span></div>${this.money(e)}</div>`).join('') : '')
-      + (recent.length ? `<h4 class="moh">Latest</h4>${recent.map((x) => this.logRow(x, true)).join('')}` : '');
   },
   // the words: press one to read it big, with the ways that use it
   terms() {
