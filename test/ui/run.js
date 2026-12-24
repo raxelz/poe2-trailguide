@@ -48,8 +48,10 @@ async function runScenario(sc, report) {
   await wait(800);
 
   // pictures that fail to load (there is no network in the tests) turn into lettered badges at some moment: wait for all of them to be done
+  // (a picture with loading="lazy" that is not in view is never fetched in a hidden window, so it would stay a picture on a fast machine and
+  // be something else on a slow one: load them all now, and give the attribute back as the page had it, so the snapshot does not show it)
   const settle = async () => {
-    await wc.executeJavaScript(`Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((ok) => { i.addEventListener('load', ok); i.addEventListener('error', ok); setTimeout(ok, 3000); }))))`);
+    await wc.executeJavaScript(`Promise.all([...document.images].map((i) => { const was = i.getAttribute('loading'); if (was === 'lazy') i.loading = 'eager'; const done = i.complete ? 0 : new Promise((ok) => { i.addEventListener('load', ok); i.addEventListener('error', ok); setTimeout(ok, 3000); }); return Promise.resolve(done).then(() => { if (was === 'lazy' && i.isConnected) i.setAttribute('loading', 'lazy'); }); }))`);
     await wait(200);
   };
   const t = {
@@ -77,7 +79,7 @@ async function runScenario(sc, report) {
     },
     async snapshot(label, sel, opts = {}) {
       await settle();
-      const html = await wc.executeJavaScript(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const c = e.cloneNode(true); c.querySelectorAll('script').forEach((s) => s.remove()); for (const k of ${JSON.stringify(opts.keep || [])}) c.querySelectorAll(k.sel).forEach((x, i) => { if (i >= k.n) x.remove(); }); return c.outerHTML; })()`);
+      const html = await wc.executeJavaScript(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const c = e.cloneNode(true); c.querySelectorAll('script').forEach((s) => s.remove()); c.querySelectorAll('.mv').forEach((m) => { m.dataset.s = '0'; }); /* the movers box flips by a timer */ c.querySelectorAll('.bump').forEach((x) => x.classList.remove('bump')); /* and a number bumps for a moment when it changes */ for (const k of ${JSON.stringify(opts.keep || [])}) c.querySelectorAll(k.sel).forEach((x, i) => { if (i >= k.n) x.remove(); }); return c.outerHTML; })()`);
       const file = path.join(SNAP, sc.name, label + '.html');
       if (html == null) { report.fail.push(`${sc.name}/${label}: nothing matches ${sel}`); return; }
       const got = pretty(html);

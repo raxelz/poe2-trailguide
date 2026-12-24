@@ -16,10 +16,14 @@ const NINJA = Object.fromEntries(fs.readdirSync(ninjaDir).map((f) => [f, readJso
 // ── a clock that stands still and dice that roll the same ──
 const NOW = Date.parse('2026-12-24T12:00:00Z');
 const RealDate = Date;
+// the same time zone and language on every machine, or "updated 9:00 PM" depends on where the tests run
 class FrozenDate extends RealDate {
   constructor(...a) { if (a.length) super(...a); else super(NOW); }
   static now() { return NOW; }
 }
+for (const m of ['Hours', 'Minutes', 'Seconds', 'Milliseconds', 'Date', 'Day', 'Month', 'FullYear']) FrozenDate.prototype['get' + m] = RealDate.prototype['getUTC' + m];
+FrozenDate.prototype.getTimezoneOffset = () => 0;
+for (const m of ['toLocaleTimeString', 'toLocaleDateString', 'toLocaleString']) { const real = RealDate.prototype[m]; FrozenDate.prototype[m] = function (loc, o) { return real.call(this, loc || 'en-US', { timeZone: 'UTC', ...o }); }; }
 window.Date = FrozenDate;
 let seed = 123456789;
 Math.random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
