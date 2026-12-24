@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.41
+
+### Under the hood
+- **Nothing changes for you in this version.** The Money tab’s code is no longer one 340-line block inside `app.js`: its rules (what counts as done, learned, earned), its background waystone price lookup and its drawing now live in separate files under `renderer/features/money`, and the tab is given what it needs (the app’s api, saved settings, the clock, the market prices) instead of reaching for them. The waystone lookup and the rules now have their own tests.
+
 ## 0.16.40
 
 ### Under the hood

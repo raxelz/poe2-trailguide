@@ -23,7 +23,7 @@ function objectsOf(fileList) {
   for (const file of fileList) {
     const lines = read(file).split('\n');
     const here = [];
-    lines.forEach((l, i) => { const m = l.match(/^(?:export )?const ([A-Z][A-Za-z0-9]*) = \{/); if (m) here.push({ name: m[1], at: i }); });
+    lines.forEach((l, i) => { const m = l.match(/^ {0,2}(?:export )?const ([A-Z][A-Za-z0-9]*) = \{/); if (m) here.push({ name: m[1], at: i, indent: l.search(/\S/) }); });
     here.forEach((o, k) => { o.end = k + 1 < here.length ? here[k + 1].at : lines.length; o.text = lines.slice(o.at, o.end).join('\n'); });
     starts.push(...here);
   }
@@ -31,7 +31,7 @@ function objectsOf(fileList) {
   return starts.map((o) => ({
     name: o.name,
     lines: o.end - o.at,
-    methods: (o.text.match(/^ {2}(?:async )?[A-Za-z_$][\w$]*\(.*\) \{/gm) || []).length,
+    methods: (o.text.match(new RegExp('^ {' + (o.indent + 2) + '}(?:async )?[A-Za-z_$][\\w$]*\\(.*\\) \\{', 'gm')) || []).length, // (methods sit two spaces in from the line that opens the object)
     knows: names.filter((n) => n !== o.name && new RegExp('\\b' + n + '\\.').test(o.text)).length,
   })).sort((x, y) => y.lines - x.lines);
 }
