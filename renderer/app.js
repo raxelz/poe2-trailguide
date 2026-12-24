@@ -11,6 +11,7 @@ import * as pchange from './features/prices/change.js';
 import * as pflips from './features/prices/flips.js';
 import * as pninja from './features/prices/ninja.js';
 import * as pcharts from './features/prices/charts.js';
+import * as match from './features/campaign/matching.js';
 import { RES_ICONS, finaleArt, TICK_ICON } from './lib/art.js';
 installIconFallback();
 let S = {}; // settings
@@ -243,56 +244,19 @@ const Campaign = {
     const left = this.leaveGis.filter((g) => this.leaveItems(g).some((t) => !this.done[t.id]));
     if (left.length !== this.leaveGis.length) { this.leaveGis = left; this.drawLeave(); }
   },
-  // English only: spoken log lines ("Speaker: text") that show a step was probably done, e.g. a boss's after-the-kill line.
-  // We only suggest it (pulsing tick); the player confirms by ticking.
-  sayNorm(s) { return String(s || '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); },
-  plain(s) { return String(s).replace(/\{\w+:([^}]+)\}/g, '$1'); },
-  // "+10% to [Resistances|Cold Resistance]" and "+10% Cold Resistance" both become "+10% cold resistance"
-  recvKey(s) { return this.sayNorm(String(s).replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, '$1').replace(/^(\+?\d+%?) to /, '$1 ')); },
-  // the game logs permanent rewards ("You have received 2 Passive Skill Points."); route.json says which step each belongs to
-  // where a log line happened: its zone and the act(s) that zone belongs to. No zone given = where you are now.
-  logCtx(zoneName) {
-    if (zoneName == null) { const z = this.flat[this.cur]; return { zone: this.norm(z?.name || ''), acts: new Set(z ? [z.act] : []) }; }
-    const n = this.norm(zoneName);
-    return { zone: n, acts: new Set(this.flat.filter((z) => this.norm(z.name) === n).map((z) => z.act)) };
-  },
-  // a step can be suggested only while the player has not decided about it (ticked it, or dismissed the suggestion)
-  open(id) { return !this.done[id] && !this.hint[id] && !this.dismissed[id]; },
-  // when a step was unticked / its suggestion dismissed (ms); saves from older versions held a plain true, i.e. "a while ago"
-  dtime(id) { const v = this.dismissed[id]; return typeof v === 'number' ? v : v ? 1 : 0; },
-  // a log time ("2026/12/09 23:43:48") as ms; 0 when unknown
-  ts(time) { return Date.parse(String(time || '').replace(/\//g, '-').replace(' ', 'T')) || 0; },
-  matchReward(text, zoneName, time) {
-    const key = this.recvKey(text), c = this.logCtx(zoneName), t = this.ts(time) || Date.now();
-    // a step that only has the older "suggestion" state can still be ticked; one you ticked, unticked or dismissed cannot
-    return this.recvIdx.find((h) => c.acts.has(h.act) && h.key === key && (!h.zone || h.zone === c.zone) && !this.done[h.id] && (!this.dismissed[h.id] || t > this.dtime(h.id))); // a reward received AFTER you unticked the step ticks it again
-  },
-  matchSay(who, text, zoneName) {
-    const w = this.sayNorm(who), t = this.sayNorm(text), c = this.logCtx(zoneName);
-    // one line can belong to several steps (Lachlann's "It's open!" means both Key Pieces were handed in)
-    const hits = this.sayIdx.filter((h) => c.acts.has(h.act) && h.who === w && t.startsWith(h.say) && !this.done[h.id] && !this.dismissed[h.id]);
-    return hits.length ? hits : this.talkIdx.filter((h) => c.acts.has(h.act) && h.who === w && h.zone === c.zone && this.open(h.id) && h.after.every((id) => this.done[id]) && (!h.own || this.visited['z:' + h.own]) // an errand is only listened for once you have been to the zone it follows from
-      && (!h.via || this.visited['z:' + h.via] || (!this.replaying && this.cur === h.stop)));
-  },
-  // the log says you entered a zone: tick the "Enter X" steps for it (or suggest them when more steps follow)
-  // Have you been in the zone this step belongs to? A zone the route uses twice (Ziggurat Encampment, Infested Barrens,
-  // Kingsmarch) shares one name in the log, so its later stop only counts once you have really got that far.
-  ownZoneReached(id) {
-    const gi = this.flat.findIndex((z) => z.id === id);
-    if (gi < 0) return true;
-    const twice = (this.zoneIds[this.norm(this.flat[gi].name)] || []).length > 1;
-    // while replaying the log, where you are NOW says nothing about the older line being looked at
-    return (this.visited['z:' + id] || (!this.replaying && this.cur === gi)) && (!twice || (this.maxReach() >= gi && this.earned(gi)));
-  },
-  matchEnter(zoneName) {
-    const c = this.logCtx(zoneName);
-    // a place the route has no stop of its own for (The Temple of Chaos) is in no act: its name is enough
-    return this.enterIdx.filter((h) => h.zone === c.zone && (!c.acts.size || c.acts.has(h.act)) &&!this.done[h.id] && !this.dismissed[h.id] && (!h.from || this.ownZoneReached(h.from)) // only after you were in the step's own zone
-      && this.didFirst(h));
-  },
-  // steps whose zone you visited before entering the one named in their "reached" log entry
-  matchReached(zoneName) { return this.reachIdx.filter((h) => h.to === this.norm(zoneName) && this.visited['z:' + h.from] && !this.done[h.id] && !this.dismissed[h.id]); },
-  didFirst(h) { return !h.after || h.after.every((id) => this.done[id] || this.hint[id]); },
+  sayNorm(s) { return match.sayNorm(s); },
+  plain(s) { return match.plain(s); },
+  recvKey(s) { return match.recvKey(s); },
+  logCtx(zoneName) { return match.logCtx(this, zoneName); },
+  open(id) { return match.open(this, id); },
+  dtime(id) { return match.dtime(this, id); },
+  ts(time) { return match.ts(time); },
+  matchReward(text, zoneName, time) { return match.matchReward(this, text, zoneName, time, Date.now()); },
+  matchSay(who, text, zoneName) { return match.matchSay(this, who, text, zoneName); },
+  ownZoneReached(id) { return match.ownZoneReached(this, id); },
+  matchEnter(zoneName) { return match.matchEnter(this, zoneName); },
+  matchReached(zoneName) { return match.matchReached(this, zoneName); },
+  didFirst(h) { return match.didFirst(this, h); },
   onEnter(zoneName) {
     const hits = this.matchEnter(zoneName);
     this.visit(zoneName);
@@ -301,7 +265,7 @@ const Campaign = {
     if (!this.infer() && !hits.length && !reached.length) return;
     this.save(); this.render();
   },
-  matchArea(areaId) { return this.areaIdx.filter((h) => (h.whole ? String(areaId) === h.area : String(areaId).startsWith(h.area)) && !this.done[h.id] && !this.dismissed[h.id]); },
+  matchArea(areaId) { return match.matchArea(this, areaId); },
   onArea(areaId) { this.tickSeen(this.matchArea(areaId)); },
   // Ascendancy points come two per trial, so holding a third proves the second trial. The log names each point as it is
   // spent, and again when a respec takes it back.
@@ -482,9 +446,8 @@ const Campaign = {
   snooze(id) { this.snoozed[id] = true; this.save(); this.render(); toast('Snoozed. It is still in the list of steps, with a Wake button.', 3500); },
   wake(id) { delete this.snoozed[id]; this.save(); this.render(); },
   dismissHint(id) { delete this.hint[id]; this.dismissed[id] = Date.now(); this.save(); this.render(); },
-  rawNorm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); },
-  // a zone's name as the route knows it: an area listed under "also" in route.json is the zone it belongs to
-  norm(n) { const r = this.rawNorm(n); return this.alias[r] || r; },
+  rawNorm(n) { return match.rawNorm(n); },
+  norm(n) { return match.norm(this, n); },
   // Acts the route has no steps for yet (route.json "learn": how their areas' internal names start) fill themselves in
   // from the game log. The log creates an area, then names it: that first name belongs to it.
   foundZone(f) {

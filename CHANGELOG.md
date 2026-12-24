@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.45
+
+### Under the hood
+- **Nothing changes for you in this version.** The campaign’s rules for matching a line of your game log to a step of the route (a reward you received, something a character said, a zone you entered, an area you loaded) are now their own file, no longer buried in the 1,250-line `Campaign` block of code, and have tests of their own: which act and zone a line counts for, what happens to a step you ticked, unticked or dismissed, and zones the route uses twice.
+
 ## 0.16.44
 
 ### Under the hood
