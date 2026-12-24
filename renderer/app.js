@@ -5,6 +5,10 @@ import { store } from './lib/store.js';
 import { iconUrl, initials, iconHtml, icon, showOn, installIconFallback } from './lib/icons.js';
 import { createMoney } from './features/money/money.js';
 import { createTabRegistry } from './lib/tabs.js';
+import * as pfmt from './features/prices/format.js';
+import * as prates from './features/prices/rates.js';
+import * as pchange from './features/prices/change.js';
+import * as pflips from './features/prices/flips.js';
 import { RES_ICONS, finaleArt, TICK_ICON } from './lib/art.js';
 installIconFallback();
 let S = {}; // settings
@@ -2166,25 +2170,8 @@ const Prices = {
   // (1 + the item's change in it) × (1 + its change in Divine), which makes the percentage agree with the price in the unit you see and with the chart.
   refRows: {},
   // the week's change in the chosen unit: an item's change in Divine, divided by that unit's own change in Divine (1 + a) / (1 + b)
-  adj(r) {
-    const p = this.adjP(r), u = this.uid, U = u !== this.primaryId ? this.refRows[u] : null;
-    if (!U) return p;
-    if (r.id === u) return { ch: 0, data: (p.data || []).map(() => 0) };
-    const ud = this.adjP(U).data;
-    if (!ud || !p.data || ud.length !== p.data.length || !ud.length) return p;
-    const data = p.data.map((x, i) => (x == null || ud[i] == null || 1 + ud[i] / 100 <= 0 ? null : ((1 + x / 100) / (1 + ud[i] / 100) - 1) * 100));
-    const last = data[data.length - 1];
-    return { ch: last == null ? p.ch : last, data };
-  },
-  adjP(r, depth = 0) {
-    const ref = r.mvc && r.mvc !== this.primaryId && depth < 3 ? this.refRows[r.mvc] : null;
-    if (!ref || ref === r) return { ch: r.chRaw, data: r.sparkRaw };
-    const rd = this.adjP(ref, depth + 1).data;
-    if (!rd || !r.sparkRaw || rd.length !== r.sparkRaw.length || !rd.length) return { ch: r.chRaw, data: r.sparkRaw };
-    const data = r.sparkRaw.map((p, i) => (p == null || rd[i] == null ? null : ((1 + p / 100) * (1 + rd[i] / 100) - 1) * 100));
-    const last = data[data.length - 1];
-    return { ch: last == null ? r.chRaw : last, data };
-  },
+  adj(r) { return pchange.adjustChange(this, r); },
+  adjP(r, depth = 0) { return pchange.adjustBase(this, r, depth); },
   // the price history in a given currency. The list's price comes from the market the item trades most in; so when the chart is wanted in another unit (Divine), that market's
   // history is converted through the currency's own history, instead of showing a thin direct market that can disagree with the price in the list.
   async series(h, r, want) {
@@ -2217,14 +2204,14 @@ const Prices = {
     if ($('#psearch').value.trim().length >= 3) this.loadAll(league);
     this.draw();
   },
-  fmt(v) { if (v == null || !isFinite(v)) return '—'; if (v >= 100) return Math.round(v).toLocaleString(); if (v >= 1) return v.toFixed(2).replace(/\.?0+$/, ''); if (v >= 0.01) return v.toFixed(3).replace(/\.?0+$/, ''); return v.toPrecision(2); },
+  fmt(v) { return pfmt.fmt(v); },
   // value in the unit currently shown (primary or secondary)
   // the currency everything is shown in: the one picked at the top (Divine, Exalted, Chaos), else poe.ninja's own (Divine). A price is kept in Divine; it is converted when shown.
-  rateOf(id) { return id === this.primaryId ? 1 : (this.rates && this.rates[id]) || 0; },
-  val(v) { return v * (this.rateOf(this.uid) || 1); },
-  get uid() { return this.unitId && this.rateOf(this.unitId) ? this.unitId : this.primaryId; },
-  get uname() { return this.nm[this.uid] || (this.uid === this.primaryId ? this.unit : this.uid); },
-  units() { return [this.primaryId, ...Object.keys(this.rates || {})].filter((id, i, a) => id && this.rateOf(id) && a.indexOf(id) === i); },
+  rateOf(id) { return prates.rateOf(this, id); },
+  val(v) { return prates.val(this, v); },
+  get uid() { return prates.uid(this); },
+  get uname() { return prates.uname(this); },
+  units() { return prates.units(this); },
   // price + small currency picture (falls back to the unit's name)
   money(v) { const ic = this.icons.get(this.uid); return `${this.fmt(this.val(v))}${ic ? iconHtml(ic, this.uname, 'ui') : ` <span class="muted">${esc(this.uname || '')}</span>`}`; },
   spark(data) {
@@ -2635,11 +2622,8 @@ const Prices = {
     if (this.divOf(r.vol) < 3 && r.id !== this.primaryId) why.push('Hardly traded, so its price is shaky and it is left out of the carousels.');
     return `<b>${t[0]}</b>${why.map((x) => '<span class="itwhy">' + x + '</span>').join('')}`;
   },
-  divOf(v) { // a price in Divine, whatever unit poe.ninja uses
-    if (this.primaryId === 'divine') return v;
-    const k = this.rates && this.rates.divine; return k ? v * k : v;
-  },
-  pct(x) { const a = Math.abs(Math.round(x)); return (x > 0 ? '+' : x < 0 ? '−' : '') + (a >= 1000 ? (a / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : a) + '%'; },
+  divOf(v) { return prates.divOf(this, v); }, // a price in Divine, whatever unit poe.ninja uses
+  pct(x) { return pfmt.pct(x); },
   // the three rates everything else is measured in: Exalted and Chaos against Divine, and Exalted against Chaos
   drawRates() {
     const box = $('#prates'); if (!box) return;
@@ -2804,11 +2788,7 @@ const Prices = {
     if (n < 3) out.push('Only ' + n + ' day' + (n === 1 ? '' : 's') + ' of history, too little for a trend.');
     return { chip, cls, items: out };
   },
-  heatColor(ch) {
-    if (ch == null) return 'rgba(80,72,60,.6)';
-    const t = Math.min(1, Math.abs(ch) / 40);
-    return ch >= 0 ? `rgba(${Math.round(40 + 20 * t)},${Math.round(70 + 110 * t)},${Math.round(45 + 20 * t)},.92)` : `rgba(${Math.round(70 + 140 * t)},${Math.round(50 + 10 * t)},${Math.round(45)},.92)`;
-  },
+  heatColor(ch) { return pfmt.heatColor(ch); },
   drawHeat() {
     const rows = this.filtered().filter((r) => r.v > 0).slice(0, 120);
     if (!rows.length) { $('#pheat').innerHTML = '<div class="muted">No data.</div>'; return; }
@@ -2827,21 +2807,7 @@ const Prices = {
     $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
   },
   // Flip finder: compares poe.ninja's average value with the rate in the item's most-traded pair.
-  flips() {
-    const liquid = this.rows.filter((r) => r.vol > 0 && r.v > 0);
-    const vols = liquid.map((r) => r.vol).sort((a, b) => a - b), med = vols[Math.floor(vols.length / 2)] || 0;
-    const out = [];
-    for (const r of liquid) {
-      if (r.vol < med || !r.mvc || !r.mvr || r.mvc === r.id) continue;
-      const pv = this.cur.get(r.mvc); if (!pv) continue;
-      // the rate's direction isn't documented — take the reading that lands closest to the average
-      const a = r.mvr * pv, b = pv / r.mvr;
-      const implied = Math.abs(Math.log(a / r.v)) < Math.abs(Math.log(b / r.v)) ? a : b;
-      const gap = implied / r.v - 1;
-      if (Math.abs(gap) >= 0.03 && Math.abs(gap) < 1) out.push({ ...r, implied, gap, pair: this.rows.find((x) => x.id === r.mvc)?.name || r.mvc });
-    }
-    return out.sort((x, y) => Math.abs(y.gap) - Math.abs(x.gap)).slice(0, 15);
-  },
+  flips() { return pflips.findFlips(this); },
   drawFlip() {
     const f = this.flips();
     const liquid = this.rows.filter((r) => (r.vol || r.n) && r.ch != null);

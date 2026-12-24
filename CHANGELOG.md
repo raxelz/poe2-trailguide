@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.43
+
+### Under the hood
+- **Nothing changes for you in this version.** The first pieces of the Market tab’s 800-line block of code have moved into their own files with their own tests: how a price and a percentage are written, which currency is shown and how a price is converted into it, the week’s change worked out in that currency, the colour of a heat-map tile, and the flip finder. The Market tab, Money and the Atlas still use them the same way.
+
 ## 0.16.42
 
 ### Under the hood
