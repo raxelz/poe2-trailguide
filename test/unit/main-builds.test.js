@@ -101,6 +101,8 @@ test('import: the file name is made safe for Windows', () => {
   assert.equal(file('NUL.build'), 'Build NUL');
   assert.equal(file('prn.build'), 'Build prn');
   assert.equal(file('aux.build'), 'Build aux');
+  for (const n of ['COM1', 'com9', 'LPT1', 'lpt5']) assert.equal(file(n + '.build'), 'Build ' + n); // the numbered ports too
+  for (const n of ['com', 'com0', 'com10', 'lpt', 'console', 'comd', 'lptd']) assert.equal(file(n + '.build'), n); // but not names that only look like them
   assert.equal(file('trailing dots...build'), 'trailing dots'); // a name cannot end in a dot or space
   assert.equal(file('ünïcode.build'), 'ünïcode');
   assert.equal(file('', { ...BUILD, name: 'From the name: Lich?' }), 'From the name  Lich'); // no file name: the build's own name (its spaces are not squeezed)

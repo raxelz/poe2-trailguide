@@ -22,7 +22,7 @@ function importBuildFile(roots, fileName, text, fs, path) {
   if (!dir) return { ok: false, error: 'The game\u2019s folder was not found (Documents\\My Games\\Path of Exile 2). Start the game once, then try again.' };
   const planner = path.join(dir, 'BuildPlanner');
   const stem = (String(fileName || '').replace(/^.*[\\/]/, '').replace(/\.(build|json)$/i, '').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim() || String(j.name || 'Imported build').replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').trim() || 'Imported build').slice(0, 80);
-  const safe = (s) => (/^(con|prn|aux|nul|comd|lptd)$/i.test(s) ? 'Build ' + s : s).replace(/[. ]+$/, '') || 'Imported build'; // Windows does not allow these names
+  const safe = (s) => (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(s) ? 'Build ' + s : s).replace(/[. ]+$/, '') || 'Imported build'; // Windows does not allow these names
   fs.mkdirSync(planner, { recursive: true });
   for (let n = 1; n < 100; n++) {
     const file = n === 1 ? safe(stem) : safe(stem) + ' (' + n + ')', p = path.join(planner, file + '.build');
