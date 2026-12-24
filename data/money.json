@@ -11,7 +11,8 @@
     "ex:Currency",
     "ex:Essences",
     "ex:UncutGems",
-    "ex:Expedition"
+    "ex:Expedition",
+    "ex:Forgemarks"
   ],
   "theme": {
     "ac": "#e0b040",
@@ -99,6 +100,8 @@
   "plays": [
     {
       "id": "quality",
+      "sell": "exchange",
+      "showAll": true,
       "title": "Gold into Exalted Orbs",
       "at": 22,
       "headline": "The video turned 20 Armourer’s Scraps into 44 Exalted",
@@ -179,6 +182,14 @@
         {
           "name": "Blacksmith's Whetstone",
           "says": "20 whetstones: about 20 of something the captions garbled (probably Exalted)"
+        },
+        {
+          "name": "Arcanist's Etcher",
+          "says": "Another salvage material, sells the same way"
+        },
+        {
+          "name": "Glassblower's Bauble",
+          "says": "Another salvage material, sells the same way"
         }
       ],
       "copy": [
@@ -197,6 +208,7 @@
     },
     {
       "id": "essences",
+      "sell": "exchange",
       "title": "Essences: force the valuable ones",
       "at": 67,
       "headline": "Some essences sell for far more than others",
@@ -338,9 +350,11 @@
     },
     {
       "id": "doryani",
+      "sell": "market",
       "title": "Doryani’s waystones",
       "at": 193,
       "headline": "Each waystone sells for about 4 Exalted",
+      "trade": "waystones",
       "glance": {
         "effort": "Quick",
         "when": "Every level-up",
@@ -413,6 +427,8 @@
     },
     {
       "id": "flasks",
+      "sell": "market",
+      "noList": "No price list: each good flask is priced on its own on the trade site",
       "title": "Flasks with two good stats",
       "at": 239,
       "headline": "A flask with the two right stats was listed at 22 Divine",
@@ -512,6 +528,7 @@
     },
     {
       "id": "bases",
+      "sell": "market",
       "title": "Weapon bases: swords and daggers",
       "at": 333,
       "headline": "A good sword base sold for 18 to 45 Divine",
@@ -586,6 +603,7 @@
     },
     {
       "id": "gems",
+      "sell": "exchange",
       "title": "Spirit, skill and support gems",
       "at": 398,
       "headline": "A level 8 uncut spirit gem: about 148 Exalted",
@@ -697,6 +715,7 @@
     },
     {
       "id": "exceptional",
+      "sell": "market",
       "title": "Exceptional white items",
       "at": 455,
       "headline": "An exceptional dagger can sell for several Divine",
@@ -776,6 +795,7 @@
     },
     {
       "id": "army",
+      "sell": "exchange",
       "title": "Army battle currencies",
       "at": 523,
       "headline": "One Auric Gold: about 371 Exalted (almost 2 Divine)",
@@ -856,9 +876,11 @@
     },
     {
       "id": "expedition",
+      "sell": "exchange",
       "title": "Grand Expeditions in tier 15",
       "at": 576,
       "headline": "A level 20 uncut skill gem: 3 to 4 Divine",
+      "chase": { "cat": "expedition", "n": 5, "unit": "exalted" },
       "glance": {
         "effort": "Medium",
         "when": "Tier 15 maps",
