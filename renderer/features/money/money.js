@@ -212,7 +212,7 @@ export function createMoney({ api, store, clock, prices, atlas, regex, itemTip }
     },
     // home: the one to do next, big, then the others as small tiles
     home() {
-      const all = this.data.plays || [], D = this.data, hp = this.hlPlay();
+      const all = this.data.plays || [], hp = this.hlPlay();
       const hero = hp ? `<div class="mohero mohl" id="moHero">${this.hlHtml(hp)}</div>` : '';
       const tile = (p) => {
         const { d, n } = this.prog(p), fin = this.finished(p);

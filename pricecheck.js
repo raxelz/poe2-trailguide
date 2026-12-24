@@ -332,7 +332,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     finally { busy = false; }
   }
 
-  const alerts = require('./alerts.js')({ app, ipcMain, getSettings, saveSettings, toast, openSite, searchIds, fetchListings, tradeLeague, log });
+  require('./alerts.js')({ app, ipcMain, getSettings, saveSettings, toast, openSite, searchIds, fetchListings, tradeLeague, log });
 
   ipcMain.handle('price:pending', () => pending);
   ipcMain.handle('price:search', (_e, q, league) => search(q, league));
