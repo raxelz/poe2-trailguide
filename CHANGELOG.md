@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.46
+
+### Under the hood
+- **Nothing changes for you in this version.** The campaign’s permanent-buff arithmetic (which steps give one, adding “+10% Cold Resistance” rewards together, putting passive points before Spirit before Life, and how much of each you have) is now its own file with its own tests, instead of living inside the 1,200-line `Campaign` block of code.
+
 ## 0.16.45
 
 ### Under the hood
