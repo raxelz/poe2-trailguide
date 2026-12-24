@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.50
+
+### Under the hood
+- **Nothing changes for you in this version.** The rules that say what a line of the game’s log file (Client.txt) means (a zone you entered, a level-up, a reward, something an NPC said, a key, a new area, which names are friends sharing your instance and so are not you) have moved out of `main.js` into `main/logparse.js`, with a test for each kind of line. Reading the file and watching it for new lines is still in `main.js`; that is next.
+
 ## 0.16.49
 
 ### Under the hood
