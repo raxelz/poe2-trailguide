@@ -150,3 +150,113 @@ test('flips: no pair price, no rate, or a currency traded against itself gives n
   const rows = [{ id: 'a', name: 'a', v: 4, vol: 10, mvc: 'zz', mvr: 2 }, { id: 'b', name: 'b', v: 4, vol: 10, mvc: 'b', mvr: 2 }, { id: 'c', name: 'c', v: 4, vol: 10 }];
   assert.deepEqual(findFlips({ rows, cur: new Map([['p', 2]]) }), []);
 });
+
+// ── ninja.js ──
+test('overviewUrl: the exchange and the item lists have their own addresses, and the league and type are escaped', async () => {
+  const { overviewUrl } = await load('ninja.js');
+  assert.equal(overviewUrl('ex', 'Currency', 'Rise of the Abyssal'), '/exchange/current/overview?league=Rise%20of%20the%20Abyssal&type=Currency');
+  assert.equal(overviewUrl('st', 'Unique Armour', 'Std'), '/stash/current/item/overview?league=Std&type=Unique%20Armour');
+});
+
+const overview = () => ({
+  core: { primary: 'divine', secondary: 'chaos', rates: { chaos: 50, exalted: 100 }, items: [{ id: 'divine', name: 'Divine Orb', image: '/d.png' }, { id: 'chaos', name: 'Chaos Orb', image: '/c.png' }] },
+  items: [{ id: 'exalted', name: 'Exalted Orb', image: '/e.png', detailsId: 'exalted-orb' }, { id: 'noimg', name: 'No Image' }],
+  lines: [
+    { id: 'exalted', primaryValue: 0.01, volumePrimaryValue: 500, maxVolumeCurrency: 'chaos', maxVolumeRate: 0.5, listingCount: 12, sparkline: { totalChange: -5, data: [0, -2, -5] } },
+    { id: 'x', name: 'Mystery', divineValue: 3, baseType: 'Base' },
+  ],
+});
+
+test('parseOverview reads names, pictures, the unit poe.ninja measures in, and the rows', async () => {
+  const { parseOverview } = await load('ninja.js');
+  const p = parseOverview('ex', 'Currency', overview(), { img: (u) => 'IMG:' + u, label: (t) => t.toUpperCase(), adj: () => ({ ch: 7, data: [1] }) });
+  assert.deepEqual(p.nm, { divine: 'Divine Orb', chaos: 'Chaos Orb', exalted: 'Exalted Orb', noimg: 'No Image' });
+  assert.deepEqual(p.icons, [['divine', '/d.png'], ['chaos', '/c.png'], ['exalted', '/e.png']]); // "noimg" has none
+  assert.deepEqual(p.info, { unit: 'Divine Orb', primaryId: 'divine', secondaryId: 'chaos', unit2: 'Chaos Orb', rate2: 50, rates: { chaos: 50, exalted: 100 } });
+  const [a, b] = p.rows;
+  assert.equal(a.name, 'Exalted Orb'); // the name comes from the item list when the line has none
+  assert.equal(a.cat, 'CURRENCY');
+  assert.equal(a.sub, 'CURRENCY');
+  assert.equal(a.icon, 'IMG:/e.png');
+  assert.equal(a.v, 0.01);
+  assert.equal(a.vol, 500);
+  assert.equal(a.n, 12);
+  assert.equal(a.mvc, 'chaos');
+  assert.equal(a.mvr, 0.5);
+  assert.equal(a.det, 'exalted-orb');
+  assert.equal(a.ty, 'Currency'); // the exchange rows carry their type, for the history lookup
+  assert.equal(a.chRaw, -5);
+  assert.deepEqual(a.sparkRaw, [0, -2, -5]);
+  assert.equal(a.ch, 7); // the week's change is asked of the adjuster, each time
+  assert.deepEqual(a.spark, [1]);
+  assert.equal(b.name, 'Mystery');
+  assert.equal(b.v, 3); // divineValue is the fallback price
+  assert.equal(b.sub, 'Base');
+  assert.deepEqual(b.sparkRaw, []);
+});
+
+test('parseOverview: item lists have no type on their rows, and an answer with no unit gives no unit info', async () => {
+  const { parseOverview } = await load('ninja.js');
+  const p = parseOverview('st', 'UniqueArmour', { lines: [{ id: 'u', name: 'U', primaryValue: 1 }] }, { img: (u) => u, label: (t) => t, adj: () => ({}) });
+  assert.equal(p.info, null);
+  assert.equal(p.rows[0].ty, '');
+  assert.deepEqual(p.nm, {});
+});
+
+test('parseHistory keeps the series that have points, oldest first, and drops bad points', async () => {
+  const { parseHistory } = await load('ninja.js');
+  const h = parseHistory({ pairs: [
+    { id: 'chaos', history: [{ timestamp: '2026-12-02T00:00:00Z', rate: 2, volumePrimaryValue: 5 }, { timestamp: '2026-12-01T00:00:00Z', rate: 1 }, { timestamp: 'nonsense', rate: 3 }, { timestamp: '2026-12-03T00:00:00Z', rate: 0 }] },
+    { id: 'empty', history: [] },
+  ] });
+  assert.equal(h.length, 1);
+  assert.equal(h[0].id, 'chaos');
+  assert.deepEqual(h[0].pts.map((p) => p.v), [1, 2]);
+  assert.equal(h[0].pts[1].vol, 5);
+  assert.equal(h[0].pts[0].vol, 0);
+  assert.deepEqual(parseHistory({}), []);
+});
+
+test('seriesFor gives the wanted currency, else the one with most points (then most volume)', async () => {
+  const { seriesFor } = await load('ninja.js');
+  const s = (id, n, vol = 0) => ({ id, pts: Array.from({ length: n }, (_, i) => ({ t: i, v: 1, vol })) });
+  const h = [s('a', 3), s('b', 5), s('c', 5, 9)];
+  assert.equal(seriesFor(h, 'a').id, 'a');
+  assert.equal(seriesFor(h, 'zzz').id, 'c'); // 5 points each, c has more volume
+  assert.equal(seriesFor([], 'a'), null);
+});
+
+// ── charts.js ──
+test('spark draws the line from the first to the last day, green when it ended higher, red when lower, nothing for fewer than two points', async () => {
+  const { spark } = await load('charts.js');
+  assert.equal(spark([5]), '');
+  assert.equal(spark([null, 5, null]), '');
+  assert.equal(spark([0, 10]), '<svg class="spark" width="54" height="14"><title>Last 7 days. Click the row for the full chart.</title><polyline points="0.0,14.0 54.0,0.0" fill="none" stroke="#6cbf6a" stroke-width="1.4"/></svg>');
+  assert.ok(spark([10, 0]).includes('#d2553f'));
+});
+
+test('rowChart: a chart with a tooltip of prices per day, and nothing when there is not enough to draw', async () => {
+  const { rowChart } = await load('charts.js');
+  const ctx = { val: (v) => v * 100, uname: 'Exalted Orb', fmt: (v) => v.toFixed(1), now: () => Date.parse('2026-12-24T12:00:00Z') };
+  const r = { v: 1, spark: [0, 10, 20] };
+  const svg = rowChart(r, ctx);
+  assert.ok(svg.startsWith('<svg class="rowchart" width="112" height="52" viewBox="0 0 112 52">'));
+  assert.ok(svg.includes('Last 7 days (in Exalted Orb):'));
+  assert.ok(svg.includes('Today</text>'));
+  assert.equal((svg.match(/<circle/g) || []).length, 4); // a dot for each of the three days, and a bigger one on the last
+  assert.ok(svg.includes('#6cbf6a')); // rose
+  assert.ok(rowChart({ v: 1, spark: [20, 10, 0] }, ctx).includes('#d2553f')); // fell
+  // the last price is today's price; the first day is worked out back from it: 100 / 1.2 = 83.3
+  assert.ok(svg.includes('83.3'));
+  assert.ok(svg.includes('100.0'));
+  assert.equal(rowChart({ v: 1, spark: [5] }, ctx), '');
+  assert.equal(rowChart({ v: 0, spark: [0, 10] }, ctx), '');
+  assert.equal(rowChart({ v: 1, spark: [-100, -100] }, ctx), ''); // the price would have been nothing
+  assert.equal(rowChart({ v: 1 }, ctx), '');
+});
+
+test('parseOverview: when a line has both prices, the primary value is the one used', async () => {
+  const { parseOverview } = await load('ninja.js');
+  const p = parseOverview('ex', 'Currency', { lines: [{ id: 'a', name: 'A', primaryValue: 2, divineValue: 9 }, { id: 'b', name: 'B', primaryValue: 0, divineValue: 9 }, { id: 'c', name: 'C' }] }, { img: (u) => u, label: (t) => t, adj: () => ({}) });
+  assert.deepEqual(p.rows.map((r) => r.v), [2, 0, 0]); // a zero price is a price; nothing at all is 0
+});
