@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.48
+
+### Under the hood
+- **Nothing changes for the installed app.** Fixes a problem for anyone running from source (`npm start`): since 0.16.40 the auto-reload refused to reload the page after editing `app.js` (it printed “Not reloading, app.js: Cannot use import statement outside a module”) and never noticed edits inside `renderer/lib` or `renderer/features`. It now understands the page’s modules and watches those folders too.
+
 ## 0.16.47
 
 ### Under the hood

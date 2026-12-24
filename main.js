@@ -881,6 +881,17 @@ function startHotZone() {
 }
 function stopHotZone() { if (hotTimer) clearInterval(hotTimer); hotTimer = null; hotOn = false; }
 
+// Does this file's text parse? The page's files are ES modules now (import / export), which vm.Script cannot read, so
+// the import and export lines are taken out first: what is left is checked as a plain script. That is enough to tell "saved half-way" from "fine".
+function parsesAsCode(text) {
+  const plain = text
+    .replace(/^import\s[^;]*?from\s*['"][^'"]+['"];?/gm, '')
+    .replace(/^import\s*['"][^'"]+['"];?/gm, '')
+    .replace(/^export\s*(\{[^}]*\}|\*[^;]*?)\s*(from\s*['"][^'"]+['"])?;?/gm, '')
+    .replace(/^export\s+(default\s+)?/gm, '');
+  new (require('vm').Script)(plain);
+}
+
 // ── run from source: pick up edits while running ──────────────────────────
 // Only for `npm start`, never the packaged app. A changed page or data file reloads the windows; a changed main-process
 // file restarts the app. A file that doesn't parse (saved half-way) is left alone until its next save.
@@ -891,7 +902,7 @@ function watchSource() {
   const parses = (f) => {
     try {
       const text = fs.readFileSync(f, 'utf8');
-      if (f.endsWith('.json')) JSON.parse(text); else if (f.endsWith('.js')) new (require('vm').Script)(text);
+      if (f.endsWith('.json')) JSON.parse(text); else if (f.endsWith('.js')) parsesAsCode(text);
       return true;
     } catch (e) { console.error(`Not reloading, ${path.basename(f)}: ${e.message}`); return false; }
   };
@@ -903,9 +914,9 @@ function watchSource() {
     win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.send('toast', 'Reloaded with the latest changes'), 1500));
     for (const w of BrowserWindow.getAllWindows()) if (w.webContents.getURL().startsWith('file:')) w.webContents.reloadIgnoringCache();
   };
-  const watch = (dir, wanted, needsRestart) => {
-    for (const name of fs.readdirSync(dir)) if (wanted.test(name)) seen.set(path.join(dir, name), mtime(path.join(dir, name)));
-    fs.watch(dir, (_e, name) => {
+  const watch = (dir, wanted, needsRestart, recursive = false) => {
+    for (const name of fs.readdirSync(dir, { recursive })) if (wanted.test(name)) seen.set(path.join(dir, name), mtime(path.join(dir, name)));
+    fs.watch(dir, { recursive }, (_e, name) => {
       if (!name || !wanted.test(name)) return;
       const f = path.join(dir, name), t = mtime(f);
       if (!t || t === seen.get(f) || !parses(f)) return;
@@ -914,7 +925,7 @@ function watchSource() {
     });
   };
   watch(__dirname, /^(main|preload|pricecheck|ratelimit|alerts|updater)\.js$/, true);
-  watch(path.join(__dirname, 'renderer'), /\.(js|css|html)$/, false);
+  watch(path.join(__dirname, 'renderer'), /\.(js|css|html)$/, false, true);
   watch(path.join(__dirname, 'data'), /\.json$/, false);
 }
 
