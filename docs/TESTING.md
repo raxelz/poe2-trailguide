@@ -1,0 +1,50 @@
+# Tests
+
+`npm test` runs everything (about two minutes). It does not need the game or the internet.
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | the unit tests, then the UI tests |
+| `npm run test:unit` | the fast ones (under a second): `node --test test/unit/*.test.js` |
+| `npm run test:ui` | opens the real page in a hidden Electron window and compares what it draws |
+| `npm run test:ui -- --only=money` | one UI scenario, by part of its file name |
+| `npm run test:update` | after a change you **meant** to make: saves the new results as the snapshots, then read `git diff test/snapshots` |
+| `npm run metrics` | size and coupling of the code (`-- --save` keeps it as `test/metrics-baseline.json`) |
+
+## What they are
+
+The tests are *characterization tests*: they record what the app does now and fail when it does anything else. They do not say the
+behaviour is right, only that it did not change. That is what makes them safe to run before and after a refactor.
+
+- **Unit tests** (`test/unit`). Plain Node, with Node's own test runner.
+  - `ratelimit`, `iteminfo`, `itemparse`: their results for fixed inputs.
+  - `main-process`: `main.js` is loaded with a fake `electron` (`test/unit/helpers/load-main.js`), and its ipc handlers are called: settings, the poe.ninja
+    cache and its limits, `Client.txt` parsing (`test/fixtures/log/Client.txt`), data lookups.
+  - `ipc-contract`: `preload.js`, the handlers in `main.js` and what the page calls on `window.api` agree, and the whole list is kept.
+  - `release`: the changelog has a section for the version in `package.json`.
+- **UI tests** (`test/ui`). `run.js` opens `renderer/index.html` with `stub-preload.js`: a fake `window.api` answering from `test/fixtures`
+  (a pinned copy of the data, poe.ninja answers, settings), a clock that stands still and dice that always roll the same. Each file in
+  `test/ui/scenarios` drives the page like a player (clicks, and what the game log would say) and saves the readable HTML of what it draws
+  (`t.snapshot`) or a value from the code as JSON (`t.state`) in `test/snapshots`.
+  - `real-data` is not a snapshot: it runs with the data the app really ships and only checks that nothing breaks (every tab, every atlas tree,
+    every way to make money, the whole campaign route).
+
+## When a test fails
+
+1. Look at what it prints: the first line that differs, and where the new result was saved (`test/.out/…`).
+2. If that is a bug you just made, fix the code.
+3. If it is the change you meant, run `npm run test:update` and check `git diff test/snapshots` shows only that change.
+   Commit the new snapshots with the change that caused them.
+
+## Adding a check
+
+- A function with fixed inputs and outputs: a unit test, with `golden('name', value)` from `test/unit/golden.js`.
+- Something on the page: a scenario in `test/ui/scenarios` (`NN-name.js`, `module.exports = { name, async run(t) {…} }`). `t` has `click`, `eval`,
+  `emit` (what main.js would send), `wait`, `fresh` (the page as on a first start), `snapshot`, `state` and `check`.
+- Use the pinned data in `test/fixtures/data`, not `data/`, so editing the route or the prices does not move the snapshots. (Refresh the copy on purpose when
+  you want the tests to follow the data.)
+
+## What they cannot see
+
+Hotkeys, click-through, the overlay and orb windows, tailing a log that grows while you play, and the real poe.ninja and trade-site
+answers. Before a release, run through that by hand with the game open.

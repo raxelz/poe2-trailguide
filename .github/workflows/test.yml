@@ -1,0 +1,31 @@
+# Runs the tests on every pull request and on every push to main: `npm test` (the unit tests, then the UI tests in a hidden Electron window).
+# A refactor is only safe when the snapshots in test/snapshots still match; see docs/TESTING.md.
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx install-electron
+      - run: npm test
+      - name: What the UI tests drew, when they failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-output
+          path: test/.out
+          if-no-files-found: ignore

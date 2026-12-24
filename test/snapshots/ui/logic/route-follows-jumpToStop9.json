@@ -1,0 +1,18 @@
+[
+ {
+  "entered": "Riverbank",
+  "stop": 0,
+  "real": 0,
+  "sel": null,
+  "view": 0,
+  "name": "Riverbank"
+ },
+ {
+  "entered": "Ogham Farmlands",
+  "stop": 9,
+  "real": 9,
+  "sel": null,
+  "view": 0,
+  "name": "Ogham Farmlands"
+ }
+]

@@ -1,0 +1,108 @@
+[
+ {
+  "t": "area",
+  "d": {
+   "level": 1,
+   "id": "G1_1",
+   "seed": "1001",
+   "time": "2026/12/24 10:00:00"
+  },
+  "zone": ""
+ },
+ {
+  "t": "zone",
+  "d": {
+   "zone": "Riverbank",
+   "time": "2026/12/24 10:00:01"
+  },
+  "zone": "Riverbank"
+ },
+ {
+  "t": "say",
+  "d": {
+   "who": "Una",
+   "text": "Hello there, exile.",
+   "time": "2026/12/24 10:00:03"
+  },
+  "zone": "Riverbank"
+ },
+ {
+  "t": "area",
+  "d": {
+   "level": 2,
+   "id": "G1_2",
+   "seed": "1002",
+   "time": "2026/12/24 10:00:10"
+  },
+  "zone": "Riverbank"
+ },
+ {
+  "t": "zone",
+  "d": {
+   "zone": "Clearfell Encampment",
+   "time": "2026/12/24 10:00:11"
+  },
+  "zone": "Clearfell Encampment"
+ },
+ {
+  "t": "key",
+  "d": {
+   "kind": "Silver",
+   "time": "2026/12/24 10:00:20"
+  },
+  "zone": "Clearfell Encampment"
+ },
+ {
+  "t": "nokey",
+  "d": {
+   "kind": "Gold",
+   "time": "2026/12/24 10:00:21"
+  },
+  "zone": "Clearfell Encampment"
+ },
+ {
+  "t": "reward",
+  "d": {
+   "who": null,
+   "text": "3 Passive Skill Points",
+   "time": "2026/12/24 10:00:31"
+  },
+  "zone": "Clearfell Encampment"
+ },
+ {
+  "t": "passive",
+  "d": {
+   "id": "AscendancyHuntress2Small1",
+   "off": false,
+   "time": "2026/12/24 10:00:32"
+  },
+  "zone": "Clearfell Encampment"
+ },
+ {
+  "t": "say",
+  "d": {
+   "who": "Map",
+   "text": "The entrance to the Temple of Chaos has been revealed",
+   "time": "2026/12/24 10:00:34"
+  },
+  "zone": "Clearfell Encampment"
+ },
+ {
+  "t": "area",
+  "d": {
+   "level": 3,
+   "id": "G1_3",
+   "seed": "1003",
+   "time": "2026/12/24 10:00:50"
+  },
+  "zone": "Clearfell Encampment"
+ },
+ {
+  "t": "zone",
+  "d": {
+   "zone": "Clearfell",
+   "time": "2026/12/24 10:00:51"
+  },
+  "zone": "Clearfell"
+ }
+]

@@ -1,0 +1,15 @@
+{
+ "esc": "&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;",
+ "ini": [
+  "A",
+  "M",
+  "D",
+  "?",
+  "?"
+ ],
+ "pretty": [
+  "Uncut Gems",
+  "Currency",
+  "Lineage Supports"
+ ]
+}

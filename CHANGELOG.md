@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.39
+
+### Under the hood
+- **Nothing changes for you in this version.** It adds the tests that will make the next clean-up of the code safe: they open every tab, play part of the campaign, and check the prices, the log reading and the Money tab, and fail if anything is drawn or worked out differently from now on. They run on every pull request.
+
 ## 0.16.38
 
 ### Money

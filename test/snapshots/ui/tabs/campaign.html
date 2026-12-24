@@ -1,0 +1,1546 @@
+<section id="tab-campaign" class="tab on">
+<!-- the speedrun timer, in compact mode: from the moment you start a run, until you reset it or hide it -->
+<div id="compactTimer" class="hidden">
+<span class="mt-act" id="ctAct">
+READY
+</span>
+<span id="ctTime">
+0:00.00
+</span>
+<span class="mt-delta" id="ctDelta">
+</span>
+<div class="mt-btns">
+<button id="ctPlay" title="Pause / resume" data-shows="play">
+<svg class="bi" viewBox="0 0 16 16" aria-hidden="true">
+<path d="M4 2.5v11l9-5.5z">
+</path>
+</svg>
+</button>
+<button id="ctStop" title="Stop (finish run)" data-shows="stop">
+<svg class="bi" viewBox="0 0 16 16" aria-hidden="true">
+<path d="M3.5 3.5h9v9h-9z">
+</path>
+</svg>
+</button>
+<button id="ctHide" title="Hide the timer in compact mode">
+✕
+</button>
+</div>
+</div>
+<div id="charAsk">
+</div>
+<div id="setupCard" class="checkcard setup">
+<div class="sh">
+<button class="fold" data-act="fold" aria-expanded="true">
+<span class="chev">
+▾
+</span>
+<span class="hd">
+<b>
+Game Settings Recommendations
+</b>
+<small>
+Game settings worth changing for better experience.
+</small>
+<small class="n">
+0 of 4 done
+</small>
+</span>
+</button>
+<button class="skip" data-act="close">
+Skip setup
+</button>
+</div>
+<label class="row">
+<input type="checkbox" data-id="lifebar">
+<span>
+<span class="what">
+Show the small life bar above you and enemies
+</span>
+<span class="path">
+<kbd>
+Esc
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Options
+</kbd>
+<i>
+›
+</i>
+<kbd>
+UI
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Gameplay
+</kbd>
+</span>
+<span class="how">
+Turn on the mini life bar for you and for enemies.
+</span>
+</span>
+</label>
+<label class="row">
+<input type="checkbox" data-id="shake">
+<span>
+<span class="what">
+Turn off screen shake
+</span>
+<span class="path">
+<kbd>
+Esc
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Options
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Game
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Feedback
+</kbd>
+</span>
+<span class="how">
+Untick Screen Shake.
+</span>
+</span>
+</label>
+<label class="row">
+<input type="checkbox" data-id="cursor">
+<span>
+<span class="what">
+Make your cursor bigger and brighter
+</span>
+<span class="path">
+<kbd>
+Esc
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Options
+</kbd>
+<i>
+›
+</i>
+<kbd>
+UI
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Mouse
+</kbd>
+</span>
+<span class="how">
+Pick a bright colour and a bigger size.
+</span>
+</span>
+</label>
+<label class="row">
+<input type="checkbox" data-id="filter">
+<span>
+<span class="what">
+Add a loot filter so good drops stand out
+</span>
+<span class="how">
+Make one on
+<a href="#">
+filterblade.xyz ↗
+</a>
+and save it to Path of Exile 2. Then in the game:
+</span>
+<span class="path">
+<kbd>
+Esc
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Options
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Game
+</kbd>
+<i>
+›
+</i>
+<kbd>
+Guidance
+</kbd>
+</span>
+<span class="how">
+Choose the filter you saved.
+</span>
+</span>
+</label>
+</div>
+<div id="vendorTip" role="status" class="hidden">
+</div>
+<div class="acts" id="actPills">
+<button data-a="0" class="on here" title="Your character is in this act">
+Act I
+</button>
+<button data-a="1" class="">
+Act II
+</button>
+<button data-a="2" class="">
+Act III
+</button>
+<button data-a="3" class="">
+Act IV
+</button>
+<button data-a="4" class="">
+Act V
+</button>
+<button data-a="5" class="">
+Act VI
+</button>
+<button data-a="6" class="">
+EndGame
+</button>
+<button id="buffsBtn" class="" title="All permanent buffs of the campaign">
+<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+<path d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z" fill="currentColor">
+</path>
+</svg>
+Buffs
+</button>
+</div>
+<div id="buffs">
+</div>
+<div id="actEmpty">
+</div>
+<!-- map and zone details: one above the other, side by side in a wide window -->
+<div class="split">
+<div class="split-map">
+<div id="actSum">
+<span class="lbl">
+Buffs in act:
+</span>
+<span class="perm ">
++4 Skill Points
+</span>
+<span class="perm ">
++30 Spirit
+</span>
+<span class="perm ">
++20 Max Life
+</span>
+<span class="perm ">
++10% Cold Res
+</span>
+</div>
+<div class="mapwrap narrow">
+<svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 348 414" style="min-width: 348px; min-height: 414px;">
+<defs>
+<linearGradient id="wpStone" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#aaa493">
+</stop>
+<stop offset=".55" stop-color="#6c675b">
+</stop>
+<stop offset="1" stop-color="#3f3b34">
+</stop>
+</linearGradient>
+</defs>
+<path class="edge " d="M62,34 L174,34">
+</path>
+<path class="edge " d="M174,34 L286,34">
+</path>
+<path class="edge " d="M286,34 C332,34 332,116 286,116">
+</path>
+<path class="edge " d="M286,116 L174,116">
+</path>
+<path class="edge " d="M174,116 L62,116">
+</path>
+<path class="edge " d="M62,116 C16,116 16,198 62,198">
+</path>
+<path class="edge " d="M62,198 L174,198">
+</path>
+<path class="edge " d="M174,198 L286,198">
+</path>
+<path class="edge " d="M286,198 C332,198 332,280 286,280">
+</path>
+<path class="edge " d="M286,280 L174,280">
+</path>
+<path class="edge " d="M174,280 L62,280">
+</path>
+<path class="edge " d="M62,280 C16,280 16,362 62,362">
+</path>
+<g class="node   cur    " data-gi="0">
+<circle class="pulse" cx="62" cy="34" r="15">
+</circle>
+<circle class="ring" cx="62" cy="34" r="20">
+</circle>
+<g class="rim">
+<circle cx="62" cy="34" r="17">
+</circle>
+<circle cx="50" cy="22" r="5.4">
+</circle>
+<circle cx="74" cy="22" r="5.4">
+</circle>
+<circle cx="50" cy="46" r="5.4">
+</circle>
+<circle cx="74" cy="46" r="5.4">
+</circle>
+<rect x="59.6" y="14.600000000000001" width="4.8" height="4.8" transform="rotate(45 62 17)">
+</rect>
+<rect x="59.6" y="48.6" width="4.8" height="4.8" transform="rotate(45 62 51)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="62" cy="34" r="15.4">
+</circle>
+<circle cx="49.8" cy="21.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="21.8" r=".9">
+</circle>
+<circle cx="74.2" cy="21.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="21.8" r=".9">
+</circle>
+<circle cx="49.8" cy="46.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="46.2" r=".9">
+</circle>
+<circle cx="74.2" cy="46.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="46.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="62" cy="34" r="15.4">
+</circle>
+<circle cx="49.8" cy="21.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="21.8" r=".9">
+</circle>
+<circle cx="74.2" cy="21.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="21.8" r=".9">
+</circle>
+<circle cx="49.8" cy="46.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="46.2" r=".9">
+</circle>
+<circle cx="74.2" cy="46.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="46.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="62" cy="34" r="15">
+</circle>
+<circle class="inner" cx="62" cy="34" r="11.6">
+</circle>
+<text class="num" x="62" y="34">
+1
+</text>
+<text class="label" x="62" y="63">
+<tspan x="62" dy="0">
+Riverbank
+</tspan>
+</text>
+<title>
+Riverbank — lvl 1
+</title>
+</g>
+<g class="node town  ahead    " data-gi="1">
+<circle class="ring" cx="174" cy="34" r="20">
+</circle>
+<g class="rim">
+<path d="M155,51 V30 L174,12 L193,30 V51 Z">
+</path>
+<rect x="171.6" y="9.600000000000001" width="4.8" height="4.8" transform="rotate(45 174 12)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<path d="M157.6,49 V30.8 L174,14.8 L190.4,30.8 V49 Z">
+</path>
+</g>
+<g class="lo">
+<path d="M157.6,49 V30.8 L174,14.8 L190.4,30.8 V49 Z">
+</path>
+</g>
+</g>
+<path class="body" d="M160,48 V31 L174,17 L188,31 V48 Z">
+</path>
+<text class="cnt rec" x="174" y="37">
+0/1
+</text>
+<text class="loot" x="159" y="22">
+◆
+</text>
+<text class="label" x="174" y="63">
+<tspan x="174" dy="0">
+Clearfell
+</tspan>
+<tspan x="174" dy="11">
+Encampment
+</tspan>
+</text>
+<title>
+Clearfell Encampment — lvl 2
+</title>
+</g>
+<g class="node  perm ahead    " data-gi="2">
+<circle class="ring" cx="286" cy="34" r="20">
+</circle>
+<g class="rim">
+<circle cx="286" cy="34" r="17">
+</circle>
+<circle cx="274" cy="22" r="5.4">
+</circle>
+<circle cx="298" cy="22" r="5.4">
+</circle>
+<circle cx="274" cy="46" r="5.4">
+</circle>
+<circle cx="298" cy="46" r="5.4">
+</circle>
+<rect x="283.6" y="14.600000000000001" width="4.8" height="4.8" transform="rotate(45 286 17)">
+</rect>
+<rect x="283.6" y="48.6" width="4.8" height="4.8" transform="rotate(45 286 51)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="286" cy="34" r="15.4">
+</circle>
+<circle cx="273.8" cy="21.8" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="21.8" r=".9">
+</circle>
+<circle cx="298.2" cy="21.8" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="21.8" r=".9">
+</circle>
+<circle cx="273.8" cy="46.2" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="46.2" r=".9">
+</circle>
+<circle cx="298.2" cy="46.2" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="46.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="286" cy="34" r="15.4">
+</circle>
+<circle cx="273.8" cy="21.8" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="21.8" r=".9">
+</circle>
+<circle cx="298.2" cy="21.8" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="21.8" r=".9">
+</circle>
+<circle cx="273.8" cy="46.2" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="46.2" r=".9">
+</circle>
+<circle cx="298.2" cy="46.2" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="46.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="286" cy="34" r="15">
+</circle>
+<circle class="inner" cx="286" cy="34" r="11.6">
+</circle>
+<text class="cnt rec" x="286" y="30">
+0/1
+</text>
+<text class="cnt opt" x="286" y="41">
+0/2
+</text>
+<path class="star" transform="translate(264 10)" d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z">
+</path>
+<text class="label" x="286" y="63">
+<tspan x="286" dy="0">
+Clearfell
+</tspan>
+</text>
+<title>
+Clearfell — lvl 2-3
+</title>
+</g>
+<g class="node   ahead    " data-gi="3">
+<circle class="ring" cx="286" cy="116" r="20">
+</circle>
+<g class="rim">
+<circle cx="286" cy="116" r="17">
+</circle>
+<circle cx="274" cy="104" r="5.4">
+</circle>
+<circle cx="298" cy="104" r="5.4">
+</circle>
+<circle cx="274" cy="128" r="5.4">
+</circle>
+<circle cx="298" cy="128" r="5.4">
+</circle>
+<rect x="283.6" y="96.6" width="4.8" height="4.8" transform="rotate(45 286 99)">
+</rect>
+<rect x="283.6" y="130.6" width="4.8" height="4.8" transform="rotate(45 286 133)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="286" cy="116" r="15.4">
+</circle>
+<circle cx="273.8" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="103.8" r=".9">
+</circle>
+<circle cx="298.2" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="103.8" r=".9">
+</circle>
+<circle cx="273.8" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="128.2" r=".9">
+</circle>
+<circle cx="298.2" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="128.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="286" cy="116" r="15.4">
+</circle>
+<circle cx="273.8" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="103.8" r=".9">
+</circle>
+<circle cx="298.2" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="103.8" r=".9">
+</circle>
+<circle cx="273.8" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="128.2" r=".9">
+</circle>
+<circle cx="298.2" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="128.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="286" cy="116" r="15">
+</circle>
+<circle class="inner" cx="286" cy="116" r="11.6">
+</circle>
+<text class="cnt opt" x="286" y="116">
+0/2
+</text>
+<text class="wp" x="301" y="103">
+WP
+</text>
+<text class="loot" x="271" y="104">
+◆
+</text>
+<text class="label" x="286" y="145">
+<tspan x="286" dy="0">
+Grelwood
+</tspan>
+</text>
+<title>
+The Grelwood — lvl 3-5
+</title>
+</g>
+<g class="node   ahead    " data-gi="4">
+<circle class="ring" cx="174" cy="116" r="20">
+</circle>
+<g class="rim">
+<circle cx="174" cy="116" r="17">
+</circle>
+<circle cx="162" cy="104" r="5.4">
+</circle>
+<circle cx="186" cy="104" r="5.4">
+</circle>
+<circle cx="162" cy="128" r="5.4">
+</circle>
+<circle cx="186" cy="128" r="5.4">
+</circle>
+<rect x="171.6" y="96.6" width="4.8" height="4.8" transform="rotate(45 174 99)">
+</rect>
+<rect x="171.6" y="130.6" width="4.8" height="4.8" transform="rotate(45 174 133)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="174" cy="116" r="15.4">
+</circle>
+<circle cx="161.8" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="103.8" r=".9">
+</circle>
+<circle cx="186.2" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="103.8" r=".9">
+</circle>
+<circle cx="161.8" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="128.2" r=".9">
+</circle>
+<circle cx="186.2" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="128.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="174" cy="116" r="15.4">
+</circle>
+<circle cx="161.8" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="103.8" r=".9">
+</circle>
+<circle cx="186.2" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="103.8" r=".9">
+</circle>
+<circle cx="161.8" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="128.2" r=".9">
+</circle>
+<circle cx="186.2" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="128.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="174" cy="116" r="15">
+</circle>
+<circle class="inner" cx="174" cy="116" r="11.6">
+</circle>
+<text class="num" x="174" y="116">
+5
+</text>
+<text class="wp" x="189" y="103">
+WP
+</text>
+<text class="bolt" x="190" y="125">
+⚡
+</text>
+<text class="label" x="174" y="145">
+<tspan x="174" dy="0">
+Red Vale
+</tspan>
+</text>
+<title>
+The Red Vale — lvl 5-6
+</title>
+</g>
+<g class="node   ahead    " data-gi="5">
+<circle class="ring" cx="62" cy="116" r="20">
+</circle>
+<g class="rim">
+<circle cx="62" cy="116" r="17">
+</circle>
+<circle cx="50" cy="104" r="5.4">
+</circle>
+<circle cx="74" cy="104" r="5.4">
+</circle>
+<circle cx="50" cy="128" r="5.4">
+</circle>
+<circle cx="74" cy="128" r="5.4">
+</circle>
+<rect x="59.6" y="96.6" width="4.8" height="4.8" transform="rotate(45 62 99)">
+</rect>
+<rect x="59.6" y="130.6" width="4.8" height="4.8" transform="rotate(45 62 133)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="62" cy="116" r="15.4">
+</circle>
+<circle cx="49.8" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="103.8" r=".9">
+</circle>
+<circle cx="74.2" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="103.8" r=".9">
+</circle>
+<circle cx="49.8" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="128.2" r=".9">
+</circle>
+<circle cx="74.2" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="128.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="62" cy="116" r="15.4">
+</circle>
+<circle cx="49.8" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="103.8" r=".9">
+</circle>
+<circle cx="74.2" cy="103.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="103.8" r=".9">
+</circle>
+<circle cx="49.8" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="128.2" r=".9">
+</circle>
+<circle cx="74.2" cy="128.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="128.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="62" cy="116" r="15">
+</circle>
+<circle class="inner" cx="62" cy="116" r="11.6">
+</circle>
+<text class="cnt opt" x="62" y="116">
+0/1
+</text>
+<text class="wp" x="77" y="103">
+WP
+</text>
+<text class="loot" x="47" y="104">
+◆
+</text>
+<text class="label" x="62" y="145">
+<tspan x="62" dy="0">
+Grim Tangle
+</tspan>
+</text>
+<title>
+Grim Tangle — lvl 6
+</title>
+</g>
+<g class="node   ahead    " data-gi="6">
+<circle class="ring" cx="62" cy="198" r="20">
+</circle>
+<g class="rim">
+<circle cx="62" cy="198" r="17">
+</circle>
+<circle cx="50" cy="186" r="5.4">
+</circle>
+<circle cx="74" cy="186" r="5.4">
+</circle>
+<circle cx="50" cy="210" r="5.4">
+</circle>
+<circle cx="74" cy="210" r="5.4">
+</circle>
+<rect x="59.6" y="178.6" width="4.8" height="4.8" transform="rotate(45 62 181)">
+</rect>
+<rect x="59.6" y="212.6" width="4.8" height="4.8" transform="rotate(45 62 215)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="62" cy="198" r="15.4">
+</circle>
+<circle cx="49.8" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="185.8" r=".9">
+</circle>
+<circle cx="74.2" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="185.8" r=".9">
+</circle>
+<circle cx="49.8" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="210.2" r=".9">
+</circle>
+<circle cx="74.2" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="210.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="62" cy="198" r="15.4">
+</circle>
+<circle cx="49.8" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="185.8" r=".9">
+</circle>
+<circle cx="74.2" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="185.8" r=".9">
+</circle>
+<circle cx="49.8" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="210.2" r=".9">
+</circle>
+<circle cx="74.2" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="210.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="62" cy="198" r="15">
+</circle>
+<circle class="inner" cx="62" cy="198" r="11.6">
+</circle>
+<text class="cnt rec" x="62" y="194">
+0/3
+</text>
+<text class="cnt opt" x="62" y="205">
+0/2
+</text>
+<text class="bolt" x="78" y="207">
+⚡
+</text>
+<text class="loot" x="47" y="186">
+◆
+</text>
+<text class="label" x="62" y="227">
+<tspan x="62" dy="0">
+Cemetery of the
+</tspan>
+<tspan x="62" dy="11">
+Eternals
+</tspan>
+</text>
+<title>
+Cemetery of the Eternals — lvl 6-9
+</title>
+</g>
+<g class="node  perm ahead    " data-gi="7">
+<circle class="ring" cx="174" cy="198" r="20">
+</circle>
+<g class="rim">
+<circle cx="174" cy="198" r="17">
+</circle>
+<circle cx="162" cy="186" r="5.4">
+</circle>
+<circle cx="186" cy="186" r="5.4">
+</circle>
+<circle cx="162" cy="210" r="5.4">
+</circle>
+<circle cx="186" cy="210" r="5.4">
+</circle>
+<rect x="171.6" y="178.6" width="4.8" height="4.8" transform="rotate(45 174 181)">
+</rect>
+<rect x="171.6" y="212.6" width="4.8" height="4.8" transform="rotate(45 174 215)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="174" cy="198" r="15.4">
+</circle>
+<circle cx="161.8" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="185.8" r=".9">
+</circle>
+<circle cx="186.2" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="185.8" r=".9">
+</circle>
+<circle cx="161.8" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="210.2" r=".9">
+</circle>
+<circle cx="186.2" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="210.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="174" cy="198" r="15.4">
+</circle>
+<circle cx="161.8" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="185.8" r=".9">
+</circle>
+<circle cx="186.2" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="185.8" r=".9">
+</circle>
+<circle cx="161.8" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="210.2" r=".9">
+</circle>
+<circle cx="186.2" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="210.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="174" cy="198" r="15">
+</circle>
+<circle class="inner" cx="174" cy="198" r="11.6">
+</circle>
+<text class="cnt rec" x="174" y="194">
+0/1
+</text>
+<text class="cnt opt" x="174" y="205">
+0/2
+</text>
+<text class="wp" x="189" y="185">
+WP
+</text>
+<text class="bolt" x="190" y="207">
+⚡
+</text>
+<path class="star" transform="translate(152 174)" d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z">
+</path>
+<text class="label" x="174" y="227">
+<tspan x="174" dy="0">
+Hunting Grounds
+</tspan>
+</text>
+<title>
+Hunting Grounds — lvl 10
+</title>
+</g>
+<g class="node  perm ahead    " data-gi="8">
+<circle class="ring" cx="286" cy="198" r="20">
+</circle>
+<g class="rim">
+<circle cx="286" cy="198" r="17">
+</circle>
+<circle cx="274" cy="186" r="5.4">
+</circle>
+<circle cx="298" cy="186" r="5.4">
+</circle>
+<circle cx="274" cy="210" r="5.4">
+</circle>
+<circle cx="298" cy="210" r="5.4">
+</circle>
+<rect x="283.6" y="178.6" width="4.8" height="4.8" transform="rotate(45 286 181)">
+</rect>
+<rect x="283.6" y="212.6" width="4.8" height="4.8" transform="rotate(45 286 215)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="286" cy="198" r="15.4">
+</circle>
+<circle cx="273.8" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="185.8" r=".9">
+</circle>
+<circle cx="298.2" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="185.8" r=".9">
+</circle>
+<circle cx="273.8" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="210.2" r=".9">
+</circle>
+<circle cx="298.2" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="210.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="286" cy="198" r="15.4">
+</circle>
+<circle cx="273.8" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="185.8" r=".9">
+</circle>
+<circle cx="298.2" cy="185.8" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="185.8" r=".9">
+</circle>
+<circle cx="273.8" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="210.2" r=".9">
+</circle>
+<circle cx="298.2" cy="210.2" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="210.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="286" cy="198" r="15">
+</circle>
+<circle class="inner" cx="286" cy="198" r="11.6">
+</circle>
+<text class="cnt rec" x="286" y="198">
+0/1
+</text>
+<text class="wp" x="301" y="185">
+WP
+</text>
+<path class="star" transform="translate(264 174)" d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z">
+</path>
+<text class="label" x="286" y="227">
+<tspan x="286" dy="0">
+Freythorn
+</tspan>
+</text>
+<title>
+Freythorn — lvl 11-12
+</title>
+</g>
+<g class="node  perm ahead    " data-gi="9">
+<circle class="ring" cx="286" cy="280" r="20">
+</circle>
+<g class="rim">
+<circle cx="286" cy="280" r="17">
+</circle>
+<circle cx="274" cy="268" r="5.4">
+</circle>
+<circle cx="298" cy="268" r="5.4">
+</circle>
+<circle cx="274" cy="292" r="5.4">
+</circle>
+<circle cx="298" cy="292" r="5.4">
+</circle>
+<rect x="283.6" y="260.6" width="4.8" height="4.8" transform="rotate(45 286 263)">
+</rect>
+<rect x="283.6" y="294.6" width="4.8" height="4.8" transform="rotate(45 286 297)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="286" cy="280" r="15.4">
+</circle>
+<circle cx="273.8" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="267.8" r=".9">
+</circle>
+<circle cx="298.2" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="267.8" r=".9">
+</circle>
+<circle cx="273.8" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="292.2" r=".9">
+</circle>
+<circle cx="298.2" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="292.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="286" cy="280" r="15.4">
+</circle>
+<circle cx="273.8" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="267.8" r=".9">
+</circle>
+<circle cx="298.2" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="267.8" r=".9">
+</circle>
+<circle cx="273.8" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="273.8" cy="292.2" r=".9">
+</circle>
+<circle cx="298.2" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="298.2" cy="292.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="286" cy="280" r="15">
+</circle>
+<circle class="inner" cx="286" cy="280" r="11.6">
+</circle>
+<text class="cnt rec" x="286" y="276">
+0/1
+</text>
+<text class="cnt opt" x="286" y="287">
+0/1
+</text>
+<text class="wp" x="301" y="267">
+WP
+</text>
+<path class="star" transform="translate(264 256)" d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z">
+</path>
+<text class="label" x="286" y="309">
+<tspan x="286" dy="0">
+Ogham Farmlands
+</tspan>
+</text>
+<title>
+Ogham Farmlands — lvl 12
+</title>
+</g>
+<g class="node   ahead    " data-gi="10">
+<circle class="ring" cx="174" cy="280" r="20">
+</circle>
+<g class="rim">
+<circle cx="174" cy="280" r="17">
+</circle>
+<circle cx="162" cy="268" r="5.4">
+</circle>
+<circle cx="186" cy="268" r="5.4">
+</circle>
+<circle cx="162" cy="292" r="5.4">
+</circle>
+<circle cx="186" cy="292" r="5.4">
+</circle>
+<rect x="171.6" y="260.6" width="4.8" height="4.8" transform="rotate(45 174 263)">
+</rect>
+<rect x="171.6" y="294.6" width="4.8" height="4.8" transform="rotate(45 174 297)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="174" cy="280" r="15.4">
+</circle>
+<circle cx="161.8" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="267.8" r=".9">
+</circle>
+<circle cx="186.2" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="267.8" r=".9">
+</circle>
+<circle cx="161.8" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="292.2" r=".9">
+</circle>
+<circle cx="186.2" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="292.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="174" cy="280" r="15.4">
+</circle>
+<circle cx="161.8" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="267.8" r=".9">
+</circle>
+<circle cx="186.2" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="267.8" r=".9">
+</circle>
+<circle cx="161.8" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="161.8" cy="292.2" r=".9">
+</circle>
+<circle cx="186.2" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="186.2" cy="292.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="174" cy="280" r="15">
+</circle>
+<circle class="inner" cx="174" cy="280" r="11.6">
+</circle>
+<text class="cnt rec" x="174" y="276">
+0/2
+</text>
+<text class="cnt opt" x="174" y="287">
+0/1
+</text>
+<text class="loot" x="159" y="268">
+◆
+</text>
+<text class="label" x="174" y="309">
+<tspan x="174" dy="0">
+Ogham Village
+</tspan>
+</text>
+<title>
+Ogham Village — lvl 12-13
+</title>
+</g>
+<g class="node   ahead    " data-gi="11">
+<circle class="ring" cx="62" cy="280" r="20">
+</circle>
+<g class="rim">
+<circle cx="62" cy="280" r="17">
+</circle>
+<circle cx="50" cy="268" r="5.4">
+</circle>
+<circle cx="74" cy="268" r="5.4">
+</circle>
+<circle cx="50" cy="292" r="5.4">
+</circle>
+<circle cx="74" cy="292" r="5.4">
+</circle>
+<rect x="59.6" y="260.6" width="4.8" height="4.8" transform="rotate(45 62 263)">
+</rect>
+<rect x="59.6" y="294.6" width="4.8" height="4.8" transform="rotate(45 62 297)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="62" cy="280" r="15.4">
+</circle>
+<circle cx="49.8" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="267.8" r=".9">
+</circle>
+<circle cx="74.2" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="267.8" r=".9">
+</circle>
+<circle cx="49.8" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="292.2" r=".9">
+</circle>
+<circle cx="74.2" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="292.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="62" cy="280" r="15.4">
+</circle>
+<circle cx="49.8" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="267.8" r=".9">
+</circle>
+<circle cx="74.2" cy="267.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="267.8" r=".9">
+</circle>
+<circle cx="49.8" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="292.2" r=".9">
+</circle>
+<circle cx="74.2" cy="292.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="292.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="62" cy="280" r="15">
+</circle>
+<circle class="inner" cx="62" cy="280" r="11.6">
+</circle>
+<text class="cnt opt" x="62" y="280">
+0/1
+</text>
+<text class="bolt" x="78" y="289">
+⚡
+</text>
+<text class="loot" x="47" y="268">
+◆
+</text>
+<text class="label" x="62" y="309">
+<tspan x="62" dy="0">
+Manor Ramparts
+</tspan>
+</text>
+<title>
+Manor Ramparts — lvl 13
+</title>
+</g>
+<g class="node  perm ahead    " data-gi="12">
+<circle class="ring" cx="62" cy="362" r="20">
+</circle>
+<g class="rim">
+<circle cx="62" cy="362" r="17">
+</circle>
+<circle cx="50" cy="350" r="5.4">
+</circle>
+<circle cx="74" cy="350" r="5.4">
+</circle>
+<circle cx="50" cy="374" r="5.4">
+</circle>
+<circle cx="74" cy="374" r="5.4">
+</circle>
+<rect x="59.6" y="342.6" width="4.8" height="4.8" transform="rotate(45 62 345)">
+</rect>
+<rect x="59.6" y="376.6" width="4.8" height="4.8" transform="rotate(45 62 379)">
+</rect>
+</g>
+<g class="orn">
+<g class="hi" transform="translate(.5 .7)">
+<circle cx="62" cy="362" r="15.4">
+</circle>
+<circle cx="49.8" cy="349.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="349.8" r=".9">
+</circle>
+<circle cx="74.2" cy="349.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="349.8" r=".9">
+</circle>
+<circle cx="49.8" cy="374.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="374.2" r=".9">
+</circle>
+<circle cx="74.2" cy="374.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="374.2" r=".9">
+</circle>
+</g>
+<g class="lo">
+<circle cx="62" cy="362" r="15.4">
+</circle>
+<circle cx="49.8" cy="349.8" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="349.8" r=".9">
+</circle>
+<circle cx="74.2" cy="349.8" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="349.8" r=".9">
+</circle>
+<circle cx="49.8" cy="374.2" r="2.9">
+</circle>
+<circle class="dot" cx="49.8" cy="374.2" r=".9">
+</circle>
+<circle cx="74.2" cy="374.2" r="2.9">
+</circle>
+<circle class="dot" cx="74.2" cy="374.2" r=".9">
+</circle>
+</g>
+</g>
+<circle class="body" cx="62" cy="362" r="15">
+</circle>
+<circle class="inner" cx="62" cy="362" r="11.6">
+</circle>
+<text class="cnt rec" x="62" y="362">
+0/1
+</text>
+<path class="star" transform="translate(40 338)" d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z">
+</path>
+<text class="label" x="62" y="391">
+<tspan x="62" dy="0">
+Ogham Manor
+</tspan>
+</text>
+<title>
+Ogham Manor — lvl 13-14
+</title>
+</g>
+</svg>
+</div>
+<details id="mapLegend">
+<summary>
+ⓘ Map legend
+</summary>
+<div class="lgrid">
+<span>
+<b class="lstar">
+<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+<path d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z" fill="currentColor">
+</path>
+</svg>
+</b>
+permanent buff
+</span>
+<span>
+<b class="lloot">
+◆
+</b>
+free gem / item
+</span>
+<span>
+<b>
+⚡
+</b>
+great EXP
+</span>
+<span>
+<b class="lwp">
+WP
+</b>
+waypoint
+</span>
+<span>
+<b>
+<svg width="11" height="11" viewBox="0 0 12 12">
+<path d="M1.5 11V5L6 1.2 10.5 5v6Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+</path>
+</svg>
+</b>
+town
+</span>
+<span>
+<b class="lbang">
+!
+</b>
+passed, buff not ticked
+</span>
+<span>
+<b class="lrec">
+0/1
+</b>
+recommended picked up
+</span>
+<span>
+<b class="lopt">
+0/1
+</b>
+optional picked up
+</span>
+<span>
+<b class="lok">
+●
+</b>
+green: recommended done
+</span>
+<span>
+<b class="lok">
+✓
+</b>
+all done
+</span>
+<span>
+<b class="lok">
+○
+</b>
+ring: potentially done
+</span>
+</div>
+<div class="ltip">
+Click a zone to preview it.
+</div>
+</details>
+</div>
+<div class="split-zone">
+<div class="nowbar">
+<button id="prevZone" title="Previous (Ctrl+Shift+←)">
+‹
+</button>
+<div id="nowTitle">
+Riverbank
+<span class="lv">
+lvl 1
+</span>
+<span class="here">
+YOU ARE HERE
+</span>
+<div class="zlv">
+</div>
+<div class="zst cur" title="Passed = the game log shows you moved on. Only steps you tick count as picked up.">
+</div>
+</div>
+<button id="nextZone" title="Next (Ctrl+Shift+→)">
+›
+</button>
+</div>
+<div id="trialCard" class="hidden">
+</div>
+<div id="fightCard" class="hidden">
+</div>
+<div id="nextStep">
+<div class="nx" data-id="act1-riverbank-talk-wounded-man" title="Click to tick">
+<span class="nxl">
+Next step
+</span>
+<span class="nxt">
+Talk to
+<span class="npc">
+Wounded Man
+</span>
+, equip starter weapon
+</span>
+<span class="nxi" title="hover for tips">
+💡
+</span>
+<button class="nxc mhbtn mdonebtn" title="Click when done. The game log may suggest it">
+Mark ✓
+</button>
+<span class="more">
+<span class="tn">
+<b>
+Pathing:
+</b>
+There's only one path. The boss waits at the end, with
+<span class="loc">
+Clearfell Encampment
+</span>
+just behind.
+</span>
+</span>
+</div>
+</div>
+<div id="lastMap" class="hidden">
+</div>
+<div id="mapStats" class="hidden" data-maphist="">
+</div>
+<div id="stepTip" class="hidden">
+</div>
+<div id="zoneGuide">
+</div>
+<details id="routeBox" open="">
+<summary>
+Steps here
+<span id="routeN" class="muted">
+0 of 4 done
+</span>
+</summary>
+<div id="zoneNotes">
+</div>
+<ol id="route">
+<li data-id="act1-riverbank-talk-wounded-man" class="now">
+<span class="t">
+Talk to
+<span class="npc">
+Wounded Man
+</span>
+, equip starter weapon
+</span>
+<span class="tn">
+<b>
+Pathing:
+</b>
+There's only one path. The boss waits at the end, with
+<span class="loc">
+Clearfell Encampment
+</span>
+just behind.
+</span>
+</li>
+<li data-id="act1-riverbank-loot-chests" class="     ">
+<span class="t">
+Loot Large Chests, equip items + skills
+<span class="hand" title="The app can't detect this step. Click it once you have done it.">
+<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true">
+<path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9">
+</path>
+<path d="M4 7l2.500 2.500L12.500 2.500">
+</path>
+</svg>
+tick it yourself
+</span>
+</span>
+</li>
+<li data-id="act1-riverbank-kill-bloated-miller" class="     ">
+<span class="t">
+Kill
+<span class="boss">
+The Bloated Miller
+</span>
+</span>
+</li>
+<li data-id="act1-riverbank-enter-clearfell" class="     ">
+<span class="t">
+Enter
+<span class="loc">
+Clearfell Encampment
+</span>
+behind boss
+</span>
+</li>
+</ol>
+</details>
+</div>
+</div>
+<div id="logState" class="muted small">
+○ Client.txt not connected (Settings ⚙)
+</div>
+</section>

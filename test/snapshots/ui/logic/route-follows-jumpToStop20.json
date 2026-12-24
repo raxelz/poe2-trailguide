@@ -1,0 +1,18 @@
+[
+ {
+  "entered": "Riverbank",
+  "stop": 0,
+  "real": 0,
+  "sel": null,
+  "view": 0,
+  "name": "Riverbank"
+ },
+ {
+  "entered": "The Bone Pits",
+  "stop": 20,
+  "real": 20,
+  "sel": null,
+  "view": 1,
+  "name": "The Bone Pits"
+ }
+]
