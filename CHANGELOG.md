@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.52
+
+### Under the hood
+- **Nothing changes for you in this version.** Finding where the game’s log file (Client.txt) is has moved out of `main.js` into `main/logfiles.js`: the usual Steam and standalone folders on drives C to H, using the newest log when there are several installs, and the startup rule that swaps the saved log for another install’s only when the saved one is over an hour older than the newest and was last used over a day ago. It is handed the file system and the clock, so the tests can try every edge of that rule.
+
 ## 0.16.51
 
 ### Under the hood

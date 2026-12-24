@@ -330,34 +330,9 @@ const logTail = require('./main/logtail.js').createLogTail({ // who is playing a
   parser: require('./main/logparse.js').createLogParser(), // what the lines mean
   send: (type, data) => win.webContents.send(type, data),
 });
+const logFiles = require('./main/logfiles.js').createLogFinder(); // where Client.txt is
 let logStatus = null;
 
-function candidateLogPaths() {
-  const out = [];
-  for (const d of 'CDEFGH') {
-    for (const p of [
-      'Program Files (x86)/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
-      'Program Files/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
-      'SteamLibrary/steamapps/common/Path of Exile 2/logs/Client.txt',
-      'Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
-      'Games/Steam/steamapps/common/Path of Exile 2/logs/Client.txt',
-      'Games/SteamLibrary/steamapps/common/Path of Exile 2/logs/Client.txt',
-      'Steam Library/steamapps/common/Path of Exile 2/logs/Client.txt',
-      'Program Files (x86)/Grinding Gear Games/Path of Exile 2/logs/Client.txt',
-      'Program Files/Grinding Gear Games/Path of Exile 2/logs/Client.txt',
-      'Grinding Gear Games/Path of Exile 2/logs/Client.txt',
-      'Games/Path of Exile 2/logs/Client.txt'
-    ]) out.push(d + ':/' + p);
-  }
-  return out;
-}
-// several PoE2 installs can exist (Steam libraries on different drives, standalone):
-// use the Client.txt the game wrote most recently
-function findLogs() {
-  return candidateLogPaths().map((p) => { try { const st = fs.statSync(p); return st.isFile() ? { p, t: st.mtimeMs } : null; } catch { return null; } })
-    .filter(Boolean).sort((a, b) => b.t - a.t);
-}
-function autodetectLog() { return findLogs()[0]?.p || ''; }
 
 // ── poe.ninja (cached, polite): see main/ninja.js ────────────────────────
 const ninja = require('./main/ninja.js').createNinjaCache({
@@ -418,7 +393,7 @@ ipcMain.handle('settings:set', (_e, patch) => {
   if (patch.hotkeys) { const fails = registerHotkeys(); buildTray(); return { fails }; }
   return {};
 });
-ipcMain.handle('log:autodetect', () => autodetectLog());
+ipcMain.handle('log:autodetect', () => logFiles.autodetect());
 ipcMain.handle('log:pick', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Select Path of Exile 2 Client.txt', filters: [{ name: 'Client.txt', extensions: ['txt'] }], properties: ['openFile'] });
   return r.canceled ? '' : r.filePaths[0];
@@ -688,14 +663,10 @@ else {
     watchSource(); watchDownloads();
     win.webContents.once('did-finish-load', () => {
       if (fails.length) win.webContents.send('toast', 'Hotkey taken by another app: ' + fails.join(', '));
-      const logs = findLogs(), saved = logs.find((l) => l.p.toLowerCase() === (settings.logPath || '').replace(/\\/g, '/').toLowerCase());
-      let savedT = saved?.t; if (settings.logPath && !saved) { try { savedT = fs.statSync(settings.logPath).mtimeMs; } catch { savedT = 0; } }
-      if (logs[0] && (!settings.logPath || (logs[0].t - (savedT || 0) > 60 * 60 * 1000 && Date.now() - (savedT || 0) > 24 * 60 * 60 * 1000))) {
-        var switchedFrom = settings.logPath && settings.logPath !== logs[0].p ? settings.logPath : null;
-        settings.logPath = logs[0].p; saveSettings();
-      }
+      const switched = logFiles.choose(settings.logPath);
+      if (switched) { settings.logPath = switched.path; saveSettings(); }
       logStatus = settings.logPath ? logTail.start(settings.logPath) : { ok: false, error: 'Client.txt not found — set it in Settings' };
-      if (switchedFrom) logStatus.switchedFrom = switchedFrom;
+      if (switched && switched.switchedFrom) logStatus.switchedFrom = switched.switchedFrom;
       win.webContents.send('log-status', logStatus);
     });
   });
