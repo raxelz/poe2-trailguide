@@ -9,6 +9,8 @@ const path = require('path');
 const with_ = (known) => new Proxy(known, { get: (t, k) => (k in t ? t[k] : anything()) });
 
 // main.js sets timers that would keep the test process alive (the update check every 6 hours…): none of them is allowed to
+// (the wait below needs a timer that does keep the process alive, or node sees an empty event loop and cancels the test)
+const realSetTimeout = globalThis.setTimeout;
 for (const name of ['setTimeout', 'setInterval']) { const real = globalThis[name]; globalThis[name] = (...a) => { const t = real(...a); if (t && t.unref) t.unref(); return t; }; }
 
 // nor may it watch folders for real (the Downloads folder, the log file)
@@ -46,7 +48,7 @@ module.exports = async function loadMain({ userData = fs.mkdtempSync(path.join(o
   delete require.cache[file];
   const realFetch = globalThis.fetch;
   if (fetchImpl) globalThis.fetch = fetchImpl;
-  try { require(file); await new Promise((r) => setTimeout(r, 50)); } finally { Module._load = real; }
+  try { require(file); await new Promise((r) => realSetTimeout(r, 50)); } finally { Module._load = real; }
   return {
     userData, sent,
     channels: { handle: [...handlers.keys()].sort(), on: [...listeners.keys()].sort() },
