@@ -19,6 +19,7 @@ behaviour is right, only that it did not change. That is what makes them safe to
 
 - **Unit tests** (`test/unit`). Plain Node, with Node's own test runner.
   - `ratelimit`, `iteminfo`, `itemparse`: their results for fixed inputs.
+  - `main-builds`: `main/builds.js` on temp folders standing in for Documents, OneDrive and Downloads: which folder is the game’s, what a build file turns into (gear, pictures, levels, gems, active builds), importing (names, copies, size limits) and the Downloads watcher, with a fake clock.
   - `main-logfiles`: `main/logfiles.js` with a fake disk and clock: the places it looks, newest first, and when the saved log is swapped for another install’s.
   - `main-logtail`: `main/logtail.js` on real temp files (including logs over 4 MB, where the steps and their overlaps matter): the catch-up, following the log, the scan, the area list.
   - `main-logparse`: `main/logparse.js`: every kind of Client.txt line and the event it becomes, who counts as a friend in your instance.

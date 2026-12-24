@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.53
+
+### Under the hood
+- **Nothing changes for you in this version.** The build planner has moved out of `main.js` into `main/builds.js`: finding the game’s build folder (Documents, OneDrive or the usual game folder), reading the `.build` files in it into the lists of gear, skills and supports with their pictures and levels, importing a build from the page, from Downloads or from a file you pick, and noticing a build you just downloaded. It is handed the file system, the folders and the clock, so the tests can run it on temporary folders.
+
 ## 0.16.52
 
 ### Under the hood
