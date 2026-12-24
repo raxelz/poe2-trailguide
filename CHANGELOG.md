@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.47
+
+### Under the hood
+- **Nothing changes for you in this version.** The project now has a code checker (ESLint, `npm run lint`) that runs on every pull request. It fails on real mistakes (a name that does not exist, code that can never run) and it counts the long functions, long files and tangled functions so that the refactor can only make them fewer: the number of warnings allowed is written in `package.json` and is lowered whenever a step removes some. Its first run found nine variables that nothing used (left over from earlier edits); they are removed.
+
 ## 0.16.46
 
 ### Under the hood

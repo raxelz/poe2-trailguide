@@ -1,6 +1,6 @@
 // PoE2 Trailguide — Electron main process.
 // Overlay window, global hotkeys, tray, settings, Client.txt tailing, poe.ninja fetching.
-const { app, BrowserWindow, globalShortcut, ipcMain, dialog, shell, clipboard, Tray, Menu, nativeImage, screen, protocol, net } = require('electron');
+const { app, BrowserWindow, globalShortcut, ipcMain, dialog, shell, clipboard, Tray, Menu, screen, protocol, net } = require('electron');
 const crypto = require('crypto');
 
 // ── icon cache: p4icon://i/?u=<image url> ──────────────────────────────────

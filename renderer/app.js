@@ -2,7 +2,7 @@
 'use strict';
 import { $, $$, esc, toast } from './lib/dom.js';
 import { store } from './lib/store.js';
-import { iconUrl, initials, iconHtml, icon, showOn, installIconFallback } from './lib/icons.js';
+import { iconUrl, initials, iconHtml, showOn, installIconFallback } from './lib/icons.js';
 import { createMoney } from './features/money/money.js';
 import { createTabRegistry } from './lib/tabs.js';
 import * as pfmt from './features/prices/format.js';
@@ -1081,7 +1081,7 @@ const Campaign = {
   nextTask(gi) {
     const trip = gi === this.cur && this.sideTrip(gi);
     if (trip) return trip;
-    const all = this.steps(gi), z = this.flat[gi];
+    const all = this.steps(gi);
     const open = all.filter((t) => !this.done[t.id] && !this.done[t.before] && !this.snoozed[t.id]);
     // "waits" in route.json: steps of another zone that must be done first (the arena opens only once both Enigma Chambers are done).
     // A step that waits, or follows one that does, is not offered yet; if that leaves nothing, the first thing still missing is.
@@ -2673,7 +2673,7 @@ const Prices = {
     const d3 = pc(3), d7 = pc(7), early = this.season ? this.season.day <= 28 : false, day = this.season ? this.season.day : 0;
     const vols = pts.slice(-8).map((p) => p.vol), avgV = vols.slice(0, -1).reduce((a, b) => a + b, 0) / Math.max(1, vols.length - 1), thin = vols.length >= 4 && vols[vols.length - 1] < avgV * 0.3;
     const id = r.id, base = ['exalted', 'chaos', 'alch', 'regal', 'transmute', 'aug', 'chance'].includes(id), pct = (v) => (v > 0 ? '+' : '') + Math.round(v) + '%', unit = nm(S.id);
-    const out = [], icon = (t) => t; let chip = 'Nothing to say yet', cls = '';
+    const out = []; let chip = 'Nothing to say yet', cls = '';
     if (base) {
       out.push('<b>' + esc(r.name) + '</b> is a working currency: more of it drops than of the higher ones, so it usually <b>loses value against Divine Orbs</b> over a league, most of all in the first weeks. Do not sit on a big stack; convert what you will not spend.');
       chip = 'Worth converting'; cls = 'warn';
@@ -3061,7 +3061,6 @@ const Atlas = {
       const sq = n[4] === 2 ? `<rect x="${n[2] - r * 0.85}" y="${n[3] - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${n[2]} ${n[3]})"/>` : `<circle cx="${n[2]}" cy="${n[3]}" r="${r}"/>`;
       return `<g class="tn ${st}${key ? ' tnode' : ''}"${key ? ` data-take="${esc(key)}"` : ''}><title>${esc(label)}</title>${sq}${st === 'now' ? `<text x="${n[2]}" y="${n[3] + 34}" text-anchor="middle">${num[nm]}</text>` : ''}</g>`;
     });
-    const got = T.nodes.filter((n) => state(n) === 'got').length;
     return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The Core Atlas tree">${edges.join('')}${nodes.join('')}</svg>`
       + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="Back to your step" aria-label="Back to your step">⤢</button><button type="button" data-z="all" title="Show the whole tree" aria-label="Show the whole tree">▥</button></div>`
       + `<div class="atmapk"><span><i class="k now"></i>this step</span><span><i class="k plan"></i>later steps</span><span><i class="k got"></i>taken</span><span><i class="k off"></i>not in this route</span></div>`
@@ -3097,7 +3096,7 @@ const Atlas = {
   path(m) {
     const p = m.path, rt = p.routes.find((r) => r.id === this.route[m.id]) || p.routes[0], key = (t) => m.id + '|' + t[0] + '|' + t[1], got = (t) => !!this.taken[key(t)];
     const steps = rt.steps; // the route you chose
-    const done = steps.map((s) => (s.any ? s.take.some(got) : s.take.every(got))), cur = done.indexOf(false), n = steps.length, fin = done.filter(Boolean).length;
+    const done = steps.map((s) => (s.any ? s.take.some(got) : s.take.every(got))), cur = done.indexOf(false);
     const row = (t) => {
       const nd = (m.nodes || []).find((x) => x.name === t[0]), o = nd && (nd.options || []).find((x) => x.name === t[1]); if (!o) return '';
       const k = key(t), on = got(t), note = (o.note || '').replace(/\s*\(poe2db\)\.?$/, ''), sh = note.length > 130 ? note.slice(0, 127).replace(/\s+\S*$/, '') + '…' : note;
@@ -3500,7 +3499,7 @@ const MapRun = {
     this.drawLast();
     const el = $('#tmMaps'); if (!el || !$('#tab-mapping').classList.contains('on')) return;
     const range = store.get('mapRange', 'today'), view = store.get('mhView', 'maps'), f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
-    const S = this.stats(range), { everyone, rows, crows, ms, n, total, dead, ups, perHour, st } = S;
+    const S = this.stats(range), { everyone, rows, crows, ms, n } = S;
     const done = crows.filter((h) => !h.now && h.spent >= 30000), fast = done.length >= 2 ? done.reduce((a, h) => (h.spent < a.spent ? h : a)) : null, slow = done.length >= 2 ? done.reduce((a, h) => (h.spent > a.spent ? h : a)) : null;
     const mk = (rows, ms) => { const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { id: h.id, name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); }); return by; };
     const by = mk(crows, ms);

@@ -9,6 +9,7 @@
 | `npm run test:ui` | opens the real page in a hidden Electron window and compares what it draws |
 | `npm run test:ui -- --only=money` | one UI scenario, by part of its file name |
 | `npm run test:update` | after a change you **meant** to make: saves the new results as the snapshots, then read `git diff test/snapshots` |
+| `npm run lint` | the code checker (ESLint): mistakes fail it, and so does MORE size/complexity warnings than the number after `--max-warnings` in `package.json` |
 | `npm run metrics` | size and coupling of the code (`-- --save` keeps it as `test/metrics-baseline.json`) |
 
 ## What they are
