@@ -126,11 +126,12 @@ Under ⚙ → **Open data folder**, put an edited `route.json`, `wayfinding.json
 `npm install` then `npm start`. The project is plain JS with no build step. `main.js` is the overlay, hotkeys, Client.txt and poe.ninja code. `renderer/` is the UI. `data/` is the route and regex data.
 
 ### Publish a new version
-1. Set the new number in `package.json` (`npm version 0.13.0 --no-git-tag-version`).
-2. In `CHANGELOG.md`, put the changes under a `## 0.13.0` heading. They become the release notes.
-3. Commit, then `git tag v0.13.0` and push both the commit and the tag.
+In the pull request that is to become the release:
+1. In `CHANGELOG.md`, put the changes under a `## 0.13.0` heading. They become the release notes.
+2. Run `npm run bump -- 0.13.0`. It sets the number in `package.json` and `package-lock.json`, and stops if the changelog has no section for it.
+3. Merge the pull request.
 
-GitHub then builds the zip and publishes the release (see `.github/workflows/release.yml`), and the app tells everyone running an older version. To build the zip on your own PC instead: `npm run package` puts it in `dist/`.
+Merging to `main` with a version that has no release yet makes GitHub build the zip and publish the release, tagged at the merge commit, with the changelog section as its notes (see `.github/workflows/release.yml`); the app then tells everyone running an older version. A merge that does not change the version releases nothing. Pushing a tag by hand (`git tag v0.13.0`, then push it) still works too. To build the zip on your own PC instead: `npm run package` puts it in `dist/`.
 
 To reword the notes of a version that is already out, edit its section in `CHANGELOG.md` and push; the release page follows.
 
