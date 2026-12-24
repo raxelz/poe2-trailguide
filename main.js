@@ -273,7 +273,7 @@ function createWindow() {
     crashedAt = Date.now();
     console.error(`The overlay page stopped (${d.reason}), loading it again`);
     if (clickThrough) setClickThrough(false); // the new page would not know it is on
-    if (tail) logStatus = startTail(tail.path); // so it is told the zone you are in now
+    if (logTail.path()) logStatus = logTail.start(logTail.path()); // so it is told the zone you are in now
     setTimeout(() => { if (!win.isDestroyed()) win.reload(); }, 500);
   });
   win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
@@ -326,9 +326,11 @@ function buildTray() {
 }
 
 // ── Client.txt tailing ────────────────────────────────────────────────────
-const { createLogParser, GEN_RE, LEVEL_RE, NAME_RE } = require('./main/logparse.js'); // what the lines of Client.txt mean
-const parser = createLogParser(), { parseLines, noteOthers } = parser;
-let tail = null, catchup = null, logStatus = null;
+const logTail = require('./main/logtail.js').createLogTail({ // who is playing and where, and the new lines as the game writes them
+  parser: require('./main/logparse.js').createLogParser(), // what the lines mean
+  send: (type, data) => win.webContents.send(type, data),
+});
+let logStatus = null;
 
 function candidateLogPaths() {
   const out = [];
@@ -356,139 +358,6 @@ function findLogs() {
     .filter(Boolean).sort((a, b) => b.t - a.t);
 }
 function autodetectLog() { return findLogs()[0]?.p || ''; }
-
-// Background scan for the "potentially done" hints: spoken lines and rewards from the current character's run
-// (since the log last named a different character), each tagged with the zone it happened in. Reads in 4 MB steps and yields
-// between them, so the window never stalls; a 60 MB log takes well under a second of work.
-async function scanRun(p) {
-  if (!p) return [];
-  const st = fs.statSync(p), CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024, yieldUi = () => new Promise((r) => setImmediate(r));
-  const events = [], fd = fs.openSync(p, 'r');
-  try {
-    // 1. whose log is this? The current character is the last one named in the log; the window starts right
-    // after the last line that names somebody else. No other name = same character, however many sessions.
-    learnOthers(p);
-    let start = Math.max(0, st.size - MAX), cur = null;
-    search: for (let end = st.size; end > 0 && st.size - end < MAX;) {
-      const from = Math.max(0, end - CH), buf = Buffer.alloc(end - from);
-      fs.readSync(fd, buf, 0, buf.length, from);
-      const text = buf.toString('latin1'), found = [], re = new RegExp(NAME_RE.source, 'g'); // latin1 keeps string index = byte offset
-      let m; while ((m = re.exec(text))) if (!parser.isOther(m[1])) found.push({ name: m[1], at: m.index + m[0].length });
-      for (let k = found.length - 1; k >= 0; k--) {
-        if (cur === null) cur = found[k].name;
-        else if (found[k].name !== cur) {
-          const nl = text.indexOf('\n', found[k].at);
-          start = from + (nl < 0 ? text.length : nl + 1);
-          break search;
-        }
-      }
-      if (from === 0) break;
-      end = from + 512; // overlap, so a line cut by the step edge is still seen whole
-      await yieldUi();
-    }
-    // 2. read forward from there, line by line, remembering the zone
-    let zone = '', carry = Buffer.alloc(0);
-    for (let pos = start; pos < st.size && events.length < 50000;) {
-      const buf = Buffer.alloc(Math.min(CH, st.size - pos));
-      fs.readSync(fd, buf, 0, buf.length, pos); pos += buf.length;
-      const all = Buffer.concat([carry, buf]), nl = pos >= st.size ? all.length - 1 : all.lastIndexOf(10);
-      if (nl < 0) { carry = all; continue; }
-      carry = all.subarray(nl + 1);
-      parseLines(all.subarray(0, nl + 1).toString('utf8'), (t, d) => {
-        if (t === 'zone') { zone = d.zone; events.push({ t, d, zone }); }
-        else if (t === 'say' || t === 'reward' || t === 'area' || t === 'key' || t === 'nokey' || t === 'passive') events.push({ t, d, zone });
-      });
-      await yieldUi();
-    }
-  } finally { fs.closeSync(fd); }
-  return events;
-}
-// the friends seen in the newest part of the log (read before anything decides who is playing)
-let learnedFor = '';
-function learnOthers(p, force) {
-  if (!force && learnedFor === p) return;
-  learnedFor = p; parser.forgetOthers();
-  try {
-    const st = fs.statSync(p), CH = 4 * 1024 * 1024, MAX = 128 * 1024 * 1024, fd = fs.openSync(p, 'r');
-    try {
-      for (let end = st.size; end > 0 && st.size - end < MAX; end -= CH) {
-        const from = Math.max(0, end - CH), buf = Buffer.alloc(end - from);
-        fs.readSync(fd, buf, 0, buf.length, from);
-        noteOthers(buf.toString('latin1'));
-        if (from === 0) break;
-        end += 512; // overlap, so a line cut by the step edge is still seen whole
-      }
-    } finally { fs.closeSync(fd); }
-  } catch (e) { console.error(e); }
-}
-function stopTail() { if (tail) { fs.unwatchFile(tail.path); tail = null; } }
-function startTail(p) {
-  stopTail();
-  if (!p) return { ok: false, error: 'No Client.txt path set' };
-  let st; try { st = fs.statSync(p); } catch { return { ok: false, error: 'File not found: ' + p }; }
-  tail = { path: p, pos: st.size };
-  learnOthers(p, true); // who is a friend in this log, before anything decides who is playing
-  // catch-up: newest zone, area level and character level. Read the log backwards in 4 MB steps
-  // (up to 256 MB) until a level-up line is found, so the level is known even after long sessions.
-  try {
-    let lastZone = null, lastLevel = null, lastArea = null, name = null, fresh = false, done = false, deaths = 0;
-    const CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024, fd = fs.openSync(p, 'r');
-    const ms = (t) => Date.parse(String(t).replace(/\//g, '-').replace(' ', 'T'));
-    try {
-      for (let end = st.size; end > 0 && st.size - end < MAX && !done; end -= CH) {
-        const start = Math.max(0, end - CH), buf = Buffer.alloc(end - start);
-        fs.readSync(fd, buf, 0, buf.length, start);
-        let text = buf.toString('utf8');
-        if (start > 0) text = text.slice(text.indexOf('\n') + 1); // first line may be cut off; the previous step overlaps it
-        let z = null, a = null, slain = 0; const ev = [];
-        parseLines(text, (t, d) => {
-          if (t === 'zone') z = d;
-          else if (t === 'area') { a = d; slain = 0; if (d.id === 'G1_1') ev.push({ k: 'start', time: d.time }); }
-          else if (t === 'level') ev.push({ k: 'level', name: d.name, d });
-          else if (t === 'named') { slain++; ev.push({ k: 'named', name: d.name, slain: true, time: d.time }); }
-          else if (t === 'reward' && d.who) ev.push({ k: 'named', name: d.who });
-        });
-        if (!lastZone) lastZone = z;
-        if (!lastArea) { if (a) lastArea = { ...a, deaths: deaths + slain }; else deaths += slain; } // your deaths since you entered the area
-        // Who is playing? The newest line that names somebody (a level-up, a death, a reward). The level comes from the newest
-        // level-up of that same name. The campaign's first area (G1_1) newer than all of these, with nobody named after it, is a
-        // character that has not been named yet (the level-ups further back are somebody else's) - unless it is just the
-        // respawn after a death in The Riverbank.
-        for (let i = ev.length - 1; i >= 0 && !done; i--) {
-          const e = ev[i];
-          if (e.k === 'start') {
-            const prev = ev[i - 1];
-            if (prev && prev.slain && ms(e.time) - ms(prev.time) <= 30000) continue;
-            if (!name) fresh = true;
-            done = true;
-          } else if (!name) { name = e.name; if (e.k === 'level') { lastLevel = e.d; done = true; } }
-          else if (e.name !== name) done = true;
-          else if (e.k === 'level') { lastLevel = e.d; done = true; }
-        }
-        if (start === 0) break;
-        end += 4096; // small overlap so a line split across steps is still seen whole
-      }
-    } finally { fs.closeSync(fd); }
-    // remembered so the window can ask for it once it's ready (it may still be loading right now)
-    catchup = { level: lastLevel, name, fresh, area: lastArea && { ...lastArea, catchup: true }, zone: lastZone && { ...lastZone, catchup: true } };
-    if (lastLevel) win.webContents.send('level', lastLevel); else if (name) win.webContents.send('named', { name });
-    if (lastArea) win.webContents.send('area', catchup.area);
-    if (lastZone) win.webContents.send('zone', catchup.zone);
-  } catch (e) { console.error(e); }
-  fs.watchFile(p, { interval: 300 }, (cur) => {
-    if (!tail) return;
-    if (cur.size < tail.pos) tail.pos = 0; // log rotated / truncated
-    if (cur.size === tail.pos) return;
-    try {
-      const from = Math.max(tail.pos, cur.size - 1024 * 1024); // never read more than 1 MB at once
-      const fd = fs.openSync(p, 'r'), len = cur.size - from, buf = Buffer.alloc(len);
-      try { fs.readSync(fd, buf, 0, len, from); } finally { fs.closeSync(fd); }
-      tail.pos = cur.size;
-      parseLines(buf.toString('utf8'), (t, d) => win.webContents.send(t, d));
-    } catch (e) { console.error(e); }
-  });
-  return { ok: true, path: p };
-}
 
 // ── poe.ninja (cached, polite): see main/ninja.js ────────────────────────
 const ninja = require('./main/ninja.js').createNinjaCache({
@@ -555,38 +424,10 @@ ipcMain.handle('log:pick', async () => {
   return r.canceled ? '' : r.filePaths[0];
 });
 // speedrun timer: every area load since a moment (or since the newest Riverbank start), read backwards from the log
-ipcMain.handle('log:areas', (_e, sinceStamp) => {
-  const p = settings.logPath; if (!p) return [];
-  const out = [], seen = new Set(), CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024;
-  let st, fd; try { st = fs.statSync(p); fd = fs.openSync(p, 'r'); } catch { return []; }
-  try {
-    let done = false;
-    for (let end = st.size; end > 0 && st.size - end < MAX && !done; end -= CH) {
-      const start = Math.max(0, end - CH), buf = Buffer.alloc(end - start);
-      fs.readSync(fd, buf, 0, buf.length, start);
-      let text = buf.toString('utf8'); if (start > 0) text = text.slice(text.indexOf('\n') + 1);
-      const chunk = [];
-      for (const line of text.split(/\r?\n/)) {
-        const m = line.match(GEN_RE); if (!m) { const l = line.match(LEVEL_RE); if (l) chunk.push({ time: line.slice(0, 19), lvlName: l[1], level: +l[3] }); continue; }
-        chunk.push({ time: line.slice(0, 19), id: m[2], level: +m[1] });
-      }
-      // newest first while walking back
-      for (let i = chunk.length - 1; i >= 0; i--) {
-        const e = chunk[i];
-        if (sinceStamp ? e.time < sinceStamp : false) { done = true; break; }
-        const key = e.time + '|' + (e.id || 'L' + e.level + e.lvlName); if (!seen.has(key)) { seen.add(key); out.push(e); }
-        if (!sinceStamp && e.id === 'G1_1') { done = true; break; }
-      }
-      if (start === 0) break;
-      end += 4096;
-    }
-  } finally { fs.closeSync(fd); }
-  if (!sinceStamp && !out.some((e) => e.id === 'G1_1')) return []; // no campaign start found
-  return out.reverse();
-});
-ipcMain.handle('log:scan', () => scanRun(tail?.path || settings.logPath).catch((e) => { console.error(e); return []; }));
-ipcMain.handle('log:catchup', () => ({ ...(catchup || {}), status: logStatus }));
-ipcMain.handle('log:start', (_e, p) => { settings.logPath = p; saveSettings(); return (logStatus = startTail(p)); });
+ipcMain.handle('log:areas', (_e, sinceStamp) => logTail.areas(settings.logPath, sinceStamp));
+ipcMain.handle('log:scan', () => logTail.scan(logTail.path() || settings.logPath).catch((e) => { console.error(e); return []; }));
+ipcMain.handle('log:catchup', () => ({ ...(logTail.catchup() || {}), status: logStatus }));
+ipcMain.handle('log:start', (_e, p) => { settings.logPath = p; saveSettings(); return (logStatus = logTail.start(p)); });
 ipcMain.handle('ninja:get', (_e, rel, force) => ninja.get(rel, !!force));
 // data files: a copy in <userData>/data/ overrides the bundled one (lets you update the route for new patches)
 ipcMain.handle('data:get', (_e, name) => {
@@ -809,7 +650,7 @@ function watchSource() {
   const apply = () => {
     if (restart) { app.relaunch(); app.quit(); return; }
     if (clickThrough) setClickThrough(false); // the new page would not know it is on
-    if (tail) logStatus = startTail(tail.path); // so the new page is told the zone you are in now, not the one at startup
+    if (logTail.path()) logStatus = logTail.start(logTail.path()); // so the new page is told the zone you are in now, not the one at startup
     win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.send('toast', 'Reloaded with the latest changes'), 1500));
     for (const w of BrowserWindow.getAllWindows()) if (w.webContents.getURL().startsWith('file:')) w.webContents.reloadIgnoringCache();
   };
@@ -853,11 +694,11 @@ else {
         var switchedFrom = settings.logPath && settings.logPath !== logs[0].p ? settings.logPath : null;
         settings.logPath = logs[0].p; saveSettings();
       }
-      logStatus = settings.logPath ? startTail(settings.logPath) : { ok: false, error: 'Client.txt not found — set it in Settings' };
+      logStatus = settings.logPath ? logTail.start(settings.logPath) : { ok: false, error: 'Client.txt not found — set it in Settings' };
       if (switchedFrom) logStatus.switchedFrom = switchedFrom;
       win.webContents.send('log-status', logStatus);
     });
   });
-  app.on('will-quit', () => { globalShortcut.unregisterAll(); stopTail(); stopHotZone(); dragEnd(); });
+  app.on('will-quit', () => { globalShortcut.unregisterAll(); logTail.stop(); stopHotZone(); dragEnd(); });
   app.on('window-all-closed', () => app.quit());
 }
