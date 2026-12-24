@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.40
+
+### Under the hood
+- **Nothing changes for you in this version.** The page’s code is now loaded as modules, and its small shared helpers (finding elements, remembering settings, icons and the drawn pictures) have moved out of the 4,900-line `app.js` into their own files with their own tests. This is the first step of splitting the code into parts that can be changed one at a time without breaking the others.
+
 ## 0.16.39
 
 ### Under the hood

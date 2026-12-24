@@ -7,29 +7,40 @@ const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
 
 const SOURCES = ['main.js', 'preload.js', 'pricecheck.js', 'alerts.js', 'ratelimit.js', 'updater.js', 'iteminfo.js']
-  .concat(fs.readdirSync(path.join(ROOT, 'renderer')).filter((f) => f.endsWith('.js')).map((f) => 'renderer/' + f));
+  .concat(rendererFiles());
+
+// every script of the page, in renderer/ and its folders (the page is being split into modules)
+function rendererFiles(dir = 'renderer') {
+  return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? rendererFiles(dir + '/' + e.name) : e.name.endsWith('.js') ? [dir + '/' + e.name] : []));
+}
 
 const files = {};
 for (const f of SOURCES) { const t = read(f); files[f] = { lines: t.split('\n').length, kb: Math.round(Buffer.byteLength(t) / 1024) }; }
 
-// the top-level objects of a script (`const Name = {` … up to the next one): size, methods, and which of the others it uses
-function objectsOf(file) {
-  const lines = read(file).split('\n');
+// the top-level objects of the page's scripts (`const Name = {` … up to the next one): size, methods, and which of the others it uses
+function objectsOf(fileList) {
   const starts = [];
-  lines.forEach((l, i) => { const m = l.match(/^const ([A-Z][A-Za-z0-9]*) = \{/); if (m) starts.push({ name: m[1], at: i }); });
-  starts.forEach((s, k) => { s.end = k + 1 < starts.length ? starts[k + 1].at : lines.length; s.text = lines.slice(s.at, s.end).join('\n'); });
-  const names = starts.map((s) => s.name);
-  return starts.map((s) => ({
-    name: s.name,
-    lines: s.end - s.at,
-    methods: (s.text.match(/^ {2}(?:async )?[A-Za-z_$][\w$]*\(.*\) \{/gm) || []).length,
-    knows: names.filter((n) => n !== s.name && new RegExp('\\b' + n + '\\.').test(s.text)).length,
-  })).sort((a, b) => b.lines - a.lines);
+  for (const file of fileList) {
+    const lines = read(file).split('\n');
+    const here = [];
+    lines.forEach((l, i) => { const m = l.match(/^(?:export )?const ([A-Z][A-Za-z0-9]*) = \{/); if (m) here.push({ name: m[1], at: i }); });
+    here.forEach((o, k) => { o.end = k + 1 < here.length ? here[k + 1].at : lines.length; o.text = lines.slice(o.at, o.end).join('\n'); });
+    starts.push(...here);
+  }
+  const names = starts.map((o) => o.name);
+  return starts.map((o) => ({
+    name: o.name,
+    lines: o.end - o.at,
+    methods: (o.text.match(/^ {2}(?:async )?[A-Za-z_$][\w$]*\(.*\) \{/gm) || []).length,
+    knows: names.filter((n) => n !== o.name && new RegExp('\\b' + n + '\\.').test(o.text)).length,
+  })).sort((x, y) => y.lines - x.lines);
 }
 
-const app = read('renderer/app.js');
+// the page's own code: app.js and the modules taken out of it (economy.js and pricecheck.js are other windows)
+const PAGE = rendererFiles().filter((f) => f === 'renderer/app.js' || f.startsWith('renderer/lib/') || f.startsWith('renderer/features/'));
+const app = PAGE.map(read).join('\n');
 const count = (re) => (app.match(re) || []).length;
-const objects = objectsOf('renderer/app.js');
+const objects = objectsOf(PAGE);
 
 const out = {
   files,
