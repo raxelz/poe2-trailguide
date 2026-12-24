@@ -71,3 +71,32 @@ test('the drawn pictures exist', async () => {
   assert.equal(art.finaleArt({ finale: 'nonsense' }), art.FINALE_ARTS.laurel); // an unknown name gives the laurel
   assert.ok(art.TICK_ICON.includes('tickme'));
 });
+
+test('the tab registry opens a tab with what it was registered with, and ignores tabs it does not know', async () => {
+  const { createTabRegistry } = await load('tabs.js');
+  const seen = [], tabs = createTabRegistry();
+  tabs.register('a', { show: (ctx) => { seen.push(['a', ctx]); return 'shown'; } });
+  tabs.register('plain', {});
+  assert.equal(tabs.show('a', { again: true }), 'shown');
+  assert.deepEqual(seen, [['a', { again: true }]]);
+  assert.equal(tabs.show('a'), 'shown');
+  assert.deepEqual(seen[1], ['a', {}]); // no context given: an empty one
+  assert.equal(tabs.show('plain'), undefined); // registered without show
+  assert.equal(tabs.show('nope'), undefined); // not registered
+  assert.equal(tabs.has('a'), true);
+  assert.equal(tabs.has('nope'), false);
+});
+
+test('the refresh timer refreshes only the open tab, and only one that has something to refresh', async () => {
+  const { createTabRegistry } = await load('tabs.js');
+  const hit = [], tabs = createTabRegistry();
+  tabs.register('prices', { freshen: () => hit.push('prices') });
+  tabs.register('money', { freshen: () => hit.push('money') });
+  tabs.register('character', { show() {} }); // nothing to refresh
+  assert.equal(tabs.freshen((id) => id === 'money'), 'money');
+  assert.deepEqual(hit, ['money']);
+  assert.equal(tabs.freshen((id) => id === 'character'), ''); // open, but nothing to refresh
+  assert.equal(tabs.freshen(() => false), '');
+  assert.equal(tabs.freshen((id) => id === 'unknown'), '');
+  assert.deepEqual(hit, ['money']);
+});

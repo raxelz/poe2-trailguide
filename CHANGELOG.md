@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.42
+
+### Under the hood
+- **Nothing changes for you in this version.** Which tab does what when you open it (and which ones refresh their prices on the half-hour timer) used to be two long `if … else if` chains. Each tab now registers itself in one small list, so adding a tab no longer means finding and editing those chains. Two new checks make sure that pressing the Money tab again still takes you back to its start page, and that coming back from another tab leaves you where you were.
+
 ## 0.16.41
 
 ### Under the hood
