@@ -16,6 +16,8 @@ export function createMoney({ api, store, clock, prices, atlas, regex, itemTip }
     data: null, ready: false, busy: null, open: '', openU: '', view: 'home', hl: '', qopen: false, range: 'all', word: '', qi: 0, wrong: {}, defOpen: '',
     status: store.get('moneyStatus', {}), steps: store.get('moneySteps', {}), log: store.get('moneyLog', []), stash: store.get('moneyStash', {}), quiz: store.get('moneyQuiz', {}),
     save() { store.set('moneyStatus', this.status); store.set('moneySteps', this.steps); store.set('moneyLog', this.log); store.set('moneyStash', this.stash); store.set('moneyQuiz', this.quiz); },
+    // the tab was opened (pressed again while already open: back to the start page, not inside a way)
+    showTab(again) { if (again && this.ready && this.view !== 'home') this.nav('home'); return this.show(); },
     async show() {
       if (!this.ready) { this.ready = true; this.init(); }
       if (!this.data) this.data = (await api.data('money')) || { plays: [] };

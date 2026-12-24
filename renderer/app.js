@@ -4,11 +4,13 @@ import { $, $$, esc, toast } from './lib/dom.js';
 import { store } from './lib/store.js';
 import { iconUrl, initials, iconHtml, icon, showOn, installIconFallback } from './lib/icons.js';
 import { createMoney } from './features/money/money.js';
+import { createTabRegistry } from './lib/tabs.js';
 import { RES_ICONS, finaleArt, TICK_ICON } from './lib/art.js';
 installIconFallback();
 let S = {}; // settings
 
 
+const tabs = createTabRegistry(); // what each tab does when it is opened or refreshed: they register near the end of this file
 // ── tabs ──────────────────────────────────────────────────────────────────
 $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   const again = $('#tab-' + b.dataset.tab)?.classList.contains('on'); // pressed while it is already the open tab
@@ -17,10 +19,7 @@ $$('#tabs button').forEach((b) => b.addEventListener('click', () => {
   // Regex and Timer are pages of the Tools tab: its button stays lit on all three, and the little switch on each page shows where you are
   $('#toolsTab').classList.toggle('on', ['tools', 'regex', 'timer'].includes(b.dataset.tab));
   $$('.toolsnav button').forEach((x) => x.classList.toggle('on', x.dataset.tool === b.dataset.tab));
-  if (b.dataset.tab === 'prices') Prices.ensure().then(() => Prices.open());
-  if (b.dataset.tab === 'atlas') Atlas.show();
-  if (b.dataset.tab === 'money') { if (again && Money.ready && Money.view !== 'home') Money.nav('home'); Money.show(); } // the Money tab again: back to the start page, not inside a way
-  if (b.dataset.tab === 'character') CharPage.draw();
+  tabs.show(b.dataset.tab, { again });
   store.set('tab', b.dataset.tab);
 }));
 // the switch on the Tools pages, and the cards on its start page
@@ -4500,12 +4499,17 @@ const Juice = {
   if (last !== 'character') $('#tabs [data-tab="' + last + '"]')?.click();
 })();
 
+// the tabs: what each does when it is opened and, for the ones that keep prices, when the clock asks them to refresh
+tabs.register('prices', { show: () => Prices.ensure().then(() => Prices.open()), freshen: () => Prices.freshen() });
+tabs.register('atlas', { show: () => Atlas.show(), freshen: () => Atlas.freshen() });
+tabs.register('money', { show: ({ again }) => Money.showTab(again), freshen: () => Money.freshen() });
+tabs.register('character', { show: () => CharPage.draw() });
+
 // the Prices list is refreshed once a day while the app stays open (it only asks the server when the saved copy is a day old)
 // the open price page asks again every half hour; a hidden or folded window, and every other tab, ask for nothing
 setInterval(() => {
   if (document.hidden || document.body.classList.contains('collapsed')) return;
-  const on = (id) => $('#tab-' + id).classList.contains('on');
-  if (on('prices')) Prices.freshen(); else if (on('money')) Money.freshen(); else if (on('atlas')) Atlas.freshen();
+  tabs.freshen((id) => $('#tab-' + id).classList.contains('on'));
 }, 60 * 1000);
 
 // the tests reach the objects above by name (until they import them)

@@ -24,5 +24,13 @@ module.exports = {
     await t.eval(`Money.nav('home'); 1`);
     await t.click('#tabs [data-tab="money"]');
     await t.snapshot('start-again', '#moBody');
+    // the Money tab pressed while it is already open goes back to the start page; coming back from another tab leaves you where you were
+    await t.eval(`Money.nav('essences'); 1`);
+    await t.click('#tabs [data-tab="money"]');
+    await t.state('tab-again-goes-home', 'Money.view');
+    await t.eval(`Money.nav('essences'); 1`);
+    await t.click('#tabs [data-tab="settings"]');
+    await t.click('#tabs [data-tab="money"]');
+    await t.state('tab-back-from-another-stays', 'Money.view');
   },
 };
