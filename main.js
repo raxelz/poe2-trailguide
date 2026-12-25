@@ -36,8 +36,14 @@ const cfg = () => store.get(); // the saved settings (the object is replaced whe
 const saveSettings = () => store.save();
 
 // a stray error must never pop up a crash dialog over the game: log it and carry on
-process.on('uncaughtException', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + (e && e.stack || e) + '\n'); } catch {} });
-process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' (promise) ' + (e && e.stack || e) + '\n'); } catch {} });
+const logError = (text) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + text + '\n'); } catch {} };
+process.on('uncaughtException', (e) => logError(String(e && e.stack || e)));
+process.on('unhandledRejection', (e) => logError('(promise) ' + String(e && e.stack || e)));
+// ── starting safely: no invisible leftover after a failed start, and no second copy over a stuck one (see main/health.js) ──
+const health = require('./main/health.js').createHealth({
+  fs, path, userDir: () => app.getPath('userData'), pid: process.pid, dialog, exit: (code) => app.exit(code), log: logError,
+  isAlive: (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } },
+});
 let priceCheck = null;
 
 // ── the overlay's form: full, compact, collapsed to an icon, click-through (see main/overlay.js) ──
@@ -179,7 +185,10 @@ function watchSource() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { const w = overlayWin(); if (w) { w.show(); w.focus(); } });
-  app.whenReady().then(() => {
+  app.whenReady().then(() => health.guard(async () => {
+    const other = await health.runningElsewhere();
+    if (other && !health.askAboutOther(other)) { app.exit(0); return; }
+    health.claim();
     protocol.handle('p4icon', assets.serveIcon);
     protocol.handle('p4data', assets.serveData);
     assets.pruneIconCache();
@@ -191,7 +200,9 @@ else {
     trayMenu.build();
     const fails = hotkeys.register();
     watchSource(); builds.watchDownloads();
+    const opened = health.watchdog(() => { const w = overlayWin(); return !!w && !w.isDestroyed(); });
     overlayWin().webContents.once('did-finish-load', () => {
+      opened();
       if (fails.length) overlayWin().webContents.send('toast', 'Hotkey taken by another app: ' + fails.join(', '));
       const switched = logFiles.choose(cfg().logPath);
       if (switched) { cfg().logPath = switched.path; saveSettings(); }
@@ -199,7 +210,7 @@ else {
       if (switched && switched.switchedFrom) logStatus.switchedFrom = switched.switchedFrom;
       overlayWin().webContents.send('log-status', logStatus);
     });
-  });
-  app.on('will-quit', () => { hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });
+  }));
+  app.on('will-quit', () => { health.release(); hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });
   app.on('window-all-closed', () => app.quit());
 }
