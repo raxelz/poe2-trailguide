@@ -14,7 +14,18 @@ export function recvKey(s) { return sayNorm(String(s).replace(/\[(?:[^\]|]*\|)?(
 // a log time ("2026/12/09 23:43:48") as ms; 0 when unknown
 export function ts(time) { return Date.parse(String(time || '').replace(/\//g, '-').replace(' ', 'T')) || 0; }
 
-export function rawNorm(n) { return String(n).toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim(); }
+// Called many thousands of times when the log is replayed at start-up, always with the same few hundred names: each name is worked out once.
+const NORMED = new Map();
+export function rawNorm(n) {
+  const key = String(n);
+  let r = NORMED.get(key);
+  if (r === undefined) {
+    r = key.toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*—.*$/, '').replace(/^the\s+/, '').replace(/[^a-z0-9' ]/g, '').trim();
+    if (NORMED.size > 5000) NORMED.clear(); // names come from the route and the log's zone names: far fewer than this
+    NORMED.set(key, r);
+  }
+  return r;
+}
 
 // a zone's name as the route knows it: an area listed under "also" in route.json is the zone it belongs to
 export function norm(s, n) { const r = rawNorm(n); return s.alias[r] || r; }
@@ -23,8 +34,15 @@ export function norm(s, n) { const r = rawNorm(n); return s.alias[r] || r; }
 // where a log line happened: its zone and the act(s) that zone belongs to. No zone given = where you are now.
 export function logCtx(s, zoneName) {
   if (zoneName == null) { const z = s.flat[s.cur]; return { zone: norm(s, z?.name || ''), acts: new Set(z ? [z.act] : []) }; }
-  const n = norm(s, zoneName);
-  return { zone: n, acts: new Set(s.flat.filter((z) => norm(s, z.name) === n).map((z) => z.act)) };
+  // while the log is replayed at start-up the same few dozen zone names come up thousands of times: each is worked out once (the route does not change meanwhile)
+  const memo = s.replaying ? (s.ctxMemo ||= new Map()) : null;
+  let c = memo && memo.get(zoneName);
+  if (!c) {
+    const n = norm(s, zoneName);
+    c = { zone: n, acts: new Set(s.flat.filter((z) => norm(s, z.name) === n).map((z) => z.act)) };
+    if (memo) memo.set(zoneName, c);
+  }
+  return c;
 }
 
 // a step can be suggested only while the player has not decided about it (ticked it, or dismissed the suggestion)

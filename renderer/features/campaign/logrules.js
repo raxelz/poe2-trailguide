@@ -113,14 +113,14 @@ return {
     let from = 0, maxAct = 0;
     (events || []).forEach((e, i) => {
       if (e.t !== 'zone') return;
-      const z = this.flat.find((x) => this.norm(x.name) === this.norm(e.d.zone));
+      const en = this.norm(e.d.zone), z = this.flat.find((x) => this.norm(x.name) === en);
       if (!z) return;
       if (z.id === 'riverbank' && maxAct > 0) { from = i; maxAct = 0; }
       maxAct = Math.max(maxAct, z.act);
     });
     // zones this character really visited raise the furthest-reached mark (the earliest route stop of that name, to stay on the safe side)
     for (const e of this.movedOn((events || []).slice(from))) {
-      const gi = this.flat.findIndex((z) => this.norm(z.name) === this.norm(e.d.zone));
+      const en = this.norm(e.d.zone), gi = this.flat.findIndex((z) => this.norm(z.name) === en);
       if (gi > this.reach) this.reach = gi;
     }
     // ticks made from the log by an older version, in acts beyond where you have been (another character's log lines), are removed;
@@ -133,7 +133,7 @@ return {
     for (const e of (events || []).slice(from)) {
       if (e.t === 'area' || e.t === 'passive') { for (const h of e.t === 'area' ? this.matchArea(e.d.id) : this.matchPassive(e.d)) { this.autoTick(h.id); ticked++; } continue; }
       if (e.t === 'key' || e.t === 'nokey') continue; // the trial card's business (Trial.fromLog)
-      if (e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))) spot = -1;
+      if (e.t === 'zone') { const en = this.norm(e.d.zone); if (this.flat.some((z) => this.norm(z.name) === en)) spot = -1; }
       if (e.t === 'say') { const gi = this.cueZone(e.d.who, e.d.text, e.zone || ''); if (gi >= 0) spot = gi; }
       if (e.t === 'zone') { this.visit(e.d.zone); for (const h of this.matchEnter(e.d.zone)) { if (h.exact) { this.autoTick(h.id); ticked++; } else if (!this.hint[h.id]) { this.hint[h.id] = true; hinted++; } } for (const h of this.matchReached(e.d.zone)) { this.autoTick(h.id); ticked++; } }
       else if (e.t === 'reward') { const hit = this.matchReward(e.d.text, e.zone || '', e.d.time); if (hit) { this.autoTick(hit.id); ticked++; } }
@@ -142,7 +142,7 @@ return {
         for (const hit of this.matchSay(e.d.who, e.d.text, e.zone || '')) { if (hit.sure) { this.autoTick(hit.id); ticked++; } else if (this.open(hit.id)) { this.hint[hit.id] = true; hinted++; } }
       }
     }
-    this.replaying = false;
+    this.replaying = false; this.ctxMemo = null;
     if (spot >= 0) { this.visit(this.flat[spot].name); this.go(spot, true, true); }
     hinted += this.infer();
     this.dropOrphanTicks();
@@ -160,7 +160,8 @@ return {
   // At start-up only the zone's name is known, and the saved position can be wrong. Once the log has been read, put you
   // on the right visit of a town: a later one if you have been to the stop before it, and not one you have not earned.
   rightVisit(events) {
-    const last = events.filter((e) => e.t === 'zone' && this.flat.some((z) => this.norm(z.name) === this.norm(e.d.zone))).pop();
+    const names = new Set(this.flat.map((z) => this.norm(z.name)));
+    const last = events.filter((e) => e.t === 'zone' && names.has(this.norm(e.d.zone))).pop();
     const name = this.norm(this.flat[this.cur].name);
     if (!last || this.norm(last.d.zone) !== name) return;
     const visits = this.flat.map((z, i) => (this.norm(z.name) === name ? i : -1)).filter((i) => i >= 0);

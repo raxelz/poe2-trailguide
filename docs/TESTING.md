@@ -49,9 +49,19 @@ behaviour is right, only that it did not change. That is what makes them safe to
     every way to make money, the whole campaign route).
   - `origin-tower` is not a snapshot either: it plays the last part of the endgame quest with the lines the game really wrote (the reactor, the Origin
     Core, the Arbiter of Divinity) against the shipped route, and checks which steps tick and that the Burning Monolith’s lines do not.
+  - `log-replay` runs the look-through of the game log at start-up (`Campaign.replay`) on made-up log lines from a fixed seed: it saves what gets ticked and
+    suggested, and fails when 50,000 lines keep the page busy for more than 0.3 seconds (a real log of 13,000 lines once took about 2 seconds).
   - The tests must draw the same on every machine (your PC, GitHub). So the stub clock shows UTC and English, every picture is loaded before a snapshot
     (the ones that cannot load turn into lettered badges, or disappear, the same way each time), and three things that change by a timer are put back before the
     snapshot is taken: the Gainers/Losers flip of the movers box, the short "bump" of a number, and the loading attribute of pictures.
+
+## Is the start-up smooth?
+
+`npx electron scripts/perf/startup.js --my-data` starts the real `main.js` and page for 10 seconds in a profile of its own (another single-instance lock, so a
+running copy is left alone; `--my-data` first copies your settings, saved progress, prices and pictures there, and changes nothing of yours) and prints a
+timeline: when the window appears (`READY-TO-SHOW`), each `PAGE long task` (a time the page could not react: over 50 ms is felt, over 200 ms is a stutter),
+and how long the main process was busy for each call of the page. Add `--profile` for CPU profiles of both, and read them with
+`node scripts/perf/profile-top.js <file>`. Run it after a change that touches start-up, with `--my-data` (a long game log and saved progress are what make it slow).
 
 ## When a test fails
 
