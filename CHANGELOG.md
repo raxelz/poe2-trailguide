@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.71
+
+### Under the hood
+- **Nothing changes for you in this version.** The Campaign tab's code was one object of 120 methods in a single 1,200-line file. It is now split by what the methods do, into six files next to a short main one: ticking steps (a click, what the game log ticks, hints), what the game log says (which line belongs to which step), where you are in the route, the route map, the cards (the zone, the next step, the step list, the "anything missed?" box) and the permanent buffs. The methods are the same text as before and still work on the same object; a check reads the old file and the new ones and finds every method once, with the same text. The buff badge drawing moved to the shared drawn art, and two comments that had been left in the wrong file went back to the Regex tool.
+
 ## 0.16.70
 
 ### Under the hood

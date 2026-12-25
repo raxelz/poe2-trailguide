@@ -45,3 +45,5 @@ export const FINALE_ARTS = (() => {
 })();
 export const finaleArt = (t) => FINALE_ARTS[t.finale] || FINALE_ARTS.laurel; // "finale": true = the laurel wreath
 export const TICK_ICON ='<svg class="tickme" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 8v3.5a1 1 0 0 1-1 1H2.500a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1H9"/><path d="M4 7l2.500 2.500L12.500 2.500"/></svg>';
+// the buff badge: two chevrons pointing up, the "rank up" / stat-up sign from games
+export const BUFF_ICON = '<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z" fill="currentColor"/></svg>';
