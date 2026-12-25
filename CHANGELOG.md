@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.60
+
+### Under the hood
+- **Nothing changes for you in this version.** The list of what the page can ask of the main process (check for updates, read and change settings, the log, the data files and builds, the window and the icon) has moved out of `main.js` into `main/ipc.js`, grouped by what they are about, instead of 39 lines among everything else. The tests give it a pretend `ipcMain` and pretend pieces, and check which channel calls what and how the page's answer is shaped (a true or a false, text, a number, only web links opened, a cancelled file dialog, a failing read of the builds).
+
 ## 0.16.59
 
 ### Under the hood
