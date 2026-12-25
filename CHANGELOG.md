@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.62
+
+### Under the hood
+- **Nothing changes for you in this version.** Serving the pictures the page asks for (the item and gem icons, which are downloaded once and kept on disk, and the reward pictures in the Campaign tab) and keeping the icon folder to 4,000 pictures have moved out of `main.js` into `main/assets.js`. The tests run it on a pretend disk and network, including a picture asked for many times at once, a host that does not answer, an answer that is too small or too big, and names that try to leave the folder.
+
 ## 0.16.61
 
 ### Under the hood
