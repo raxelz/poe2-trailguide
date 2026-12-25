@@ -1,10 +1,10 @@
 // Inside the Trial of the Sekhemas.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, $$, esc } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
 
-export function createTrial({ parts }) {
+export function createTrial({ peers }) {
 // ── inside the Trial of the Sekhemas ──────────────────────────────────────
 // The log names the inside of the trial as its own area ("Sanctum_1_Foyer_1") and reports each key you collect. While you
 // are in there a card explains the basics to someone doing it for the first time.
@@ -61,7 +61,7 @@ const Trial = {
   },
   draw() {
     const el = $('#trialCard'); if (!el) return;
-    const show = this.on && parts.Chars.live();
+    const show = this.on && peers.Chars.live();
     el.classList.toggle('hidden', !show);
     if (!show) { this.crystals = 0; return; }
     const n = this.crystals, left = n ? `<div class="cry">💎 <b>${n}</b> Death Crystal${n > 1 ? 's' : ''} left. Click ${n > 1 ? 'them all' : 'it'} before time runs out</div>` : '';

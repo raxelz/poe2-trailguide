@@ -1,6 +1,6 @@
 // The picture viewer (lightbox) and the little card that follows the pointer over a route step.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, esc } from '../../lib/dom.js';
 
 export function createStepCard({ api }) {

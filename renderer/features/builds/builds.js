@@ -1,10 +1,10 @@
 // Guides: build pages by well-known creators, and by class.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $ } from '../../lib/dom.js';
 import { MOBA } from '../../lib/links.js';
 
-export function createBuilds({ api, parts }) {
+export function createBuilds({ api, peers }) {
 // ── guides: build pages by well-known creators, and by class ──────────────
 // Everything here opens in the browser. A page without "https://" is on Mobalytics, relative to MOBA.
 const Builds = {
@@ -42,7 +42,7 @@ const Builds = {
   ],
   // the class of the character you are playing, if the game log has named it
   mine() {
-    const c = (parts.Chars.list[parts.Chars.active]?.cls || '').toLowerCase();
+    const c = (peers.Chars.list[peers.Chars.active]?.cls || '').toLowerCase();
     return this.CLASSES.find(([name, asc]) => [name, ...asc].some((x) => x.toLowerCase() === c))?.[0];
   },
   draw() {

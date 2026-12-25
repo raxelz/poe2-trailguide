@@ -1,9 +1,9 @@
 // Finding your way around: the hints for reaching the next place.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, esc } from '../../lib/dom.js';
 
-export function createWayfinding({ api, parts }) {
+export function createWayfinding({ api, peers }) {
 // ── finding your way around ───────────────────────────────────────────────
 // Landmarks for each area (data/wayfinding.json), under Tips. The area you are in comes first, then tricks that
 // work anywhere, then every area by act.
@@ -13,10 +13,10 @@ const Wayfinding = {
   act: 0,    // the act whose areas are listed
   async init() {
     this.data = await api.data('wayfinding');
-    $('#toWayfinding').onclick = (e) => { e.preventDefault(); parts.Tips.section('wayfinding'); $('#tipTabs').scrollIntoView({ block: 'start' }); };
+    $('#toWayfinding').onclick = (e) => { e.preventDefault(); peers.Tips.section('wayfinding'); $('#tipTabs').scrollIntoView({ block: 'start' }); };
     $('#wayBody').onclick = (e) => { const b = e.target.closest('button[data-a]'); if (b) { this.act = +b.dataset.a; this.draw(true); } };
     this.draw();
-    parts.Campaign.render(); // the steps can now show their landmarks
+    peers.Campaign.render(); // the steps can now show their landmarks
   },
   // The landmarks that belong to a step, as lines of text: the ones that name what the step names ({boss:}, {loc:}, {npc:}, {item:}),
   // the ones the data lists for it by step id, and the zone-wide ones ("The way through") on the zone's first step. "The boss" goes on the boss step.
@@ -34,17 +34,17 @@ const Wayfinding = {
       // the label is in bold: "Pathing:" for the way to a place or boss, "Fighting X:" for a fight, other landmarks keep their name
       const label = /^(the way through|the way up|the way on|the boss|finding\b.*|which way|where to look|getting across)$/i.test(what) ? 'Pathing'
         : /^(to )?\{(loc|boss):[^}]+\}(,.*)?$/i.test(what) ? 'Pathing to ' + what.replace(/^to /i, '') : what;
-      return `<b>${parts.Campaign.markup(label)}:</b>${/^(•|\{phase:)/.test(how) ? '\n' : ' '}${parts.Campaign.markup(how)}`; // a list starts on its own line
+      return `<b>${peers.Campaign.markup(label)}:</b>${/^(•|\{phase:)/.test(how) ? '\n' : ' '}${peers.Campaign.markup(how)}`; // a list starts on its own line
     });
   },
   // redrawn only when you change area, so the ones you opened stay open
   draw(force) {
-    const here = parts.Campaign.flat[parts.Campaign.cur];
+    const here = peers.Campaign.flat[peers.Campaign.cur];
     if (!this.data || !here || (!force && this.at === here.id)) return;
     const { general, areas } = this.data;
-    const acts = parts.Campaign.acts.map((a, i) => ({ i, label: a.label, zones: a.zones.filter((z) => areas[z.id]) })).filter((a) => a.zones.length);
+    const acts = peers.Campaign.acts.map((a, i) => ({ i, label: a.label, zones: a.zones.filter((z) => areas[z.id]) })).filter((a) => a.zones.length);
     if (this.at !== here.id) { this.at = here.id; this.act = acts.some((a) => a.i === here.act) ? here.act : acts[0]?.i; }
-    const list = (id, act) => `<dl>${areas[id].map(([what, how]) => `<dt>${parts.Campaign.markup(what, act)}</dt><dd>${parts.Campaign.markup(how, act)}</dd>`).join('')}</dl>`;
+    const list = (id, act) => `<dl>${areas[id].map(([what, how]) => `<dt>${peers.Campaign.markup(what, act)}</dt><dd>${peers.Campaign.markup(how, act)}</dd>`).join('')}</dl>`;
     $('#wayBody').innerHTML =
       (areas[here.id] ? `<div class="wayhere"><b>📍 You're in ${esc(here.name)}</b>${list(here.id, here.act)}</div>` : '') +
       '<h4>Works in any area</h4>' +

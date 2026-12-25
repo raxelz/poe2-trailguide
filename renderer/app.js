@@ -4,15 +4,9 @@ import { $, $$, esc, toast } from './lib/dom.js';
 import { store } from './lib/store.js';
 import { S, setSettings } from './lib/state.js';
 import { MOBA } from './lib/links.js';
-import { iconUrl, initials, iconHtml, showOn, installIconFallback } from './lib/icons.js';
+import { iconUrl, initials, installIconFallback } from './lib/icons.js';
 import { createMoney } from './features/money/money.js';
 import { createTabRegistry } from './lib/tabs.js';
-import * as pfmt from './features/prices/format.js';
-import * as prates from './features/prices/rates.js';
-import * as pchange from './features/prices/change.js';
-import * as pflips from './features/prices/flips.js';
-import * as pninja from './features/prices/ninja.js';
-import * as pcharts from './features/prices/charts.js';
 import * as match from './features/campaign/matching.js';
 import * as perms from './features/campaign/perms.js';
 import { RES_ICONS, finaleArt, TICK_ICON } from './lib/art.js';
@@ -30,8 +24,12 @@ import { createTrial } from './features/trial/trial.js';
 import { createFight } from './features/campaign/fight.js';
 import { createBuilds } from './features/builds/builds.js';
 import { createCompact } from './features/compact/compact.js';
+import { createTimer } from './features/timer/timer.js';
+import { createRegex } from './features/regex/regex.js';
+import { createPrices } from './features/prices/prices.js';
+import { createAtlas } from './features/atlas/atlas.js';
 installIconFallback();
-const parts = {}; // the objects of the page by name: the modules made below are handed this, to reach the others they work with
+const peers = {}; // the objects of the page by name: the modules made below are handed this (named peers, not parts: some code has a local list of parts), to reach the others they work with
 const clock = { now: () => Date.now() };
 
 
@@ -1239,185 +1237,29 @@ const Campaign = {
   },
   reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.lost = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.snoozed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
-parts.Campaign = Campaign;
+peers.Campaign = Campaign;
 
-const Chars = (parts.Chars = createChars({ api: window.api, clock, parts }));
+const Chars = (peers.Chars = createChars({ api: window.api, clock, peers }));
+peers.Chars = Chars;
 
-const Setup = (parts.Setup = createSetup({ api: window.api, parts }));
+const Setup = (peers.Setup = createSetup({ api: window.api, peers }));
+peers.Setup = Setup;
 
-const Wayfinding = (parts.Wayfinding = createWayfinding({ api: window.api, parts }));
+const Wayfinding = (peers.Wayfinding = createWayfinding({ api: window.api, peers }));
+peers.Wayfinding = Wayfinding;
 
-const Tips = (parts.Tips = createTips({ parts }));
+const Tips = (peers.Tips = createTips({ peers }));
+peers.Tips = Tips;
 
-const Vendors = (parts.Vendors = createVendors({ parts }));
+const Vendors = (peers.Vendors = createVendors({ peers }));
+peers.Vendors = Vendors;
 
-const { openLightbox, StepCard } = Object.assign(parts, createStepCard({ api: window.api }));
+const { openLightbox, StepCard } = Object.assign(peers, createStepCard({ api: window.api }));
 
 
-// ═════════════════════════════════════════════════════════════════════════
-// SPEEDRUN TIMER — splits per act, driven by the area IDs in the game log (G1_… = Act 1, G2_… = Act 2, …)
-// ═════════════════════════════════════════════════════════════════════════
-const Timer = {
-  ACTS: 6,
-  run: store.get('timer.run2', null),  // { start, act, splits: {act: elapsed ms}, end (elapsed ms), char, last, g11, paused, pausedAt }
-  pb: store.get('timer.pb2', null),    // { total, splits: {act: elapsed ms} }
-  best: store.get('timer.best2', {}),  // best single segment per act (ms)
-  ms(stamp) { if (!stamp) return Date.now(); const m = String(stamp).match(/^(\d{4})\/(\d\d)\/(\d\d) (\d\d):(\d\d):(\d\d)/); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime() : Date.now(); },
-  actOf(id) { const m = /^G(\d+)_/.exec(id || ''); return m ? +m[1] : null; },
-  // cs = show hundredths (1:23:45.67)
-  fmt(ms, signed, cs) {
-    const neg = ms < 0, a = Math.abs(ms), t = Math.floor(a / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
-    const body = h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`;
-    return (signed ? (neg ? '−' : '+') : '') + body + (cs ? '.' + String(Math.floor((a % 1000) / 10)).padStart(2, '0') : '');
-  },
-  // run time at wall-clock moment t, without paused time
-  el(t) { const r = this.run; if (!r) return 0; if (r.end != null) return r.end; return Math.max(0, (r.pausedAt ?? t) - r.start - (r.paused || 0)); },
-  save() { store.set('timer.run2', this.run); store.set('timer.pb2', this.pb); store.set('timer.best2', this.best); },
-  async init() {
-    showOn('#tStart', 'play', 'Start'); showOn('#tSplit', 'split', 'Split'); showOn('#tFinish', 'stop', 'Finish'); showOn('#tReset', 'reset', 'Reset');
-    showOn('#mtStop', 'stop'); showOn('#ctStop', 'stop');
-    $('#tStart').onclick = () => this.start(Date.now());
-    $('#tPause').onclick = () => this.togglePause();
-    $('#tSplit').onclick = () => this.split(Date.now());
-    $('#tFinish').onclick = () => this.finish(Date.now());
-    $('#tReset').onclick = () => this.reset();
-    $('#tClearPb').onclick = (e) => { e.preventDefault(); this.pb = null; this.best = {}; this.save(); this.render(); toast('Personal best cleared'); };
-    window.api.onTimer((cmd) => ({ pause: () => this.togglePause(), finish: () => this.finish(Date.now()), split: () => this.split(Date.now()), reset: () => this.reset() }[cmd]?.()));
-    // runs that older versions started by themselves are dropped: the timer now only runs when you start it
-    if (this.run && this.run.end == null && !this.run.manual) this.run = null;
-    // catch up with the log: continue a running run (and learn which act you are in)
-    try {
-      const evs = await window.api.logAreas(this.run && this.run.end == null ? this.run.last : null);
-      for (const e of evs) this.onEvent(e, true);
-    } catch {}
-    // a run that went quiet for over 12 hours (and isn't paused) was abandoned
-    if (this.run && this.run.end == null && !this.run.pausedAt && this.run.last && Date.now() - this.ms(this.run.last) > 12 * 3600e3) this.run = null;
-    this.save(); this.render();
-    setInterval(() => this.tick(), 47);
-    $('#mtPlay').onclick = (e) => { e.stopPropagation(); this.togglePause(); };
-    $('#mtStop').onclick = (e) => { e.stopPropagation(); if (this.run && this.run.end == null) this.finish(Date.now()); };
-    $('#ctPlay').onclick = () => this.togglePause();
-    $('#ctStop').onclick = () => this.finish(Date.now());
-    $('#ctHide').onclick = () => { this.showInCompact(false); toast('Timer hidden. Turn it back on in the Timer tab or in Settings', 4000); };
-    $$('#tCompact').forEach((box) => (box.onchange = () => this.showInCompact(box.checked)));
-    this.showInCompact(store.get('timer.compact', true));
-  },
-  // one setting with two checkboxes (Timer tab and Settings) and the ✕ on the compact timer
-  showInCompact(on) { store.set('timer.compact', on); $$('#tCompact').forEach((box) => (box.checked = on)); this.render(); },
-  start(t, quiet) {
-    const act = this.seenAct || 1;
-    this.run = { manual: true, start: t, act, splits: {}, end: null, char: null, last: null, g11: t, paused: 0, pausedAt: null };
-    this.save(); this.render(); if (!quiet) toast('⏱ Timer started — Act ' + act);
-  },
-  reset() { this.run = null; this.save(); this.render(); toast('⏱ Timer reset'); },
-  togglePause() {
-    const r = this.run; if (!r || r.end != null) { this.start(Date.now()); return; }   // nothing running → start a run
-    const now = Date.now();
-    if (r.pausedAt) { r.paused = (r.paused || 0) + (now - r.pausedAt); r.pausedAt = null; toast('▶ Timer resumed'); }
-    else { r.pausedAt = now; toast('⏸ Timer paused'); }
-    this.save(); this.render();
-  },
-  // close every act up to (not including) `toAct` at wall-clock time t
-  advance(toAct, t, quiet) {
-    const r = this.run, e = this.el(t);
-    while (r.act < toAct && r.act <= this.ACTS) {
-      r.splits[r.act] = e;
-      const seg = e - (r.act > 1 ? r.splits[r.act - 1] : 0);
-      if (!this.best[r.act] || seg < this.best[r.act]) this.best[r.act] = seg;
-      if (!quiet) toast(`⏱ Act ${r.act} done in ${this.fmt(seg)} — total ${this.fmt(e)}`, 4000);
-      r.act++;
-    }
-    if (r.act > this.ACTS) this.finish(t, quiet);
-    this.save(); this.render();
-  },
-  split(t) { if (!this.run || this.run.end != null) return; this.advance(this.run.act + 1, t); },
-  finish(t, quiet) {
-    const r = this.run; if (!r || r.end != null) return;
-    const e = this.el(t);
-    if (r.act <= this.ACTS && r.splits[r.act] == null) { r.splits[r.act] = e; const seg = e - (r.act > 1 ? r.splits[r.act - 1] : 0); if (!this.best[r.act] || seg < this.best[r.act]) this.best[r.act] = seg; }
-    r.end = e; r.pausedAt = null;
-    const newPb = e < 24 * 3600e3 && (!this.pb || e < this.pb.total);
-    if (newPb) this.pb = { total: e, splits: { ...r.splits }, char: r.char };
-    this.save(); this.render();
-    if (!quiet) toast(newPb ? `🏆 New personal best: ${this.fmt(e)}` : `⏹ Finished in ${this.fmt(e)}`, 6000);
-  },
-  // one log event: { id, time } for an area load, or { lvlName, level } for a level-up
-  onEvent(ev, quiet) {
-    // live events use the moment they arrive (sub-second); catch-up uses the log's whole-second timestamps
-    const logT = this.ms(ev.time), t = !quiet && Math.abs(Date.now() - logT) < 3000 ? Date.now() : logT;
-    // the timer never starts by itself: you start it (button or hotkey); once running it splits acts automatically
-    if (ev.lvlName) {
-      const r = this.run;
-      if (r && r.end == null && !r.char) { r.char = ev.lvlName; this.save(); }
-      return;
-    }
-    if (!ev.id) return;
-    const n = this.actOf(ev.id);
-    if (n) this.seenAct = n; // remember where you are, so a manual start begins in the right act
-    if (!this.run || this.run.end != null) return;
-    this.run.last = ev.time || this.run.last;
-    if (n && n > this.run.act) this.advance(n, t, quiet);
-    else if (/^Map/i.test(ev.id) && this.run.act >= 4) this.finish(t, quiet);   // first endgame map
-    else this.save();
-  },
-  // fast tick: only the clock text (hundredths); the full table every ~half second
-  tick() {
-    const r = this.run, body = document.body.classList;
-    const vis = $('#tab-timer').classList.contains('on') || body.contains('mini-timer') || (body.contains('compact') && r && r.end == null);
-    if (!vis) return;
-    if (++this.n % 10 === 0) return this.render();
-    if (!r || r.end != null || r.pausedAt) return;
-    const txt = this.fmt(this.el(Date.now()), false, true);
-    $('#tTotal').textContent = txt; $('#mtTime').textContent = txt; $('#ctTime').textContent = txt;
-  },
-  n: 0,
-  render() {
-    const r = this.run, now = Date.now(), total = this.el(now), paused = !!r?.pausedAt;
-    $('#tTotal').textContent = this.fmt(total, false, true);
-    $('#tTotal').className = paused ? 'paused' : r && r.end != null ? (this.pb && this.pb.total === r.end ? 'pb' : 'done') : r ? 'running' : '';
-    $('#tState').textContent = !r ? 'Press ▶ Start when you begin your run'
-      : r.end != null ? 'Finished' + (r.char ? ' · ' + r.char : '')
-      : (paused ? '⏸ PAUSED · ' : '') + `Act ${Math.min(r.act, this.ACTS)}` + (r.char ? ' · ' + r.char : '');
-    const idle = !r || r.end != null, play = idle || paused ? 'play' : 'pause';
-    showOn('#tPause', play, idle ? 'Start' : paused ? 'Resume' : 'Pause');
-    let rows = '';
-    for (let a = 1; a <= this.ACTS; a++) {
-      const done = r && r.splits[a] != null, cur = r && r.end == null && r.act === a;
-      const prev = r ? (a > 1 ? r.splits[a - 1] ?? null : 0) : null;
-      const cum = done ? r.splits[a] : cur ? total : null;
-      const seg = cum != null && prev != null ? cum - prev : null;
-      const pbc = this.pb?.splits?.[a];
-      let delta = '';
-      if (cum != null && pbc != null && (done || cum > pbc - 60000)) { const d = cum - pbc; delta = `<span class="${d <= 0 ? 'ahead' : 'behind'}">${this.fmt(d, true)}</span>`; }
-      const gold = done && this.best[a] && Math.abs(seg - this.best[a]) < 1000 ? ' gold' : '';
-      rows += `<tr class="${cur ? 'cur' : ''}${done ? ' done' : ''}"><td>Act ${a}</td><td class="${gold}">${seg != null ? this.fmt(seg, false, true) : '—'}</td><td>${cum != null ? this.fmt(cum, false, true) : pbc != null ? '<span class="muted">' + this.fmt(pbc, false, true) + '</span>' : '—'}</td><td>${delta}</td></tr>`;
-    }
-    $('#tSplits tbody').innerHTML = rows;
-    const sob = Object.values(this.best).reduce((x, y) => x + y, 0), h = S.hotkeys || {};
-    $('#tPbInfo').innerHTML = (this.pb ? `Personal best <b>${this.fmt(this.pb.total)}</b>${this.pb.char ? ' (' + esc(this.pb.char) + ')' : ''}${sob ? ' · sum of best acts ' + this.fmt(sob) : ''}` : 'No personal best yet.')
-      + `<br>Hotkeys: ${[['start / pause', h.timerPause], ['stop', h.timerFinish], ['split', h.timerSplit], ['reset', h.timerReset]].filter((x) => x[1]).map((x) => '<b>' + esc(x[1]) + '</b> ' + x[0]).join(' · ') || 'none set'} (change under ⚙)`;
-    // mini timer (collapsed form)
-    $('#mtAct').textContent = !r ? 'READY' : r.end != null ? 'DONE' : paused ? 'PAUSED' : 'ACT ' + Math.min(r.act, this.ACTS);
-    $('#mtTime').textContent = this.fmt(total, false, true);
-    showOn('#mtPlay', play); showOn('#ctPlay', play);
-    const a = r ? (r.end != null ? Math.max(1, ...Object.keys(r.splits).map(Number)) : r.act) : 0, pbc = this.pb?.splits?.[a];
-    $('#mtDelta').innerHTML = r && pbc != null ? `<span class="${total - pbc <= 0 ? 'ahead' : 'behind'}">${this.fmt(total - pbc, true)}</span>` : '';
-    $('#miniTimer').classList.toggle('running', !!r && r.end == null && !paused);
-    $('#miniTimer').classList.toggle('paused', paused);
-    // compact mode shows the same as one line, only while a run is going (or paused). A finished run is not kept up there: its time is in the toast and on the Timer tab
-    const done = !!r && r.end != null;
-    $('#compactTimer').classList.toggle('hidden', !r || done || !store.get('timer.compact', true));
-    $('#compactTimer').classList.toggle('done', done);
-    $('#ctStop').classList.toggle('hidden', done);
-    $('#ctPlay').title = done ? 'Start a new run' : 'Pause / resume';
-    $('#compactTimer').classList.toggle('paused', paused);
-    for (const [to, from] of [['#ctAct', '#mtAct'], ['#ctTime', '#mtTime']]) $(to).textContent = $(from).textContent;
-    $('#ctDelta').innerHTML = $('#mtDelta').innerHTML;
-  }
-};
-parts.Timer = Timer;
+const Timer = (peers.Timer = createTimer({ api: window.api, clock }));
 
-const { Guide, Xp } = Object.assign(parts, createXp({ api: window.api, parts }));
+const { Guide, Xp } = Object.assign(peers, createXp({ api: window.api, peers }));
 
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -1426,851 +1268,9 @@ const { Guide, Xp } = Object.assign(parts, createXp({ api: window.api, parts }))
 // the copy button: two overlapping sheets (the usual "copy" sign) with an R on the front one
 // the buff badge: two chevrons pointing up, the "rank up" / stat-up sign from games
 const BUFF_ICON = '<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z" fill="currentColor"/></svg>';
-const RX_ICON = '<svg width="19" height="16.8" viewBox="0 0 17 15" aria-hidden="true"><rect x="1" y="1" width="9" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><rect x="5.5" y="3.5" width="10.5" height="10.5" rx="1.6" fill="#2a2012" stroke="currentColor" stroke-width="1.4"/><text x="10.75" y="12" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Consolas, monospace" fill="currentColor">R</text></svg>';
-const Regex = {
-  mode: 'vendor', vendor: null, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),
-  async init() {
-    this.vendor = (await window.api.data('vendor')) || { groups: [], presets: {} };
-    this.relics = (await window.api.data('relics')) || [];
-    Object.keys(this.sel.vendor).forEach((k) => { if (k.startsWith('preset:')) delete this.sel.vendor[k]; }); // old format
-    $$('#rxMode button').forEach((b) => (b.onclick = () => {
-      this.mode = b.dataset.m; $$('#rxMode button').forEach((x) => x.classList.toggle('on', x === b));
-      $('#rxVendor').classList.toggle('hidden', this.mode !== 'vendor'); $('#rxRelic').classList.toggle('hidden', this.mode !== 'relic');
-      this.update();
-    }));
-    const copy = async () => { const s = this.build(); if (!s) return; await window.api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
-    $('#rxCopy').onclick = copy;
-    $('#btnRx').innerHTML = RX_ICON;
-    $('#rxTip').onclick = (e) => { // "Custom regex": the Regex tab, in the full window
-      if (!e.target.closest('.rxgo')) return;
-      openInFull(() => $('#tabs [data-tab="regex"]').click());
-    };
-    $('#btnRx').onclick = async () => { // the same thing, one click away in compact mode; the icon says it worked
-      const b = $('#btnRx'); await copy(); b.textContent = '✔'; clearTimeout(this.rxTick); this.rxTick = setTimeout(() => (b.innerHTML = RX_ICON), 1200);
-    };
-    $('#rxClear').onclick = () => { this.sel[this.mode] = {}; this.renderLists(); this.update(); };
-    this.renderLists(); this.update();
-  },
-  renderLists() {
-    const V = this.vendor, sv = this.sel.vendor;
-    const active = this.activePreset();
-    let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
-    const inPreset = new Set(active ? this.presetKeys(active) : []);
-    V.groups.forEach((g, gi) => {
-      h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : g.join === 'and' ? ' <span class="muted">(needs all you pick)</span>' : ''}</h4>${g.note ? `<div class="muted small" style="margin:-2px 0 5px">${esc(g.note)}</div>` : ''}<div class="chips">` +
-        g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
-    });
-    h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
-    h += `<div class="grp"><h4>Exclude</h4><input id="rxExcl" placeholder="e.g. quiver  → adds a !quiver filter" value="${esc(sv.excl || '')}"></div>`;
-    $('#rxVendor').innerHTML = h;
+const Regex = (peers.Regex = createRegex({ api: window.api, peers }));
 
-    const sr = this.sel.relic;
-    let r = `<div class="muted small">Pick the relic mods you want. "Any of" highlights relics with at least one; "All of" needs every pick on the same relic.</div>
-      <div class="seg" style="margin-top:6px"><button data-j="any" class="${sr._join !== 'all' ? 'on' : ''}">Any of</button><button data-j="all" class="${sr._join === 'all' ? 'on' : ''}">All of</button></div>`;
-    for (const kind of ['prefix', 'suffix']) {
-      r += `<div class="grp"><h4>${kind === 'prefix' ? 'Prefixes' : 'Suffixes'}</h4><div class="chips">` +
-        this.relics.map((m, i) => (m.kind === kind ? `<span class="chip ${sr[i] ? 'on' : ''}" data-r="${i}" title="${esc(m.re)}">${esc(m.mod.replace(/#/g, 'x'))}<span class="sz">${m.sizes.map((s) => s[0]).join('/')}</span></span>` : '')).join('') + '</div></div>';
-    }
-    r += `<div class="muted small">S/M/L = small, medium, large relic.</div>`;
-    $('#rxRelic').innerHTML = r;
-
-    // presets replace the whole button selection (custom terms and exclusions stay)
-    $$('#rxVendor .chip.preset').forEach((c) => (c.onclick = () => {
-      const name = c.dataset.p, was = this.activePreset();
-      Object.keys(sv).forEach((x) => { if (/^\d+:\d+$/.test(x)) delete sv[x]; });
-      if (was !== name) this.presetKeys(name).forEach((k) => (sv[k] = true));
-      this.renderLists(); this.update();
-    }));
-    $$('#rxVendor .chip[data-k]').forEach((c) => (c.onclick = () => {
-      const k = c.dataset.k, single = c.dataset.single;
-      if (single !== '' && single != null) Object.keys(sv).forEach((x) => { if (x.startsWith(single + ':') && x !== k) delete sv[x]; });
-      sv[k] = !sv[k]; if (!sv[k]) delete sv[k];
-      this.renderLists(); this.update();
-    }));
-    $('#rxCustom').oninput = (e) => { sv.custom = e.target.value; this.update(); };
-    $('#rxExcl').oninput = (e) => { sv.excl = e.target.value; this.update(); };
-    $$('#rxRelic .chip').forEach((c) => (c.onclick = () => { const i = c.dataset.r; sr[i] = !sr[i]; if (!sr[i]) delete sr[i]; c.classList.toggle('on', !!sr[i]); this.update(); }));
-    $$('#rxRelic [data-j]').forEach((b) => (b.onclick = () => { sr._join = b.dataset.j; this.renderLists(); this.update(); }));
-  },
-  // "Group|Label" entries of a preset → button keys "groupIndex:optionIndex"
-  presetKeys(name) {
-    const V = this.vendor, out = [];
-    for (const ref of V.presets?.[name] || []) {
-      const [gn, label] = ref.split('|'), gi = V.groups.findIndex((g) => g.name === gn), oi = gi >= 0 ? V.groups[gi].options.findIndex((o) => o.label === label) : -1;
-      if (oi >= 0) out.push(gi + ':' + oi);
-    }
-    return out;
-  },
-  // the preset whose buttons exactly match the current selection (if any)
-  activePreset() {
-    const cur = Object.keys(this.sel.vendor).filter((k) => /^\d+:\d+$/.test(k) && this.sel.vendor[k]).sort().join(',');
-    if (!cur) return null;
-    return Object.keys(this.vendor.presets || {}).find((n) => this.presetKeys(n).sort().join(',') === cur) || null;
-  },
-  build() {
-    if (this.mode === 'vendor') {
-      // Mods are "any of". The item types group ("types": true) works on top of that: with mods picked, picking some weapon
-      // types hides the weapons you did not pick (a "!" term), while armour and jewellery with the mods still show.
-      // With no mods picked, the types are simply highlighted.
-      // An option with "and": [...] needs all of its terms on the same item (the game ANDs separate quoted terms), so it narrows
-      // whatever else is picked instead of adding to it. It is for the combinations that matter, like a flask with two good stats.
-      const V = this.vendor, sv = this.sel.vendor, parts = [], types = [], ands = [];
-      Object.keys(sv).forEach((k) => {
-        if (!sv[k] || !/^\d+:\d+$/.test(k)) return;
-        const [gi, oi] = k.split(':').map(Number), g = V.groups[gi], o = g?.options[oi];
-        if (o) (Array.isArray(o.and) || g.join === 'and' ? ands : g.types ? types : parts).push(o); // a group with join "and": everything picked in it is needed together
-      });
-      const mods = parts.map((o) => o.re);
-      // the game ANDs quoted terms, so "needs all" stats on top of other picks would ask for one item that has both (a flask with +skills: nothing
-      // matches). So with other picks too, those stats are highlighted like the rest (any of), and the note under the text says so. Alone they need all.
-      this.mixed = false;
-      if (ands.length && (mods.length || types.length || sv.custom)) { this.mixed = true; mods.push(...ands.flatMap((o) => (Array.isArray(o.and) ? o.and : [o.re]))); ands.length = 0; }
-      if (sv.custom) mods.push(...sv.custom.split('|').map((s) => s.trim()).filter(Boolean));
-      const pickedWeapons = types.filter((o) => o.weapon);
-      let hide = [];
-      if (mods.length && pickedWeapons.length) {
-        const tg = V.groups.find((g) => g.types);
-        hide = tg.options.filter((o) => o.weapon && !types.includes(o)).map((o) => o.re);
-        mods.push(...types.filter((o) => !o.weapon).map((o) => o.re)); // a picked focus, quiver ... is highlighted along with the mods
-      } else mods.push(...types.map((o) => o.re));
-      const uniq = [...new Set(mods)];
-      const all = [...new Set(ands.flatMap((o) => (Array.isArray(o.and) ? o.and : [o.re])))].map((t) => `"${t}"`);
-      let s = [hide.length ? `"!${hide.join('|')}"` : '', uniq.length ? `"${uniq.join('|')}"` : '', ...all].filter(Boolean).join(' ');
-      const ex = (sv.excl || '').split('|').map((x) => x.trim()).filter(Boolean);
-      if (ex.length) s = `"!${ex.join('|')}"` + (s ? ' ' + s : '');
-      return s;
-    }
-    const sr = this.sel.relic, picks = this.relics.filter((_, i) => sr[i]).map((m) => m.re);
-    if (!picks.length) return '';
-    return sr._join === 'all' ? picks.map((p) => `"${p}"`).join(' ') : `"${picks.join('|')}"`;
-  },
-  update() {
-    store.set('rxSel', this.sel);
-    const s = this.build();
-    $('#rxString').textContent = s || 'Pick options below…';
-    const l = $('#rxLen'); l.textContent = s ? `${s.length} / 250 characters` : ''; l.classList.toggle('over', s.length > 250);
-    const mn = $('#rxMixed'); if (mn) { mn.classList.toggle('hidden', !(this.mode === 'vendor' && this.mixed && s)); }
-    this.syncButton();
-  },
-  // compact mode: a copy button in the header, only while something is picked
-  syncButton() {
-    if (!this.vendor) return;
-    const s = this.build(), b = $('#btnRx');
-    b.classList.toggle('hidden', !(Compact.on && s));
-    sendHotRect();
-    $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click the button to copy it, then paste it into the in-game search.</p><button class="rxgo" type="button">Custom regex</button>`;
-  }
-};
-parts.Regex = Regex;
-
-// ═════════════════════════════════════════════════════════════════════════
-// PRICES (poe.ninja)
-// ═════════════════════════════════════════════════════════════════════════
-const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Verisium', 'Forgemarks'];
-const STASH_TYPES = ['UniqueWeapons', 'UniqueArmours', 'UniqueAccessories', 'UniqueFlasks', 'UniqueCharms', 'UniqueJewels', 'UniqueSanctumRelics', 'UniqueTablets', 'PrecursorTablets'];
-const PRETTY = { Abyss: 'Abyssal Bones', UncutGems: 'Uncut Gems', LineageSupportGems: 'Lineage Supports', SoulCores: 'Soul Cores', Ritual: 'Omens', Delirium: 'Liquid Emotions', Breach: 'Catalysts', UniqueSanctumRelics: 'Unique Relics', UniqueTablets: 'Unique Tablets', PrecursorTablets: 'Precursor Tablets' };
-const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
-parts.pretty = pretty;
-const Prices = {
-  ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, unitId: store.get('punitId', ''), view: 'list', picks: [], cur: new Map(),
-  // Prices come from poe.ninja only for the page that is open: Market, Money and Atlas each ask again every half hour while they are
-  // on screen (the app itself only goes to the server when its copy is 15 minutes old, and keeps every list for a day otherwise).
-  // Money and Atlas only need the prices of their own lists: the whole Market is loaded when the Market tab is opened.
-  EVERY: 30 * 60 * 1000, deferred: false, stamp: 0,
-  async ensure(lite) { if (!this.initP) { this.ready = true; this.initP = this.init(lite); } await this.initP; },
-  open() { if (this.deferred) { this.deferred = false; this.stamp = Date.now(); this.load(); } else this.freshen(); },
-  freshen() { if (this.ready && !this.deferred && Date.now() - this.stamp > this.EVERY) { this.stamp = Date.now(); this.load(true); } },
-  async init(lite) {
-    const pk = () => { $('#pcSum').textContent = (S.hotkeys?.priceCheck || 'its hotkey (not set)').replace(/Control/g, 'Ctrl'); $('#pcKey').innerHTML = (S.hotkeys?.priceCheck || 'not set').replace(/Control/g, 'Ctrl').split('+').map((k) => `<kbd>${esc(k)}</kbd>`).join('+'); };
-    pk(); this.pk = pk; ItemTip.init();
-    $('#pcClip').onclick = async () => {
-      const r = await window.api.priceClip();
-      if (!r || !r.ok) toast(r && r.seen ? `Not an item on the clipboard: "${r.seen}…" — hover an item in the game, press Ctrl+C, then try again` : 'The clipboard is empty — hover an item in the game, press Ctrl+C, then try again', 6000);
-    };
-    $('#ptype').innerHTML = `<optgroup label="Currency exchange"><option value="ALL">All of these</option>${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
-      <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
-    $('#ptype').value = store.get('ptype', 'ALL');
-    $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
-    $('#league').onchange = () => { this.all = { league: '', rows: [], done: 0, total: 0 }; S.league = $('#league').value; window.api.setSettings({ league: S.league }); this.load(); };
-    // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on
-    $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.drawMovers(); this.draw(); }, 300); };
-    $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
-    // the column titles sort too: press one for its first order, again for the other way
-    $('#ptable thead').onclick = (e) => { const th = e.target.closest('th[data-s]'); if (!th) return; const cur = $('#psort').value, k = th.dataset.s, next = { name: cur === 'name' ? 'nameDesc' : 'name', price: cur === 'price' ? 'priceAsc' : 'price', change: cur === 'gain' ? 'loss' : 'gain' }[k]; $('#psort').value = next; store.set('psort', next); this.draw(); };
-    $('#pmin').value = store.get('pmin', ''); $('#pmax').value = store.get('pmax', '');
-    for (const id of ['pmin', 'pmax']) $('#' + id).oninput = () => { store.set(id, $('#' + id).value); clearTimeout(this.pT); this.pT = setTimeout(() => { this.drawMovers(); this.draw(); }, 300); this.drawTypes(); };
-    $('#ptypeBtn').onclick = (e) => { e.stopPropagation(); $('#ptypeMenu').classList.toggle('hidden'); };
-    document.addEventListener('click', (e) => { if (!e.target.closest('.pftype')) $('#ptypeMenu').classList.add('hidden'); });
-    $('#ptypeMenu').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const t = b.dataset.t, s = this.typeSel(); store.set('ptypes', !t ? [] : s.includes(t) ? s.filter((x) => x !== t) : [...s, t]); this.drawTypes(); this.drawMovers(); this.draw(); };
-    $('#pclear').onclick = () => { store.set('ptypes', []); for (const id of ['pmin', 'pmax']) { $('#' + id).value = ''; store.set(id, ''); } this.drawTypes(); this.drawMovers(); this.draw(); };
-    $('#pfull').onclick = () => window.api.openEconomy();
-    $('#prefresh').onclick = async () => { $('#prefresh').disabled = true; await this.load(true); $('#prefresh').disabled = false; toast('Prices refreshed. The app asks poe.ninja at most every 15 minutes, and otherwise once a day.', 4000); };
-    $('#punit').onchange = () => { this.unitId = $('#punit').value; store.set('punitId', this.unitId); this.drawMovers(); this.draw(); }; // prices, changes and charts all follow this one currency
-    $$('#pview button').forEach((b) => (b.onclick = () => { this.view = b.dataset.v; $$('#pview button').forEach((x) => x.classList.toggle('on', x === b)); this.draw(); }));
-    $('#pstatus').textContent = 'Loading leagues…';
-    const r = await window.api.ninja('/leagues');
-    let leagues = [];
-    if (r.ok) { const d = r.data; leagues = (Array.isArray(d) ? d : d.leagues || d.economyLeagues || []).map((l) => ({ id: l.id || l.name || l, name: l.name || l.displayName || l.id || l })); }
-    if (!leagues.length) leagues = [{ id: 'Standard', name: 'Standard' }];
-    $('#league').innerHTML = leagues.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
-    $('#league').value = leagues.some((l) => l.id === S.league) ? S.league : leagues[0].id;
-    if (!r.ok) $('#pstatus').textContent = 'Could not load leagues: ' + r.error;
-    if (lite && !$('#tab-prices').classList.contains('on')) { this.deferred = true; $('#pstatus').textContent = ''; } else { this.stamp = Date.now(); this.load(); }
-  },
-  icons: new Map(),
-  img(u) { return iconUrl(u); },
-  async fetchType(kind, t, league, force) {
-    const r = await window.api.ninja(pninja.overviewUrl(kind, t, league), force);
-    if (!r.ok) throw new Error(r.error);
-    const p = pninja.parseOverview(kind, t, r.data, { img: (u) => this.img(u), label: pretty, adj: (row) => this.adj(row) });
-    Object.assign(this.nm, p.nm);
-    for (const [id, image] of p.icons) this.icons.set(id, image);
-    if (p.info) Object.assign(this, p.info); // unit, primaryId, secondaryId, unit2, rate2, rates
-    if (t === 'Currency') for (const x of p.rows) this.refRows[x.id] = x; // the currencies themselves, which other items' weekly change is measured in (see adj)
-    return { at: r.at, rows: p.rows };
-  },
-  // poe.ninja gives the week's change in the currency an item trades most against (an Arcanist's Etcher in Exalted Orbs, say), not in Divine. When Exalted fell 80% in a week,
-  // an item that held its price in Exalted shows a big gain, while its price in Divine, and its chart, went down. So the change is converted through that currency's own week:
-  // (1 + the item's change in it) × (1 + its change in Divine), which makes the percentage agree with the price in the unit you see and with the chart.
-  refRows: {},
-  // the week's change in the chosen unit: an item's change in Divine, divided by that unit's own change in Divine (1 + a) / (1 + b)
-  adj(r) { return pchange.adjustChange(this, r); },
-  adjP(r, depth = 0) { return pchange.adjustBase(this, r, depth); },
-  // the price history in a given currency. The list's price comes from the market the item trades most in; so when the chart is wanted in another unit (Divine), that market's
-  // history is converted through the currency's own history, instead of showing a thin direct market that can disagree with the price in the list.
-  async series(h, r, want) {
-    const main = r.mvc && r.mvc !== want ? h.find((p) => p.id === r.mvc) : null;
-    if (main) {
-      const ref = (this.curRows || []).find((x) => x.id === main.id && x.det);
-      const hr = ref ? await this.hist(ref).catch(() => null) : null, link = hr && hr.find((p) => p.id === want);
-      if (link) {
-        const k = new Map(link.pts.map((p) => [p.t, p.v])), pts = main.pts.filter((p) => k.has(p.t)).map((p) => ({ t: p.t, v: p.v * k.get(p.t), vol: p.vol }));
-        if (pts.length >= 3) return { id: want, pts };
-      }
-    }
-    return this.seriesFor(h, want);
-  },
-  // the lists come from poe.ninja at most once a day (the app keeps them); the refresh button asks sooner, but never more than every 15 minutes
-  async load(force) {
-    const league = $('#league').value, sel = $('#ptype').value;
-    if (force || Date.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.seasons = {}; this.all = { league: '', rows: [], done: 0, total: 0 }; }
-    $('#pstatus').textContent = 'Loading…'; this.rows = [];
-    try {
-      const jobs = sel === 'ALL' ? EXCHANGE_TYPES.map((t) => ['ex', t]) : [sel.split(':')];
-      let at = 0;
-      for (const [k, t] of jobs) { const r = await this.fetchType(k, t, league, force); this.rows.push(...r.rows); at = Math.max(at, r.at || 0); }
-      this.fetchedAt = at || Date.now();
-      // base currencies (for cross-rate checks) — cached, so cheap
-      try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); this.curRows = c.rows; this.drawMovers(); } catch {}
-      this.rows.sort((a, b) => b.v - a.v);
-      this.stat = `${this.rows.length} entries · updated ${at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'now'}`; this.paintStatus(); this.loadSeason(league);
-    } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
-    if ($('#psearch').value.trim().length >= 3) this.loadAll(league);
-    this.draw();
-  },
-  fmt(v) { return pfmt.fmt(v); },
-  // value in the unit currently shown (primary or secondary)
-  // the currency everything is shown in: the one picked at the top (Divine, Exalted, Chaos), else poe.ninja's own (Divine). A price is kept in Divine; it is converted when shown.
-  rateOf(id) { return prates.rateOf(this, id); },
-  val(v) { return prates.val(this, v); },
-  get uid() { return prates.uid(this); },
-  get uname() { return prates.uname(this); },
-  units() { return prates.units(this); },
-  // price + small currency picture (falls back to the unit's name)
-  money(v) { const ic = this.icons.get(this.uid); return `${this.fmt(this.val(v))}${ic ? iconHtml(ic, this.uname, 'ui') : ` <span class="muted">${esc(this.uname || '')}</span>`}`; },
-  spark(data) { return pcharts.spark(data); },
-  // a small real chart in the row: the last 7 days as prices (poe.ninja gives them as % change from the first day, so the prices are worked out from today's price), the start level dashed, the days in the tooltip
-  rowChart(r) { return pcharts.rowChart(r, { val: (v) => this.val(v), uname: this.uname, fmt: (v) => this.fmt(v), now: () => Date.now() }); },
-  // a search looks through every category, not only the one on show: the other lists are fetched once (poe.ninja is asked at most once a day per list) and kept
-  all: { league: '', rows: [], done: 0, total: 0 },
-  async loadAll(league) {
-    const A = this.all;
-    if (A.league === league) return; // already loaded, or on its way
-    const jobs = [...EXCHANGE_TYPES.map((t) => ['ex', t]), ...STASH_TYPES.map((t) => ['st', t])];
-    const mine = (this.all = { league, rows: [], done: 0, total: jobs.length });
-    for (const [k, t] of jobs) {
-      if (this.all !== mine) return;
-      // lists already on screen are reused as they are; the others come from the app's own copy (kept up to a day, and asked of poe.ninja only when older)
-      const have = this.rows.filter((r) => r.cat === pretty(t));
-      try { mine.rows.push(...(have.length ? have : (await this.fetchType(k, t, league, false)).rows)); } catch {}
-      mine.done++;
-      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts' && this.view !== 'saved') { this.drawMovers(); this.draw(); }
-    }
-  },
-  // search, then the order chosen: price, or by the 7-day change (items with no change come last)
-  pool() {
-    const A = this.all; if (A.league !== $('#league').value || !A.rows.length) return this.rows;
-    const seen = new Set(this.rows.map((r) => r.id + '|' + r.name)), more = A.rows.filter((r) => !seen.has(r.id + '|' + r.name));
-    return [...this.rows, ...more];
-  },
-  // what the filters leave: the category (or all of them) and the words typed in the search box. The price list and the gainers and losers at the top both start from this.
-  searched() {
-    const q = $('#psearch').value.trim().toLowerCase();
-    // every word has to appear; an item whose name has the words comes before one that only matches its category
-    const ws = q.split(/\s+/).filter(Boolean), hit = (s) => ws.every((w) => s.includes(w));
-    let rows = this.rows;
-    if (q) { rows = this.pool().filter((r) => hit((r.name + ' ' + r.sub + ' ' + (r.cat || '')).toLowerCase())); rows = rows.sort((a, b) => (hit(b.name.toLowerCase()) - hit(a.name.toLowerCase())) || b.v - a.v); }
-    const ts = this.typeSel(); if (ts.length) rows = rows.filter((x) => ts.includes(x.cat)); // the type buttons (only when every list is shown)
-    const lo = this.priceBound('pmin'), hi = this.priceBound('pmax'); // in the currency shown at the top
-    if (lo != null || hi != null) rows = rows.filter((x) => { const p = this.val(x.v); return (lo == null || p >= lo) && (hi == null || p <= hi); });
-    return rows;
-  },
-  priceBound(id) { if (this.view !== 'list') return null; const v = parseFloat($('#' + id)?.value); return Number.isFinite(v) && v >= 0 ? v : null; },
-  // the kinds picked with the type buttons (none picked = every kind); they only count while "All of these" is the category
-  typeSel() { return $('#ptype')?.value === 'ALL' ? store.get('ptypes', []).filter((t) => EXCHANGE_TYPES.some((x) => pretty(x) === t)) : []; },
-  // the filter bar under the search: which kinds (a menu of tick boxes), the price range, and a button that clears them
-  drawTypes() {
-    const bar = $('#pfilters'); if (!bar) return;
-    const list = this.view === 'list', all = $('#ptype').value === 'ALL', sel = this.typeSel(), lo = this.priceBound('pmin'), hi = this.priceBound('pmax');
-    bar.classList.toggle('hidden', !list); $('.pftype', bar).classList.toggle('hidden', !all); $('#pplu').textContent = (this.uname || '').replace(/ Orb$/, '');
-    $('#ptypeBtn').textContent = (!sel.length ? 'All types' : sel.length <= 2 ? sel.join(', ') : sel.length + ' types') + ' ▾'; $('#ptypeBtn').classList.toggle('on', sel.length > 0);
-    $('#ptypeMenu').innerHTML = '<button type="button" data-t="" class="all">' + (sel.length ? 'Show every type' : '✓ Every type') + '</button>' + EXCHANGE_TYPES.map((t) => `<button type="button" data-t="${esc(pretty(t))}" class="${sel.includes(pretty(t)) ? 'on' : ''}"><i>${sel.includes(pretty(t)) ? '✓' : ''}</i>${esc(pretty(t))}</button>`).join('');
-    $('#pclear').classList.toggle('hidden', !(sel.length || lo != null || hi != null));
-  },
-  filtered() {
-    const by = $('#psort')?.value || 'price', rows = this.searched();
-    if (by === 'price') return rows;
-    if (by === 'priceAsc') return rows.slice().sort((a, b) => a.v - b.v);
-    if (by === 'name' || by === 'nameDesc') return rows.slice().sort((a, b) => a.name.localeCompare(b.name) * (by === 'name' ? 1 : -1));
-    const key = (r) => (r.ch == null || !isFinite(r.ch) ? null : by === 'gain' ? r.ch : by === 'loss' ? -r.ch : Math.abs(r.ch));
-    return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
-  },
-  draw() {
-    const opts = this.units().map((id) => '<option value="' + esc(id) + '">' + esc((this.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
-    if ($('#punit').dataset.o !== opts) { $('#punit').innerHTML = opts; $('#punit').dataset.o = opts; }
-    $('#punit').value = this.uid; $('#punit').title = 'Show prices, changes and charts in this currency';
-    $('#ptable').classList.toggle('hidden', this.view !== 'list');
-    $('#pheat').classList.toggle('hidden', this.view !== 'heat');
-    $('#pflip').classList.toggle('hidden', this.view !== 'flip');
-    const al = this.view === 'alerts', sv = this.view === 'saved', away = al || sv; // these two pages have no price list, search or season box
-    $('#palerts').classList.toggle('hidden', !al); $('#psaved').classList.toggle('hidden', !sv); $('#psearch').classList.toggle('hidden', away); $('.prow', $('#tab-prices')).classList.toggle('hidden', away); $('#pstatus').classList.toggle('hidden', away);
-    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); if ($('#prates')) $('#prates').classList.toggle('hidden', away || !$('#prates').firstChild); if ($('#pmovers')) $('#pmovers').classList.toggle('hidden', away || !$('#pmovers').firstChild); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
-    if (away) { $('#pfilters').classList.add('hidden'); $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
-    $('#pstatus').classList.remove('hidden');
-    this.drawTypes();
-    this.drawCompare();
-
-    if ($('#heatLegend')) $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
-    if (this.view === 'heat') return this.drawHeat();
-    if (this.view === 'flip') return this.drawFlip();
-    const by = $('#psort')?.value || 'price', sk = { name: 'name', nameDesc: 'name', price: 'price', priceAsc: 'price', gain: 'change', loss: 'change', move: 'change' }[by];
-    $$('#ptable thead th[data-s]').forEach((th) => { const on = th.dataset.s === sk; th.classList.toggle('sorted', on); th.dataset.dir = on ? { name: '▲', nameDesc: '▼', price: '▼', priceAsc: '▲', gain: '▼', loss: '▲', move: '▼' }[by] : ''; });
-    const rows = this.filtered().slice(0, 250), q = $('#psearch').value.trim(), A = this.all, left = q && A.league === $('#league').value && A.done < A.total;
-    $('#ptable tbody').innerHTML = rows.map((r) => `<tr data-id="${esc(r.id + '|' + r.name)}" class="${this.picks.some((p) => p.id === r.id && p.name === r.name) ? 'pick' : ''}">
-      <td class="ic">${iconHtml(r.icon, r.name)}</td>
-      <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${q && r.cat && r.cat !== r.sub ? ' · ' + esc(r.cat) : ''}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
-      <td class="cht">${this.rowChart(r)}</td>
-      <td class="v">${this.money(r.v)}</td>
-      <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}" title="Change over the last 7 days. Click the row for the full chart.">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%<small>in 7 days</small>' : ''}</td>
-    </tr>`).join('') + (left ? `<tr class="more"><td colspan="5" class="muted small">Searching the other categories… ${A.done}/${A.total}</td></tr>` : '') || `<tr><td class="muted">${this.rows.length ? 'No match in any category. Rare items, and items with random mods, are not tracked here: price check them in the game instead.' : ''}</td></tr>`;
-    $$('#ptable tr[data-id]').forEach((tr) => (tr.onclick = () => this.pick(tr.dataset.id)));
-  },
-  pick(key) {
-    const [id, ...n] = key.split('|'), name = n.join('|'), r = this.pool().find((x) => x.id === id && x.name === name); if (!r) return;
-    const i = this.picks.findIndex((p) => p === r);
-    if (i >= 0) this.picks.splice(i, 1); else { this.picks.push(r); if (this.picks.length > 2) this.picks.shift(); }
-    this.draw();
-  },
-  // 🔔 item alerts: searches saved from the price check popup, checked in the background by the app
-  async drawAlerts() {
-    clearTimeout(this.alT);
-    if (this.view !== 'alerts') return;
-    const box = $('#palerts'), r = await window.api.alertList();
-    const ago = (t) => { if (!t) return 'not checked yet'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'checked just now' : m < 60 ? `checked ${m} min ago` : `checked ${Math.round(m / 60)} h ago`; };
-    const cur = { divine: 'Divine Orb', chaos: 'Chaos Orb' };
-    const head = `<div class="alhead">Get a notification when a <b>new</b> listing of an item appears on the trade site. Set one up from the price check window with <b>🔔 Alert me</b>.</div>
-      <div class="row"><label class="small">Check every</label><select id="alMin">${[1, 2, 3, 5, 10, 15].map((n) => `<option value="${n}" ${n === r.minutes ? 'selected' : ''}>${n} min</option>`).join('')}</select>
-      <label class="small alsnd"><input type="checkbox" id="alSnd" ${r.sound ? 'checked' : ''}> beep</label></div>`;
-    box.innerHTML = head + (r.alerts.length ? r.alerts.map((x) => `<div class="alert${x.paused ? ' paused' : ''}" data-id="${esc(x.id)}">
-        <div class="ic">${x.icon ? iconHtml(x.icon, x.name) : '🔔'}</div>
-        <div class="alm"><div class="aln">${esc(x.name)}</div>
-          <div class="muted small">${x.max ? `at or under ${x.max} ${esc(cur[x.option] || 'Exalted')} · ` : ''}${x.paused ? 'paused' : x.watching ? `watching · ${x.total ?? '?'} listed · ${ago(x.lastCheck)}` : 'looking…'}${x.hits ? ` · ${x.hits} new so far` : ''}</div>
-          ${x.last ? `<div class="small alok">Last: ${esc(x.last.text)} (${ago(x.last.at).replace('checked ', '')})</div>` : ''}
-          ${x.error ? `<div class="small err">${esc(x.error)}</div>` : ''}</div>
-        <div class="alb"><button data-a="open" title="Open the search on the trade site">↗</button><button data-a="pause" title="${x.paused ? 'Resume' : 'Pause'}">${x.paused ? '▶' : '⏸'}</button><button data-a="del" title="Remove this alert">✕</button></div>
-      </div>`).join('') : '<div class="muted alempty">No alerts yet. Price check an item, then press <b>🔔 Alert me</b>.</div>');
-    $('#alMin').onchange = () => window.api.alertConfig({ minutes: +$('#alMin').value });
-    $('#alSnd').onchange = () => window.api.alertConfig({ sound: $('#alSnd').checked });
-    box.querySelectorAll('.alert').forEach((row) => row.querySelectorAll('button').forEach((b) => (b.onclick = async () => {
-      const id = row.dataset.id, k = b.dataset.a;
-      if (k === 'open') window.api.alertOpen(id);
-      else if (k === 'pause') await window.api.alertPause(id, !row.classList.contains('paused'));
-      else if (k === 'del') await window.api.alertRemove(id);
-      this.drawAlerts();
-    })));
-    this.alT = setTimeout(() => { if ($('#tab-prices').classList.contains('on')) this.drawAlerts(); }, 15000);
-  },
-  // ★ Favorites (the view is called 'saved' inside): paste an item copied in the game (Ctrl+C over it) and it is kept and drawn the way the game shows it,
-  // with a note you can edit (what it sold for, where it is listed…). The raw text is stored, so nothing is lost.
-  saved: store.get('saved.items', []), svOpen: null,
-  svSave() { store.set('saved.items', this.saved); },
-  // the item text as a card: name in the rarity's colour, then each block of the copied text (properties, requirements, mods)
-  itemHtml(text) {
-    const clean = (s) => s.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2').replace(/(\d)\((?:-?[\d.]+)-(?:-?[\d.]+)\)/g, '$1').replace(/(\d)\(-?[\d.]+\)/g, '$1').trim();
-    const secs = String(text).replace(/\r/g, '').split(/\n-{4,}\n?/).map((s) => s.split('\n').map((l) => l.trim()).filter(Boolean)).filter((s) => s.length);
-    return secs.slice(1).map((sec) => '<div class="si-sec">' + sec.map((line) => {
-      if (/^\{.*\}$/.test(line)) return ''; // the headers of the advanced copy (Ctrl+Alt+C): "Prefix Modifier …"
-      let s = clean(line), tag = '', m;
-      if ((m = s.match(/ \((implicit|enchant|rune|desecrated|fractured|crafted|augmented)\)$/))) { s = s.slice(0, -m[0].length); tag = m[1]; }
-      if (/^(Corrupted|Unidentified|Mirrored|Split)$/.test(s)) return `<div class="si-bad">${esc(s)}</div>`;
-      if (/^(Note|Place into|Right click|Can be|This item|Travel to|Shift click)/i.test(s)) return `<div class="si-flav">${esc(s)}</div>`;
-      if ((m = s.match(/^([A-Za-z' ]+): (.+)$/))) return `<div class="si-p">${esc(m[1])}: <b>${esc(m[2])}</b></div>`;
-      return `<div class="si-m ${tag === 'augmented' ? '' : tag}">${esc(s)}</div>`;
-    }).join('') + '</div>').join('');
-  },
-  // the name lines and rarity of the copied text
-  itemHead(text) {
-    const head = String(text).replace(/\r/g, '').split(/\n-{4,}\n?/)[0].split('\n').map((l) => l.trim()).filter(Boolean);
-    const rarity = (head.find((l) => /^Rarity:/.test(l)) || '').replace(/^Rarity:\s*/, '');
-    const names = head.filter((l) => !/^(Item Class|Rarity):/.test(l)).map((l) => l.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2'));
-    return { rarity, name: names[0] || 'Item', base: names[1] || '' };
-  },
-  // what a sale can be paid in
-  SV_CUR: [['divine', 'Divine Orb'], ['exalted', 'Exalted Orb'], ['chaos', 'Chaos Orb'], ['mirror', 'Mirror of Kalandra']],
-  // an item written by hand, in the same layout the game copies, so it is drawn like any other
-  svText(f) {
-    const L = ['Rarity: ' + f.rarity, f.name || f.base || 'Item']; if (f.name && f.base) L.push(f.base);
-    const out = [L.join('\n')];
-    const props = f.mods.filter((l) => /^[A-Za-z' ]+: /.test(l)), mods = f.mods.filter((l) => !props.includes(l)); // "Spirit: 123" is a property, the rest are mods
-    if (props.length) out.push(props.join('\n'));
-    if (f.ilvl) out.push('Item Level: ' + f.ilvl);
-    if (mods.length) out.push(mods.join('\n'));
-    return out.join('\n--------\n');
-  },
-  svAdd(text, extra) {
-    text = String(text || '').replace(/\r/g, '').trim();
-    if (!/^(Item Class|Rarity):/m.test(text)) return false;
-    const old = extra ? -1 : this.saved.findIndex((x) => x.text === text); // an item built by hand is always new
-    if (extra) { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now(), ...extra }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
-    else if (old >= 0) { const [x] = this.saved.splice(old, 1); x.at = Date.now(); this.saved.unshift(x); this.svOpen = x.id; toast('That item is already in your favorites', 3000); }
-    else { const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, note: '', fav: false, at: Date.now() }; this.saved.unshift(x); this.saved.length = Math.min(this.saved.length, 200); this.svOpen = x.id; toast('Added to favorites', 2000); }
-    this.svFx = { id: this.svOpen, kind: 'new' }; this.svSave(); return true;
-  },
-  drawSaved() {
-    const box = $('#psaved');
-    if (!box.firstChild) {
-      box.innerHTML = `<div class="alhead">Keep the items you want to remember, like a rare you sold or one you want to price later. In the game, point at an item and press <b>Ctrl+C</b>, then paste it here.</div>
-        <textarea id="svpaste" rows="2" placeholder="Paste an item here (Ctrl+V)" spellcheck="false"></textarea>
-        <div class="row"><button id="svclip" title="Paste whatever you last copied">📋 Paste from clipboard</button><button id="svbuild" title="Write an item in yourself: which item, its mods and what it sold for">✍ Build one by hand</button></div>
-        <div id="svform" class="hidden"></div>
-        <input id="svq" type="search" placeholder="Find a favorite" class="hidden">
-        <div id="svmsg" class="small err hidden"></div><div id="svtotal" class="small hidden"></div><div id="svlist"></div>`;
-      $('#svbuild').onclick = () => this.svForm();
-      const take = (t) => { const ok = this.svAdd(t); $('#svmsg').classList.toggle('hidden', ok || !String(t).trim()); $('#svmsg').textContent = ok || !String(t).trim() ? '' : 'That does not look like an item copied in the game. Point at an item in the game, press Ctrl+C, then paste.'; if (ok) { $('#svpaste').value = ''; this.drawSaved(); } };
-      $('#svpaste').oninput = () => take($('#svpaste').value);
-      $('#svclip').onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch {} if (!t) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; } take(t); };
-      $('#svq').oninput = () => this.drawSaved();
-    }
-    const q = $('#svq'), list = $('#svlist'); q.classList.toggle('hidden', this.saved.length < 5);
-    const w = q.value.trim().toLowerCase();
-    const curName = (id) => (this.SV_CUR.find((c) => c[0] === id) || [id, id])[1], priceTxt = (p) => (p && p.n > 0 ? 'Sold for ' + p.n + ' ' + curName(p.cur) : '');
-    const rows = this.saved.filter((x) => !w || (x.text + ' ' + x.note + ' ' + priceTxt(x.price)).toLowerCase().includes(w)).sort((a, b) => (b.fav - a.fav) || b.at - a.at);
-    // what the sold ones came to, per currency
-    const sums = {}; for (const x of this.saved) if (x.price && x.price.n > 0) sums[x.price.cur] = (sums[x.price.cur] || 0) + x.price.n;
-    const tot = $('#svtotal'), keys = Object.keys(sums); tot.classList.toggle('hidden', !keys.length);
-    tot.textContent = keys.length ? 'Sold so far: ' + keys.map((k) => Math.round(sums[k] * 100) / 100 + ' ' + curName(k)).join(' + ') + ' (' + this.saved.filter((x) => x.price && x.price.n > 0).length + ' items)' : '';
-    if (!this.svNames && !this.svKick) { this.svKick = true; this.svNameList().then(() => this.view === 'saved' && this.drawSaved()); } // the pictures come from the same file as the names
-    list.innerHTML = rows.length ? rows.map((x) => {
-      const h = this.itemHead(x.text), pic = this.svPic(h), cls = 'r-' + (h.rarity || 'normal').toLowerCase().replace(/[^a-z]/g, '');
-      const sold = priceTxt(x.price), note = [sold, x.note].filter(Boolean).join(' · ');
-      return `<details class="sv ${cls}${x.fav ? ' pinned' : ''}" data-id="${x.id}"${x.id === this.svOpen ? ' open' : ''}>
-        <summary>${pic ? `<img class="svpic" src="${esc(pic)}" alt="" loading="lazy">` : ''}<span class="svn"><b>${esc(h.name)}</b>${h.base && h.base !== h.name ? `<small>${esc(h.base)}</small>` : ''}${note ? `<small class="svnote">${esc(note)}</small>` : ''}</span>
-          <button class="svfav${x.fav ? ' on' : ''}" data-a="fav" title="${x.fav ? 'Unpin' : 'Pin to the top of the list'}">${x.fav ? '★' : '☆'}</button><button data-a="edit" title="Change this item">✎</button><button data-a="del" title="Remove from the list">✕</button></summary>
-        <div class="svb"><div class="sv-card">${pic ? `<img class="svbig" src="${esc(pic)}" alt="" loading="lazy">` : ''}${this.itemHtml(x.text)}</div>
-          <div class="svprice"><label>Sold for</label><input class="svpn" type="number" min="0" step="any" value="${x.price && x.price.n > 0 ? x.price.n : ''}" placeholder="amount"><select class="svpc">${this.SV_CUR.map((c) => `<option value="${c[0]}"${(x.price ? x.price.cur : 'divine') === c[0] ? ' selected' : ''}>${c[1]}</option>`).join('')}</select></div>
-          <input class="svnoteIn" value="${esc(x.note)}" maxlength="120" placeholder="Note: where it was listed, who bought it…"></div></details>`;
-    }).join('') : `<div class="muted alempty">${this.saved.length ? 'No match.' : 'No favorites yet.'}</div>`;
-    list.querySelectorAll('.sv').forEach((d) => {
-      const x = this.saved.find((s) => s.id === d.dataset.id);
-      d.querySelectorAll('summary button').forEach((b) => (b.onclick = (e) => {
-        e.preventDefault(); e.stopPropagation();
-        if (b.dataset.a === 'edit') { this.svForm(x.id); return; }
-        if (b.dataset.a === 'fav') { x.fav = !x.fav; if (x.fav) this.svFx = { id: x.id, kind: 'pin' }; } else this.saved.splice(this.saved.indexOf(x), 1);
-        this.svSave(); this.drawSaved();
-      }));
-      d.ontoggle = () => { if (d.open) this.svOpen = x.id; else if (this.svOpen === x.id) this.svOpen = null; };
-      d.querySelector('.svnoteIn').onchange = (e) => { x.note = e.target.value.trim(); this.svSave(); this.drawSaved(); };
-      const setPrice = () => { const n = parseFloat(d.querySelector('.svpn').value); x.price = n > 0 ? { n, cur: d.querySelector('.svpc').value } : null; this.svSave(); this.drawSaved(); };
-      d.querySelector('.svpn').onchange = setPrice; d.querySelector('.svpc').onchange = () => { if (x.price) setPrice(); };
-    });
-    if (this.svFx) { const f = this.svFx; this.svFx = null; requestAnimationFrame(() => this.svPlay(f)); }
-  },
-  // the flourish for a favorite: a new one drops in with a gold glow, a pinned one glows and shines; the star spins and throws sparks
-  svPlay(f) {
-    if (document.hidden || Juice.reduced() || this.view !== 'saved') return;
-    const d = [...document.querySelectorAll('#svlist .sv')].find((x) => x.dataset.id === f.id); if (!d) return;
-    const cls = f.kind === 'new' ? 'fxnew' : 'fxpin', b = d.querySelector('.svfav');
-    d.classList.remove('fxnew', 'fxpin'); void d.offsetWidth; d.classList.add(cls); setTimeout(() => d.classList.remove(cls), 1500);
-    if (f.kind === 'new') d.scrollIntoView({ block: 'nearest' });
-    if (b) {
-      b.classList.add('fxon'); setTimeout(() => b.classList.remove('fxon'), 1000);
-      const sp = document.createElement('span'); sp.className = 'favburst'; sp.setAttribute('aria-hidden', 'true');
-      sp.innerHTML = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => '<i style="--a:' + a + 'deg"></i>').join(''); b.appendChild(sp); setTimeout(() => sp.remove(), 900);
-    }
-  },
-  // every base item and unique the app has art for, as names to pick from (the file keeps them in lower case)
-  async svNameList() {
-    if (this.svNames) return this.svNames;
-    const a = (await window.api.data('item-art')) || {}, small = /^(of|the|and|for|to|in|on|a)$/;
-    const tc = (k) => k.split(' ').map((w, i) => (i && small.test(w) ? w : w.replace(/(^|-)([a-z])/g, (m, p, c) => p + c.toUpperCase()))).join(' ');
-    const bases = Object.keys(a.bases || {}).map(tc).sort(), uniques = Object.keys(a.uniques || {}).map(tc).sort();
-    return (this.svNames = { bases: [...new Set(bases)], uniques: [...new Set(uniques)], art: { bases: a.bases || {}, uniques: a.uniques || {} } });
-  },
-  // the picture of an item: a unique by its name, anything else by its base type (a magic item's name has the base inside it)
-  svPic(h) {
-    const A = this.svNames && this.svNames.art; if (!A) return '';
-    const n = h.name.toLowerCase(), b = h.base.toLowerCase();
-    let p = (h.rarity === 'Unique' && A.uniques[n]) || A.bases[b] || A.bases[n] || A.uniques[n];
-    if (!p) { let best = ''; for (const k in A.bases) if (k.length > best.length && k.length >= 8 && (n.includes(k) || b.includes(k))) best = k; if (best) p = A.bases[best]; }
-    return p ? iconUrl('https://cdn.poe2db.tw/image/Art/2DItems/' + p.split('/').map(encodeURIComponent).join('/') + '.webp') : '';
-  },
-  // an item's text back as the form's fields (for editing): the lines of every block after the name, in order
-  svFields(text) {
-    const clean = (s) => s.replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2').replace(/(\d)\((?:-?[\d.]+)-(?:-?[\d.]+)\)/g, '$1').replace(/(\d)\(-?[\d.]+\)/g, '$1').trim();
-    const h = this.itemHead(text), f = { rarity: h.rarity || 'Rare', name: h.base ? h.name : '', base: h.base || h.name, ilvl: 0, mods: [] };
-    if (!h.base && h.rarity === 'Unique') { f.name = h.name; f.base = ''; }
-    for (const sec of String(text).replace(/\r/g, '').split(/\n-{4,}\n?/).slice(1)) for (const raw of sec.split('\n')) {
-      const l = clean(raw.trim()).replace(/ \(augmented\)$/, ''), m = l.match(/^Item Level: (\d+)/);
-      if (!l || /^\{.*\}$/.test(l)) continue;
-      if (m) f.ilvl = +m[1]; else f.mods.push(l);
-    }
-    return f;
-  },
-  // properties that are not mods
-  SV_PROPS: ['Spirit: #', 'Armour: #', 'Evasion: #', 'Energy Shield: #', 'Physical Damage: #-#', 'Critical Hit Chance: #%', 'Attacks per Second: #', 'Reload Time: # sec', 'Block chance: #%', 'Quality: +#%', 'Requires: Level #', 'Charm Slots: #'],
-  // every mod text the game has (data/mods.json, from the trade site's list), written the way the item shows it: "+# to maximum Mana"
-  async svMods() {
-    if (this.svModList) return this.svModList;
-    const m = (await window.api.data('mods')) || [];
-    return (this.svModList = m.map((t) => (/^#%? to /.test(t) ? '+' + t : t)).concat(this.SV_PROPS).map((t) => ({ t, l: t.toLowerCase().replace(/[#+%:]/g, ' ') })));
-  },
-  // suggestions under the mods box for the line you are typing. Numbers you typed go in place of the #; what is left is selected,
-  // and Tab jumps to the next one. Arrow keys + Enter (or a click) pick one.
-  svSuggest(ta, box) {
-    let list = [], sel = -1, shown = [];
-    this.svMods().then((m) => (list = m));
-    const line = () => { const v = ta.value, p = ta.selectionStart, a = v.lastIndexOf('\n', p - 1) + 1; let b = v.indexOf('\n', p); if (b < 0) b = v.length; return { a, b, text: v.slice(a, b) }; };
-    const hide = () => { box.classList.add('hidden'); sel = -1; shown = []; };
-    const mark = () => [...box.children].forEach((c, i) => { c.classList.toggle('on', i === sel); if (i === sel) c.scrollIntoView({ block: 'nearest' }); });
-    const show = () => {
-      const q = line().text.replace(/[+\-]?\d+(?:\.\d+)?%?/g, ' ').replace(/[#:]/g, ' ').toLowerCase().split(/\s+/).filter(Boolean);
-      if (q.join('').length < 2) return hide();
-      const rank = (a) => a.sort((x, y) => (y.l.trim().startsWith(q[0]) - x.l.trim().startsWith(q[0])) || x.t.length - y.t.length).slice(0, 8);
-      shown = rank(list.filter((x) => q.every((w) => x.l.includes(w))));
-      // a typo ("warror"): a word of five or more letters also matches a word that starts with its first four
-      if (!shown.length) shown = rank(list.filter((x) => { const ws = x.l.split(/\s+/); return q.every((w) => x.l.includes(w) || (w.length >= 5 && ws.some((t) => t.startsWith(w.slice(0, 4))))); }));
-      if (!shown.length) return hide();
-      sel = -1; box.innerHTML = shown.map((x, i) => '<div data-i="' + i + '">' + esc(x.t) + '</div>').join(''); box.classList.remove('hidden');
-    };
-    const pick = (i) => {
-      const x = shown[i]; if (!x) return; const { a, b, text } = line(), nums = text.match(/\d+(?:\.\d+)?/g) || []; let k = 0;
-      const out = x.t.replace(/#/g, () => (k < nums.length ? nums[k++] : '#'));
-      ta.value = ta.value.slice(0, a) + out + ta.value.slice(b); ta.focus();
-      const first = out.indexOf('#'); if (first >= 0) ta.setSelectionRange(a + first, a + first + 1); else ta.setSelectionRange(a + out.length, a + out.length);
-      hide();
-    };
-    ta.addEventListener('input', show);
-    ta.addEventListener('keydown', (e) => {
-      const open = !box.classList.contains('hidden');
-      if (open && e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % shown.length; mark(); }
-      else if (open && e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + shown.length) % shown.length; mark(); }
-      else if (open && sel >= 0 && (e.key === 'Enter' || e.key === 'Tab')) { e.preventDefault(); pick(sel); }
-      else if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hide(); }
-      else if (e.key === 'Tab' && !e.shiftKey) { const { a, text } = line(), j = text.indexOf('#', ta.selectionEnd - a); if (j >= 0) { e.preventDefault(); ta.setSelectionRange(a + j, a + j + 1); } }
-    });
-    ta.addEventListener('blur', () => setTimeout(hide, 150));
-    box.addEventListener('mousedown', (e) => { const d = e.target.closest('[data-i]'); if (d) { e.preventDefault(); pick(+d.dataset.i); } });
-  },
-  // the "build one by hand" form: which item it was, its mods, what it sold for
-  svForm(editId) {
-    const f = $('#svform'), ed = editId ? this.saved.find((x) => x.id === editId) : null;
-    if (!ed && !f.classList.contains('hidden')) { f.classList.add('hidden'); return; }
-    f.innerHTML = `<div class="svf">
-      <div class="row"><select id="sfr" title="Rarity"><option>Rare</option><option>Unique</option><option>Magic</option><option>Normal</option></select><input id="sfn" list="svnames" placeholder="Item name, e.g. Mind Crusher" maxlength="80" autocomplete="off"><datalist id="svnames"></datalist></div>
-      <div class="row"><input id="sfb" list="svbases" placeholder="What it is, e.g. Rattling Sceptre" maxlength="80" autocomplete="off"><datalist id="svbases"></datalist><input id="sfi" type="number" min="1" max="100" placeholder="Item level"></div>
-      <div class="svta"><textarea id="sfm" rows="4" placeholder="Properties and mods, one per line. Start typing a mod, e.g. &quot;max mana&quot;, and pick it from the list&#10;e.g.&#10;Spirit: 123&#10;+122 to maximum Mana" spellcheck="false" autocomplete="off"></textarea><div id="sfsug" class="hidden"></div></div>
-      <div class="row svprice"><label>Sold for</label><input id="sfp" type="number" min="0" step="any" placeholder="amount" title="Leave empty if it has not sold"><select id="sfc">${this.SV_CUR.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select></div>
-      <div class="row"><button id="sfok" class="main">${ed ? 'Save changes' : 'Add to favorites'}</button><button id="sfno">Cancel</button><span id="sfmsg" class="small err"></span></div></div>`;
-    f.classList.remove('hidden'); $('#sfn').focus();
-    if (ed) { // editing: the fields start as the item is now
-      const v = this.svFields(ed.text); if (![...$('#sfr').options].some((o) => o.value === v.rarity)) $('#sfr').add(new Option(v.rarity));
-      $('#sfr').value = v.rarity; $('#sfn').value = v.name; $('#sfb').value = v.base; $('#sfi').value = v.ilvl || ''; $('#sfm').value = v.mods.join(String.fromCharCode(10));
-      if (ed.price) { $('#sfp').value = ed.price.n; $('#sfc').value = ed.price.cur; }
-      f.scrollIntoView({ block: 'nearest' });
-    }
-    // the names to pick from: every base item and unique the app knows (data/item-art.json), and what poe.ninja prices
-    this.svNameList().then((L) => {
-      const opt = (arr) => arr.map((n) => `<option value="${esc(n)}">`).join('');
-      const priced = [...new Set(this.pool().map((r) => r.name))].filter((n) => !L.uniques.includes(n) && !L.bases.includes(n));
-      if ($('#svbases')) { $('#svbases').innerHTML = opt(L.bases); $('#svnames').innerHTML = opt(L.uniques) + opt(L.bases) + opt(priced.slice(0, 1500)); }
-    });
-    $('#sfn').onchange = async () => { // a unique's name: the rarity follows; a base item's name typed in the name box: it moves to "what it is"
-      const L = await this.svNameList(), v = $('#sfn').value.trim().toLowerCase();
-      if (L.uniques.some((u) => u.toLowerCase() === v)) $('#sfr').value = 'Unique';
-    };
-    this.svSuggest($('#sfm'), $('#sfsug'));
-    $('#sfno').onclick = () => f.classList.add('hidden');
-    $('#sfok').onclick = async () => {
-      let name = $('#sfn').value.trim(), base = $('#sfb').value.trim();
-      const L = await this.svNameList(); // "Rattling Sceptre" typed as the name is the item it is, not a name a rare was given
-      if (name && !base && L.bases.some((b) => b.toLowerCase() === name.toLowerCase()) && $('#sfr').value !== 'Unique') { base = L.bases.find((b) => b.toLowerCase() === name.toLowerCase()); name = ''; }
-      if (!name && !base) { $('#sfmsg').textContent = 'Give the item a name or say what it is.'; return; }
-      const mods = $('#sfm').value.split('\n').map((l) => l.trim()).filter(Boolean), n = parseFloat($('#sfp').value);
-      const text = this.svText({ rarity: $('#sfr').value, name, base, ilvl: parseInt($('#sfi').value) || 0, mods });
-      const price = n > 0 ? { n, cur: $('#sfc').value } : null;
-      if (ed) { ed.text = text; ed.price = price; ed.manual = true; this.svOpen = ed.id; this.svSave(); toast('Changed', 2000); }
-      else this.svAdd(text, { manual: true, price });
-      f.classList.add('hidden'); this.drawSaved();
-    };
-  },
-  drawCompare() {
-    const el = $('#pcompare'), [a, b] = this.picks;
-    if (!a) { el.classList.add('hidden'); $('#pdetail').classList.add('hidden'); return; }
-    el.classList.remove('hidden');
-    el.innerHTML = `<span class="x" title="clear">✕</span>` + (b
-      ? `<div class="cmp">${iconHtml(a.icon, a.name)} 1 <b>${esc(a.name)}</b> = <b>${this.fmt(a.v / b.v)}</b> ${iconHtml(b.icon, b.name)} ${esc(b.name)}</div><span class="muted small">1 ${esc(b.name)} = ${this.fmt(b.v / a.v)} ${esc(a.name)}</span>`
-      : `<div class="cmp">${iconHtml(a.icon, a.name)} <b>${esc(a.name)}</b> selected — click a second row to compare</div>`);
-    $('.x', el).onclick = () => { this.picks = []; this.draw(); };
-    this.drawDetail();
-  },
-  // the row (or currency) behind a "id|name" key, from the list on show or the currency list
-  rowByKey(key) {
-    const [id, ...n] = key.split('|'), name = n.join('|');
-    return this.pool().find((x) => x.id === id && x.name === name) || (this.curRows || []).find((x) => x.id === id && x.name === name) || (this.extra || []).find((x) => x.id === id && x.name === name) || null;
-  },
-  // ── the three carousels on top: the eight currencies that rose most and fell most this week, for cheap, middle and expensive currency ──
-  // "Early / Mid / Late season" is by price: what you use while levelling and starting to craft, what you save for mid-league, and the late-league big spenders.
-  TIERS: [
-    ['Early season', 0, 0.03, 'Cheap everyday currency, the kind you use while levelling and starting to craft (worth under 0.03 Divine each).', 'Cheap everyday currency, used while levelling and starting to craft.'],
-    ['Mid season', 0.03, 1, 'Mid-priced currency (0.03 to 1 Divine each), what most crafting is spent on.', 'Mid-priced currency, what most crafting is spent on.'],
-    ['Late season', 1, Infinity, 'The expensive end: currency worth 1 Divine or more each.', 'The expensive end, saved for and spent late in a league.']
-  ],
-  // the season group of a currency and the reasons for it, specific to this item (the same price rule the carousels use)
-  tierIndex(v) { const d = this.divOf(v); return this.TIERS.findIndex(([, lo, hi]) => d >= lo && d < hi); },
-  tierOf(r, info) {
-    if (!r || r.ty !== 'Currency' || !(r.v > 0)) return '';
-    const i = this.tierIndex(r.v), t = this.TIERS[i]; if (!t) return '';
-    const d = this.divOf(r.v), short = (k) => this.TIERS[k][0].replace(' season', ''), div = (x) => this.fmt(x) + ' Divine';
-    const all = (this.curRows || []).filter((x) => x.ty === 'Currency' && x.v > 0), dear = all.filter((x) => x.v > r.v).length + 1; // 1 = the most expensive
-    const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
-    const range = t[1] === 0 ? 'under ' + div(t[2]) : t[2] === Infinity ? div(t[1]) + ' or more' : div(t[1]) + ' to ' + div(t[2]);
-    const why = [`Worth <b>${div(d)}</b> each, inside ${t[0]}\u2019s range (${range}). ${dear === 1 ? 'The most expensive' : 'The ' + ord(dear) + ' most expensive'} of ${all.length} currencies.`];
-    if (r.id === this.primaryId) why[0] = `Worth <b>1 Divine</b>: it is the unit every price here is measured in, and ${t[0]}\u2019s range starts at 1 Divine.`;
-    // close to a line: it can change group when the price moves
-    const near = [[t[1], i - 1], [t[2], i + 1]].find(([line, k]) => this.TIERS[k] && line > 0 && isFinite(line) && Math.max(d, line) / Math.min(d, line) <= 1.35);
-    if (near && r.id !== this.primaryId) why.push(`It is close to the ${short(i)} / ${short(near[1])} line (${div(near[0])}), so it can move between the two as its price changes.`);
-    // its family: Lesser / Greater / Perfect versions of one currency
-    const base = (n) => n.replace(/^(Lesser|Greater|Perfect) /, ''), rank = (n) => ['Lesser', 'Greater', 'Perfect'].indexOf(n.split(' ')[0]) + 1 || 1.5;
-    const fam = all.filter((x) => base(x.name) === base(r.name)).sort((a, b) => rank(a.name) - rank(b.name));
-    if (fam.length > 1) why.push('Same currency, stronger versions: ' + fam.map((x) => { const w = x === r || (x.id === r.id && x.name === r.name) ? 'b' : 'span', kind = /^(Lesser|Greater|Perfect) /.test(x.name) ? x.name.split(' ')[0] : 'Plain'; return `<${w}>${kind} ${short(this.tierIndex(x.v))}</${w}>`; }).join(' \u2192 ') + '. Each step up costs more, so the stronger the version, the later it belongs.');
-    if (info && info.l >= 2) why.push(`It starts dropping at area level <b>${info.l}</b>${info.l >= 70 ? ', so it mostly turns up in high-level endgame areas.' : '.'}`);
-    if (this.divOf(r.vol) < 3 && r.id !== this.primaryId) why.push('Hardly traded, so its price is shaky and it is left out of the carousels.');
-    return `<b>${t[0]}</b>${why.map((x) => '<span class="itwhy">' + x + '</span>').join('')}`;
-  },
-  divOf(v) { return prates.divOf(this, v); }, // a price in Divine, whatever unit poe.ninja uses
-  pct(x) { return pfmt.pct(x); },
-  // the three rates everything else is measured in: Exalted and Chaos against Divine, and Exalted against Chaos
-  drawRates() {
-    const box = $('#prates'); if (!box) return;
-    const d = this.primaryId, ex = this.rateOf('exalted'), ch = this.rateOf('chaos');
-    if (!d || !ex || !ch) { box.innerHTML = ''; box.classList.add('hidden'); return; }
-    const ico = (id) => { const u = this.icons.get(id); return u ? iconHtml(u, this.nm[id] || id, 'ui') : ''; }, name = (id) => (this.nm[id] || id).replace(/ Orb$/, '');
-    const one = (from, n, to) => `<span class="prt" title="${esc('1 ' + name(from) + ' buys ' + this.fmt(n) + ' ' + name(to))}"><b>1</b>${ico(from)}<i>=</i><b>${this.fmt(n)}</b>${ico(to)}<small>${esc(name(to))}</small></span>`;
-    box.innerHTML = '<span class="ptl">Rates</span>' + one(d, ex, 'exalted') + one('chaos', ex / ch, 'exalted') + one(d, ch, 'chaos');
-    box.classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
-  },
-  drawMovers() {
-    this.drawRates();
-    const box = $('#pmovers'); if (!box) return;
-    clearInterval(this.mvT);
-    const cur = this.searched().filter((r) => r.ty && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
-    if (!cur.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
-    const chip = (r) => `<span class="mvc" data-id="${esc(r.id + '|' + r.name)}">${iconHtml(r.icon, r.name)}<b class="${r.ch > 0 ? 'up' : 'down'}">${this.pct(r.ch)}</b></span>`;
-    box.innerHTML = this.TIERS.map(([name, lo, hi, tip], i) => {
-      const rows = cur.filter((r) => { const d = this.divOf(r.v); return d >= lo && d < hi; });
-      const up = rows.filter((r) => r.ch > 0).sort((a, b) => b.ch - a.ch).slice(0, 8), dn = rows.filter((r) => r.ch < 0).sort((a, b) => a.ch - b.ch).slice(0, 8);
-      const slide = (cls, mark, word, list, none) => `<div class="sl ${cls}"><span class="mvl" title="${esc(tip + ' Top 8 gainers and losers over the last 7 days. Click to switch.')}"><b>${name.replace(' season', '<span class="ss"> season</span>')}</b><small><i class="${cls === 'g' ? 'up' : 'down'}">${mark}</i> ${word}</small></span><span class="mvr">${list.length ? list.map(chip).join('') : `<span class="muted small">${none}</span>`}</span></div>`;
-      return `<div class="mv" data-s="0" data-i="${i}">${slide('g', '▲', 'Gainers', up, 'Nothing rose this week')}${slide('l', '▼', 'Losers', dn, 'Nothing fell this week')}</div>`;
-    }).join('');
-    box.classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
-    this.mvTick = 0;
-    $$('#pmovers .mv').forEach((m) => (m.onclick = () => { m.dataset.s = m.dataset.s === '0' ? '1' : '0'; }));
-    // pressing an item opens its whole price history (the chart set to the whole season); pressing it again closes it
-    $$('#pmovers .mvc').forEach((c) => (c.onclick = (e) => {
-      e.stopPropagation();
-      const r = this.rowByKey(c.dataset.id); if (!r) return;
-      if (this.picks.length === 1 && this.picks[0].id === r.id && this.picks[0].name === r.name) this.picks = []; else { store.set('prange', 'all'); this.picks = [r]; }
-      this.draw();
-    }));
-    this.mvT = setInterval(() => { // one carousel turns every 2.5 s, so each one turns every 7.5 s and never all together
-      const on = $('#tab-prices').classList.contains('on'), ms = $$('#pmovers .mv'), m = ms[this.mvTick++ % ms.length];
-      if (on && m && !m.matches(':hover')) m.dataset.s = m.dataset.s === '0' ? '1' : '0';
-    }, 2500);
-  },
-  paintStatus() { $('#pstatus').textContent = this.stat || ''; $('#pstatus').title = 'Data: poe.ninja, ' + $('#league').value; },
-  // how old the league is: poe.ninja keeps a daily price history from the first day of a league, so the oldest day in it is the start
-  async loadSeason(league) {
-    this.seasonTxt = ''; this.seasonHtml = ''; $('#pseason').innerHTML = '';
-    if (/^(HC )?(Standard|Hardcore)$/i.test(league)) { this.paintStatus(); this.draw(); return; }
-    let se = this.seasons[league];
-    if (se === undefined) {
-      se = null;
-      try {
-        const r = await window.api.ninja('/exchange/current/details?league=' + encodeURIComponent(league) + '&type=Currency&id=exalted-orb');
-        const ts = r && r.ok ? (r.data.pairs || []).flatMap((p) => (p.history || []).map((h) => Date.parse(h.timestamp))).filter((x) => x > 0) : [];
-        if (ts.length) { const t0 = Math.min(...ts); se = { start: t0, day: Math.max(1, Math.floor((Date.now() - t0) / 864e5) + 1) }; }
-      } catch {}
-      this.seasons[league] = se;
-    }
-    if ($('#league').value !== league || !se) { this.paintStatus(); return; }
-    const when = new Date(se.start).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
-    this.seasonTxt = 'season day ' + se.day; this.season = se; this.seasonHtml = this.seasonBox(se, when);
-    $('#pseason').innerHTML = this.seasonHtml; this.paintStatus(); $('#pseason').classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
-  },
-  seasonBox(se, when) {
-    const d = se.day, stage = d <= 7 ? ['First week', 'Prices swing a lot while few players trade. Exalted and Chaos fall fastest, because they drop in the biggest numbers. Do not hold a pile of them: spend them, or convert them into Divines. One day\u2019s price means little.']
-      : d <= 28 ? ['Weeks 2 to 4', 'Exalted keeps sliding against Divine as more of them enter the game; most of the fall is over by about week 4. Divines and rare items settle. Selling extra Exalted early beats waiting.']
-        : d <= 70 ? ['Mid season', 'Prices move slowly now. Divine is what to store value in. Items that few people have (Mirror level) tend to creep up as currency piles up.']
-          : ['Late season', 'Prices are steady and trades are fewer. Expect gentle drifts, and a rush of selling near the end as players quit.'];
-    return '<details><summary><b>Season day ' + d + '</b> <small>' + stage[0] + ' ▾</small></summary><div class="small">' + stage[1] + '<div class="muted">A rule of thumb from past leagues, not a promise. The chart and tips below use this league\u2019s own prices. Click an item in the list to see them.</div></div></details>';
-  },
-  // the history of one item (every day of the league), cached
-  async hist(r) {
-    if (!r || !r.det || !r.ty) return null;
-    const league = $('#league').value, key = league + '|' + r.ty + '|' + r.det; if (this.hc.has(key)) return this.hc.get(key);
-    const res = await window.api.ninja('/exchange/current/details?league=' + encodeURIComponent(league) + '&type=' + encodeURIComponent(r.ty) + '&id=' + encodeURIComponent(r.det));
-    const out = res && res.ok ? pninja.parseHistory(res.data) : [];
-    if (res && res.ok) this.hc.set(key, out);
-    return res && res.ok ? out : null;
-  },
-  // the price series in the unit you chose (falls back to the currency it trades most against)
-  seriesFor(h, wantId) { return pninja.seriesFor(h, wantId); },
-  async drawDetail(box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null, own = false) { // own: a chart for an item picked elsewhere (the Atlas tab), not the Market list's pick
-    if (!r || (!own && (this.view === 'alerts' || this.view === 'saved'))) { box.classList.add('hidden'); return; }
-    box.classList.remove('hidden');
-    if (!r.det || !r.ty) { box.innerHTML = '<div class="muted small">The full chart is for items on the currency exchange. For this one, the small line in the list is the last 7 days.</div>'; return; }
-    const token = (box._tok = (box._tok || 0) + 1), live = () => token === box._tok && (own || this.picks[0] === r); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';
-    let h = null; try { h = await this.hist(r); } catch {}
-    if (!live()) return;
-    if (!h || !h.length) { box.innerHTML = '<div class="muted small">No price history for ' + esc(r.name) + ' yet.</div>'; return; }
-    const want = this.uid, S = await this.series(h, r, want), ref = want === this.primaryId ? S : await this.series(h, r, this.primaryId);
-    if (!live()) return;
-    this.paintDetail(r, S, ref, box); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  },
-  paintDetail(r, S, ref, box = $('#pdetail')) {
-    const range = store.get('prange', '14'), N = range === 'all' ? S.pts.length : Math.min(+range, S.pts.length);
-    const pts = S.pts.slice(-N), fmtD = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), nm = (id) => this.nm[id] || id, ic = this.icons.get(S.id);
-    const first = pts[0], last = pts[pts.length - 1], chg = first && first.v ? ((last.v - first.v) / first.v) * 100 : 0;
-    const hi = pts.reduce((a, p) => (p.v > a.v ? p : a), pts[0]), lo = pts.reduce((a, p) => (p.v < a.v ? p : a), pts[0]);
-    const btn = [['7', '7 days'], ['14', '14 days'], ['30', '30 days'], ['all', 'Season']].map(([v, l]) => '<button data-pr="' + v + '"' + (v === range ? ' class="on"' : '') + '>' + l + '</button>').join('');
-    const whole = range === 'all' || N < +range, days = pts.length;
-    const T = this.tips(r, S, ref), unitTxt = (ic ? iconHtml(ic, nm(S.id), 'ui') : '') + ' ' + esc(nm(S.id));
-    box.innerHTML = '<div class="pdh"><span class="x" title="Close">\u2715</span>' + iconHtml(r.icon, r.name) + '<b>' + esc(r.name) + '</b> <span class="muted small">in ' + unitTxt + '</span></div>'
-      + '<div class="pdr"><div class="seg" id="prange">' + btn + '</div></div>'
-      + '<div class="pdp muted small">' + fmtD(first.t) + ' \u2013 ' + fmtD(last.t) + ' \u00b7 ' + days + ' day' + (days === 1 ? '' : 's') + (whole && range !== 'all' ? ' (all the league has so far)' : whole ? ' (the whole season so far)' : '') + '</div>'
-      + '<div class="pdc">' + this.chart(pts, S.id) + '<div class="pdtip"></div></div>'
-      + '<div class="pds small"><span>Now <b>' + this.fmt(last.v) + '</b></span><span>High <b>' + this.fmt(hi.v) + '</b> <i>' + fmtD(hi.t) + '</i></span><span>Low <b>' + this.fmt(lo.v) + '</b> <i>' + fmtD(lo.t) + '</i></span><span class="' + (chg > 0 ? 'up' : chg < 0 ? 'down' : '') + '">' + (chg > 0 ? '+' : '') + Math.round(chg) + '% over this period</span></div>'
-      + (T.items.length ? '<div class="pdt"><div class="pdv ' + T.cls + '">' + T.chip + '</div><ul>' + T.items.map((x) => '<li>' + x + '</li>').join('') + '</ul><div class="muted small">Rules of thumb from this league\u2019s chart and past leagues. Not a promise.</div></div>' : '');
-    $('.x', box).onclick = () => { if (box.id === 'atdetail') { Atlas.open = ''; box.classList.add('hidden'); } else { this.picks = []; this.draw(); } };
-    $$('#prange button', box).forEach((b) => (b.onclick = () => { store.set('prange', b.dataset.pr); this.paintDetail(r, S, ref, box); }));
-    this.chartHover(box, pts, S.id);
-  },
-  chart(pts, uid) {
-    const W = 560, H = 170, L = 46, R = 8, T = 8, B = 20, vh = 22, w = W - L - R, h = H - T - B;
-    let mn = Math.min(...pts.map((p) => p.v)), mx = Math.max(...pts.map((p) => p.v)); const pad = (mx - mn) * 0.08 || mx * 0.05 || 1; mn = Math.max(0, mn - pad); mx += pad;
-    const X = (i) => L + (pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * w), Y = (v) => T + h - ((v - mn) / (mx - mn)) * (h - vh * 0.4), mv = Math.max(...pts.map((p) => p.vol)) || 1;
-    const up = pts[pts.length - 1].v >= pts[0].v, col = up ? '#6cbf6a' : '#d2553f', line = pts.map((p, i) => X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ');
-    const ticks = [0, 0.5, 1].map((k) => { const v = mn + (mx - mn) * k, y = Y(v); return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="pg"/><text x="' + (L - 5) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + this.fmt(v) + '</text>'; }).join('');
-    const nx = Math.min(5, pts.length), xl = Array.from({ length: nx }, (_, k) => Math.round((k / Math.max(1, nx - 1)) * (pts.length - 1))).filter((v, i, a) => a.indexOf(v) === i).map((i) => '<text x="' + X(i).toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + (i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle') + '">' + new Date(pts[i].t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + '</text>').join('');
-    const bw = Math.max(2, Math.min(18, w / pts.length - 2)), bars = pts.map((p, i) => { const bh = Math.max(1, (p.vol / mv) * vh); return '<rect x="' + (X(i) - bw / 2).toFixed(1) + '" y="' + (T + h - bh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" class="pv"/>'; }).join('');
-    const area = 'M' + X(0).toFixed(1) + ',' + (T + h) + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts.length - 1).toFixed(1) + ',' + (T + h) + ' Z';
-    return '<svg class="pchart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" data-l="' + L + '" data-w="' + w + '">' + ticks + bars + '<path d="' + area + '" fill="' + col + '" opacity=".14"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>' + pts.map((p, i) => '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="' + (pts.length > 40 ? 0 : 2.6) + '" fill="' + col + '"/>').join('') + '<line class="pcx" x1="0" x2="0" y1="' + T + '" y2="' + (T + h) + '" style="display:none"/>' + xl + '</svg>';
-  },
-  chartHover(box, pts, uid) {
-    const svg = $('.pchart', box), tip = $('.pdtip', box); if (!svg) return;
-    const show = (e) => {
-      const rc = svg.getBoundingClientRect(), L = +svg.dataset.l, w = +svg.dataset.w, px = ((e.clientX - rc.left) / rc.width) * 560;
-      const i = Math.max(0, Math.min(pts.length - 1, Math.round(((px - L) / w) * (pts.length - 1)))), p = pts[i], prev = pts[i - 1], x = L + (pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * w);
-      const cx = $('.pcx', svg); cx.setAttribute('x1', x); cx.setAttribute('x2', x); cx.style.display = '';
-      const d = prev ? ((p.v - prev.v) / prev.v) * 100 : null;
-      tip.innerHTML = '<b>' + new Date(p.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + '</b> \u00b7 ' + this.fmt(p.v) + (d != null ? ' <span class="' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + (d > 0 ? '+' : '') + d.toFixed(1) + '% on the day before</span>' : '') + ' \u00b7 traded ' + this.fmt(p.vol);
-      tip.classList.add('on');
-    };
-    svg.onmousemove = show; svg.onmouseleave = () => { $('.pcx', svg).style.display = 'none'; tip.classList.remove('on'); };
-  },
-  // tips: is it worth converting, keeping or selling? From the chart of this league and what community guides report about past leagues
-  tips(r, S, ref) {
-    const nm = (id) => this.nm[id] || id, pts = S.pts, n = pts.length, cur = pts[n - 1].v, ago = (k) => pts[Math.max(0, n - 1 - k)].v, pc = (k) => (n > 1 ? ((cur - ago(k)) / ago(k)) * 100 : 0);
-    const hi = Math.max(...pts.map((p) => p.v)), lo = Math.min(...pts.map((p) => p.v)), pos = hi > lo ? (cur - lo) / (hi - lo) : 0.5;
-    const d3 = pc(3), d7 = pc(7), early = this.season ? this.season.day <= 28 : false, day = this.season ? this.season.day : 0;
-    const vols = pts.slice(-8).map((p) => p.vol), avgV = vols.slice(0, -1).reduce((a, b) => a + b, 0) / Math.max(1, vols.length - 1), thin = vols.length >= 4 && vols[vols.length - 1] < avgV * 0.3;
-    const id = r.id, base = ['exalted', 'chaos', 'alch', 'regal', 'transmute', 'aug', 'chance'].includes(id), pct = (v) => (v > 0 ? '+' : '') + Math.round(v) + '%', unit = nm(S.id);
-    const out = []; let chip = 'Nothing to say yet', cls = '';
-    if (base) {
-      out.push('<b>' + esc(r.name) + '</b> is a working currency: more of it drops than of the higher ones, so it usually <b>loses value against Divine Orbs</b> over a league, most of all in the first weeks. Do not sit on a big stack; convert what you will not spend.');
-      chip = 'Worth converting'; cls = 'warn';
-      if (n >= 3 && d3 > 15) { out.push('It is <b class="up">up ' + Math.round(d3) + '%</b> in 3 days against ' + esc(unit) + ' (a bounce). A good moment to convert.'); }
-      else if (n >= 3 && d3 < -15) { out.push('It has <b class="down">fallen ' + Math.abs(Math.round(d3)) + '%</b> in 3 days against ' + esc(unit) + ' and is still sliding. Waiting costs you; convert soon.'); }
-      if (!early && day && n >= 7 && Math.abs(d7) < 8) { out.push('This late in the season it has settled (' + pct(d7) + ' this week), so holding what you need is fine.'); chip = 'Fine to hold'; cls = ''; }
-    } else if (id === 'divine') {
-      out.push('<b>Divine Orbs</b> are the store of value: they hold their worth against Exalted and Chaos far better. They usually lose value against Mirror of Kalandra over a league, so for a long hold the very top items do better, but they are hard to trade.');
-      chip = 'Worth keeping'; cls = 'good';
-      if (n >= 3 && d3 > 10) out.push('Up ' + Math.round(d3) + '% in 3 days against ' + esc(unit) + ': selling a few for Exalted now gets a good price.');
-    } else if (id === 'mirror') {
-      out.push('<b>Mirror of Kalandra</b> tends to <b>climb against Divine</b> as the league goes on and more currency enters the game. A long-term hold, but only a few trade, so selling can take time and the price you see is rough.');
-      chip = 'Hold'; cls = 'good';
-    } else if (n >= 4) {
-      if (pos >= 0.85 && n >= 5) { chip = 'Near its high'; cls = 'warn'; out.push('Close to its highest price this league (' + this.fmt(hi) + '). If you do not need it, selling is good value.'); }
-      else if (pos <= 0.15 && n >= 5) { chip = 'Near its low'; cls = 'good'; out.push('Close to its lowest price this league (' + this.fmt(lo) + '). Cheap to buy, and not a good time to sell.'); }
-      else if (d3 <= -15) { chip = 'Falling'; cls = 'warn'; out.push('Down ' + Math.abs(Math.round(d3)) + '% in 3 days. To sell, sooner is better; to buy, wait a few days.'); }
-      else if (d3 >= 15) { chip = 'Rising'; cls = ''; out.push('Up ' + Math.round(d3) + '% in 3 days. Selling into a rise often pays; buying now is chasing the price.'); }
-      else { chip = 'Steady'; cls = ''; out.push('Moving gently (' + pct(d7) + ' this week). No rush either way.'); }
-    }
-    if (n >= 5 && !base && id !== 'divine' && id !== 'mirror' && day && day <= 7) out.push('It is only day ' + day + ' of the season: prices swing a lot and few trades back them.');
-    if (thin) out.push('Far fewer trades than usual today, so today\u2019s price may not be real. Check again tomorrow before a big sale.');
-    if (n < 3) out.push('Only ' + n + ' day' + (n === 1 ? '' : 's') + ' of history, too little for a trend.');
-    return { chip, cls, items: out };
-  },
-  heatColor(ch) { return pfmt.heatColor(ch); },
-  drawHeat() {
-    const rows = this.filtered().filter((r) => r.v > 0).slice(0, 120);
-    if (!rows.length) { $('#pheat').innerHTML = '<div class="muted">No data.</div>'; return; }
-    // tile size by trade volume (exchange) or listing count (items)
-    const w = (r) => r.vol || r.n || 0, sorted = [...rows].map(w).sort((a, b) => b - a);
-    const big = sorted[Math.min(4, sorted.length - 1)], wide = sorted[Math.min(14, sorted.length - 1)];
-    $('#pheat').innerHTML = rows.map((r) => {
-      const s = w(r), cls = s > 0 && s >= big ? 'big' : s > 0 && s >= wide ? 'wide' : '';
-      return `<div class="tile ${cls}" style="background:${this.heatColor(r.ch)}" data-id="${esc(r.id + '|' + r.name)}" title="${esc(r.name)} — ${this.fmt(this.val(r.v))} ${esc(this.uname)}${r.ch != null ? ' · 7d ' + Math.round(r.ch) + '%' : ''}">
-        <div class="n">${iconHtml(r.icon, r.name, 'ti')}${esc(r.name)}</div>
-        <div><span class="c">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%' : '—'}</span> <span style="opacity:.85">${this.money(r.v)}</span></div></div>`;
-    }).join('') + '';
-    $('#pheat').insertAdjacentHTML('afterend', '');
-    $$('#pheat .tile').forEach((t) => (t.onclick = () => { this.pick(t.dataset.id); }));
-    if (!$('#heatLegend')) $('#pheat').insertAdjacentHTML('afterend', `<div id="heatLegend" class="legendbar"><span>🟥 falling (7 days)</span><span>bigger tile = more traded</span><span>rising 🟩</span></div>`);
-    $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
-  },
-  // Flip finder: compares poe.ninja's average value with the rate in the item's most-traded pair.
-  flips() { return pflips.findFlips(this); },
-  drawFlip() {
-    const f = this.flips();
-    const liquid = this.rows.filter((r) => (r.vol || r.n) && r.ch != null);
-    const vols = liquid.map((r) => r.vol || r.n).sort((a, b) => a - b), med = vols[Math.floor(vols.length / 2)] || 0;
-    const movers = liquid.filter((r) => (r.vol || r.n) >= med);
-    const up = [...movers].sort((a, b) => b.ch - a.ch).slice(0, 5), down = [...movers].sort((a, b) => a.ch - b.ch).slice(0, 5);
-    const row = (r, right) => `<div class="flip">${iconHtml(r.icon, r.name)}<div>${esc(r.name)}<div class="muted small">${right[1]}</div></div><span class="g ${right[2]}">${right[0]}</span></div>`;
-    let h = `<div class="warnbox">Ideas, not guarantees: prices are averages and update about hourly. Check the in-game Currency Exchange before trading.</div>`;
-    h += `<h3>Cross-rate gaps</h3>`;
-    h += f.length ? f.map((r) => row(r, [
-      (r.gap > 0 ? '+' : '') + Math.round(r.gap * 100) + '%',
-      r.gap < 0 ? `Cheaper when bought with ${esc(r.pair)} (${this.fmt(this.val(r.implied))} vs avg ${this.fmt(this.val(r.v))} ${esc(this.uname)})`
-                : `Sells higher into ${esc(r.pair)} (${this.fmt(this.val(r.implied))} vs avg ${this.fmt(this.val(r.v))} ${esc(this.uname)})`,
-      r.gap < 0 ? 'up' : 'gold'])).join('') : `<div class="muted small">No gaps above 3% among liquid items in this category${this.view === 'flip' && $('#ptype').value.startsWith('st:') ? ' (only works for currency-exchange categories)' : ''}.</div>`;
-    h += `<h3>Rising (7 days)</h3>` + (up.map((r) => row(r, ['+' + Math.round(r.ch) + '%', this.money(r.v), 'up'])).join('') || '<div class="muted small">—</div>');
-    h += `<h3>Falling (7 days)</h3>` + (down.map((r) => row(r, [Math.round(r.ch) + '%', this.money(r.v), 'down'])).join('') || '<div class="muted small">—</div>');
-    $('#pflip').innerHTML = h;
-  }
-};
-parts.Prices = Prices;
+const { Prices, pretty } = Object.assign(peers, createPrices({ api: window.api, clock, peers }));
 
 // ═════════════════════════════════════════════════════════════════════════
 // SETTINGS, HEADER
@@ -2307,274 +1307,20 @@ async function initSettings() {
   };
   $$('a[data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
 }
-const Hotkeys = (parts.Hotkeys = createHotkeys({ api: window.api, parts }));
+const Hotkeys = (peers.Hotkeys = createHotkeys({ api: window.api, peers }));
+peers.Hotkeys = Hotkeys;
 
-const ItemTip = (parts.ItemTip = createItemTip({ api: window.api, parts }));
+const ItemTip = (peers.ItemTip = createItemTip({ api: window.api, peers }));
+peers.ItemTip = ItemTip;
 
-// ═════════════════════════════════════════════════════════════════════════
-// ATLAS: the Atlas passives that change what drops, one page per kind of atlas map (data/atlas.json).
-// Every drop is a market item: it shows its price (in the currency picked on the Market tab), the same hover card, and a press opens its price history.
-// ═════════════════════════════════════════════════════════════════════════
-const ATLAS_TYPES = ['Currency', 'Ritual', 'Abyss', 'LineageSupportGems']; // the market lists the drops are found in (the Abyss omens are in "Omens", the Gazes in "Abyssal Bones")
-const Atlas = {
-  data: null, map: store.get('atlasMap', 'abyss'), rows: new Map(), got: new Set(), exp: new Set(), open: '', ready: false, busy: null,
-  async show() {
-    if (!this.ready) { this.ready = true; this.init(); }
-    if (!this.data) this.data = (await window.api.data('atlas')) || { maps: [] };
-    this.draw(); // the page right away; the prices follow
-    return this.load(Date.now() - this.stamp > Prices.EVERY);
-  },
-  stamp: 0,
-  freshen() { if (!this.ready) return; if (Date.now() - this.stamp > Prices.EVERY) this.load(true); this.wsEnsure(); },
-  async load(fresh) {
-    while (this.busy) await this.busy;
-    this.stamp = Date.now();
-    this.busy = this.loadRows(fresh).finally(() => { this.busy = null; });
-    await this.busy; this.draw();
-  },
-  init() {
-    ItemTip.init(); ItemTip.watch($('#tab-atlas'));
-    $('#atBody').addEventListener('click', (e) => {
-      const go = e.target.closest('a[data-goto]');
-      if (go) { e.preventDefault(); const t = go.dataset.goto && $('#atBody .atopt[data-take="' + CSS.escape(go.dataset.goto) + '"]'); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); } return; }
-      const tkb = e.target.closest('.attake[data-take]') || (this.mdrag ? null : e.target.closest('.tnode[data-take]')) || (e.target.closest('.atd, a') ? null : e.target.closest('.atopt[data-take]'));
-      if (tkb) { const k = tkb.dataset.take; if (this.taken[k]) delete this.taken[k]; else this.taken[k] = true; store.set('atlasTaken', this.taken); this.draw(); return; }
-      const c = e.target.closest('.atchg[data-chg]');
-      if (c) { const k = c.dataset.chg; if (this.exp.has(k)) this.exp.delete(k); else this.exp.add(k); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); return; }
-      const it = e.target.closest('.atd'); // a drop inside an option opens its price history; it does not pick the option
-      if (it) { if (it.dataset.id) this.toggle(it); return; }
-      if (e.target.closest('a, button')) return;
-      const h = e.target.closest('.atopt[data-k]'); // anywhere on the option picks it
-      if (h) { this.exp.delete(h.dataset.k); if (this.sel[h.dataset.k] === +h.dataset.i) delete this.sel[h.dataset.k]; else this.sel[h.dataset.k] = +h.dataset.i; store.set('atlasSel', this.sel); this.open = ''; $('#atdetail').classList.add('hidden'); this.draw(); }
-    });
-    $('#atUnit').onchange = () => { Prices.unitId = $('#atUnit').value; store.set('punitId', Prices.unitId); if (Prices.ready) { Prices.drawMovers(); Prices.draw(); } this.draw(); if (this.open) { const r = this.row(this.open.split('|').slice(1).join('|')); if (r) Prices.drawDetail($('#atdetail'), r, true); } };
-  },
-  // the market rows of the drops: found in the lists the market tab uses (each is kept by the app for a day, so this is not a new request each time)
-  async loadRows(fresh) {
-    await Prices.ensure(true);
-    const league = $('#league').value, m = (this.data.maps || []).find((x) => x.id === this.map) || (this.data.maps || [])[0] || {};
-    // the market lists every page needs, plus the ones a page names itself ("st:UniqueAccessories"); each is fetched once
-    for (const k of [...ATLAS_TYPES.map((t) => 'ex:' + t), ...(m.lists || [])]) {
-      if (this.got.has(k) && !fresh) continue;
-      const [kind, t] = k.split(':');
-      try {
-        const r = await Prices.fetchType(kind, t, league, !!fresh); this.got.add(k);
-        if (t === 'Currency' && !Prices.curRows) { Prices.curRows = r.rows; Prices.drawMovers(); }
-        for (const row of r.rows) this.rows.set(row.name.toLowerCase(), row);
-      } catch {}
-    }
-    Prices.extra = [...this.rows.values()];
-  },
-  row(name) { return this.rows.get(String(name).toLowerCase()) || null; },
-  item(d, u) {
-    const r = this.row(d.name);
-    const ch = r && r.ch != null && isFinite(r.ch) ? `<small class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</small>` : '';
-    return `<div class="atd${r ? '' : ' off'}"${r ? ` data-id="${esc(r.id + '|' + r.name)}"` : ''}${u ? ` data-u="${esc(u)}"` : ''}${d.src ? ` data-src="${esc(d.src)}"` : ''}${d.unv ? ` data-unv="${esc(d.unv)}"` : ''}>${r ? iconHtml(r.icon, r.name) : '<span class="ph"></span>'}`
-      + `<b>${esc(d.name)}</b>${d.unv ? '<i class="unvm">\u26A0</i>' : ''}`
-      + `<span class="atp">${r ? Prices.money(r.v) + ch : this.busy ? '<span class="muted small">\u2026</span>' : '<span class="muted small">not listed</span>'}</span></div>`;
-  },
-  sel: store.get('atlasSel', {}),
-  taken: store.get('atlasTaken', {}), // the passives you have taken on your Atlas tree (key: map|passive, or map|passive|option)
-  needTag(m, name) { const k = this.needKey(m, name), met = !!(k && this.taken[k]); return `<div class="atneed${met ? ' met' : ''}"><span>${met ? '\u2713' : '\u2192'}</span> Needs <a href="#" data-goto="${esc(k)}" title="${met ? 'You have marked it as taken.' : 'Take it first. Press to jump to it.'} (From the game\u2019s Atlas tree.)">${esc(name)}</a>${met ? ' <em>taken</em>' : ' first'}</div>`; },
-  takeBtn(k, small) { const on = !!this.taken[k]; return `<button type="button" class="attake${small ? ' sm' : ''}${on ? ' on' : ''}" data-take="${esc(k)}" title="${on ? 'You have taken this passive. Press to unmark it.' : 'Press if you have taken this passive on your Atlas tree. It is only a mark here: the game is not read.'}">${on ? '✓ Taken' : 'Mark as taken'}</button>`; },
-  // what one of each drop of a list is worth now (in the chosen currency), its best single drop and its change this week
-  stat(o) {
-    const have = (o.drops || []).map((d) => ({ d, r: this.row(d.name) })).filter((x) => x.r && x.r.v > 0); if (!have.length) return null;
-    let div = 0, cur = 0, prev = 0, top = have[0];
-    for (const x of have) { const c = Prices.val(x.r.v), ch = x.r.ch; div += x.r.v; cur += c; prev += ch != null && isFinite(ch) && ch > -100 ? c / (1 + ch / 100) : c; if (x.r.v > top.r.v) top = x; }
-    return { div, top, n: (o.drops || []).length, got: have.length, chg: prev > 0 ? (cur / prev - 1) * 100 : null };
-  },
-  // the options of a passive with their worth, and which one is chosen (the one you pressed, else the most valuable)
-  choice(m, n) {
-    const opts = n.options || [], st = opts.map((o) => this.stat(o)), top = Math.max(0, ...st.map((x) => (x ? x.div : 0)));
-    const best = st.filter(Boolean).length > 1 ? st.findIndex((x) => x && x.div === top) : -1;
-    const key = m.id + '|' + n.name, pk = /pick one/i.test(n.kind || ''), can = (o) => pk || (o.drops || []).length > 0; let on = this.sel[key];
-    if (!(on >= 0 && on < opts.length && can(opts[on]))) { const g = opts.findIndex((o) => o.rec && o.rec.rank === 1 && can(o)); on = g >= 0 ? g : best >= 0 ? best : opts.findIndex((o) => (o.drops || []).length); } // until you pick, the guides' first choice is lit
-    return { opts, st, top, best, key, on };
-  },
-  // the options in the order the guides rank them (the ones no guide ranks follow, in the order of the file)
-  order(opts) { const r = (o) => (o.rec && o.rec.rank > 0 ? o.rec.rank : 1e9); return opts.map((_, i) => i).sort((a, b) => r(opts[a]) - r(opts[b]) || a - b); },
-  recTag(o) { return o.rec ? `<em class="atrec${o.rec.rank === 1 ? ' first' : ''}" title="${esc(o.rec.why)}">${o.rec.rank === 1 ? '★ ' : ''}Guides: ${['', '1st', '2nd', '3rd', '4th'][o.rec.rank] || o.rec.rank + 'th'}${o.rec.guess ? ' (my guess)' : ''}</em>` : ''; },
-  // one passive of the Atlas tree: a node at the top, its options branching below it as nodes; the chosen one is the lit one
-  isRef(n) { return /^(always|boss rewards)/i.test(n.kind || ''); }, // not a passive: what always drops, or a boss's loot
-  // the key of a passive named in another passive's "needs" (it is an option inside a list on the same page)
-  needKey(m, name) { const h = (m.nodes || []).find((x) => (x.options || []).some((o) => o.name === name)); return h ? m.id + '|' + h.name + '|' + name : ''; },
-  node(m, n) {
-    const pick = /pick one/i.test(n.kind || '');
-    const tk = m.id + '|' + n.name, atl = /atlas passive/i.test(n.kind || ''), plain = atl && !pick && !(n.list || (n.options || []).length), took = plain && !!this.taken[tk];
-    const ref = this.isRef(n);
-    const head = `<div class="atnh">${ref ? '<span class="atri" aria-hidden="true">◆</span>' : `<span class="nd big${took ? ' on' : ''}"></span>`}<h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}${plain ? this.takeBtn(tk) : ''}</div>${n.needs ? this.needTag(m, n.needs) : ''}${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
-    if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode${took ? ' taken' : ''}${ref ? ' atref' : ''}">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
-    // a list of passives that stack; one that names items poe.ninja prices shows them under it
-    // passives that stack: each is a node on the branch like the choices, lit when you have taken it (press anywhere on it)
-    if (atl && !pick && (n.options || []).length && (n.list || !(n.options || []).some((o) => (o.drops || []).length))) {
-      return `<section class="atnode">${head}<div class="atbranch">` + this.order(n.options).map((i) => n.options[i]).map((o) => {
-        const k = tk + '|' + o.name, on = !!this.taken[k];
-        return `<div class="atopt atli${on ? ' on' : ''}" data-take="${esc(k)}"><div class="aoh"><i class="nd${on ? ' on' : ''}"></i><b>${esc(o.name)}</b></div>`
-          + `<div class="aos"><span>${esc(o.note || '')}</span><span class="attags">${this.recTag(o)}${this.takeBtn(k, true)}</span></div>`
-          + ((o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, k + '|' + j)).join('')}</div>` : '') + '</div>';
-      }).join('') + '</div></section>';
-    }
-    if (n.list || (!pick && !(n.options || []).some((o) => (o.drops || []).length))) return `<section class="atnode">${head}<ul class="atplain">${this.order(n.options || []).map((i) => n.options[i]).map((o) => `<li${this.taken[tk + '|' + o.name] ? ' class="taken"' : ''}><b>${esc(o.name)}</b> ${esc(o.note || '')}${atl ? this.takeBtn(tk + '|' + o.name, true) : ''}${this.recTag(o)}${(o.drops || []).length ? `<div class="atl">${o.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + o.name + '|' + j)).join('')}</div>` : ''}</li>`).join('')}</ul></section>`;
-    const { opts, st, top, best, key, on } = this.choice(m, n);
-    const HOW = 'One of each drop of this option, added up at today\u2019s prices. Drop chances are not known, so this is the potential, not an expected income.';
-    // once you have picked, the other options fold away ("Change pick" opens them again)
-    const order = this.order(opts), sv = this.sel[key], mine = sv >= 0 && sv < opts.length && (pick || (opts[sv].drops || []).length > 0), fold = mine && !this.exp.has(key);
-    return `<section class="atnode">${head}<div class="atbranch">` + (fold ? order.filter((i) => i === on) : order).map((i) => {
-      const o = opts[i], x = st[i], has = (o.drops || []).length, can = has || pick, isOn = i === on;
-      const val = x ? `<span class="aov" title="${esc(HOW)}"><span class="aon">${Prices.money(x.div)}${x.chg != null && isFinite(x.chg) ? `<small class="${x.chg > 0 ? 'up' : x.chg < 0 ? 'down' : ''}">${Prices.pct(x.chg)}</small>` : ''}</span><span class="aol">all ${x.n} drop${x.n === 1 ? '' : 's'} together</span></span>` : '';
-      const gap = x && best >= 0 ? (i === best ? `<em class="atbest" title="Adds up one of each drop’s price today. It ignores how often each drops, so it can disagree with the guides.">Highest prices</em>` : `<span class="atless">${Prices.money(top - x.div)} less than ${esc(opts[best].name)}</span>`) : '';
-      const sub = x ? `Best drop: <b>${esc(x.top.d.name)}</b> ${Prices.money(x.top.r.v)}${x.got < x.n ? ` · ${x.got} of ${x.n} priced` : ''}` : has ? (this.busy ? 'Loading prices…' : 'No prices found') : esc(o.note || 'No tracked drops');
-      return `<div class="atopt${isOn ? ' on' : ''}${can ? '' : ' none'}"${can ? ` data-k="${esc(key)}" data-i="${i}"` : ''}>`
-        + `<div class="aoh"${o.note ? ` title="${esc(o.note)}"` : ''}>${pick ? `<i class="nd">${order.indexOf(i) + 1}</i>` : ''}<b>${esc(o.name)}</b>${val}</div>`
-        + `<div class="aos"><span>${sub}</span><span class="attags">${isOn && mine ? '<em class="atmine">Your pick</em>' : ''}${this.recTag(o)}${gap}${mine && isOn ? `<button type="button" class="atchg" data-chg="${esc(key)}">${fold ? 'Change pick' : 'Collapse'}</button>` : ''}</span></div>`
-        + (isOn && has ? `<div class="atl">${o.drops.map((d, j) => this.item(d, key + '|' + i + '|' + j)).join('')}</div>` : '') + '</div>';
-    }).join('') + '</div></section>';
-  },
-  // open the Atlas on a page of the Breach passives (from the Guides tab)
-  openBreach(sub) { this.map = 'breach'; this.sub = sub; store.set('atlasMap', 'breach'); store.set('atlasSub', sub); $('#tabs [data-tab=atlas]').click(); if (this.data) this.draw(); },
-  // a little markup in the texts: **bold** and _italic_
-  md(t) { return esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])_(.+?)_(?=[\s).,]|$)/g, '$1<i>$2</i>'); },
-  // Breach only: how to get going (steps, pictures), in parts
-  howto(m) {
-    const h = m.howto, md = (t) => this.md(t), part = h.parts[this.how] ? this.how : h.tabs[0][0];
-    const call = (c) => `<div class="bgcall${c.warn ? ' warn' : ''}"><span aria-hidden="true">${c.ic}</span><div>${md(c.text)}</div></div>`;
-    const fig = (i) => `<figure class="bgfig"><img src="p4data://wiki/${esc(i.f)}" alt="${esc(i.cap)}"><figcaption>${esc(i.cap)}</figcaption></figure>`;
-    const steps = (arr, small) => `<div class="bgflow${small ? ' small' : ''}">` + arr.map((st, i) => `<div class="bgs"><span class="bgn1">${esc(st.n || i + 1)}</span><div class="bgb"><b>${esc(st.title)}</b>${st.text ? `<p>${md(st.text)}</p>` : ''}${st.img ? fig(st.img) : ''}${st.call ? call(st.call) : ''}</div></div>`).join('') + '</div>';
-    const block = (b) => b.lead ? `<p class="bglead">${md(b.lead)}</p>` : b.steps ? steps(b.steps, b.small) : b.fold ? `<details class="bgmore"><summary>${esc(b.fold.title)}</summary>${steps(b.fold.steps, true)}</details>` : b.img ? fig(b.img) : b.h ? `<h4 class="bgh">${esc(b.h)}</h4>` : b.tiles ? `<div class="bgtiles">${b.tiles.map(([ic, n, g, p]) => `<div class="bgtile"><span class="bgti" aria-hidden="true">${ic}</span><b>${esc(n)}</b><small>${esc(g)}</small><span class="bgpt">${esc(p)}</span></div>`).join('')}</div>` : b.note ? `<p class="bgn">${md(b.note)}</p>` : b.key ? `<div class="bgkey">${b.key.map(([c, t]) => `<div><span class="${esc(c)}"></span> ${esc(t)}</div>`).join('')}</div>` : b.badges ? `<div class="bgpts">${b.badges.map(([n, t]) => `<div class="bgp"><span class="bgplus">${esc(n)}</span><span>${esc(t)}</span></div>`).join('')}</div>` : b.call ? call(b.call) : '';
-    return `<div class="seg bgtabs">${h.tabs.map(([id, l]) => `<button type="button" data-how="${esc(id)}"${id === part ? ' class="on"' : ''}>${esc(l)}</button>`).join('')}</div>` + h.parts[part].map(block).join('') + `<p class="bgn bgsrc">${esc(h.footer)}</p>`;
-  },
-  how: store.get('atlasHow', 'start'),
-  // Breach only: the order to take the Genesis Tree nodes of each womb, as the guides say
-  genesis(m) {
-    const g = m.genesis, tags = (s) => (s.from ? `<em class="atrec" title="${esc(s.src || '')}">${esc(s.from)}</em>` : '');
-    return `<p class="atintro">${esc(g.intro)}</p>` + g.wombs.map((w) => `<section class="atnode"><div class="atnh"><span class="nd big"></span><h3>${esc(w.name)}</h3><small>${esc(w.gift)} \u00B7 up to ${w.points} points</small></div>${w.note ? `<p class="atdo">${esc(w.note)}</p>` : ''}<div class="atbranch">` + w.steps.map((st, i) => `<div class="atopt"><div class="aoh"><i class="nd">${i + 1}</i><b>${esc(st.name)}</b></div><div class="aos"><span>${esc(st.note || '')}</span><span class="attags">${tags(st)}</span></div></div>`).join('') + '</div></section>').join('');
-  },
-  sub: store.get('atlasSub', 'passives'),
-  route: store.get('atlasRoute', {}), // which route of a Next steps page you follow
-  // what to take next: the guide's order as steps; the first one you have not finished is open
-  // The Core tree as it is in the game (node places and links from the game's own tree data, data/atlas-tree.json): the
-  // route you chose is drawn on it, the step you are on is numbered, and a node can be pressed to mark it taken.
-  treeMap(m, steps, cur) {
-    if (m.id !== 'core') return '';
-    if (this.tree === undefined) { this.tree = null; window.api.data('atlas-tree').then((t) => { this.tree = t || false; if (t && this.map === m.id) this.draw(); }); }
-    const T = this.tree; if (!T) return '';
-    const nz = (x) => String(x).replace(/’/g, "'"), keyOf = {};
-    (m.nodes || []).forEach((n) => (n.options || []).forEach((o) => { keyOf[nz(o.name)] = m.id + '|' + n.name + '|' + o.name; }));
-    const stepOf = {}, num = {}; let k = 0;
-    steps.forEach((st, i) => st.take.forEach((t) => { stepOf[nz(t[1])] = i; num[nz(t[1])] = ++k; }));
-    const xs = T.nodes.map((n) => n[2]), ys = T.nodes.map((n) => n[3]), x0 = Math.min(...xs) - 120, y0 = Math.min(...ys) - 120, w = Math.max(...xs) - x0 + 120, h = Math.max(...ys) - y0 + 120;
-    this.mf = { x: x0, y: y0, w, h }; // the whole tree
-    // what you see first: the start of the tree and the step you are on (the part of it you have moved or zoomed to is kept in this.mv)
-    const near = T.nodes.filter((n) => n[4] === 3 || (steps[cur] && steps[cur].take.some((t) => nz(t[1]) === nz(n[1])))), fx = near.map((n) => n[2]), fy = near.map((n) => n[3]);
-    const fw = Math.max(1100, Math.max(...fx) - Math.min(...fx) + 700), fh = Math.max(900, Math.max(...fy) - Math.min(...fy) + 700);
-    this.mfocus = { x: (Math.min(...fx) + Math.max(...fx)) / 2 - fw / 2, y: (Math.min(...fy) + Math.max(...fy)) / 2 - fh / 2, w: fw, h: fh };
-    const v = this.mv || this.mfocus;
-    const by = {}; T.nodes.forEach((n) => (by[n[0]] = n));
-    const state = (n) => { const nm = nz(n[1]), key = keyOf[nm]; return n[4] === 3 ? 'root' : key && this.taken[key] ? 'got' : stepOf[nm] === cur ? 'now' : stepOf[nm] !== undefined ? 'plan' : 'off'; };
-    const lit = (n) => ['root', 'got', 'now', 'plan'].includes(state(n));
-    const edges = T.edges.map(([a, b]) => { const A = by[a], B = by[b], on = lit(A) && lit(B); return `<line class="te${on ? ' on' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`; });
-    const nodes = T.nodes.map((n) => {
-      const st = state(n), nm = nz(n[1]), r = [26, 46, 62, 70][n[4]], key = keyOf[nm];
-      const label = n[4] === 3 ? 'The start of the tree' : n[1] + (stepOf[nm] !== undefined ? ' (point ' + num[nm] + (st === 'got' ? ', taken' : '') + ')' : '');
-      const sq = n[4] === 2 ? `<rect x="${n[2] - r * 0.85}" y="${n[3] - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${n[2]} ${n[3]})"/>` : `<circle cx="${n[2]}" cy="${n[3]}" r="${r}"/>`;
-      return `<g class="tn ${st}${key ? ' tnode' : ''}"${key ? ` data-take="${esc(key)}"` : ''}><title>${esc(label)}</title>${sq}${st === 'now' ? `<text x="${n[2]}" y="${n[3] + 34}" text-anchor="middle">${num[nm]}</text>` : ''}</g>`;
-    });
-    return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The Core Atlas tree">${edges.join('')}${nodes.join('')}</svg>`
-      + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="Back to your step" aria-label="Back to your step">⤢</button><button type="button" data-z="all" title="Show the whole tree" aria-label="Show the whole tree">▥</button></div>`
-      + `<div class="atmapk"><span><i class="k now"></i>this step</span><span><i class="k plan"></i>later steps</span><span><i class="k got"></i>taken</span><span><i class="k off"></i>not in this route</span></div>`
-      + `<p class="muted small">Press a node to mark it. Scroll to move, Ctrl+scroll or + / − to zoom, drag to pan.</p></div>`;
-  },
-  // zoom (+ − buttons, the wheel over the map) and move (drag) the Core tree: this changes the part of the drawing in view
-  bindMap() {
-    const svg = $('#atBody .atmap svg'), F = this.mf; if (!svg || !F) return;
-    const view = () => this.mv || this.mfocus || F, show = () => svg.setAttribute('viewBox', `${view().x} ${view().y} ${view().w} ${view().h}`);
-    const at = (cx, cy) => { const m = svg.getScreenCTM(); if (!m) return null; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()); return { x: p.x, y: p.y }; };
-    // zoom by a factor around a point of the drawing (the middle when none is given): that point stays where it is on screen
-    const zoom = (f, p) => { const v = view(), c = p || { x: v.x + v.w / 2, y: v.y + v.h / 2 }, w = Math.min(F.w * 1.05, Math.max(F.w / 12, v.w / f)), k = w / v.w; this.mv = { x: c.x - (c.x - v.x) * k, y: c.y - (c.y - v.y) * k, w, h: v.h * k }; svg.setAttribute('viewBox', `${this.mv.x} ${this.mv.y} ${this.mv.w} ${this.mv.h}`); };
-    $$('#atBody .atzoom button').forEach((b) => (b.onclick = () => { if (b.dataset.z === 'reset') { this.mv = null; show(); } else if (b.dataset.z === 'all') { this.mv = { ...F }; show(); } else zoom(b.dataset.z === 'in' ? 1.4 : 1 / 1.4); }));
-    svg.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      if (e.ctrlKey || e.metaKey) { zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, at(e.clientX, e.clientY)); return; } // Ctrl+wheel (also a pinch on a trackpad) zooms; the plain wheel moves up and down (Shift: sideways)
-      const v = view(), m = svg.getScreenCTM(); if (!m) return;
-      const nv = { ...v }; if (e.shiftKey) nv.x += (e.deltaY || e.deltaX) / m.a; else nv.y += e.deltaY / m.d;
-      nv.y = Math.max(F.y - v.h * 0.25, Math.min(F.y + F.h - v.h * 0.75, nv.y)); this.mv = nv; show();
-    }, { passive: false });
-    let drag = null;
-    svg.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, v: { ...view() }, moved: false, id: e.pointerId }; });
-    svg.addEventListener('pointermove', (e) => {
-      if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
-      if (!drag.moved) { drag.moved = true; try { svg.setPointerCapture(drag.id); } catch {} svg.classList.add('drag'); }
-      const m = svg.getScreenCTM(); if (!m) return;
-      this.mv = { ...drag.v, x: drag.v.x - dx / m.a, y: drag.v.y - dy / m.d }; svg.setAttribute('viewBox', `${this.mv.x} ${this.mv.y} ${this.mv.w} ${this.mv.h}`);
-    });
-    const end = () => { if (drag && drag.moved) { this.mdrag = true; setTimeout(() => (this.mdrag = false), 0); } drag = null; svg.classList.remove('drag'); };
-    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
-  },
-  path(m) {
-    const p = m.path, rt = p.routes.find((r) => r.id === this.route[m.id]) || p.routes[0], key = (t) => m.id + '|' + t[0] + '|' + t[1], got = (t) => !!this.taken[key(t)];
-    const steps = rt.steps; // the route you chose
-    const done = steps.map((s) => (s.any ? s.take.some(got) : s.take.every(got))), cur = done.indexOf(false);
-    const row = (t) => {
-      const nd = (m.nodes || []).find((x) => x.name === t[0]), o = nd && (nd.options || []).find((x) => x.name === t[1]); if (!o) return '';
-      const k = key(t), on = got(t), note = (o.note || '').replace(/\s*\(poe2db\)\.?$/, ''), sh = note.length > 130 ? note.slice(0, 127).replace(/\s+\S*$/, '') + '…' : note;
-      return `<div class="atopt atli${on ? ' on' : ''}" data-take="${esc(k)}"><div class="aoh"><i class="nd${on ? ' on' : ''}"></i><b>${esc(o.name)}</b></div><div class="aos"><span>${t[2] ? '<b class="atpick">' + esc(t[2]) + '.</b> ' : ''}${esc(sh)}</span><span class="attags"><em class="atrec" title="Where it is on the Core page">${esc(t[0])}</em>${this.takeBtn(k, true)}</span></div></div>`;
-    };
-    const card = (s, i) => {
-      const open = i === cur, cnt = s.take.filter(got).length;
-      return `<details class="atstep${open ? ' cur' : ''}${done[i] ? ' done' : ''}"${open ? ' open' : ''}><summary><span class="atsn">${done[i] ? '✓' : i + 1}</span><b>${esc(s.title)}</b><small>${done[i] ? 'done' : s.any ? 'take either' : cnt + ' of ' + s.take.length + ' taken'}</small></summary>`
-        + (s.why ? `<p class="atdo">${esc(s.why)}</p>` : '') + (s.gate ? `<p class="atdo atgate">⚠ ${esc(s.gate)}</p>` : '')
-        + (s.alts ? `<p class="atdo">${esc(s.altTitle)} ${s.alts.map(([nm, w]) => `<b>${esc(nm)}</b>${w ? ` (${esc(w)})` : ''}`).join(', ')}.</p>` : '')
-        + `<div class="atbranch">${s.take.map(row).join('')}</div><p class="atsrc muted small">Order from ${esc(s.src)}.</p></details>`;
-    };
-    return `<div class="seg atroutes">${p.routes.map((r) => `<button type="button" data-route="${esc(r.id)}"${r === rt ? ' class="on"' : ''}>${esc(r.title)}</button>`).join('')}</div><p class="atdo atblurb">${esc(rt.blurb)}</p>`
-      + this.treeMap(m, steps, cur) + steps.map(card).join('') + (rt.tail ? `<p class="atdo attip">${esc(rt.tail)}</p>` : '')
-      + (p.tips || []).map((t) => `<p class="atdo attip">\u{1F4A1} ${esc(t)}</p>`).join('');
-  },
-  draw() {
-    const D = this.data; if (!D) return;
-    const maps = D.maps || [], m = maps.find((x) => x.id === this.map) || maps[0]; if (!m) return;
-    $('#atSeg').innerHTML = maps.map((x) => `<button type="button" data-m="${esc(x.id)}"${x.id === m.id ? ' class="on"' : ''}${x.theme?.ac ? ` style="--bc:${esc(x.theme.ac)};--bc2:${esc(x.theme.ac2 || x.theme.ac)}"` : ''}>${esc(x.name)}</button>`).join('');
-    $$('#atSeg button').forEach((b) => (b.onclick = () => { this.map = b.dataset.m; store.set('atlasMap', this.map); this.open = ''; this.draw(); this.load(); }));
-    // the currency picker, shared with the Market tab
-    const opts = Prices.units().map((id) => '<option value="' + esc(id) + '">' + esc((Prices.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
-    if ($('#atUnit').dataset.o !== opts) { $('#atUnit').innerHTML = opts; $('#atUnit').dataset.o = opts; }
-    if (opts) $('#atUnit').value = Prices.uid;
-    $('#atUnitBox').classList.toggle('hidden', !opts);
-    const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
-    const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
-    $('#atBody').className = 'at-' + m.id;
-    $('#atBody').innerHTML = ''
-      + (m.genesis ? `<div class="seg atsub">${[['howto', 'How to'], ['passives', 'Atlas passives'], ['genesis', 'Genesis Tree order']].map(([k, l]) => `<button type="button" data-sub="${k}"${(this.sub || 'passives') === k ? ' class="on"' : ''}>${l}</button>`).join('')}</div>` : '')
-      + (m.genesis && this.sub === 'howto' && m.howto ? this.howto(m) : m.genesis && this.sub === 'genesis' ? this.genesis(m) : m.path ? this.path(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>`
-      + (m.nodes || []).filter((n) => !this.isRef(n)).map((n) => this.node(m, n)).join('')
-      + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Loot</span> What this content drops, whatever you pick above</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')) // the closing bracket ends the passives view
-      + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
-    this.bindMap();
-    $$('#atBody .bgtabs button').forEach((b) => (b.onclick = () => { this.how = b.dataset.how; store.set('atlasHow', this.how); this.draw(); }));
-    $$('#atBody .atroutes button').forEach((b) => (b.onclick = () => { this.route[m.id] = b.dataset.route; store.set('atlasRoute', this.route); this.draw(); }));
-    $$('#atBody .atsub button[data-sub]').forEach((b) => (b.onclick = () => { this.sub = b.dataset.sub; store.set('atlasSub', this.sub); this.open = ''; this.draw(); }));
-    $$('#atBody [data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
-    if (this.open) { const it = (this.openU && $('#atBody .atd[data-u="' + CSS.escape(this.openU) + '"]')) || $('#atBody .atd[data-id="' + CSS.escape(this.open) + '"]'); if (it) this.place(it); else { this.open = ''; box.classList.add('hidden'); } }
-  },
-  place(it) { (it.closest('.atl') || it).insertAdjacentElement('afterend', $('#atdetail')); }, // the chart opens right under the group of drops the item is in
-  toggle(it) {
-    const box = $('#atdetail'), key = it.dataset.id;
-    const u = it.dataset.u || '';
-    if (this.open === key && this.openU === u) { this.open = ''; box.classList.add('hidden'); return; }
-    const r = this.row(key.split('|').slice(1).join('|')); if (!r) return;
-    this.open = key; this.openU = u; this.place(it); box.classList.remove('hidden');
-    Prices.drawDetail(box, r, true);
-  }
-};
-parts.Atlas = Atlas;
+const Atlas = (peers.Atlas = createAtlas({ api: window.api, clock, peers }));
 
 // Money: see features/money (the guide to earning currency; what it needs is handed in here)
 const Money = createMoney({ api: window.api, store, clock: { now: () => Date.now() }, prices: Prices, atlas: Atlas, regex: Regex, itemTip: ItemTip });
-parts.Money = Money;
+peers.Money = Money;
 
-const Update = (parts.Update = createUpdate({ api: window.api, parts }));
+const Update = (peers.Update = createUpdate({ api: window.api, peers }));
+peers.Update = Update;
 
 function showLog(st) {
   if (st?.switchedFrom && !showLog.told) { showLog.told = true; toast('Using the game log PoE2 writes to now: ' + st.path, 6000); }
@@ -2583,7 +1329,7 @@ function showLog(st) {
   $('#logState').textContent = st?.ok ? '' : '○ ' + (st?.error || 'Client.txt not connected') + ' (Settings ⚙)';
   if (st?.ok && st.path) $('#logPath').value = st.path;
 }
-parts.showLog = showLog;
+peers.showLog = showLog;
 let ct = false;
 // Hot zone: tell the main process where the header buttons are, so they stay clickable in click-through mode.
 function sendHotRect() {
@@ -2591,7 +1337,7 @@ function sendHotRect() {
   const x0 = Math.min(...rs.map((r) => r.left)), y0 = Math.min(...rs.map((r) => r.top)), x1 = Math.max(...rs.map((r) => r.right)), y1 = Math.max(...rs.map((r) => r.bottom));
   window.api.setHotRect({ x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 });
 }
-parts.sendHotRect = sendHotRect;
+peers.sendHotRect = sendHotRect;
 window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);
 $('#btnHide').onclick = () => window.api.minimize(); // the hotkey (Ctrl+Shift+Space) and the tray icon still show/hide it without the taskbar
@@ -2626,7 +1372,8 @@ for (const el of $$('.mini')) {
 window.addEventListener('blur', () => orbRelease(false));
 $('#btnQuit').onclick = () => window.api.quit();
 
-const Trial = (parts.Trial = createTrial({ parts }));
+const Trial = (peers.Trial = createTrial({ peers }));
+peers.Trial = Trial;
 
 // ── the map you are in: how long you have been in it, and how many times you died there ──
 // Going to the hideout and back through a portal logs the same map again with the same seed: that is one run, and the clock
@@ -2940,7 +1687,7 @@ const MapRun = {
   fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
   tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } else if (this.statsOpen && Date.now() - r.since >= 10000) this.drawStats(); } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
 };
-parts.MapRun = MapRun;
+peers.MapRun = MapRun;
 // one time: the maps saved before this with level 71 or more were saved with the log's level; take the usual extra level off them (a level 71 map was a Tier 6 waystone)
 if (!store.get('mapLvFix', false)) {
   const fix = (h) => { if (h && MapRun.plain(h.id) && h.level >= 71) h.level -= 1; };
@@ -2957,7 +1704,8 @@ document.addEventListener('click', (e) => {
   openInFull(() => $('#tabs [data-tab="mapping"]').click());
 });
 
-const Fight = (parts.Fight = createFight({ parts }));
+const Fight = (peers.Fight = createFight({ peers }));
+peers.Fight = Fight;
 
 // Your zone on the map and your act's tab pulse together. Each is redrawn at its own moments, which would restart its
 // animation out of step, so every new one is put on the same clock.
@@ -2965,7 +1713,8 @@ document.addEventListener('animationstart', (e) => {
   if (e.animationName === 'pulse' || e.animationName === 'herePulse') e.target.getAnimations().forEach((a) => (a.startTime = 0));
 });
 
-const Builds = (parts.Builds = createBuilds({ api: window.api, parts }));
+const Builds = (peers.Builds = createBuilds({ api: window.api, peers }));
+peers.Builds = Builds;
 
 // The badges in the title bar (level, XP, buffs, copy regex) take you to their place in the app. Compact mode has no tabs,
 // so that means the full window first.
@@ -2973,9 +1722,10 @@ async function openInFull(go) {
   if (Compact.on) { await window.api.compact(false); for (let i = 0; i < 20 && Compact.on; i++) await new Promise((r) => setTimeout(r, 50)); }
   go();
 }
-parts.openInFull = openInFull;
+peers.openInFull = openInFull;
 
-const Compact = (parts.Compact = createCompact({ api: window.api, clock, parts }));
+const Compact = (peers.Compact = createCompact({ api: window.api, clock, peers }));
+peers.Compact = Compact;
 
 // ═════════════════════════════════════════════════════════════════════════
 // CHARACTER — the page about the character you play: who, where you are in the route, the build from the game's build planner, preferences
@@ -3365,7 +2115,7 @@ const CharPage = {
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
   },
 };
-parts.CharPage = CharPage;
+peers.CharPage = CharPage;
 
 // ═════════════════════════════════════════════════════════════════════════
 // JUICE — ticking a step off should feel good. Whatever ticks it (a click, or the game log by itself), a step that turns
@@ -3445,7 +2195,7 @@ const Juice = {
     if (n) new MutationObserver(() => { if (n.textContent !== last) { const had = last; last = n.textContent; if (had && n.textContent && !this.reduced()) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); setTimeout(() => n.classList.remove('bump'), 500); } } }).observe(n, { childList: true, characterData: true, subtree: true });
   },
 };
-parts.Juice = Juice;
+peers.Juice = Juice;
 
 // ── boot ──────────────────────────────────────────────────────────────────
 (async function boot() {
