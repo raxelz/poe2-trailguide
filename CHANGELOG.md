@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.57
+
+### Under the hood
+- **Nothing changes for you in this version.** The global hotkeys and the tray icon’s menu have moved out of `main.js` into `main/hotkeys.js` and `main/tray.js`: which key does what and the order they are claimed in, telling you which keys another program already holds, the check behind the Settings “hotkey taken” marks, and the tray menu (its labels with your keys, the ticks for compact, pinned and click-through, and what each entry does). They are handed a pretend key list, tray and menu in the tests, so the tests can try a key that is taken, one that is invalid and one set for two things.
+
 ## 0.16.56
 
 ### Under the hood
