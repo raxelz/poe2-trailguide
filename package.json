@@ -1,7 +1,7 @@
 {
   "name": "poe2-trailguide",
   "productName": "PoE2 Trailguide",
-  "version": "0.16.70",
+  "version": "0.16.71",
   "description": "A PoE2 overlay that guides you through the campaign, with a route map, tips, regex builder and price lookup.",
   "main": "main.js",
   "author": "P4wnyhof",
@@ -11,7 +11,7 @@
     "package": "node scripts/package.js",
     "bump": "node scripts/bump.js",
     "metrics": "node scripts/metrics.js",
-    "lint": "eslint . --max-warnings 42",
+    "lint": "eslint . --max-warnings 41",
     "test": "npm run test:unit && npm run test:ui",
     "test:unit": "node --test \"test/unit/*.test.js\"",
     "test:ui": "electron test/ui/run.js",
