@@ -1,10 +1,10 @@
 // The hotkey editor of the settings: click a box and press a combination.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, $$, esc, toast } from '../../lib/dom.js';
 import { S } from '../../lib/state.js';
 
-export function createHotkeys({ api, parts }) {
+export function createHotkeys({ api, peers }) {
 // hotkey editor: click a box and press a combination; it's turned into an Electron accelerator
 const Hotkeys = {
   LABELS: [['priceCheck', 'Price check (hover an item)'], ['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['compact', 'Compact mode on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker']],
@@ -21,7 +21,7 @@ const Hotkeys = {
     S.hotkeys = { ...S.hotkeys, ...hk };
     const r = await api.setSettings({ hotkeys: S.hotkeys });
     toast(r?.fails?.length ? '⚠ Taken by another program: ' + r.fails.join(', ') : '✓ Hotkey saved', 3000);
-    this.status(); parts.Timer.render(); parts.Prices.pk && parts.Prices.pk();
+    this.status(); peers.Timer.render(); peers.Prices.pk && peers.Prices.pk();
   },
   async status() {
     const st = await api.hotkeyStatus();

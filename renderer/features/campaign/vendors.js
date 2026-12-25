@@ -1,10 +1,10 @@
 // The vendor reminder: what to buy or sell when you pass a town.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, esc } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
 
-export function createVendors({ parts }) {
+export function createVendors({ peers }) {
 // ── vendor reminder ───────────────────────────────────────────────────────
 // Vendors get new stock as you level, so every 5 levels a card says to have a look. It stays until you press
 // "Got it", or until you have been to town and left again. It can be turned off on the card or in Settings.
@@ -36,7 +36,7 @@ const Vendors = {
   // Each level is only ever announced once per character. The game log says "is now level 45" again every time the app
   // starts (it reads the last level line to catch up), and that used to bring the card back after "Got it".
   onLevel(d) {
-    if (!this.enabled() || d.level % 5 || d.name !== parts.Chars.active || !parts.Chars.live()) return;
+    if (!this.enabled() || d.level % 5 || d.name !== peers.Chars.active || !peers.Chars.live()) return;
     const seen = store.get('vendorSeen', {});
     if (seen[d.name] >= d.level) return;
     seen[d.name] = d.level; store.set('vendorSeen', seen);
@@ -45,18 +45,18 @@ const Vendors = {
   // reaching town makes it "now"; leaving town again means it has done its job
   onZone(zone) {
     if (!this.tip || /^act \d/i.test(zone)) return;
-    const inTown = parts.Campaign.flat.some((z) => (z.tags || []).includes('town') && parts.Campaign.norm(z.name) === parts.Campaign.norm(zone));
+    const inTown = peers.Campaign.flat.some((z) => (z.tags || []).includes('town') && peers.Campaign.norm(z.name) === peers.Campaign.norm(zone));
     if (inTown !== this.tip.inTown) this.set(inTown ? { ...this.tip, inTown } : null);
   },
   draw() {
-    const el = $('#vendorTip'), t = this.tip && this.tip.name === parts.Chars.active ? this.tip : null;
+    const el = $('#vendorTip'), t = this.tip && this.tip.name === peers.Chars.active ? this.tip : null;
     el.classList.toggle('hidden', !t && !this.undo);
     el.classList.toggle('now', !!t?.inTown);
     if (this.undo) el.innerHTML = '<div class="vt">Vendor reminders are off. You can turn them back on in Settings.</div><div class="vb"><button data-act="undo">Undo</button></div>';
     else if (!t) el.innerHTML = '';
     else {
-      const act = parts.Campaign.flat[parts.Campaign.cur]?.act;
-      const town = parts.Campaign.flat.find((z) => z.act === act && (z.tags || []).includes('town'))?.name || 'town';
+      const act = peers.Campaign.flat[peers.Campaign.cur]?.act;
+      const town = peers.Campaign.flat.find((z) => z.act === act && (z.tags || []).includes('town'))?.name || 'town';
       el.innerHTML = `<div class="vt"><b>Level ${t.level}: Check vendors for better items</b><span>${t.inTown ? "You're in town now." : `Next time you're in ${esc(town)}.`} Weapons and flasks matter most.</span></div>
         <div class="vb"><button class="quiet" data-act="off">Don't remind me again</button><button class="primary" data-act="ok">Got it</button></div>`;
     }

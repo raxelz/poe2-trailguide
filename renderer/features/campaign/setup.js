@@ -1,10 +1,10 @@
 // The game setup checklist (settings to change before you start).
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, toast } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
 
-export function createSetup({ api, parts }) {
+export function createSetup({ api, peers }) {
 // ── game setup checklist ──────────────────────────────────────────────────
 // A few game settings worth changing. It shows on the Campaign tab during Act I, until skipped, and is always on the
 // Guides tab, under Tips. They are settings of the game, so the ticks are shared by all characters.
@@ -34,7 +34,7 @@ const Setup = {
   },
   save(change) { this.state = { ...this.state, ...change }; store.set('setup', this.state); this.draw(); },
   draw() {
-    this.fill('campaign', !this.state.closed && parts.Campaign.flat[parts.Campaign.cur]?.act === 0); // act 0 is Act I
+    this.fill('campaign', !this.state.closed && peers.Campaign.flat[peers.Campaign.cur]?.act === 0); // act 0 is Act I
     this.fill('tips', true);
   },
   fill(place, show) {

@@ -1,11 +1,11 @@
 // The characters of this install: which one is playing, switching between them, and each one's own saved progress.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, $$, esc, toast } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
-export function createChars({ api, clock, parts }) {
+export function createChars({ api, clock, peers }) {
 // ═════════════════════════════════════════════════════════════════════════
 // CHARACTERS: which character the campaign progress belongs to
 // The game log names a character only when it levels up, dies or gets a reward, so: the last named character is assumed,
@@ -35,7 +35,7 @@ const Chars = {
     if (!this.active) { this.active = n; }
     else if (n !== this.active && !known && this.list[this.active]?.temp) { // the placeholder made at The Riverbank now has its real name
       const old = this.active; delete this.list[old]; this.active = n; // its progress is the live one, nothing stored under the old name
-      parts.Tips.rename(old, n);
+      peers.Tips.rename(old, n);
       toast('Tracking ' + n);
     } else if (n !== this.active) this.pending = { type: 'name', name: n };
     this.persist(); this.draw();
@@ -43,30 +43,30 @@ const Chars = {
   // The Riverbank is where every character starts; nobody comes back to it
   onZone(name, catchup) {
     if (catchup || !this.active || (this.pending && this.pending.type === 'new')) return;
-    if (parts.Campaign.norm(name) !== 'riverbank' || parts.Campaign.maxReach() === 0) return;
+    if (peers.Campaign.norm(name) !== 'riverbank' || peers.Campaign.maxReach() === 0) return;
     this.pending = { type: 'new' }; this.draw();
   },
   // At startup the log may end with a campaign that has only just begun (no level-up yet), so the app was not running when
   // The Riverbank was entered. If a different character's campaign is under way here, ask the same question as for a live start.
   onFreshLog() {
     const c = this.list[this.active];
-    if (this.active && !c?.temp && parts.Campaign.maxReach() > 0) { this.pending = { type: 'new' }; this.draw(); }
-    else parts.Xp.forgetLevel(); // an unnamed new character: the stored level is from the one before
+    if (this.active && !c?.temp && peers.Campaign.maxReach() > 0) { this.pending = { type: 'new' }; this.draw(); }
+    else peers.Xp.forgetLevel(); // an unnamed new character: the stored level is from the one before
   },
   newName() { let i = 1; while (this.list['New character' + (i > 1 ? ' ' + i : '')]) i++; return 'New character' + (i > 1 ? ' ' + i : ''); },
   switchTo(name, fresh) {
     if (name === this.active) { this.pending = null; this.open = false; this.draw(); return; }
-    if (this.active) this.progress[this.active] = parts.Campaign.snapshot();
+    if (this.active) this.progress[this.active] = peers.Campaign.snapshot();
     this.active = name; this.pending = null; this.open = false;
-    parts.Campaign.load(fresh ? null : this.progress[name]); delete this.progress[name];
-    const c = this.list[name]; if (c && c.level && !c.temp) parts.Xp.onLevel({ name, level: c.level });
+    peers.Campaign.load(fresh ? null : this.progress[name]); delete this.progress[name];
+    const c = this.list[name]; if (c && c.level && !c.temp) peers.Xp.onLevel({ name, level: c.level });
     if (fresh && c && c.temp) this.latest = name; // nothing is known about the log's character yet: this is the one being played
     this.persist(); this.draw();
     // the startup scan only covers the log's current character
-    if (!fresh && name === this.latest) api.logScan().then((ev) => parts.Campaign.replay(ev)).catch(() => {});
+    if (!fresh && name === this.latest) api.logScan().then((ev) => peers.Campaign.replay(ev)).catch(() => {});
     toast('Now tracking ' + name);
   },
-  newCharacter() { const n = this.newName(); this.list[n] = { temp: true, seen: clock.now() }; this.switchTo(n, true); parts.Xp.forgetLevel(); },
+  newCharacter() { const n = this.newName(); this.list[n] = { temp: true, seen: clock.now() }; this.switchTo(n, true); peers.Xp.forgetLevel(); },
   stay() { const p = this.pending; this.pending = null; if (p && p.type === 'name') { this.ignored.push(p.name); delete this.list[p.name]; this.latest = this.active; } this.persist(); this.draw(); },
   // Hiding a character keeps everything about it (its progress too) in the archive, so nothing is lost: Settings > Characters
   // brings it back. A hidden name is also ignored by the log, so a friend's level-ups don't ask to switch again.
@@ -110,7 +110,7 @@ const Chars = {
       : '<span class="nochar" title="No character seen yet: the game log names it at your first level-up.">No character yet</span>';
     if (this.open) h += `<div class="charlist">${names.map((n) => `<div class="crow ${n === this.active ? 'on' : ''}" data-n="${esc(n)}"><span class="cm">${n === this.active ? '✓ ' : ''}${this.label(n)}</span>${n === this.active ? '' : '<button class="cx" title="Hide this character. Its progress is kept, and you can bring it back in Settings › Characters">✕</button>'}</div>`).join('')}<div class="crow" id="charNew"><span class="cm">＋ Start a new character</span></div><div class="crow" id="charMgr"><span class="cm muted">⚙ Manage characters…</span></div></div>`;
     bar.innerHTML = h;
-    parts.Builds.draw(); // it marks your character's class
+    peers.Builds.draw(); // it marks your character's class
     const p = this.pending;
     ask.innerHTML = p?.type === 'name' ? `<div class="charnew"><span>New character in the log: ${this.label(p.name)}. Track it instead of ${esc(this.active)}?</span><button id="charYes">Switch</button><button id="charNo">Stay</button></div>`
       : p?.type === 'new' ? `<div class="charnew"><span>You just entered The Riverbank, the start of the campaign. Is this a new character?</span><button id="charYes">New character</button><button id="charNo">Same one</button></div>` : '';
@@ -121,7 +121,7 @@ const Chars = {
     const y = $('#charYes'); if (y) y.onclick = () => (p.type === 'name' ? this.switchTo(p.name) : this.newCharacter());
     const no = $('#charNo'); if (no) no.onclick = () => (p.type === 'name' ? this.stay() : (this.pending = null, this.draw()));
     this.manage();
-    parts.Vendors.draw(); // a reminder belongs to the character that levelled up
+    peers.Vendors.draw(); // a reminder belongs to the character that levelled up
   }
 };
 return Chars;

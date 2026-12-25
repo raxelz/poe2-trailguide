@@ -1,10 +1,10 @@
 // The tips cards of the Campaign tab.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, $$, esc } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
 
-export function createTips({ parts }) {
+export function createTips({ peers }) {
 // ── tips ──────────────────────────────────────────────────────────────────
 // One line of advice under the next step, from `tip` on that step or else on the zone. It stays folded until clicked.
 // "Got it" hides that tip for good, and a tip one character has already come across is not shown to the next.
@@ -21,7 +21,7 @@ const Tips = {
     }
     $$('#tipCards > details').forEach((d) => (d.open = true)); // on the Guides tab, their tabs show and hide them
     $$('#tipTabs button').forEach((b) => (b.onclick = () => this.section(b.dataset.tip)));
-    $('#breachOpen').onclick = () => parts.Atlas.openBreach('howto');
+    $('#breachOpen').onclick = () => peers.Atlas.openBreach('howto');
     this.section(store.get('tipTab', 'basics'));
     $('#stepTip').onclick = (e) => {
       const act = e.target.closest('button')?.dataset.act;
@@ -34,7 +34,7 @@ const Tips = {
     };
     $('#showTips').checked = this.enabled();
     $('#showTips').onchange = (e) => { this.enable(e.target.checked); this.draw(); };
-    parts.Campaign.render();
+    peers.Campaign.render();
   },
   // the three tips on the Guides tab: one at a time, and the one you were on is remembered
   section(id) {
@@ -49,16 +49,16 @@ const Tips = {
   rename(from, to) { for (const id in this.seen) if (this.seen[id] === from) this.seen[id] = to; store.set('tipsSeen', this.seen); },
   // called with the zone and step on the next-step card
   show(gi, t) {
-    const z = parts.Campaign.flat[gi], from = t?.tip ? t : z;
-    this.now = t && !parts.Campaign.done[t.id] && from.tip ? { id: from.id, ...from.tip } : null;
-    this.here = gi === parts.Campaign.cur && !(parts.Compact.on && parts.Campaign.peek);
+    const z = peers.Campaign.flat[gi], from = t?.tip ? t : z;
+    this.now = t && !peers.Campaign.done[t.id] && from.tip ? { id: from.id, ...from.tip } : null;
+    this.here = gi === peers.Campaign.cur && !(peers.Compact.on && peers.Campaign.peek);
     this.draw();
   },
   draw() {
-    const el = $('#stepTip'), who = parts.Chars.active, seen = this.now && this.seen[this.now.id];
+    const el = $('#stepTip'), who = peers.Chars.active, seen = this.now && this.seen[this.now.id];
     const tip = this.now && this.enabled() && seen !== true && (!seen || seen === who) ? this.now : null;
     // only counts when you are really there, not when looking ahead on the map
-    if (tip && this.here && who && !seen && !parts.Chars.pending) this.mark(tip.id, who);
+    if (tip && this.here && who && !seen && !peers.Chars.pending) this.mark(tip.id, who);
     const open = !!tip && this.open === tip.id;
     el.classList.toggle('hidden', !tip && !this.undo);
     el.classList.toggle('off', this.undo);
@@ -66,7 +66,7 @@ const Tips = {
     if (this.undo) el.innerHTML = '<span role="status">Tips are off. You can turn them back on in Settings.</span><button data-act="undo">Undo</button>';
     else if (!tip) el.innerHTML = '';
     else el.innerHTML = `<button class="th" data-act="fold" aria-expanded="${open}"><span>💡</span><span class="tt">${esc(tip.title)}</span><span>${open ? '▴' : '▾'}</span></button>` +
-      (open ? `<div class="tbody"><p>${parts.Campaign.markup(tip.text)}</p><div class="ta"><button class="quiet" data-act="off">Turn off all tips</button><button class="primary" data-act="ok">Got it</button></div></div>` : '');
+      (open ? `<div class="tbody"><p>${peers.Campaign.markup(tip.text)}</p><div class="ta"><button class="quiet" data-act="off">Turn off all tips</button><button class="primary" data-act="ok">Got it</button></div></div>` : '');
   }
 };
 return Tips;

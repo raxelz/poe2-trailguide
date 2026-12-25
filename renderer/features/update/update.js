@@ -1,11 +1,11 @@
 // The "update available" button (checks the latest GitHub release).
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, toast } from '../../lib/dom.js';
 import { S } from '../../lib/state.js';
 import { store } from '../../lib/store.js';
 
-export function createUpdate({ api, parts }) {
+export function createUpdate({ api, peers }) {
 // ── "update available" button (checks the latest GitHub release) ──
 const Update = {
   info: null,
@@ -53,7 +53,7 @@ const Update = {
     const b = $('#btnUpd');
     if (!u || u.skipped) { b.classList.add('hidden'); return; }
     b.textContent = '⬆ ' + u.version; b.title = `Version ${u.version} is available (you have ${u.current}) — click for details`;
-    b.classList.remove('hidden'); parts.sendHotRect(); // keep it clickable in click-through mode
+    b.classList.remove('hidden'); peers.sendHotRect(); // keep it clickable in click-through mode
     if (!this.told) { this.told = true; toast(`Update ${u.version} available — click ⬆ at the top`, 5000); }
   },
   open() {

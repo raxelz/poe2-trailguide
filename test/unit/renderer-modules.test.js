@@ -1,5 +1,5 @@
-// The objects of the page that moved out of app.js into renderer/features/*: each is made by a createX({ api, clock, parts }) function, runs here in Node
-// with nothing but fakes, and has to offer the same methods and fields as before. And what they take from the others (parts.Name) must be something app.js makes.
+// The objects of the page that moved out of app.js into renderer/features/*: each is made by a createX({ api, clock, peers }) function, runs here in Node
+// with nothing but fakes, and has to offer the same methods and fields as before. And what they take from the others (peers.Name) must be something app.js makes.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -43,7 +43,7 @@ for (const [file, want] of SURFACE) {
     const m = await import(pathToFileURL(path.join(RENDERER, file)).href);
     const make = Object.entries(m).find(([k, v]) => /^create/.test(k) && typeof v === 'function')[1];
     const api = new Proxy({}, { get: () => () => {} });
-    const got = make({ api, clock: { now: () => 0 }, parts: {} });
+    const got = make({ api, clock: { now: () => 0 }, peers: {} });
     const names = Object.keys(want);
     const objects = names.length === 1 && want[names[0]] !== 'function' ? { [names[0]]: got } : got; // one object, or several by name
     const shape = Object.fromEntries(Object.entries(objects).map(([k, v]) => [k, typeof v === 'function' ? 'function' : Object.keys(v).sort()]));
@@ -51,10 +51,10 @@ for (const [file, want] of SURFACE) {
   });
 }
 
-test('every other object a module reaches for (parts.Name) is one that app.js makes', () => {
-  const made = new Set([...app.matchAll(/^parts\.(\w+) = /gm), ...app.matchAll(/\(parts\.(\w+) = create/g)].map((x) => x[1]));
-  for (const m of app.matchAll(/^const \{ ([\w, ]+) \} = Object\.assign\(parts, /gm)) m[1].split(', ').forEach((n) => made.add(n));
-  for (const f of features) for (const m of code(f).matchAll(/\bparts\.(\w+)/g)) assert.ok(made.has(m[1]), path.relative(RENDERER, f) + ' uses parts.' + m[1] + ', which app.js never makes');
+test('every other object a module reaches for (peers.Name) is one that app.js makes', () => {
+  const made = new Set([...app.matchAll(/^peers\.(\w+) = /gm), ...app.matchAll(/\(peers\.(\w+) = create/g)].map((x) => x[1]));
+  for (const m of app.matchAll(/^const \{ ([\w, ]+) \} = Object\.assign\(peers, /gm)) m[1].split(', ').forEach((n) => made.add(n));
+  for (const f of features) for (const m of code(f).matchAll(/\bpeers\.(\w+)/g)) assert.ok(made.has(m[1]), path.relative(RENDERER, f) + ' uses peers.' + m[1] + ', which app.js never makes');
 });
 
 test('the modules get the page and the clock handed in: no window.api and no Date.now() of their own', () => {

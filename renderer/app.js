@@ -31,7 +31,7 @@ import { createFight } from './features/campaign/fight.js';
 import { createBuilds } from './features/builds/builds.js';
 import { createCompact } from './features/compact/compact.js';
 installIconFallback();
-const parts = {}; // the objects of the page by name: the modules made below are handed this, to reach the others they work with
+const peers = {}; // the objects of the page by name: the modules made below are handed this (named peers, not parts: some code has a local list of parts), to reach the others they work with
 const clock = { now: () => Date.now() };
 
 
@@ -1239,19 +1239,19 @@ const Campaign = {
   },
   reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.lost = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.snoozed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
-parts.Campaign = Campaign;
+peers.Campaign = Campaign;
 
-const Chars = (parts.Chars = createChars({ api: window.api, clock, parts }));
+const Chars = (peers.Chars = createChars({ api: window.api, clock, peers }));
 
-const Setup = (parts.Setup = createSetup({ api: window.api, parts }));
+const Setup = (peers.Setup = createSetup({ api: window.api, peers }));
 
-const Wayfinding = (parts.Wayfinding = createWayfinding({ api: window.api, parts }));
+const Wayfinding = (peers.Wayfinding = createWayfinding({ api: window.api, peers }));
 
-const Tips = (parts.Tips = createTips({ parts }));
+const Tips = (peers.Tips = createTips({ peers }));
 
-const Vendors = (parts.Vendors = createVendors({ parts }));
+const Vendors = (peers.Vendors = createVendors({ peers }));
 
-const { openLightbox, StepCard } = Object.assign(parts, createStepCard({ api: window.api }));
+const { openLightbox, StepCard } = Object.assign(peers, createStepCard({ api: window.api }));
 
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -1415,9 +1415,9 @@ const Timer = {
     $('#ctDelta').innerHTML = $('#mtDelta').innerHTML;
   }
 };
-parts.Timer = Timer;
+peers.Timer = Timer;
 
-const { Guide, Xp } = Object.assign(parts, createXp({ api: window.api, parts }));
+const { Guide, Xp } = Object.assign(peers, createXp({ api: window.api, peers }));
 
 
 // ═════════════════════════════════════════════════════════════════════════
@@ -1561,7 +1561,7 @@ const Regex = {
     $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click the button to copy it, then paste it into the in-game search.</p><button class="rxgo" type="button">Custom regex</button>`;
   }
 };
-parts.Regex = Regex;
+peers.Regex = Regex;
 
 // ═════════════════════════════════════════════════════════════════════════
 // PRICES (poe.ninja)
@@ -1570,7 +1570,7 @@ const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageS
 const STASH_TYPES = ['UniqueWeapons', 'UniqueArmours', 'UniqueAccessories', 'UniqueFlasks', 'UniqueCharms', 'UniqueJewels', 'UniqueSanctumRelics', 'UniqueTablets', 'PrecursorTablets'];
 const PRETTY = { Abyss: 'Abyssal Bones', UncutGems: 'Uncut Gems', LineageSupportGems: 'Lineage Supports', SoulCores: 'Soul Cores', Ritual: 'Omens', Delirium: 'Liquid Emotions', Breach: 'Catalysts', UniqueSanctumRelics: 'Unique Relics', UniqueTablets: 'Unique Tablets', PrecursorTablets: 'Precursor Tablets' };
 const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
-parts.pretty = pretty;
+peers.pretty = pretty;
 const Prices = {
   ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, unitId: store.get('punitId', ''), view: 'list', picks: [], cur: new Map(),
   // Prices come from poe.ninja only for the page that is open: Market, Money and Atlas each ask again every half hour while they are
@@ -2270,7 +2270,7 @@ const Prices = {
     $('#pflip').innerHTML = h;
   }
 };
-parts.Prices = Prices;
+peers.Prices = Prices;
 
 // ═════════════════════════════════════════════════════════════════════════
 // SETTINGS, HEADER
@@ -2307,9 +2307,9 @@ async function initSettings() {
   };
   $$('a[data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
 }
-const Hotkeys = (parts.Hotkeys = createHotkeys({ api: window.api, parts }));
+const Hotkeys = (peers.Hotkeys = createHotkeys({ api: window.api, peers }));
 
-const ItemTip = (parts.ItemTip = createItemTip({ api: window.api, parts }));
+const ItemTip = (peers.ItemTip = createItemTip({ api: window.api, peers }));
 
 // ═════════════════════════════════════════════════════════════════════════
 // ATLAS: the Atlas passives that change what drops, one page per kind of atlas map (data/atlas.json).
@@ -2568,13 +2568,13 @@ const Atlas = {
     Prices.drawDetail(box, r, true);
   }
 };
-parts.Atlas = Atlas;
+peers.Atlas = Atlas;
 
 // Money: see features/money (the guide to earning currency; what it needs is handed in here)
 const Money = createMoney({ api: window.api, store, clock: { now: () => Date.now() }, prices: Prices, atlas: Atlas, regex: Regex, itemTip: ItemTip });
-parts.Money = Money;
+peers.Money = Money;
 
-const Update = (parts.Update = createUpdate({ api: window.api, parts }));
+const Update = (peers.Update = createUpdate({ api: window.api, peers }));
 
 function showLog(st) {
   if (st?.switchedFrom && !showLog.told) { showLog.told = true; toast('Using the game log PoE2 writes to now: ' + st.path, 6000); }
@@ -2583,7 +2583,7 @@ function showLog(st) {
   $('#logState').textContent = st?.ok ? '' : '○ ' + (st?.error || 'Client.txt not connected') + ' (Settings ⚙)';
   if (st?.ok && st.path) $('#logPath').value = st.path;
 }
-parts.showLog = showLog;
+peers.showLog = showLog;
 let ct = false;
 // Hot zone: tell the main process where the header buttons are, so they stay clickable in click-through mode.
 function sendHotRect() {
@@ -2591,7 +2591,7 @@ function sendHotRect() {
   const x0 = Math.min(...rs.map((r) => r.left)), y0 = Math.min(...rs.map((r) => r.top)), x1 = Math.max(...rs.map((r) => r.right)), y1 = Math.max(...rs.map((r) => r.bottom));
   window.api.setHotRect({ x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 });
 }
-parts.sendHotRect = sendHotRect;
+peers.sendHotRect = sendHotRect;
 window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);
 $('#btnHide').onclick = () => window.api.minimize(); // the hotkey (Ctrl+Shift+Space) and the tray icon still show/hide it without the taskbar
@@ -2626,7 +2626,7 @@ for (const el of $$('.mini')) {
 window.addEventListener('blur', () => orbRelease(false));
 $('#btnQuit').onclick = () => window.api.quit();
 
-const Trial = (parts.Trial = createTrial({ parts }));
+const Trial = (peers.Trial = createTrial({ peers }));
 
 // ── the map you are in: how long you have been in it, and how many times you died there ──
 // Going to the hideout and back through a portal logs the same map again with the same seed: that is one run, and the clock
@@ -2940,7 +2940,7 @@ const MapRun = {
   fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
   tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } else if (this.statsOpen && Date.now() - r.since >= 10000) this.drawStats(); } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
 };
-parts.MapRun = MapRun;
+peers.MapRun = MapRun;
 // one time: the maps saved before this with level 71 or more were saved with the log's level; take the usual extra level off them (a level 71 map was a Tier 6 waystone)
 if (!store.get('mapLvFix', false)) {
   const fix = (h) => { if (h && MapRun.plain(h.id) && h.level >= 71) h.level -= 1; };
@@ -2957,7 +2957,7 @@ document.addEventListener('click', (e) => {
   openInFull(() => $('#tabs [data-tab="mapping"]').click());
 });
 
-const Fight = (parts.Fight = createFight({ parts }));
+const Fight = (peers.Fight = createFight({ peers }));
 
 // Your zone on the map and your act's tab pulse together. Each is redrawn at its own moments, which would restart its
 // animation out of step, so every new one is put on the same clock.
@@ -2965,7 +2965,7 @@ document.addEventListener('animationstart', (e) => {
   if (e.animationName === 'pulse' || e.animationName === 'herePulse') e.target.getAnimations().forEach((a) => (a.startTime = 0));
 });
 
-const Builds = (parts.Builds = createBuilds({ api: window.api, parts }));
+const Builds = (peers.Builds = createBuilds({ api: window.api, peers }));
 
 // The badges in the title bar (level, XP, buffs, copy regex) take you to their place in the app. Compact mode has no tabs,
 // so that means the full window first.
@@ -2973,9 +2973,9 @@ async function openInFull(go) {
   if (Compact.on) { await window.api.compact(false); for (let i = 0; i < 20 && Compact.on; i++) await new Promise((r) => setTimeout(r, 50)); }
   go();
 }
-parts.openInFull = openInFull;
+peers.openInFull = openInFull;
 
-const Compact = (parts.Compact = createCompact({ api: window.api, clock, parts }));
+const Compact = (peers.Compact = createCompact({ api: window.api, clock, peers }));
 
 // ═════════════════════════════════════════════════════════════════════════
 // CHARACTER — the page about the character you play: who, where you are in the route, the build from the game's build planner, preferences
@@ -3365,7 +3365,7 @@ const CharPage = {
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
   },
 };
-parts.CharPage = CharPage;
+peers.CharPage = CharPage;
 
 // ═════════════════════════════════════════════════════════════════════════
 // JUICE — ticking a step off should feel good. Whatever ticks it (a click, or the game log by itself), a step that turns
@@ -3445,7 +3445,7 @@ const Juice = {
     if (n) new MutationObserver(() => { if (n.textContent !== last) { const had = last; last = n.textContent; if (had && n.textContent && !this.reduced()) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); setTimeout(() => n.classList.remove('bump'), 500); } } }).observe(n, { childList: true, characterData: true, subtree: true });
   },
 };
-parts.Juice = Juice;
+peers.Juice = Juice;
 
 // ── boot ──────────────────────────────────────────────────────────────────
 (async function boot() {

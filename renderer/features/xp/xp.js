@@ -1,11 +1,11 @@
 // The level and XP badges in the title bar, and the zone-by-zone level guide (GuyThatDies' campaign EXP guide) they compare with.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, esc, toast } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
-export function createXp({ api, parts }) {
+export function createXp({ api, peers }) {
 // ═════════════════════════════════════════════════════════════════════════
 // XP PENALTY
 // ═════════════════════════════════════════════════════════════════════════
@@ -45,7 +45,7 @@ const Xp = {
   init() {
     $('#xpLvlIn').oninput = (e) => { this.manual.char = +e.target.value || null; this.render(); };
     $('#xpAreaIn').oninput = (e) => { this.manual.area = +e.target.value || null; this.render(); };
-    $('#xpPill').onclick = () => parts.openInFull(() => {
+    $('#xpPill').onclick = () => peers.openInFull(() => {
       $('#tabs [data-tab="settings"]').click();
       $('#setAbout').open = true;
       $('#xpHow').open = true;
@@ -53,12 +53,12 @@ const Xp = {
     });
     this.render();
   },
-  onLevel(d) { this.char = { name: d.name, level: d.level }; store.set('xp.char', this.char); this.manual.char = null; this.render(); if (parts.Campaign.flat.length) parts.Campaign.showZone(parts.Campaign.sel ?? parts.Campaign.cur); },
+  onLevel(d) { this.char = { name: d.name, level: d.level }; store.set('xp.char', this.char); this.manual.char = null; this.render(); if (peers.Campaign.flat.length) peers.Campaign.showZone(peers.Campaign.sel ?? peers.Campaign.cur); },
   // a new character has no level until its first level-up; the old one's would be wrong
   forgetLevel() { this.char = null; store.set('xp.char', null); this.manual.char = null; this.render(); },
   onArea(d) { this.area = { level: d.level, id: d.id, name: '', time: d.time || '' }; this.manual.area = null; this.pendingName = true; store.set('xp.area', this.area); this.render(); },
   // time: when the log said so. A scene line older than the area cannot be its name: the hideout's line is still the newest one when the game has only just logged the new map (a reload then replays the log), and the map's own line follows a moment later
-  onZoneName(n, quiet, time) { if (this.area && this.pendingName && !(time && this.area.time && time < this.area.time)) { this.area.name = n; parts.MapRun.setName(this.area.id, n); parts.MapRun.draw(); this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); if (parts.Campaign.flat.length) parts.Campaign.showZone(parts.Campaign.sel ?? parts.Campaign.cur); } },
+  onZoneName(n, quiet, time) { if (this.area && this.pendingName && !(time && this.area.time && time < this.area.time)) { this.area.name = n; peers.MapRun.setName(this.area.id, n); peers.MapRun.draw(); this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); if (peers.Campaign.flat.length) peers.Campaign.showZone(peers.Campaign.sel ?? peers.Campaign.cur); } },
   // short warning when you walk into an area that costs XP
   warn() {
     const L = this.char?.level, A = this.area?.level; if (!L || !A) return;

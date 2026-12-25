@@ -1,10 +1,10 @@
 // The hover card on the Market tab: what an item does.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
-// objects of the page (parts) are now handed in.
+// objects of the page (peers) are now handed in.
 import { $, esc } from '../../lib/dom.js';
 import { iconHtml } from '../../lib/icons.js';
 
-export function createItemTip({ api, parts }) {
+export function createItemTip({ api, peers }) {
 // ── the hover card on the Market tab: what an item does ──
 // The text comes from data/item-info.json (shipped with the app, so nothing is fetched when you hover). If an item turns up that the list does not know (a new league),
 // the app downloads the game data once, keeps it, and asks again at most once a month (main.js, itemInfo:refresh).
@@ -54,14 +54,14 @@ const ItemTip = {
   unstrip() { for (const [e, v] of this.held || []) { if (e.localName === 'title') e.textContent = v; else e.setAttribute('title', v); } this.held = []; },
   async open(t, key) {
     this.timer = 0;
-    const r = parts.Prices.rowByKey(t.dataset.id); if (!r) return;
+    const r = peers.Prices.rowByKey(t.dataset.id); if (!r) return;
     this.busy = true; let info; try { info = await this.lookup(r); } finally { this.busy = false; }
     if (this.over !== key) return; // moved away meanwhile
     t = this.row || t; // the row as it is now, if the list was drawn again
-    const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${parts.Prices.pct(r.ch)}</span> in 7 days` : '';
+    const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${peers.Prices.pct(r.ch)}</span> in 7 days` : '';
     this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
       + (info && info.x ? this.fx(info.x) + (info.d ? `<p class="itu">${esc(info.d)}</p>` : '') : info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
-      + this.note(t) + (parts.Prices.tierOf(r, info) ? `<div class="ittier">${parts.Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${parts.Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
+      + this.note(t) + (peers.Prices.tierOf(r, info) ? `<div class="ittier">${peers.Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${peers.Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
     // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
     const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
     if (lines.length) this.el.insertAdjacentHTML('beforeend', '<div class="itday hidden"><small>Last 7 days</small>' + lines.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>');
