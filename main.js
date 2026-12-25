@@ -1,61 +1,12 @@
 // PoE2 Trailguide — Electron main process.
 // Overlay window, global hotkeys, tray, settings, Client.txt tailing, poe.ninja fetching.
 const { app, BrowserWindow, globalShortcut, ipcMain, dialog, shell, clipboard, Tray, Menu, screen, protocol, net } = require('electron');
-const crypto = require('crypto');
 
-// ── icon cache: p4icon://i/?u=<image url> ──────────────────────────────────
-// Each picture is downloaded once, saved under <userData>/icon-cache and served from disk forever after.
-// Pictures placed in <app>/data/icons or <userData>/data/icons (same file name) are used first and never downloaded.
+// ── pictures: p4icon:// and p4data:// (served by main/assets.js; the schemes must be declared before the app is ready) ──
 protocol.registerSchemesAsPrivileged([
   { scheme: 'p4icon', privileges: { standard: true, secure: true, supportFetchAPI: true } },
   { scheme: 'p4data', privileges: { standard: true, secure: true, supportFetchAPI: true } }
 ]);
-// p4data://wiki/<file> → bundled reward pictures (data/wiki); a copy in <userData>/data/wiki overrides it
-function serveData(request) {
-  const u = new URL(request.url), name = decodeURIComponent(u.pathname.replace(/^\/+/, ''));
-  if (u.host !== 'wiki' || !/^[\w\-.,'()!&% ]+\.(png|jpe?g|webp)$/i.test(name)) return new Response(null, { status: 400 });
-  for (const dir of [path.join(app.getPath('userData'), 'data', 'wiki'), path.join(__dirname, 'data', 'wiki')]) {
-    try { return new Response(fs.readFileSync(path.join(dir, name)), { headers: { 'Content-Type': MIME[path.extname(name).toLowerCase()] || 'image/jpeg' } }); } catch {}
-  }
-  return new Response(null, { status: 404 });
-}
-const ICON_HOSTS = ['web.poecdn.com', 'assets.poe.ninja', 'poe.ninja', 'www.pathofexile.com', 'cdn.poe2db.tw']; // (poe2db: the gear pictures on the Character tab)
-const MIME = { '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif' };
-const iconInflight = new Map();
-function iconKey(u) { const ext = (path.extname(u.pathname).toLowerCase().match(/^\.(png|webp|jpe?g|gif)$/) || ['.png'])[0]; return crypto.createHash('sha1').update(u.pathname).digest('hex').slice(0, 20) + ext; }
-async function serveIcon(request) {
-  let u; try { u = new URL(new URL(request.url).searchParams.get('u')); } catch { return new Response(null, { status: 400 }); }
-  if (u.protocol !== 'https:' || !ICON_HOSTS.includes(u.host)) return new Response(null, { status: 403 });
-  const key = iconKey(u), type = MIME[path.extname(key)] || 'image/png';
-  const headers = { 'Content-Type': type, 'Cache-Control': 'max-age=31536000' };
-  const cacheDir = path.join(app.getPath('userData'), 'icon-cache');
-  for (const dir of [path.join(app.getPath('userData'), 'data', 'icons'), path.join(__dirname, 'data', 'icons'), cacheDir]) {
-    try { return new Response(fs.readFileSync(path.join(dir, key)), { headers }); } catch {}
-  }
-  // not on disk yet: download once (one request per picture even if it's shown many times at once)
-  if (!iconInflight.has(key)) iconInflight.set(key, (async () => {
-    for (const host of [u.host, ...ICON_HOSTS.filter((h) => h !== u.host)]) {
-      try {
-        const res = await net.fetch(`https://${host}${u.pathname}${u.search}`, { headers: { 'User-Agent': `PoE2Trailguide/${APP_VERSION}` } });
-        if (!res.ok) continue;
-        const buf = Buffer.from(await res.arrayBuffer());
-        if (buf.length < 50 || buf.length > 2 * 1024 * 1024) continue;
-        fs.mkdirSync(cacheDir, { recursive: true }); fs.writeFileSync(path.join(cacheDir, key), buf);
-        return buf;
-      } catch {}
-    }
-    return null;
-  })().finally(() => setTimeout(() => iconInflight.delete(key), 1000)));
-  const buf = await iconInflight.get(key);
-  return buf ? new Response(buf, { headers }) : new Response(null, { status: 404 });
-}
-function pruneIconCache(max = 4000) { // keep the folder bounded (icons are a few KB each)
-  try {
-    const dir = path.join(app.getPath('userData'), 'icon-cache');
-    const files = fs.readdirSync(dir).map((f) => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs })).sort((a, b) => a.t - b.t);
-    for (const { f } of files.slice(0, Math.max(0, files.length - max))) fs.unlinkSync(path.join(dir, f));
-  } catch {}
-}
 const fs = require('fs');
 const path = require('path');
 
@@ -75,6 +26,9 @@ const path = require('path');
 
 const ICON = path.join(__dirname, 'renderer', 'icon.ico');
 const APP_VERSION = require('./package.json').version;
+const assets = require('./main/assets.js').createAssets({
+  fs, path, crypto: require('crypto'), userDir: () => app.getPath('userData'), appDir: __dirname, fetch: (u, o) => net.fetch(u, o), version: APP_VERSION,
+});
 // ── settings: see main/settings.js ─────────────────────────────────────────
 const { createSettings, DEFAULTS } = require('./main/settings.js');
 const store = createSettings({ fs, path, file: () => path.join(app.getPath('userData'), 'settings.json') });
@@ -226,9 +180,9 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { const w = overlayWin(); if (w) { w.show(); w.focus(); } });
   app.whenReady().then(() => {
-    protocol.handle('p4icon', serveIcon);
-    protocol.handle('p4data', serveData);
-    pruneIconCache();
+    protocol.handle('p4icon', assets.serveIcon);
+    protocol.handle('p4data', assets.serveData);
+    assets.pruneIconCache();
     if (OWN_FILES()) updater.tidy(OWN_FILES());
     store.load();
     priceCheck = require('./pricecheck.js')({ app, getSettings: cfg, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
