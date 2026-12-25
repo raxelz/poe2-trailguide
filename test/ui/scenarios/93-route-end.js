@@ -1,0 +1,18 @@
+// Not a snapshot: when every step of the whole route is done and you stand in its last zone, the "✓ Everything here is done" line is gone (it
+// said nothing the step lists do not, and took up room). In any other zone it still says it, and where to head next.
+module.exports = {
+  name: 'route-end',
+  realData: true,
+  async run(t) {
+    await t.click('#tabs [data-tab="campaign"]');
+    await t.emit('level', { name: 'Tester', cls: 'Ranger', level: 1 });
+    const shown = (gi) => t.eval(`(() => { Campaign.go(${gi}, true); Campaign.drawNext(${gi}); const e = document.querySelector('#nextStep'); return { done: !!e.querySelector('.alldone'), text: e.textContent.trim() }; })()`);
+    await t.eval(`(() => { for (const z of Campaign.flat) for (const s of z.tasks) Campaign.done[s.id] = true; })()`);
+    const last = await t.eval('Campaign.flat.length - 1');
+
+    const mid = await shown(1);
+    t.check(mid.done && /Everything here is done/.test(mid.text) && /head to|Head to/i.test(mid.text), 'in the second zone, with everything done, the line should say so and where to head next: "' + mid.text + '"');
+    const end = await shown(last);
+    t.check(!end.done && end.text === '', 'at the end of the whole route the "everything is done" line should be gone: "' + end.text + '"');
+  },
+};
