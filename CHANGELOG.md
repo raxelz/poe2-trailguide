@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.65
+
+### Endgame quest
+- **The last part of the Origin Tower now ticks from the game.** Placing the Origin Spark and Cradle in the Precursor Reactor, placing the Origin Core and defeating the Arbiter of Divinity were never ticked, because nothing in the route listened for them. They now tick from the lines the game writes (Doryani's "Good. Now... stand back.", Tecrod's "You have done well... servant." and the Arbiter's last words, or Doryani's question after the kill), and the steps before them in the chain tick with them. Deaths in the Arbiter's arena are counted on the boss step, like the Arbiter of Ash's. Starting the app again reads the log of the last days, so a fight you already won should tick then.
+- **Pictures for the Origin Tower, the Patriarch and Matriarch Halls** (their Atlas nodes, Phyx, Phya, the Ancient Curiosities, the reactor, the way up and the Origin Core's place), and a picture of the boss fight in the Twisted Domain in the Atlas guide's Xesht step.
+
 ## 0.16.64
 
 ### Under the hood

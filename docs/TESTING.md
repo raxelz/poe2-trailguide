@@ -44,6 +44,8 @@ behaviour is right, only that it did not change. That is what makes them safe to
   (`t.snapshot`) or a value from the code as JSON (`t.state`) in `test/snapshots`.
   - `real-data` is not a snapshot: it runs with the data the app really ships and only checks that nothing breaks (every tab, every atlas tree,
     every way to make money, the whole campaign route).
+  - `origin-tower` is not a snapshot either: it plays the last part of the endgame quest with the lines the game really wrote (the reactor, the Origin
+    Core, the Arbiter of Divinity) against the shipped route, and checks which steps tick and that the Burning Monolith’s lines do not.
   - The tests must draw the same on every machine (your PC, GitHub). So the stub clock shows UTC and English, every picture is loaded before a snapshot
     (the ones that cannot load turn into lettered badges, or disappear, the same way each time), and three things that change by a timer are put back before the
     snapshot is taken: the Gainers/Losers flip of the movers box, the short "bump" of a number, and the loading attribute of pictures.

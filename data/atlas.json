@@ -2393,7 +2393,11 @@
                 },
                 {
                   "title": "Xesht",
-                  "text": "Back at the Monastery: the hidden door in the wall left of the Genesis Tree leads to the Dreamer. Put the Sac in the receptacle, clear the Twisted Domain, kill Xesht."
+                  "text": "Back at the Monastery: the hidden door in the wall left of the Genesis Tree leads to the Dreamer. Put the Sac in the receptacle, clear the Twisted Domain, kill Xesht.",
+                  "img": {
+                    "f": "xesht-twisted-domain-boss.webp",
+                    "cap": "The boss fight at the end of the Twisted Domain"
+                  }
                 }
               ]
             },

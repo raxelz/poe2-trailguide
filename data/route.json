@@ -5303,7 +5303,10 @@
        "endgame-burning-monolith-2-28a"
       ],
       "text": "Ascend to {loc:Origin Tower}",
-      "img": { "file": "local-burning-monolith-ascend.webp", "cap": "Where you ascend to the Origin Tower, after the Fourth Edict", "credit": "in-game screenshot" }
+      "img": [
+       { "file": "local-burning-monolith-ascend.webp", "cap": "Where you ascend to the Origin Tower, after the Fourth Edict", "credit": "in-game screenshot" },
+       { "file": "local-origin-tower-atlas-node.webp", "cap": "The Origin Tower on the Atlas: Travel to the Origin Tower", "credit": "in-game screenshot" }
+      ]
      }
     ],
     "notes": [
@@ -5320,8 +5323,12 @@
     "tasks": [
      {
       "id": "endgame-origin-tower-30",
+      "log": [{ "who": "Doryani", "say": "I shall await you here", "maybe": true }],
       "text": "Click {item:Summon Doryani}, then speak to {npc:Doryani}",
-      "img": { "file": "local-origin-tower-summon-doryani.webp", "cap": "The Summon Doryani marker in the Origin Tower", "credit": "in-game screenshot" }
+      "img": [
+       { "file": "local-origin-tower-summon-doryani.webp", "cap": "The Summon Doryani marker in the Origin Tower", "credit": "in-game screenshot" },
+       { "file": "local-origin-tower-engine.webp", "cap": "The Origin Engine, inside the Origin Tower", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "endgame-origin-tower-31",
@@ -5329,7 +5336,8 @@
        "endgame-origin-tower-30"
       ],
       "text": "Enter {loc:Patriarch Halls}",
-      "near": "The wiki lists the Patriarch Halls before the Matriarch Halls"
+      "near": "The wiki lists the Patriarch Halls before the Matriarch Halls",
+      "img": { "file": "local-patriarch-halls-atlas.webp", "cap": "The Patriarch Halls on the Atlas, the burning tower", "credit": "in-game screenshot" }
      }
     ],
     "notes": [
@@ -5347,14 +5355,16 @@
      {
       "id": "endgame-patriarch-halls-32",
       "text": "Defeat {boss:Phyx, Sentinel of the Spark}",
-      "boss": true
+      "boss": true,
+      "img": { "file": "local-patriarch-halls-phyx.webp", "cap": "Phyx, Sentinel of the Spark", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-patriarch-halls-33",
       "needs": [
        "endgame-patriarch-halls-32"
       ],
-      "text": "Activate the {item:Ancient Curiosity} and pick up the {item:Origin Spark}"
+      "text": "Activate the {item:Ancient Curiosity} and pick up the {item:Origin Spark}",
+      "img": { "file": "local-patriarch-halls-curiosity.webp", "cap": "The Ancient Curiosity in the Patriarch Halls (the map shows Map Completed once the boss is down)", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-patriarch-halls-34",
@@ -5369,7 +5379,8 @@
       "needs": [
        "endgame-patriarch-halls-34"
       ],
-      "text": "Enter {loc:Matriarch Halls}"
+      "text": "Enter {loc:Matriarch Halls}",
+      "img": { "file": "local-matriarch-halls-atlas.webp", "cap": "The Matriarch Halls on the Atlas: it needs a Tier 15 Waystone or higher", "credit": "in-game screenshot" }
      }
     ],
     "notes": [
@@ -5387,14 +5398,16 @@
      {
       "id": "endgame-matriarch-halls-36",
       "text": "Defeat {boss:Phya, Sentinel of the Cradle}",
-      "boss": true
+      "boss": true,
+      "img": { "file": "local-matriarch-halls-phya.webp", "cap": "Phya, Sentinel of the Cradle", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-matriarch-halls-37",
       "needs": [
        "endgame-matriarch-halls-36"
       ],
-      "text": "Activate the {item:Ancient Curiosity} and pick up the {item:Origin Cradle}"
+      "text": "Activate the {item:Ancient Curiosity} and pick up the {item:Origin Cradle}",
+      "img": { "file": "local-matriarch-halls-curiosity.webp", "cap": "The Ancient Curiosity in the Matriarch Halls", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-matriarch-halls-38",
@@ -5433,7 +5446,9 @@
       "needs": [
        "endgame-origin-tower-2-40"
       ],
-      "text": "Place the {item:Origin Spark} and the {item:Origin Cradle} in the {item:Precursor Reactor}, then activate it"
+      "log": [{ "who": "Doryani", "say": "Good. Now... stand back" }],
+      "text": "Place the {item:Origin Spark} and the {item:Origin Cradle} in the {item:Precursor Reactor}, then activate it",
+      "img": { "file": "local-origin-tower-reactor.webp", "cap": "The Precursor Reactor, with Doryani next to it: Place the Origin Cradle and Origin Spark", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-origin-tower-2-42",
@@ -5447,12 +5462,22 @@
       "needs": [
        "endgame-origin-tower-2-42"
       ],
-      "text": "Ascend the tower and place the {item:Origin Core}"
+      "log": [{ "who": "Tecrod", "say": "You have done well... servant" }],
+      "text": "Ascend the tower and place the {item:Origin Core}",
+      "img": [
+       { "file": "local-origin-tower-ascend.webp", "cap": "Ascend: the way up the tower", "credit": "in-game screenshot" },
+       { "file": "local-origin-tower-place-core.webp", "cap": "Where the Origin Core goes, at the top", "credit": "in-game screenshot" }
+      ]
      },
      {
       "id": "endgame-origin-tower-2-44",
       "needs": [
        "endgame-origin-tower-2-43"
+      ],
+      "deathsIn": "MapUberBoss_Divinity",
+      "log": [
+       { "who": "The Arbiter of Divinity", "say": "Ugh! Divinity's curse must not escape again" },
+       { "who": "Doryani", "say": "Arbiter! What is the First Edict" }
       ],
       "text": "Defeat {boss:Arbiter of Divinity}",
       "boss": true,
@@ -5463,7 +5488,8 @@
       "needs": [
        "endgame-origin-tower-2-44"
       ],
-      "text": "Speak to {npc:Doryani}, then enter {loc:The Ziggurat Refuge}"
+      "text": "Speak to {npc:Doryani}, then enter {loc:The Ziggurat Refuge}",
+      "img": { "file": "local-origin-tower-arbiter-loot.webp", "cap": "Doryani and the Arbiter’s drops, after the kill", "credit": "in-game screenshot" }
      },
      {
       "id": "endgame-origin-tower-2-46",
