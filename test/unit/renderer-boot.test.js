@@ -2,6 +2,7 @@
 // The objects and the connection to the game are fakes that write down every call; the list of calls (for each event, with the character being followed
 // and not) is kept as a golden file. It was first made from the code as it stood in app.js, so a change here shows up as a change in who hears what.
 const test = require('node:test');
+const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const golden = require('./golden');
@@ -50,4 +51,39 @@ test('boot starts the objects and connects each event of the game log to the obj
   const all = {};
   for (const live of [true, false]) for (const [label, cu] of Object.entries(CATCHUPS)) all[`${live ? 'following' : 'not following'} a character, log catch-up: ${label}`] = await trace(boot, live, cu);
   golden('renderer-boot', all);
+});
+
+test('while the look through the log runs in slices, what the game says waits and is handed over in the order it came, once it is done', async () => {
+  const { boot } = await import(pathToFileURL(path.join(__dirname, '..', '..', 'renderer', 'boot.js')).href);
+  const log = [], handlers = {};
+  let finish;
+  const calls = (name) => new Proxy(function () {}, { get: (_, k) => (k === 'then' ? undefined : calls(name + '.' + String(k))), set: () => true, apply: (_, __, args) => { log.push(name + '(' + args.map((a) => JSON.stringify(a)).join(', ') + ')'); return name.endsWith('.live') ? true : calls(name + '()'); } });
+  const api = new Proxy({}, { get: (_, k) => {
+    if (/^on[A-Z]/.test(k)) return (fn) => { (handlers[k] = handlers[k] || []).push(fn); };
+    if (k === 'logCatchup') return async () => null;
+    if (k === 'logScan') return async () => [{ ev: 1 }];
+    if (k === 'isCollapsed') return async () => ({ on: false });
+    return async () => ({});
+  } });
+  const peers = new Proxy({}, { get: (_, k) => (k === 'Campaign'
+    ? new Proxy(calls('Campaign'), { get: (t, key) => (key === 'replayInTurns' ? (ev) => { log.push('replay starts'); return new Promise((r) => { finish = () => { log.push('replay done'); r(); }; }); } : t[key]) })
+    : calls('peers.' + String(k))) });
+  globalThis.document = { body: { classList: { toggle() {} } }, hidden: false, querySelector: () => null };
+  globalThis.localStorage = { getItem: () => null, setItem() {} };
+  await boot({ api, peers });
+  for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+  assert.ok(finish, 'the replay did not start');
+  const fire = (event, d) => handlers[event].forEach((fn) => fn(d));
+  const before = log.length;
+  fire('onZone', { zone: 'Clearfell', catchup: false }); fire('onSay', { who: 'A', text: 'hi', time: 1 }); fire('onZone', { zone: 'Mud Burrow', catchup: false });
+  assert.deepEqual(log.slice(before), [], 'the game was heard while the replay was running: ' + JSON.stringify(log.slice(before)));
+  finish();
+  for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+  const after = log.slice(before);
+  assert.equal(after[0], 'replay done');
+  const zones = after.filter((l) => /^peers\.Chars\.onZone\(/.test(l));
+  assert.deepEqual(zones, ['peers.Chars.onZone("Clearfell", false)', 'peers.Chars.onZone("Mud Burrow", false)']); // in the order they came
+  assert.ok(after.indexOf('peers.Chars.onZone("Clearfell", false)') < after.findIndex((l) => /^Campaign\.onSay/.test(l)) && after.findIndex((l) => /^Campaign\.onSay/.test(l)) < after.indexOf('peers.Chars.onZone("Mud Burrow", false)'), 'not in the order they came: ' + JSON.stringify(after));
+  fire('onZone', { zone: 'Later', catchup: false });
+  assert.ok(log.includes('peers.Chars.onZone("Later", false)'), 'after the replay the game is heard at once again');
 });

@@ -151,7 +151,7 @@ else {
     windows.create();
     trayMenu.build();
     const fails = hotkeys.register();
-    devWatch.start(); builds.watchDownloads();
+    builds.watchDownloads();
     const opened = health.watchdog(() => { const w = overlayWin(); return !!w && !w.isDestroyed(); });
     overlayWin().webContents.once('did-finish-load', () => {
       opened();
@@ -162,6 +162,7 @@ else {
       if (switched && switched.switchedFrom) logStatus.switchedFrom = switched.switchedFrom;
       overlayWin().webContents.send('log-status', logStatus);
       setTimeout(() => assets.pruneIconCache(), 5000); // housekeeping: once the page is up and has asked for its pictures
+      devWatch.start(); // (running from source only) after the window is up, not while it is being made
     });
   }));
   app.on('will-quit', () => { health.release(); hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });

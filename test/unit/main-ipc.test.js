@@ -21,7 +21,7 @@ function world(over = {}) {
     logFiles: { autodetect: () => { rec('logFiles.autodetect'); return 'auto'; } },
     logTail: {
       areas: (p, s) => { rec('logTail.areas', p, s); return ['areas']; }, scan: (p) => { rec('logTail.scan', p); return w.scan(); }, path: () => w.tailPath || '',
-      catchup: () => { rec('logTail.catchup'); return w.catchup; }, start: (p) => { rec('logTail.start', p); return { ok: true, p }; },
+      catchup: () => { rec('logTail.catchup'); return w.catchup; }, ready: () => w.ready || Promise.resolve(), start: (p) => { rec('logTail.start', p); return { ok: true, p }; },
     },
     logStatus: { get: () => status, set: (v) => { status = v; } },
     ninja: { get: (r, f) => { rec('ninja.get', r, f); return 'ninja'; } },
@@ -232,6 +232,17 @@ test('log:catchup: what the log tail knows, plus the status of following; nothin
   assert.deepEqual(await w.call('log:catchup'), { status: { ok: false, error: 'no file' } });
   w.catchup = undefined; w.setStatus(null);
   assert.deepEqual(await w.call('log:catchup'), { status: null });
+});
+
+test('log:catchup waits until the log tail has read its catch-up (it is read in turns after the log is started)', async () => {
+  const w = world();
+  let open; w.ready = new Promise((r) => { open = r; });
+  w.catchup = { zone: 'Clearfell' };
+  let answered = null; const asked = w.call('log:catchup').then((a) => { answered = a; });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(answered, null, 'answered before the catch-up was read');
+  open(); await asked;
+  assert.deepEqual(answered, { zone: 'Clearfell', status: null });
 });
 
 test('data:folder opens the folder and answers its place', async () => {

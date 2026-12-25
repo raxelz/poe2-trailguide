@@ -2,7 +2,8 @@
 // (the zone you entered, a level-up, a reward, something an NPC said, a key you picked up...), and parseLines turns each into an event:
 //   parseLines(text, send)   send(type, data) for every line that means something, in the order they are in the text
 //   noteOthers(text)         remember who else is in your instance (see OTHER_RE); their level-ups and rewards are skipped
-//   isOther(name), forgetOthers()
+//   othersIn(text)           who that would be, without remembering them
+//   isOther(name), forgetOthers(), replaceOthers(names)
 // The rules are the same ones main.js always had; only the place changed.
 
 const ZONE_RE = /You have entered ([^\r\n]+?)\.\s*$/;
@@ -39,10 +40,12 @@ const SAY_NOISE_RE = /^(Enumerated|Tile hash|Doodad hash|Successfully|Connecting
 
 function createLogParser() {
   const others = new Set();
-  function noteOthers(text) { for (const m of text.matchAll(OTHER_RE)) others.add(m[1]); }
+  const othersIn = (text) => [...text.matchAll(OTHER_RE)].map((m) => m[1]);
+  function noteOthers(text) { for (const name of othersIn(text)) others.add(name); }
 
-  function parseLines(text, send) {
-    noteOthers(text);
+  // noted: the friends of this text were noted already (the caller parses a long text a piece at a time)
+  function parseLines(text, send, noted = false) {
+    if (!noted) noteOthers(text);
     for (const line of text.split(/\r?\n/)) {
       let m = line.match(GEN_RE);
       if (m) { send('area', { level: +m[1], id: m[2], seed: m[3] || null, time: line.slice(0, 19) }); continue; }
@@ -72,7 +75,10 @@ function createLogParser() {
     }
   }
 
-  return { parseLines, noteOthers, isOther: (name) => others.has(name), forgetOthers: () => others.clear() };
+  return {
+    parseLines, noteOthers, othersIn, isOther: (name) => others.has(name), forgetOthers: () => others.clear(),
+    replaceOthers: (names) => { others.clear(); for (const n of names) others.add(n); }, // the friends are exactly these now
+  };
 }
 
 module.exports = { createLogParser, ZONE_RE, SCENE_RE, LEVEL_RE, GEN_RE, SAY_RE, REWARD_RE, NAME_RE, SLAIN_RE, OTHER_RE, KEY_RE, NO_KEY_RE, ASCEND_RE, CRYSTAL_RE, REVEAL_RE, SAY_NOISE_RE };
