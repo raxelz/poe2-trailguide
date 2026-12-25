@@ -32,6 +32,8 @@ const SURFACE = [
   ['features/prices/itemtip.js', { ItemTip: ['asked', 'chart', 'el', 'fx', 'hide', 'info', 'init', 'lookup', 'note', 'open', 'over', 'place', 'strip', 'timer', 'unstrip', 'watch', 'x', 'y'] }],
   ['features/regex/regex.js', { Regex: ['activePreset', 'build', 'init', 'mode', 'presetKeys', 'relics', 'renderLists', 'sel', 'syncButton', 'update', 'vendor'] }],
   ['features/settings/hotkeys.js', { Hotkeys: ['KEYMAP', 'LABELS', 'draw', 'init', 'save', 'status'] }],
+  ['features/settings/settings.js', { initSettings: 'function', showLog: 'function' }],
+  ['features/titlebar/titlebar.js', { sendHotRect: 'function', openInFull: 'function', TitleBar: ['onClickThrough', 'onOrbPinned'] }],
   ['features/timer/timer.js', { Timer: ['ACTS', 'actOf', 'advance', 'best', 'el', 'finish', 'fmt', 'init', 'ms', 'n', 'onEvent', 'pb', 'render', 'reset', 'run', 'save', 'showInCompact', 'split', 'start', 'tick', 'togglePause'] }],
   ['features/trial/trial.js', { Trial: ['KEY_ICON', 'area', 'ascended', 'bossDown', 'crystalTimer', 'crystals', 'draw', 'fromLog', 'held', 'key', 'keys', 'noKey', 'on', 'onArea', 'onCrystals', 'onKey', 'onNoKey', 'onPassive', 'onSay', 'onZone', 'run', 'save', 'say', 'spend', 'spent', 'zone'] }],
   ['features/update/update.js', { Update: ['get', 'info', 'init', 'line', 'open', 'paint', 'set'] }],
@@ -42,7 +44,8 @@ const SURFACE = [
 function fakePage() {
   const el = () => new Proxy(function () {}, { get: (_, k) => (k === 'classList' ? { add() {}, remove() {}, toggle() {}, contains: () => false } : k === 'style' ? {} : k === 'querySelectorAll' ? () => [] : () => el()), set: () => true, apply: () => el() });
   globalThis.document = { querySelector: () => el(), querySelectorAll: () => [], addEventListener() {}, body: el(), documentElement: el(), getElementById: () => el(), createElement: () => el(), hidden: false };
-  globalThis.localStorage = { getItem: () => null, setItem() {} };
+  globalThis.window = { addEventListener() {} };
+  globalThis.localStorage ={ getItem: () => null, setItem() {} };
 }
 
 for (const [file, want] of SURFACE) {

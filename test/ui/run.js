@@ -54,18 +54,21 @@ async function runScenario(sc, report) {
     await wc.executeJavaScript(`Promise.all([...document.images].map((i) => { const was = i.getAttribute('loading'); if (was === 'lazy') i.loading = 'eager'; const done = i.complete ? 0 : new Promise((ok) => { i.addEventListener('load', ok); i.addEventListener('error', ok); setTimeout(ok, 3000); }); return Promise.resolve(done).then(() => { if (was === 'lazy' && i.isConnected) i.setAttribute('loading', 'lazy'); }); }))`);
     await wait(200);
   };
+  const inPage = (code) => wc.executeJavaScript(`with (window.__peers) { ${code}
+}`);
   const t = {
     wait,
     // the page again as on a first start: nothing saved, nothing played
     async fresh() { await wc.executeJavaScript('localStorage.clear()'); wc.reload(); await new Promise((ok) => wc.once('did-finish-load', ok)); await wait(800); },
     check: (ok, msg) => { if (!ok) report.fail.push(`${sc.name}: ${msg}`); },
-    eval: (code) => wc.executeJavaScript(code),
+    // code that runs in the page, where the objects of the page (Campaign, Money, Atlas, Xp, Prices, esc, initials, pretty…) are known by name: the page offers them as window.__peers
+    eval: (code) => inPage(code),
     click: (sel) => wc.executeJavaScript(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('no element ' + ${JSON.stringify(sel)}); e.click(); return true; })()`),
     emit: (ch, d) => wc.executeJavaScript(`window.__emit(${JSON.stringify(ch)}, ${JSON.stringify(d ?? null)})`),
     answer: (name, v) => wc.executeJavaScript(`window.__answer(${JSON.stringify(name)}, ${JSON.stringify(v)})`),
     // a value from the page, kept as JSON (the numbers and choices a function gives, which show a change of logic more plainly than the page)
     async state(label, expr) {
-      const val = await wc.executeJavaScript('JSON.stringify((' + expr + '))');
+      const val = await inPage('JSON.stringify((' + expr + '))');
       const got = JSON.stringify(JSON.parse(val), null, 1) + '\n';
       const file = path.join(SNAP, sc.name, label + '.json');
       if (UPDATE || !fs.existsSync(file)) {

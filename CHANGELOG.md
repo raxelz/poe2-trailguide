@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.72
+
+### Under the hood
+- **Nothing changes for you in this version.** The last of the long page file (`renderer/app.js`) is tidied up: it went from about 280 lines to about 75 and now only makes the parts of the page, in order. The settings page and the game-log line in the header moved to a file of their own, so did the header buttons with the click-through zone and the orb, the tab bar's clicks, the little step that keeps the pulsing marks in step, and the start-up: reading the settings, starting every part, connecting each event of the game log (zone, area, level, a line spoken, a reward…) to the parts that follow it, and replaying what the log said before they were listening. The code was moved as it was: a check reads the old file and the new ones and finds every line again, and a second check runs the old and the new start-up with the same pretend game and the same pretend parts, for every event and every answer the log catch-up can give, and finds the same calls in the same order (it fails when any one connection is left out). That start-up check is now a test (`renderer-boot`). The parts used to be put on the browser's `window` for the tests to find; they are now in one place, `window.__peers`, which the UI tests use.
+
 ## 0.16.71
 
 ### Under the hood

@@ -58,7 +58,7 @@ module.exports = [
   },
   {
     // The page: native modules, with the browser's names.
-    files: ['renderer/app.js', 'renderer/lib/**/*.js', 'renderer/features/**/*.js'],
+    files: ['renderer/app.js', 'renderer/boot.js', 'renderer/lib/**/*.js', 'renderer/features/**/*.js'],
     languageOptions: { sourceType: 'module', globals: g(browser) },
   },
   {
