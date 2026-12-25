@@ -2,6 +2,8 @@
 'use strict';
 import { $, $$, esc, toast } from './lib/dom.js';
 import { store } from './lib/store.js';
+import { S, setSettings } from './lib/state.js';
+import { MOBA } from './lib/links.js';
 import { iconUrl, initials, iconHtml, showOn, installIconFallback } from './lib/icons.js';
 import { createMoney } from './features/money/money.js';
 import { createTabRegistry } from './lib/tabs.js';
@@ -14,8 +16,23 @@ import * as pcharts from './features/prices/charts.js';
 import * as match from './features/campaign/matching.js';
 import * as perms from './features/campaign/perms.js';
 import { RES_ICONS, finaleArt, TICK_ICON } from './lib/art.js';
+import { createXp } from './features/xp/xp.js';
+import { createStepCard } from './features/campaign/stepcard.js';
+import { createChars } from './features/chars/chars.js';
+import { createSetup } from './features/campaign/setup.js';
+import { createWayfinding } from './features/campaign/wayfinding.js';
+import { createTips } from './features/campaign/tips.js';
+import { createVendors } from './features/campaign/vendors.js';
+import { createHotkeys } from './features/settings/hotkeys.js';
+import { createItemTip } from './features/prices/itemtip.js';
+import { createUpdate } from './features/update/update.js';
+import { createTrial } from './features/trial/trial.js';
+import { createFight } from './features/campaign/fight.js';
+import { createBuilds } from './features/builds/builds.js';
+import { createCompact } from './features/compact/compact.js';
 installIconFallback();
-let S = {}; // settings
+const parts = {}; // the objects of the page by name: the modules made below are handed this, to reach the others they work with
+const clock = { now: () => Date.now() };
 
 
 const tabs = createTabRegistry(); // what each tab does when it is opened or refreshed: they register near the end of this file
@@ -1222,384 +1239,20 @@ const Campaign = {
   },
   reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.lost = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.snoozed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
+parts.Campaign = Campaign;
 
-// ═════════════════════════════════════════════════════════════════════════
-// CHARACTERS: which character the campaign progress belongs to
-// The game log names a character only when it levels up, dies or gets a reward, so: the last named character is assumed,
-// a different name asks "switch?", and entering The Riverbank after the campaign was under way means a new character.
-// ═════════════════════════════════════════════════════════════════════════
-const Chars = {
-  list: {}, active: null, latest: null, ignored: [], progress: {}, archive: {}, pending: null, open: false,
-  init() {
-    this.list = store.get('chars', {}); this.active = store.get('activeChar', null);
-    this.ignored = store.get('charIgnored', []); this.progress = store.get('charProgress', {}); this.archive = store.get('charArchive', {});
-    // click outside closes the list (composedPath, because the clicked element may already have been redrawn away)
-    document.addEventListener('click', (e) => { if (this.open && !e.composedPath().some((el) => el.id === 'charBar')) { this.open = false; this.draw(); } });
-    this.draw();
-  },
-  persist() { store.set('chars', this.list); store.set('activeChar', this.active); store.set('charIgnored', this.ignored); store.set('charProgress', this.progress); store.set('charArchive', this.archive); },
-  // should log events change the tracked progress right now? Not while the log shows a different character, or while we ask about a new one.
-  live() { return !(this.pending && this.pending.type === 'new') && (!this.latest || !this.active || this.latest === this.active); },
-  // a level-up line names a character (the catch-up at startup sends the newest one)
-  onLevel(d) {
-    if (!d || !d.name) return;
-    const n = d.name;
-    if (!d.level && n === this.latest && this.list[n]) return; // already known
-    if (this.ignored.includes(n) && n !== this.active) return; // someone else's level-up (a party member): not ours, never ask about it again
-    this.latest = n;
-    const known = !!this.list[n];
-    const c = (this.list[n] ||= {}); c.cls = d.cls || c.cls; if (d.level) c.level = d.level; c.seen = Date.now(); delete c.temp; // a death or a reward names the character but has no level
-    if (!this.active) { this.active = n; }
-    else if (n !== this.active && !known && this.list[this.active]?.temp) { // the placeholder made at The Riverbank now has its real name
-      const old = this.active; delete this.list[old]; this.active = n; // its progress is the live one, nothing stored under the old name
-      Tips.rename(old, n);
-      toast('Tracking ' + n);
-    } else if (n !== this.active) this.pending = { type: 'name', name: n };
-    this.persist(); this.draw();
-  },
-  // The Riverbank is where every character starts; nobody comes back to it
-  onZone(name, catchup) {
-    if (catchup || !this.active || (this.pending && this.pending.type === 'new')) return;
-    if (Campaign.norm(name) !== 'riverbank' || Campaign.maxReach() === 0) return;
-    this.pending = { type: 'new' }; this.draw();
-  },
-  // At startup the log may end with a campaign that has only just begun (no level-up yet), so the app was not running when
-  // The Riverbank was entered. If a different character's campaign is under way here, ask the same question as for a live start.
-  onFreshLog() {
-    const c = this.list[this.active];
-    if (this.active && !c?.temp && Campaign.maxReach() > 0) { this.pending = { type: 'new' }; this.draw(); }
-    else Xp.forgetLevel(); // an unnamed new character: the stored level is from the one before
-  },
-  newName() { let i = 1; while (this.list['New character' + (i > 1 ? ' ' + i : '')]) i++; return 'New character' + (i > 1 ? ' ' + i : ''); },
-  switchTo(name, fresh) {
-    if (name === this.active) { this.pending = null; this.open = false; this.draw(); return; }
-    if (this.active) this.progress[this.active] = Campaign.snapshot();
-    this.active = name; this.pending = null; this.open = false;
-    Campaign.load(fresh ? null : this.progress[name]); delete this.progress[name];
-    const c = this.list[name]; if (c && c.level && !c.temp) Xp.onLevel({ name, level: c.level });
-    if (fresh && c && c.temp) this.latest = name; // nothing is known about the log's character yet: this is the one being played
-    this.persist(); this.draw();
-    // the startup scan only covers the log's current character
-    if (!fresh && name === this.latest) window.api.logScan().then((ev) => Campaign.replay(ev)).catch(() => {});
-    toast('Now tracking ' + name);
-  },
-  newCharacter() { const n = this.newName(); this.list[n] = { temp: true, seen: Date.now() }; this.switchTo(n, true); Xp.forgetLevel(); },
-  stay() { const p = this.pending; this.pending = null; if (p && p.type === 'name') { this.ignored.push(p.name); delete this.list[p.name]; this.latest = this.active; } this.persist(); this.draw(); },
-  // Hiding a character keeps everything about it (its progress too) in the archive, so nothing is lost: Settings > Characters
-  // brings it back. A hidden name is also ignored by the log, so a friend's level-ups don't ask to switch again.
-  hide(name) {
-    if (name === this.active || !this.list[name]) return;
-    this.archive[name] = { info: this.list[name], progress: this.progress[name] || null };
-    delete this.list[name]; delete this.progress[name]; if (!this.ignored.includes(name)) this.ignored.push(name);
-    this.open = false; this.persist(); this.draw();
-    toast('Hid ' + name + '. You can bring it back in Settings › Characters.', 9000, { label: 'Undo', fn: () => this.restore(name) });
-  },
-  restore(name) {
-    const a = this.archive[name];
-    this.list[name] = a?.info || { seen: Date.now() };
-    if (a?.progress) this.progress[name] = a.progress;
-    delete this.archive[name]; this.ignored = this.ignored.filter((x) => x !== name);
-    this.persist(); this.draw();
-  },
-  // the saved progress goes for good; the name stays ignored by the log
-  erase(name) { delete this.archive[name]; this.persist(); this.draw(); },
-  // everything that is hidden: archived characters, and names that were told "stay" (no progress was ever saved for those)
-  hidden() { return [...new Set([...Object.keys(this.archive), ...this.ignored])].filter((n) => !this.list[n] && n !== this.active); },
-  manage() {
-    const box = $('#charManage'); if (!box) return;
-    const names = Object.keys(this.list).sort((a, b) => (this.list[b].seen || 0) - (this.list[a].seen || 0)), hid = this.hidden();
-    const row = (inner) => `<div class="mrow">${inner}</div>`;
-    box.innerHTML =
-      '<div class="muted small">Characters the app has seen in your game log. Hiding one removes it from the list at the top, but keeps its saved progress: you can bring it back any time.</div>' +
-      '<h4>Tracked</h4>' + (names.length ? names.map((n) => row(`<span class="mn">${n === this.active ? '✓ ' : ''}${this.label(n)}${n === this.active ? ' <span class="muted">· tracking now</span>' : ''}</span>${n === this.active ? '' : `<button data-hide="${esc(n)}">Hide</button>`}`)).join('') : '<div class="muted small">None yet. The game log names your character at its first level-up.</div>') +
-      '<h4>Hidden</h4>' + (hid.length ? hid.map((n) => { const a = this.archive[n], c = a?.info || {}; return row(`<span class="mn"><b>${esc(n)}</b>${c.cls ? `<span class="ccls"> · ${esc(c.cls)}</span>` : ''}${c.level ? ' · Lv ' + c.level : ''}${a?.progress ? '' : ' <span class="muted">· no saved progress</span>'}</span><button data-restore="${esc(n)}" class="primary">Restore</button>${a ? `<button data-erase="${esc(n)}" title="Delete its saved progress for good">Delete</button>` : ''}`); }).join('') : '<div class="muted small">Nothing hidden.</div>');
-    $$('#charManage [data-hide]').forEach((b) => (b.onclick = () => this.hide(b.dataset.hide)));
-    $$('#charManage [data-restore]').forEach((b) => (b.onclick = () => { this.restore(b.dataset.restore); toast('Restored ' + b.dataset.restore); }));
-    $$('#charManage [data-erase]').forEach((b) => (b.onclick = () => { if (confirm('Delete the saved progress of ' + b.dataset.erase + ' for good? This cannot be undone.')) this.erase(b.dataset.erase); }));
-  },
-  label(n) { const c = this.list[n] || {}; return `<b>${esc(n)}</b>${c.cls ? `<span class="ccls"> · ${esc(c.cls)}</span>` : ''}${c.level ? ' · Lv ' + c.level : ''}`; },
-  // the character and the list to switch are in the title bar; the "is this a new one?" question is on the Campaign tab
-  draw() {
-    const bar = $('#charBar'), ask = $('#charAsk'); if (!bar || !ask) return;
-    const names = Object.keys(this.list).sort((a, b) => (this.list[b].seen || 0) - (this.list[a].seen || 0));
-    let h = this.active
-      ? `<button class="charbtn" id="charBtn" title="Which character the campaign progress belongs to. Click to switch."><span class="lbl">Tracking</span><span class="who">${this.label(this.active)}</span><span>▾</span></button>`
-      : '<span class="nochar" title="No character seen yet: the game log names it at your first level-up.">No character yet</span>';
-    if (this.open) h += `<div class="charlist">${names.map((n) => `<div class="crow ${n === this.active ? 'on' : ''}" data-n="${esc(n)}"><span class="cm">${n === this.active ? '✓ ' : ''}${this.label(n)}</span>${n === this.active ? '' : '<button class="cx" title="Hide this character. Its progress is kept, and you can bring it back in Settings › Characters">✕</button>'}</div>`).join('')}<div class="crow" id="charNew"><span class="cm">＋ Start a new character</span></div><div class="crow" id="charMgr"><span class="cm muted">⚙ Manage characters…</span></div></div>`;
-    bar.innerHTML = h;
-    Builds.draw(); // it marks your character's class
-    const p = this.pending;
-    ask.innerHTML = p?.type === 'name' ? `<div class="charnew"><span>New character in the log: ${this.label(p.name)}. Track it instead of ${esc(this.active)}?</span><button id="charYes">Switch</button><button id="charNo">Stay</button></div>`
-      : p?.type === 'new' ? `<div class="charnew"><span>You just entered The Riverbank, the start of the campaign. Is this a new character?</span><button id="charYes">New character</button><button id="charNo">Same one</button></div>` : '';
-    const btn = $('#charBtn'); if (btn) btn.onclick = () => { this.open = !this.open; this.draw(); };
-    $$('#charBar .crow[data-n]').forEach((r) => (r.onclick = (e) => { if (e.target.closest('.cx')) this.hide(r.dataset.n); else this.switchTo(r.dataset.n); }));
-    const nw = $('#charNew'); if (nw) nw.onclick = () => this.newCharacter();
-    const mg = $('#charMgr'); if (mg) mg.onclick = () => { this.open = false; this.draw(); $('#tabs [data-tab="settings"]').click(); $('#setChars').open = true; $('#setChars').scrollIntoView(); };
-    const y = $('#charYes'); if (y) y.onclick = () => (p.type === 'name' ? this.switchTo(p.name) : this.newCharacter());
-    const no = $('#charNo'); if (no) no.onclick = () => (p.type === 'name' ? this.stay() : (this.pending = null, this.draw()));
-    this.manage();
-    Vendors.draw(); // a reminder belongs to the character that levelled up
-  }
-};
+const Chars = (parts.Chars = createChars({ api: window.api, clock, parts }));
 
-// ── game setup checklist ──────────────────────────────────────────────────
-// A few game settings worth changing. It shows on the Campaign tab during Act I, until skipped, and is always on the
-// Guides tab, under Tips. They are settings of the game, so the ticks are shared by all characters.
-const Setup = {
-  ITEMS: [
-    { id: 'lifebar', what: 'Show the small life bar above you and enemies', path: ['Options', 'UI', 'Gameplay'], then: 'Turn on the mini life bar for you and for enemies.' },
-    { id: 'shake', what: 'Turn off screen shake', path: ['Options', 'Game', 'Feedback'], then: 'Untick Screen Shake.' },
-    { id: 'cursor', what: 'Make your cursor bigger and brighter', path: ['Options', 'UI', 'Mouse'], then: 'Pick a bright colour and a bigger size.' },
-    { id: 'filter', what: 'Add a loot filter so good drops stand out', first: 'Make one on <a href="#">filterblade.xyz ↗</a> and save it to Path of Exile 2. Then in the game:', path: ['Options', 'Game', 'Guidance'], then: 'Choose the filter you saved.' },
-  ],
-  PLACES: { campaign: '#setupCard', tips: '#setupTips' },
-  state: store.get('setup', {}), // { ticked: { id: true }, closed, folded: { campaign, tips } }
-  // on the Campaign tab you can fold it by its title; under Tips it has a tab of its own and is always open
-  folded(place) { return place === 'campaign' && !!this.state.folded?.campaign; },
-  init() {
-    for (const [place, sel] of Object.entries(this.PLACES)) {
-      const el = $(sel);
-      el.onchange = (e) => this.save({ ticked: { ...this.state.ticked, [e.target.dataset.id]: e.target.checked } });
-      el.onclick = (e) => {
-        if (e.target.closest('a')) { e.preventDefault(); window.api.open('https://www.filterblade.xyz'); return; }
-        const act = e.target.closest('button')?.dataset.act;
-        if (act === 'fold') this.save({ folded: { ...this.state.folded, [place]: !this.folded(place) } });
-        else if (act === 'close') { this.save({ closed: true }); toast('You can find this checklist in the Guides tab, under Tips', 4000); }
-      };
-    }
-    this.draw();
-  },
-  save(change) { this.state = { ...this.state, ...change }; store.set('setup', this.state); this.draw(); },
-  draw() {
-    this.fill('campaign', !this.state.closed && Campaign.flat[Campaign.cur]?.act === 0); // act 0 is Act I
-    this.fill('tips', true);
-  },
-  fill(place, show) {
-    const el = $(this.PLACES[place]), { ticked = {} } = this.state;
-    el.classList.toggle('hidden', !show);
-    if (!show) { el.innerHTML = ''; return; }
-    const done = this.ITEMS.filter((i) => ticked[i.id]).length, all = done === this.ITEMS.length, open = !this.folded(place);
-    const title = `<span class="hd"><b>Game Settings Recommendations</b><small>Game settings worth changing for better experience.</small><small class="n">${done} of ${this.ITEMS.length} done</small></span>`;
-    const path = (steps) => `<span class="path">${['Esc', ...steps].map((s) => `<kbd>${s}</kbd>`).join('<i>›</i>')}</span>`;
-    const head = place === 'campaign'
-      ? `<button class="fold" data-act="fold" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span>${title}</button><button class="${all ? 'primary' : 'skip'}" data-act="close">${all ? 'Done' : 'Skip setup'}</button>`
-      : `<span class="hd"><small>Game settings worth changing for better experience.</small><small class="n">${done} of ${this.ITEMS.length} done</small></span>`; // its tab already says what it is
-    el.innerHTML = `<div class="sh">${head}</div>` +
-      (open ? this.ITEMS.map((i) => `<label class="row"><input type="checkbox" data-id="${i.id}"${ticked[i.id] ? ' checked' : ''}><span><span class="what">${i.what}</span>` +
-        `${i.first ? `<span class="how">${i.first}</span>` : ''}${path(i.path)}<span class="how">${i.then}</span></span></label>`).join('') : '');
-  }
-};
+const Setup = (parts.Setup = createSetup({ api: window.api, parts }));
 
-// ── finding your way around ───────────────────────────────────────────────
-// Landmarks for each area (data/wayfinding.json), under Tips. The area you are in comes first, then tricks that
-// work anywhere, then every area by act.
-const Wayfinding = {
-  data: null,
-  at: null,  // id of the area you were in when this was last drawn
-  act: 0,    // the act whose areas are listed
-  async init() {
-    this.data = await window.api.data('wayfinding');
-    $('#toWayfinding').onclick = (e) => { e.preventDefault(); Tips.section('wayfinding'); $('#tipTabs').scrollIntoView({ block: 'start' }); };
-    $('#wayBody').onclick = (e) => { const b = e.target.closest('button[data-a]'); if (b) { this.act = +b.dataset.a; this.draw(true); } };
-    this.draw();
-    Campaign.render(); // the steps can now show their landmarks
-  },
-  // The landmarks that belong to a step, as lines of text: the ones that name what the step names ({boss:}, {loc:}, {npc:}, {item:}),
-  // the ones the data lists for it by step id, and the zone-wide ones ("The way through") on the zone's first step. "The boss" goes on the boss step.
-  ways(t, z) {
-    const lines = this.data?.areas?.[z?.id];
-    if (!lines || !z.tasks.includes(t)) return [];
-    const names = (x) => [...String(x).matchAll(/\{(?:loc|boss|npc|item):([^}]+)\}/g)].map((m) => m[1].toLowerCase().replace(/^the /, '').split(',')[0].trim());
-    const mine = names(t.text), bosses = z.tasks.filter((x) => x.boss && !x.optional), lead = z.tasks.find((x) => !x.optional) || z.tasks[0];
-    return lines.filter(([what, , ids]) => {
-      if (ids) return ids.includes(t.id);
-      const keys = names(what);
-      if (keys.length) return keys.some((k) => mine.includes(k));
-      return /^the boss$/i.test(what) && bosses.length ? bosses.includes(t) : lead === t;
-    }).map(([what, how]) => {
-      // the label is in bold: "Pathing:" for the way to a place or boss, "Fighting X:" for a fight, other landmarks keep their name
-      const label = /^(the way through|the way up|the way on|the boss|finding\b.*|which way|where to look|getting across)$/i.test(what) ? 'Pathing'
-        : /^(to )?\{(loc|boss):[^}]+\}(,.*)?$/i.test(what) ? 'Pathing to ' + what.replace(/^to /i, '') : what;
-      return `<b>${Campaign.markup(label)}:</b>${/^(•|\{phase:)/.test(how) ? '\n' : ' '}${Campaign.markup(how)}`; // a list starts on its own line
-    });
-  },
-  // redrawn only when you change area, so the ones you opened stay open
-  draw(force) {
-    const here = Campaign.flat[Campaign.cur];
-    if (!this.data || !here || (!force && this.at === here.id)) return;
-    const { general, areas } = this.data;
-    const acts = Campaign.acts.map((a, i) => ({ i, label: a.label, zones: a.zones.filter((z) => areas[z.id]) })).filter((a) => a.zones.length);
-    if (this.at !== here.id) { this.at = here.id; this.act = acts.some((a) => a.i === here.act) ? here.act : acts[0]?.i; }
-    const list = (id, act) => `<dl>${areas[id].map(([what, how]) => `<dt>${Campaign.markup(what, act)}</dt><dd>${Campaign.markup(how, act)}</dd>`).join('')}</dl>`;
-    $('#wayBody').innerHTML =
-      (areas[here.id] ? `<div class="wayhere"><b>📍 You're in ${esc(here.name)}</b>${list(here.id, here.act)}</div>` : '') +
-      '<h4>Works in any area</h4>' +
-      `<ul>${general.map(([icon, title, text]) => `<li><span class="ic" aria-hidden="true">${icon}</span><div class="tx"><b>${esc(title)}</b><span>${esc(text)}</span></div></li>`).join('')}</ul>` +
-      '<h4>Area by area</h4>' +
-      `<div class="acts">${acts.map((a) => `<button data-a="${a.i}" class="${a.i === this.act ? 'on' : ''}">${esc(a.label)}</button>`).join('')}</div>` +
-      (acts.find((a) => a.i === this.act)?.zones || []).map((z) => `<details class="wayarea" name="wayarea"><summary>${esc(z.name)}${z.id === here.id ? '<em>You\'re here</em>' : ''}</summary>${list(z.id, this.act)}</details>`).join('') +
-      '<p>Areas are shuffled for every character, so treat these as good bets rather than promises. Gathered from guides by Odealo, Maxroll and Definitive Guide.</p>';
-  }
-};
+const Wayfinding = (parts.Wayfinding = createWayfinding({ api: window.api, parts }));
 
-// ── tips ──────────────────────────────────────────────────────────────────
-// One line of advice under the next step, from `tip` on that step or else on the zone. It stays folded until clicked.
-// "Got it" hides that tip for good, and a tip one character has already come across is not shown to the next.
-const Tips = {
-  now: null,    // { id, title, text } of the tip on screen
-  open: null,   // id of the unfolded one
-  undo: false,  // just turned off on the tip itself: offer to undo for a few seconds
-  seen: store.get('tipsSeen', {}), // tip id → the character that came across it, or true once dismissed
-  init() {
-    // the Settings sections start closed, then stay as you left them
-    for (const card of $$('#tab-settings > details, #setAbout > details')) {
-      card.open = store.get('open.' + card.id, false);
-      card.ontoggle = () => store.set('open.' + card.id, card.open);
-    }
-    $$('#tipCards > details').forEach((d) => (d.open = true)); // on the Guides tab, their tabs show and hide them
-    $$('#tipTabs button').forEach((b) => (b.onclick = () => this.section(b.dataset.tip)));
-    $('#breachOpen').onclick = () => Atlas.openBreach('howto');
-    this.section(store.get('tipTab', 'basics'));
-    $('#stepTip').onclick = (e) => {
-      const act = e.target.closest('button')?.dataset.act;
-      if (act === 'fold') this.open = this.open === this.now.id ? null : this.now.id;
-      else if (act === 'ok') this.mark(this.now.id, true);
-      else if (act === 'off') { this.enable(false); this.undo = true; this.timer = setTimeout(() => { this.undo = false; this.draw(); }, 8000); }
-      else if (act === 'undo') this.enable(true);
-      else return;
-      this.draw();
-    };
-    $('#showTips').checked = this.enabled();
-    $('#showTips').onchange = (e) => { this.enable(e.target.checked); this.draw(); };
-    Campaign.render();
-  },
-  // the three tips on the Guides tab: one at a time, and the one you were on is remembered
-  section(id) {
-    $$('#tipTabs button').forEach((b) => { const on = b.dataset.tip === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    $$('#tipCards > *').forEach((c) => c.classList.toggle('off', c.id !== id));
-    store.set('tipTab', id);
-  },
-  enabled() { return store.get('tipsOn', true); },
-  enable(on) { clearTimeout(this.timer); this.undo = false; store.set('tipsOn', on); $('#showTips').checked = on; },
-  mark(id, who) { this.seen[id] = who; store.set('tipsSeen', this.seen); },
-  // a new character is only known by a placeholder until its first level-up
-  rename(from, to) { for (const id in this.seen) if (this.seen[id] === from) this.seen[id] = to; store.set('tipsSeen', this.seen); },
-  // called with the zone and step on the next-step card
-  show(gi, t) {
-    const z = Campaign.flat[gi], from = t?.tip ? t : z;
-    this.now = t && !Campaign.done[t.id] && from.tip ? { id: from.id, ...from.tip } : null;
-    this.here = gi === Campaign.cur && !(Compact.on && Campaign.peek);
-    this.draw();
-  },
-  draw() {
-    const el = $('#stepTip'), who = Chars.active, seen = this.now && this.seen[this.now.id];
-    const tip = this.now && this.enabled() && seen !== true && (!seen || seen === who) ? this.now : null;
-    // only counts when you are really there, not when looking ahead on the map
-    if (tip && this.here && who && !seen && !Chars.pending) this.mark(tip.id, who);
-    const open = !!tip && this.open === tip.id;
-    el.classList.toggle('hidden', !tip && !this.undo);
-    el.classList.toggle('off', this.undo);
-    el.classList.toggle('open', open);
-    if (this.undo) el.innerHTML = '<span role="status">Tips are off. You can turn them back on in Settings.</span><button data-act="undo">Undo</button>';
-    else if (!tip) el.innerHTML = '';
-    else el.innerHTML = `<button class="th" data-act="fold" aria-expanded="${open}"><span>💡</span><span class="tt">${esc(tip.title)}</span><span>${open ? '▴' : '▾'}</span></button>` +
-      (open ? `<div class="tbody"><p>${Campaign.markup(tip.text)}</p><div class="ta"><button class="quiet" data-act="off">Turn off all tips</button><button class="primary" data-act="ok">Got it</button></div></div>` : '');
-  }
-};
+const Tips = (parts.Tips = createTips({ parts }));
 
-// ── vendor reminder ───────────────────────────────────────────────────────
-// Vendors get new stock as you level, so every 5 levels a card says to have a look. It stays until you press
-// "Got it", or until you have been to town and left again. It can be turned off on the card or in Settings.
-const Vendors = {
-  tip: null,   // { level, name, inTown }
-  undo: null,  // set for a few seconds after turning reminders off on the card: { tip }
-  init() {
-    this.tip = store.get('vendorTip', null);
-    $('#vendorTip').onclick = (e) => {
-      const act = e.target.closest('button')?.dataset.act;
-      if (act === 'ok') this.set(null);
-      else if (act === 'off') this.turnOff();
-      else if (act === 'undo') { const { tip } = this.undo; this.enable(true); this.set(tip); }
-    };
-    $('#vendorRemind').checked = this.enabled();
-    $('#vendorRemind').onchange = (e) => { this.enable(e.target.checked); this.set(e.target.checked ? this.tip : null); };
-    this.draw();
-  },
-  enabled() { return store.get('vendorRemind', true); },
-  enable(on) { clearTimeout(this.timer); this.undo = null; store.set('vendorRemind', on); $('#vendorRemind').checked = on; },
-  set(tip) { this.tip = tip; store.set('vendorTip', tip); this.draw(); },
-  turnOff() {
-    const tip = this.tip;
-    this.enable(false);
-    this.undo = { tip };
-    this.timer = setTimeout(() => { this.undo = null; this.draw(); }, 8000);
-    this.set(null);
-  },
-  // Each level is only ever announced once per character. The game log says "is now level 45" again every time the app
-  // starts (it reads the last level line to catch up), and that used to bring the card back after "Got it".
-  onLevel(d) {
-    if (!this.enabled() || d.level % 5 || d.name !== Chars.active || !Chars.live()) return;
-    const seen = store.get('vendorSeen', {});
-    if (seen[d.name] >= d.level) return;
-    seen[d.name] = d.level; store.set('vendorSeen', seen);
-    this.set({ level: d.level, name: d.name, inTown: false });
-  },
-  // reaching town makes it "now"; leaving town again means it has done its job
-  onZone(zone) {
-    if (!this.tip || /^act \d/i.test(zone)) return;
-    const inTown = Campaign.flat.some((z) => (z.tags || []).includes('town') && Campaign.norm(z.name) === Campaign.norm(zone));
-    if (inTown !== this.tip.inTown) this.set(inTown ? { ...this.tip, inTown } : null);
-  },
-  draw() {
-    const el = $('#vendorTip'), t = this.tip && this.tip.name === Chars.active ? this.tip : null;
-    el.classList.toggle('hidden', !t && !this.undo);
-    el.classList.toggle('now', !!t?.inTown);
-    if (this.undo) el.innerHTML = '<div class="vt">Vendor reminders are off. You can turn them back on in Settings.</div><div class="vb"><button data-act="undo">Undo</button></div>';
-    else if (!t) el.innerHTML = '';
-    else {
-      const act = Campaign.flat[Campaign.cur]?.act;
-      const town = Campaign.flat.find((z) => z.act === act && (z.tags || []).includes('town'))?.name || 'town';
-      el.innerHTML = `<div class="vt"><b>Level ${t.level}: Check vendors for better items</b><span>${t.inTown ? "You're in town now." : `Next time you're in ${esc(town)}.`} Weapons and flasks matter most.</span></div>
-        <div class="vb"><button class="quiet" data-act="off">Don't remind me again</button><button class="primary" data-act="ok">Got it</button></div>`;
-    }
-  }
-};
+const Vendors = (parts.Vendors = createVendors({ parts }));
 
-// lightbox for reward pictures
-function openLightbox(p) {
-  const lb = $('#lightbox'); $('img', lb).src = $('img', p).src;
-  const own = p.dataset.credit; // not from the wiki
-  const url = own ? p.dataset.url : 'https://www.poe2wiki.net/wiki/' + encodeURIComponent((p.dataset.src || '').replace(/ /g, '_'));
-  $('.cap', lb).innerHTML = `${esc(p.dataset.cap)}<span>Image: <a href="#" data-u="${esc(url)}">${esc(own || 'poe2wiki.net')}</a>${own ? '' : ' · CC BY-NC 3.0'} · click to close</span>`;
-  $('.cap a', lb).onclick = (e) => { e.preventDefault(); e.stopPropagation(); window.api.open(e.target.dataset.u); };
-  lb.classList.remove('hidden');
-}
-$('#lightbox').onclick = () => $('#lightbox').classList.add('hidden');
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('#lightbox').classList.add('hidden'); });
+const { openLightbox, StepCard } = Object.assign(parts, createStepCard({ api: window.api }));
 
-// A finished step is folded to one line. Resting the pointer on it brings up a card with all its details, over the list
-// so that nothing moves.
-const StepCard = {
-  timer: 0,
-  wait(li) {
-    this.hide();
-    if (li.classList.contains('done') && li.querySelector('.rw, .pic, .tn, .worth')) this.timer = setTimeout(() => this.show(li), 350);
-  },
-  show(li) {
-    if (!li.isConnected || !li.classList.contains('done')) return;
-    const card = $('#stepCard'), auto = li.classList.contains('auto');
-    li.removeAttribute('title'); // the card says this, and the two would overlap
-    card.innerHTML = li.innerHTML + `<span class="how">✓ ${auto ? 'Ticked from the game log' : 'Done'} · click the step to untick it</span>`;
-    card.classList.remove('hidden');
-    // under the step, or above it when there is no room below
-    const r = li.getBoundingClientRect(), under = r.bottom + 2, fits = under + card.offsetHeight <= innerHeight - 8;
-    card.style.left = `${r.left + 31}px`;
-    card.style.width = `${r.width - 31}px`;
-    card.style.top = `${fits ? under : Math.max(8, r.top - card.offsetHeight - 2)}px`;
-  },
-  hide() { clearTimeout(this.timer); $('#stepCard').classList.add('hidden'); },
-};
-document.addEventListener('scroll', () => StepCard.hide(), true);
 
 // ═════════════════════════════════════════════════════════════════════════
 // SPEEDRUN TIMER — splits per act, driven by the area IDs in the game log (G1_… = Act 1, G2_… = Act 2, …)
@@ -1762,130 +1415,10 @@ const Timer = {
     $('#ctDelta').innerHTML = $('#mtDelta').innerHTML;
   }
 };
+parts.Timer = Timer;
 
-// ═════════════════════════════════════════════════════════════════════════
-// XP PENALTY
-// ═════════════════════════════════════════════════════════════════════════
-// recommended levels per zone (GuyThatDies' campaign-EXP guide)
-const Guide = {
-  z: {}, async init() { this.z = (await window.api.data('levels'))?.zones || {}; },
-  norm(n) { return String(n || '').toLowerCase().replace(/\s*\(.*?\)|\s*—.*$/g, '').replace(/^the /, '').trim(); },
-  get(name) { const n = this.norm(name); for (const k in this.z) if (this.norm(k) === n) return this.z[k]; return null; },
-  // compare the character level with the guide's entry level
-  status(g, L) { if (!g?.lvl || !L) return ''; const diff = L - g.lvl; return diff >= 0 ? 'good' : diff >= -1 ? 'warn' : 'bad'; },
-  line(name, L) {
-    const g = this.get(name); if (!g) return '';
-    const st = this.status(g, L);
-    const lvl = g.lvl ? `<b>Guide: be Lv ${g.lvl}</b>${L ? ` <span class="gs ${st}">${st === 'good' ? '✓ you are ' + L : st === 'warn' ? 'you are ' + L + ' — close' : 'you are ' + L + ' — level a bit first'}</span>` : ''}` : '';
-    return (g.great ? '<span class="great">⚡ great EXP zone</span>' : '') + lvl;
-  },
-  html(name, L) {
-    const g = this.get(name); if (!g) return '';
-    return `<div class="guide">${this.line(name, L)}${g.note ? `<div class="gn">${esc(g.note)}</div>` : ''}</div>`;
-  }
-};
+const { Guide, Xp } = Object.assign(parts, createXp({ api: window.api, parts }));
 
-const Xp = {
-  logOk: null,
-  char: store.get('xp.char', null),   // { name, level }
-  area: store.get('xp.area', null),   // { level, id, name }
-  manual: { char: null, area: null },
-  safe(L) { return 3 + Math.floor(L / 16); },
-  // PoE2 experience multiplier (poe2wiki.net "Experience"; GuyThatDies' campaign-EXP guide, valid up to level 65):
-  // ((L + 5) / (L + 5 + d^2.5))^1.3, d = levels outside the threshold 3 + floor(L / 16)
-  mult(L, A) {
-    const d = Math.max(Math.abs(L - A) - this.safe(L), 0);
-    if (!d) return 1;
-    return Math.max(0.01, Math.pow((L + 5) / (L + 5 + Math.pow(d, 2.5)), 1.3));
-  },
-  color(m) { return m >= 0.999 ? 'good' : m >= 0.7 ? 'warn' : 'bad'; },
-  init() {
-    $('#xpLvlIn').oninput = (e) => { this.manual.char = +e.target.value || null; this.render(); };
-    $('#xpAreaIn').oninput = (e) => { this.manual.area = +e.target.value || null; this.render(); };
-    $('#xpPill').onclick = () => openInFull(() => {
-      $('#tabs [data-tab="settings"]').click();
-      $('#setAbout').open = true;
-      $('#xpHow').open = true;
-      $('#xpHow').scrollIntoView();
-    });
-    this.render();
-  },
-  onLevel(d) { this.char = { name: d.name, level: d.level }; store.set('xp.char', this.char); this.manual.char = null; this.render(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); },
-  // a new character has no level until its first level-up; the old one's would be wrong
-  forgetLevel() { this.char = null; store.set('xp.char', null); this.manual.char = null; this.render(); },
-  onArea(d) { this.area = { level: d.level, id: d.id, name: '', time: d.time || '' }; this.manual.area = null; this.pendingName = true; store.set('xp.area', this.area); this.render(); },
-  // time: when the log said so. A scene line older than the area cannot be its name: the hideout's line is still the newest one when the game has only just logged the new map (a reload then replays the log), and the map's own line follows a moment later
-  onZoneName(n, quiet, time) { if (this.area && this.pendingName && !(time && this.area.time && time < this.area.time)) { this.area.name = n; MapRun.setName(this.area.id, n); MapRun.draw(); this.pendingName = false; store.set('xp.area', this.area); this.render(); if (!quiet) this.warn(); if (Campaign.flat.length) Campaign.showZone(Campaign.sel ?? Campaign.cur); } },
-  // short warning when you walk into an area that costs XP
-  warn() {
-    const L = this.char?.level, A = this.area?.level; if (!L || !A) return;
-    const m = this.mult(L, A);
-    if (m < 0.999) toast(`⚠ XP ${Math.round(m * 100)}% here — area ${A} vs your level ${L} (${A > L ? 'too high' : 'too low'})`, 4000);
-  },
-  source() {
-    const el = $('#xpSource'); if (!el) return;
-    if (this.logOk === false) { el.innerHTML = '<span class="bad">○ Game log not connected</span> <span class="muted">— set the Client.txt path under ⚙ so level and area level update by themselves.</span>'; return; }
-    if (this.logOk === null) { el.textContent = ''; return; }
-    el.innerHTML = '<span class="okc">● Reading from the game log</span> <span class="muted">— ' +
-      (this.char?.level ? 'level ' + this.char.level + (this.char.name ? ' (' + esc(this.char.name) + ')' : '') : 'no level-up found yet; fills in at your next level-up') + ' · ' +
-      (this.area?.level ? 'area ' + this.area.level : 'enter any area') + '</span>';
-  },
-  render() {
-    this.source();
-    const L = this.manual.char || this.char?.level, A = this.manual.area || this.area?.level;
-    if (document.activeElement !== $('#xpLvlIn')) $('#xpLvlIn').value = L || '';
-    if (document.activeElement !== $('#xpAreaIn')) $('#xpAreaIn').value = A || '';
-    $('#xpChar').textContent = L ? `${this.char?.name && !this.manual.char ? this.char.name + ' · ' : ''}Lv ${L}` : 'unknown — level up once or type it below';
-    $('#xpArea').textContent = A ? `${this.area?.name && !this.manual.area ? this.area.name + ' · ' : ''}Lv ${A}` : 'enter an area';
-    // your level, next to the XP badge in compact mode (the full window has it by your character's name)
-    $('#lvPill').innerHTML = `${LV_ICON}<span>${esc(this.char?.level)}</span>`;
-    $('#lvTip').innerHTML = `<b>Your level: ${esc(this.char?.level)}</b><p class="go">Click to open your Character page.</p>`;
-    $('#lvPill').classList.toggle('hidden', !this.char?.level);
-    const pill = $('#xpPill');
-    if (!L || !A) { $('#xpPct').textContent = '—'; $('#xpCard').className = 'xpcard'; $('#xpVerdict').textContent = ''; pill.classList.add('hidden'); this.renderTables(L); return; }
-    const m = this.mult(L, A), c = this.color(m), s = this.safe(L), diff = A - L;
-    $('#xpPct').textContent = Math.round(m * 100) + '%';
-    $('#xpCard').className = 'xpcard ' + c;
-    $('#xpVerdict').textContent = (L > 65 ? '(rough estimate above level 65) ' : '') + (m >= 0.999
-      ? (diff > 0 ? `${diff} above you — full XP, good spot` : diff < 0 ? `${-diff} below you — still full XP (${s + diff >= 1 ? s + diff + ' more and it drops' : 'at the edge'})` : 'same level — full XP')
-      : (diff > 0 ? `${diff - s} level${diff - s > 1 ? 's' : ''} too high — survive it or level a bit first` : `${-diff - s} level${-diff - s > 1 ? 's' : ''} too low — move on to a higher area`));
-    pill.innerHTML = `${XP_ICON}<span>${Math.round(m * 100)}%</span>`; pill.className = 'pill xp ' + c;
-    this.renderTip(L, A, m);
-    this.renderTables(L, A);
-  },
-  // the sum behind the badge, shown while the mouse is over it
-  renderTip(L, A, m) {
-    const s = this.safe(L), out = Math.abs(A - L) - s;
-    $('#xpTip').innerHTML = `<b class="${this.color(m)}">${Math.round(m * 100)}% XP in this area</b>
-      <dl><dt>Your level</dt><dd>${L}</dd><dt>Area level</dt><dd>${A}</dd><dt>Full XP</dt><dd>areas ${Math.max(1, L - s)}–${Math.min(100, L + s)}</dd></dl>
-      <p>That’s your level ±${s}: 3, plus 1 for every 16 levels.</p>
-      ${out > 0 ? `<p class="${this.color(m)}">This area is ${out} level${out > 1 ? 's' : ''} too ${A > L ? 'high' : 'low'}.${L > 65 ? ' The % is a rough estimate above level 65.' : ''}</p>` : ''}
-      <p class="go">Click to open the XP guide.</p>`;
-  },
-  renderRule(L) {
-    const bands = [[1, 15], [16, 31], [32, 47], [48, 63], [64, 79], [80, 95], [96, 100]];
-    $('#xpRule').innerHTML = bands.map(([a, b]) => `<span class="${L >= a && L <= b ? 'on' : ''}"><b>±${this.safe(a)}</b><small>Lv ${a}${b > a ? '–' + b : '+'}</small></span>`).join('');
-  },
-  renderTables(L, A) {
-    this.renderRule(L);
-    if (!L) { $('#xpRange').innerHTML = $('#xpBars').innerHTML = $('#xpMaps').innerHTML = '<div class="muted small">Needs your character level.</div>'; return; }
-    const s = this.safe(L), lo = Math.max(1, L - s), hi = Math.min(100, L + s);
-    $('#xpRange').innerHTML = `<div class="xprange"><b>Area level ${lo} – ${hi}</b> <span class="muted">(±${s} around Lv ${L})</span></div>`
-      + (this.area?.name && !this.manual.area ? Guide.html(this.area.name, L) : '');
-    let rows = '';
-    for (let a = Math.max(1, L - s - 6); a <= Math.min(100, L + s + 6); a++) {
-      const m = this.mult(L, a);
-      rows += `<div class="xpbar ${a === A ? 'cur' : ''}"><span class="al">${a}</span><span class="track"><i class="${this.color(m)}" style="width:${Math.max(1, m * 100)}%"></i></span><span class="pc">${Math.round(m * 100)}%</span></div>`;
-    }
-    $('#xpBars').innerHTML = rows;
-    // waystone tier → area level (tier 1 = 65 … tier 16 = 80)
-    const tiers = []; for (let t = 1; t <= 16; t++) { const a = 64 + t, m = this.mult(L, a); tiers.push({ t, a, m }); }
-    const ok = tiers.filter((x) => x.m >= 0.999);
-    $('#xpMaps').innerHTML = L < 55 ? '<span class="muted">Comes into play once you reach the endgame (area level 65+).</span>'
-      : ok.length ? `Full XP: <b>Tier ${ok[0].t}–${ok[ok.length - 1].t}</b> <span class="muted">(area ${ok[0].a}–${ok[ok.length - 1].a})</span>` + `<div class="tiers">${tiers.map((x) => `<span class="${this.color(x.m)}" title="area ${x.a}: ${Math.round(x.m * 100)}% XP">T${x.t}</span>`).join('')}</div>`
-      : `<span class="bad">No waystone tier gives full XP at Lv ${L}.</span><div class="tiers">${tiers.map((x) => `<span class="${this.color(x.m)}" title="area ${x.a}: ${Math.round(x.m * 100)}% XP">T${x.t}</span>`).join('')}</div>`;
-  }
-};
 
 // ═════════════════════════════════════════════════════════════════════════
 // REGEX BUILDER
@@ -1893,9 +1426,6 @@ const Xp = {
 // the copy button: two overlapping sheets (the usual "copy" sign) with an R on the front one
 // the buff badge: two chevrons pointing up, the "rank up" / stat-up sign from games
 const BUFF_ICON = '<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.2 5.2 6 .4l4.8 4.8-1.5 1.5L6 3.4 2.7 6.7ZM1.2 10 6 5.2 10.8 10 9.3 11.5 6 8.2 2.7 11.5Z" fill="currentColor"/></svg>';
-// level: a medal; XP: the letters "XP" drawn as a small emblem
-const LV_ICON = '<svg class="hb" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 7 2.2 11.4 6 9.7l3.8 1.7L8.5 7Z" fill="currentColor"/><circle cx="6" cy="4.5" r="3.4" fill="currentColor"/></svg>';
-const XP_ICON = '<svg class="hb" width="22" height="14" viewBox="0 0 18 12" aria-hidden="true"><text x="9" y="9.7" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing=".3" fill="currentColor">XP</text></svg>';
 const RX_ICON = '<svg width="19" height="16.8" viewBox="0 0 17 15" aria-hidden="true"><rect x="1" y="1" width="9" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".75"/><rect x="5.5" y="3.5" width="10.5" height="10.5" rx="1.6" fill="#2a2012" stroke="currentColor" stroke-width="1.4"/><text x="10.75" y="12" text-anchor="middle" font-size="8.5" font-weight="800" font-family="Consolas, monospace" fill="currentColor">R</text></svg>';
 const Regex = {
   mode: 'vendor', vendor: null, relics: [], sel: store.get('rxSel', { vendor: {}, relic: {} }),
@@ -2031,6 +1561,7 @@ const Regex = {
     $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click the button to copy it, then paste it into the in-game search.</p><button class="rxgo" type="button">Custom regex</button>`;
   }
 };
+parts.Regex = Regex;
 
 // ═════════════════════════════════════════════════════════════════════════
 // PRICES (poe.ninja)
@@ -2039,6 +1570,7 @@ const EXCHANGE_TYPES = ['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageS
 const STASH_TYPES = ['UniqueWeapons', 'UniqueArmours', 'UniqueAccessories', 'UniqueFlasks', 'UniqueCharms', 'UniqueJewels', 'UniqueSanctumRelics', 'UniqueTablets', 'PrecursorTablets'];
 const PRETTY = { Abyss: 'Abyssal Bones', UncutGems: 'Uncut Gems', LineageSupportGems: 'Lineage Supports', SoulCores: 'Soul Cores', Ritual: 'Omens', Delirium: 'Liquid Emotions', Breach: 'Catalysts', UniqueSanctumRelics: 'Unique Relics', UniqueTablets: 'Unique Tablets', PrecursorTablets: 'Precursor Tablets' };
 const pretty = (t) => PRETTY[t] || t.replace(/([a-z])([A-Z])/g, '$1 $2');
+parts.pretty = pretty;
 const Prices = {
   ready: false, rows: [], nm: {}, hc: new Map(), seasons: {}, unit: '', unit2: '', rate2: 0, unitId: store.get('punitId', ''), view: 'list', picks: [], cur: new Map(),
   // Prices come from poe.ninja only for the page that is open: Market, Money and Atlas each ask again every half hour while they are
@@ -2738,6 +2270,7 @@ const Prices = {
     $('#pflip').innerHTML = h;
   }
 };
+parts.Prices = Prices;
 
 // ═════════════════════════════════════════════════════════════════════════
 // SETTINGS, HEADER
@@ -2746,7 +2279,7 @@ const Prices = {
 const applyLook = () => document.body.classList.toggle('fantasy', !['minimalist', 'classic'].includes(store.get('look', 'fantasy')));
 applyLook();
 async function initSettings() {
-  S = await window.api.getSettings();
+  setSettings(await window.api.getSettings());
   $('#ver').textContent = 'v' + S.version;
   $('#logPath').value = S.logPath || '';
   const seeThrough = (v) => document.documentElement.style.setProperty('--alpha', v);
@@ -2774,123 +2307,9 @@ async function initSettings() {
   };
   $$('a[data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
 }
-// hotkey editor: click a box and press a combination; it's turned into an Electron accelerator
-const Hotkeys = {
-  LABELS: [['priceCheck', 'Price check (hover an item)'], ['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['compact', 'Compact mode on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker']],
-  KEYMAP: { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', '+': 'Plus', Escape: 'Esc' },
-  init() {
-    this.draw(S.hotkeys);
-    $('#hkDefaults').onclick = () => { this.draw(S.defaultHotkeys || {}); this.save(); };
-    this.status();
-  },
-  async save() {
-    const hk = {}; $$('#hkList input').forEach((i) => (hk[i.dataset.k] = i.value));
-    const dup = Object.values(hk).filter((v, i, a) => v && a.indexOf(v) !== i);
-    if (dup.length) { toast('Used twice: ' + dup.join(', ')); return; }
-    S.hotkeys = { ...S.hotkeys, ...hk };
-    const r = await window.api.setSettings({ hotkeys: S.hotkeys });
-    toast(r?.fails?.length ? '⚠ Taken by another program: ' + r.fails.join(', ') : '✓ Hotkey saved', 3000);
-    this.status(); Timer.render(); Prices.pk && Prices.pk();
-  },
-  async status() {
-    const st = await window.api.hotkeyStatus();
-    $$('#hkList .hs').forEach((el) => { const k = el.dataset.k, v = $(`#hkList input[data-k="${k}"]`).value; el.textContent = !v ? '' : st[k] ? '✓' : '✗'; el.className = 'hs ' + (!v ? '' : st[k] ? 'ok' : 'bad'); el.title = !v ? '' : st[k] ? 'Active' : 'Not active: another program uses this key'; });
-  },
-  draw(h) {
-    // the other way to price check starts with the game's own copy key: listed under it, but not one you can change
-    const copy = '<span>Copy an item, then “Check copied item” in Market</span><span class="fixed" title="This is the game’s own copy key, so it can’t be changed">Control+C</span><b></b>';
-    $('#hkList').innerHTML = this.LABELS.map(([k, label]) => `<span>${esc(label)}</span><input readonly data-k="${k}" value="${esc(h[k] || '')}" placeholder="— none —"><b class="hs" data-k="${k}"></b>${k === 'priceCheck' ? copy : ''}`).join('');
-    $$('#hkList input').forEach((inp) => (inp.onkeydown = (e) => {
-      e.preventDefault();
-      if (e.key === 'Backspace' || e.key === 'Delete') { inp.value = ''; inp.blur(); this.save(); return; }
-      if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) return; // wait for the real key
-      const key = this.KEYMAP[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key);
-      const mods = [e.ctrlKey && 'Control', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Super'].filter(Boolean);
-      if (!mods.length && !/^F\d+$/.test(key)) { toast('Use Ctrl, Alt or Shift with that key (F-keys work alone), so typing in the game still works'); return; }
-      inp.value = [...mods, key].join('+'); inp.blur(); this.save();
-    }));
-  }
-};
+const Hotkeys = (parts.Hotkeys = createHotkeys({ api: window.api, parts }));
 
-// ── the hover card on the Market tab: what an item does ──
-// The text comes from data/item-info.json (shipped with the app, so nothing is fetched when you hover). If an item turns up that the list does not know (a new league),
-// the app downloads the game data once, keeps it, and asks again at most once a month (main.js, itemInfo:refresh).
-const ItemTip = {
-  info: null, asked: false, el: null, timer: 0, over: null, x: 0, y: 0,
-  async lookup(r) {
-    if (!this.info) this.info = (await window.api.data('item-info')) || {};
-    const k = String(r.name).toLowerCase();
-    if (!this.info[k] && r.ty && !this.asked) { this.asked = true; if (await window.api.itemInfoRefresh()) this.info = (await window.api.data('item-info')) || this.info; }
-    return this.info[k] || null;
-  },
-  init() {
-    if (this.el) return;
-    this.el = document.createElement('div'); this.el.id = 'itip'; this.el.className = 'hidden'; document.body.appendChild(this.el);
-    // The row under the pointer is known by its key (id|name), not by the element: a search or a category change draws the list again (many times while the other
-    // categories load), and a card tied to the element would be shut and restarted by each redraw and never get to show.
-    this.track = (e) => {
-      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id], .atd[data-id]'), key = t ? t.dataset.id + (t.localName === 'tr' ? '' : '#' + t.classList[0]) : null;
-      this.x = e.clientX; this.y = e.clientY; this.cht = !!e.target.closest('.cht');
-      if (key && key === this.over) { // same item: after a redraw, hold on to the new row; after a scroll closed the card, open it again
-        if (t !== this.row) { this.row = t; if (!this.el.classList.contains('hidden')) this.strip(t); }
-        if (this.el.classList.contains('hidden') && !this.timer && !this.busy) this.timer = setTimeout(() => this.open(t, key), 280);
-        else if (!this.el.classList.contains('hidden')) { const c = !!e.target.closest('.cht'); if (c !== this.chOn) { this.chOn = c; this.chart(c); } else this.place(); }
-        return;
-      }
-      this.hide(); this.over = key; this.row = t;
-      if (t) this.timer = setTimeout(() => this.open(t, key), 280);
-    };
-    document.addEventListener('scroll', () => this.hide(), true);
-    this.watch($('#tab-prices'));
-  },
-  watch(tab) {
-    tab.addEventListener('mouseover', this.track);
-    tab.addEventListener('mousemove', this.track);
-    tab.addEventListener('mouseleave', () => { this.hide(); this.over = null; });
-    tab.addEventListener('mousedown', () => this.hide());
-  },
-  hide() { clearTimeout(this.timer); this.timer = 0; this.el.classList.add('hidden'); this.unstrip(); },
-  // the browser would show its own tooltip (the little chart's days, the change) on top of the card: take those texts out while the card is open, and restore them after
-  strip(t) {
-    this.unstrip(); this.held = [];
-    for (const e of [t, ...t.querySelectorAll('[title], svg title')]) {
-      if (e.localName === 'title') { this.held.push([e, e.textContent]); e.textContent = ''; }
-      else if (e.hasAttribute('title')) { this.held.push([e, e.getAttribute('title')]); e.removeAttribute('title'); }
-    }
-  },
-  unstrip() { for (const [e, v] of this.held || []) { if (e.localName === 'title') e.textContent = v; else e.setAttribute('title', v); } this.held = []; },
-  async open(t, key) {
-    this.timer = 0;
-    const r = Prices.rowByKey(t.dataset.id); if (!r) return;
-    this.busy = true; let info; try { info = await this.lookup(r); } finally { this.busy = false; }
-    if (this.over !== key) return; // moved away meanwhile
-    t = this.row || t; // the row as it is now, if the list was drawn again
-    const ch = r.ch != null && isFinite(r.ch) ? `<span class="${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}">${Prices.pct(r.ch)}</span> in 7 days` : '';
-    this.el.innerHTML = `<div class="ith">${iconHtml(r.icon, r.name)}<span><b>${esc(r.name)}</b><small>${esc(r.sub)}</small></span></div>`
-      + (info && info.x ? this.fx(info.x) + (info.d ? `<p class="itu">${esc(info.d)}</p>` : '') : info && info.d ? `<p class="itd">${esc(info.d)}</p>` : '') + (info && info.h ? `<p class="itu">${esc(info.h)}</p>` : '') + (info ? '' : '<p class="itu">No description for this item in the game data.</p>')
-      + this.note(t) + (Prices.tierOf(r, info) ? `<div class="ittier">${Prices.tierOf(r, info)}</div>` : '') + `<div class="itm"><span>${Prices.money(r.v)}</span>${ch ? '<span>' + ch + '</span>' : ''}${info && info.s ? `<span>Stacks to ${info.s}</span>` : ''}</div>`;
-    // the chart's day-by-day prices (its own tooltip until now) show in the card while the pointer is over the chart
-    const days = t.querySelector('.rowchart title'), lines = days ? days.textContent.split(String.fromCharCode(10)).slice(1, -1) : [];
-    if (lines.length) this.el.insertAdjacentHTML('beforeend', '<div class="itday hidden"><small>Last 7 days</small>' + lines.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>');
-    if (t.localName !== 'tr') this.el.insertAdjacentHTML('beforeend', '<div class="ithint">Press it to open its whole price history.</div>');
-    this.strip(t);
-    this.el.classList.remove('hidden'); this.place(); this.chOn = this.cht; this.chart(this.cht);
-  },
-  // what a rune, soul core or idol does, for each kind of item it goes into
-  fx(x) { return `<div class="itfx">${x.map(([slot, lines, bonded]) => `<div><b>${esc(slot)}</b>${lines.map((l) => `<span>${esc(l)}</span>`).join('')}${(bonded || []).length ? `<small>Bonded: ${bonded.map(esc).join('; ')}</small>` : ''}</div>`).join('')}</div>`; },
-  note(t) { // what the Atlas page says about this drop (where it comes from, or a warning)
-    const a = t.dataset && t.dataset.src, u = t.dataset && t.dataset.unv;
-    return a || u ? `<div class="ittier">${a ? `<span class="itwhy">${esc(a)}</span>` : ''}${u ? `<span class="itwhy unv">\u26A0 ${esc(u)}</span>` : ''}</div>` : '';
-  },
-  chart(on) { const d = this.el.querySelector('.itday'); if (d) { d.classList.toggle('hidden', !on); this.place(); } },
-  place() {
-    const el = this.el, w = el.offsetWidth, h = el.offsetHeight;
-    let x = this.x + 14, y = this.y + 18;
-    if (x + w > innerWidth - 6) x = Math.max(6, this.x - w - 14);
-    if (y + h > innerHeight - 6) y = Math.max(6, this.y - h - 12);
-    el.style.left = x + 'px'; el.style.top = y + 'px';
-  }
-};
+const ItemTip = (parts.ItemTip = createItemTip({ api: window.api, parts }));
 
 // ═════════════════════════════════════════════════════════════════════════
 // ATLAS: the Atlas passives that change what drops, one page per kind of atlas map (data/atlas.json).
@@ -3149,83 +2568,13 @@ const Atlas = {
     Prices.drawDetail(box, r, true);
   }
 };
+parts.Atlas = Atlas;
 
 // Money: see features/money (the guide to earning currency; what it needs is handed in here)
 const Money = createMoney({ api: window.api, store, clock: { now: () => Date.now() }, prices: Prices, atlas: Atlas, regex: Regex, itemTip: ItemTip });
+parts.Money = Money;
 
-// ── "update available" button (checks the latest GitHub release) ──
-const Update = {
-  info: null,
-  init() {
-    window.api.onUpdate((u) => this.set(u));
-    window.api.updateGet().then((u) => this.set(u));
-    $('#btnUpd').onclick = () => this.open();
-    $('#updX').onclick = () => $('#updBox').classList.add('hidden');
-    $('#updDl').onclick = () => this.get();
-    window.api.onUpdateProgress((p) => { $('#updDl').textContent = `Updating… ${Math.round(p * 100)}%`; });
-    // the first start after an update says so, once the other start-up messages have had their turn
-    const was = store.get('version', null);
-    if (was && was !== S.version) setTimeout(() => toast('✓ Updated to version ' + S.version, 5000), 4000);
-    store.set('version', S.version);
-    $('#updPage').onclick = () => window.api.updatePage();
-    $('#updSkip').onclick = () => { if (this.info) window.api.updateSkip(this.info.version); $('#updBox').classList.add('hidden'); $('#btnUpd').classList.add('hidden'); };
-    $('#updCheck').onclick = async () => {
-      if (this.info && !this.info.skipped) { this.open(); return; } // an update is already known: show it
-      const btn = $('#updCheck'); btn.disabled = true; btn.textContent = 'Checking…';
-      const r = await window.api.updateCheck(); btn.disabled = false;
-      if (!r.ok) { this.line('', 'Could not check: ' + r.error + '. Are you online?'); btn.textContent = 'Try again'; }
-      else if (r.update) { this.set({ ...r.update, skipped: false }); this.open(); }
-      else { this.checked = new Date(); this.paint(); toast('✓ You have the latest version (' + r.current + ')'); }
-    };
-    this.paint();
-  },
-  line(cls, text) { const c = $('#updCard'); c.classList.remove('ok', 'new'); if (cls) c.classList.add(cls); $('#updLine').textContent = text; },
-  // the card at the top of Settings: up to date, or the new version with one clear button
-  paint() {
-    const u = this.info && !this.info.skipped ? this.info : null, btn = $('#updCheck');
-    if (u) {
-      $('#updState').textContent = `Version ${u.version} is available`;
-      this.line('new', `You have ${u.current}. Click to update.`);
-      btn.textContent = '⬆ Update'; return;
-    }
-    $('#updState').textContent = this.checked ? 'You are up to date' : 'Updates';
-    $('#updCard .upic').textContent = this.checked ? '✓' : '⬆';
-    const t = this.checked ? ' · checked at ' + this.checked.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-    this.line(this.checked ? 'ok' : '', 'You have version ' + S.version + t);
-    btn.textContent = 'Check for updates';
-  },
-  set(u) {
-    this.info = u || null;
-    this.paint();
-    const b = $('#btnUpd');
-    if (!u || u.skipped) { b.classList.add('hidden'); return; }
-    b.textContent = '⬆ ' + u.version; b.title = `Version ${u.version} is available (you have ${u.current}) — click for details`;
-    b.classList.remove('hidden'); sendHotRect(); // keep it clickable in click-through mode
-    if (!this.told) { this.told = true; toast(`Update ${u.version} available — click ⬆ at the top`, 5000); }
-  },
-  open() {
-    const u = this.info; if (!u) return;
-    $('#updTitle').textContent = `Version ${u.version} is available`;
-    $('#updSub').textContent = `You have ${u.current}` + (u.size ? ` · download ${Math.max(1, Math.round(u.size / 1048576))} MB` : '');
-    // the notes are written in Markdown: drop its symbols
-    $('#updNotes').textContent = (u.notes || '').replace(/\*\*|`/g, '').replace(/^#+ /gm, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim() || u.name || '';
-    $('#updDl').disabled = false;
-    $('#updDl').textContent = u.patch ? '⬆ Update now' : '⬇ Download';
-    $('#updHow').textContent = u.patch ? 'The app restarts by itself. Your settings and progress stay as they are.'
-      : 'After downloading: extract the zip, then delete the old folder. Your settings, hotkeys and personal bests carry over.';
-    $('#updBox').classList.remove('hidden');
-  },
-  // update in place if this release allows it, otherwise download it in the browser
-  async get() {
-    if (!this.info?.patch) { window.api.updateDownload(); toast('Download started in your browser'); $('#updBox').classList.add('hidden'); return; }
-    $('#updDl').disabled = true; $('#updDl').textContent = 'Updating…';
-    const r = await window.api.updateInstall();
-    if (r.ok) { $('#updDl').textContent = 'Restarting…'; return; }
-    this.info = { ...this.info, patch: null, size: 0 };
-    this.open();
-    toast(`The app couldn't update itself (${r.error}). Use Download instead.`, 7000);
-  }
-};
+const Update = (parts.Update = createUpdate({ api: window.api, parts }));
 
 function showLog(st) {
   if (st?.switchedFrom && !showLog.told) { showLog.told = true; toast('Using the game log PoE2 writes to now: ' + st.path, 6000); }
@@ -3234,6 +2583,7 @@ function showLog(st) {
   $('#logState').textContent = st?.ok ? '' : '○ ' + (st?.error || 'Client.txt not connected') + ' (Settings ⚙)';
   if (st?.ok && st.path) $('#logPath').value = st.path;
 }
+parts.showLog = showLog;
 let ct = false;
 // Hot zone: tell the main process where the header buttons are, so they stay clickable in click-through mode.
 function sendHotRect() {
@@ -3241,6 +2591,7 @@ function sendHotRect() {
   const x0 = Math.min(...rs.map((r) => r.left)), y0 = Math.min(...rs.map((r) => r.top)), x1 = Math.max(...rs.map((r) => r.right)), y1 = Math.max(...rs.map((r) => r.bottom));
   window.api.setHotRect({ x: x0 - pad, y: y0 - pad, w: x1 - x0 + pad * 2, h: y1 - y0 + pad * 2 });
 }
+parts.sendHotRect = sendHotRect;
 window.addEventListener('resize', sendHotRect);
 $('#btnCT').onclick = () => window.api.setClickThrough(!ct);
 $('#btnHide').onclick = () => window.api.minimize(); // the hotkey (Ctrl+Shift+Space) and the tray icon still show/hide it without the taskbar
@@ -3275,86 +2626,7 @@ for (const el of $$('.mini')) {
 window.addEventListener('blur', () => orbRelease(false));
 $('#btnQuit').onclick = () => window.api.quit();
 
-// ── inside the Trial of the Sekhemas ──────────────────────────────────────
-// The log names the inside of the trial as its own area ("Sanctum_1_Foyer_1") and reports each key you collect. While you
-// are in there a card explains the basics to someone doing it for the first time.
-const Trial = {
-  on: false, keys: {}, spent: {}, run: '', bossDown: false, crystals: 0, crystalTimer: null, // keys picked up, and those you clicked off
-  KEY_ICON: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.5 5.5a6.5 6.5 0 1 0 6.2 8.5H15v4h3v-4h1.500v4h3.500V10h-9.300a6.500 6.500 0 0 0-6.200-4.500ZM6.5 9.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/></svg>',
-  area(id, time) {
-    this.on = /^Sanctum_/.test(id); // logged once on the way in; moving between rooms or floors logs nothing
-    if (/^Sanctum_1_Foyer/.test(id)) { this.keys = {}; this.spent = {}; this.bossDown = false; this.run = time || ''; } // the entrance: a new run
-  },
-  // The advisor's line after the boss. The chests are still to be opened, so the card stays; it closes when you spend an
-  // Ascendancy point (nothing else marks the end of a run while you are still standing in there)
-  say(who, text) {
-    if (!this.on || !/the advisor$/i.test(who) || !/^i knew you would succeed/i.test(text)) return false;
-    this.bossDown = true; return true;
-  },
-  ascended() { this.on = false; },
-  onSay(d) { if (this.say(d.who, d.text)) this.draw(); },
-  onPassive() { this.ascended(); this.draw(); },
-  held(kind) { return Math.max(0, (this.keys[kind] || 0) - (this.spent[kind] || 0)); },
-  // using a key logs nothing, so you click it off the card (right-click puts it back)
-  spend(kind, n) {
-    this.spent[kind] = Math.max(0, Math.min(this.keys[kind] || 0, (this.spent[kind] || 0) + n));
-    this.save(); this.draw();
-  },
-  noKey(kind) { if (kind in this.keys) { this.keys[kind] = 0; delete this.spent[kind]; } }, // a chest asked for one: none left
-  save() { store.set('trialSpent', { run: this.run, spent: this.spent }); },
-  zone(name) { if (!/^act \d|trial of the sekhemas/i.test(name)) this.on = false; }, // "Act 2" is just the map being open
-  key(kind) { this.keys[kind] = (this.keys[kind] || 0) + 1; },
-  onArea(d) { this.area(d.id, d.time); this.draw(); },
-  onZone(name) { this.zone(name); this.draw(); },
-  onKey(d) { this.key(d.kind); this.draw(); },
-  onNoKey(d) { this.noKey(d.kind); this.save(); this.draw(); },
-  // an Escape room reports how many crystals are left. A failed room reports nothing, so the count also goes after a
-  // minute without news
-  onCrystals(d) {
-    clearTimeout(this.crystalTimer);
-    this.crystals = d.left;
-    if (d.left) this.bossDown = false; // another room after a boss: a longer trial, on its next floor
-    if (d.left) this.crystalTimer = setTimeout(() => { this.crystals = 0; this.draw(); }, 60000);
-    this.draw();
-  },
-  // after a restart: work out from the log whether you are in a run, and with how many keys
-  fromLog(events) {
-    this.on = false; this.keys = {}; this.spent = {}; this.bossDown = false;
-    for (const e of events) {
-      if (e.t === 'area') this.area(e.d.id, e.d.time); else if (e.t === 'zone') this.zone(e.d.zone);
-      else if (e.t === 'key') this.key(e.d.kind); else if (e.t === 'nokey') this.noKey(e.d.kind);
-      else if (e.t === 'say') this.say(e.d.who, e.d.text); else if (e.t === 'passive' && !e.d.off) this.ascended();
-    }
-    const saved = store.get('trialSpent', null);
-    if (saved && saved.run === this.run) this.spent = saved.spent || {};
-    this.draw();
-  },
-  draw() {
-    const el = $('#trialCard'); if (!el) return;
-    const show = this.on && Chars.live();
-    el.classList.toggle('hidden', !show);
-    if (!show) { this.crystals = 0; return; }
-    const n = this.crystals, left = n ? `<div class="cry">💎 <b>${n}</b> Death Crystal${n > 1 ? 's' : ''} left. Click ${n > 1 ? 'them all' : 'it'} before time runs out</div>` : '';
-    const rank =(k) => ['gold', 'silver', 'bronze'].indexOf(k.toLowerCase()) >>> 0; // best first, unknown kinds last
-    const keys = Object.keys(this.keys).sort((a, b) => rank(a) - rank(b)).map((k) => {
-      const n = this.held(k);
-      return `<span class="key ${esc(k.toLowerCase())}${n ? '' : ' none'}" data-k="${esc(k)}" title="${n} ${esc(k)} key${n === 1 ? '' : 's'}. Click when you use one (right-click to put it back)">${this.KEY_ICON}${n}</span>`;
-    }).join('');
-    const tips = this.bossDown
-      ? `<li><b>Open the chests</b> with your keys. Click a key above when you use it.</li>
-      <li><b>Claim your Ascendancy</b> before you leave.</li>`
-      : `<li><b>Watch your Honour.</b> If it runs out, the trial ends, even if you still have health.</li>
-      <li><b>Dodge roll through traps.</b> Timed well, the roll takes you through most of them unharmed. Getting hit costs Honour.</li>
-      <li><b>Prefer rooms in this order:</b> Ritual &gt; Chalice &gt; Escape &gt; Hourglass &gt; Gauntlet.</li>
-      <li><b>Pick up keys.</b> They open reward chests. Click a key above when you use it.</li>`;
-    el.innerHTML = `<div class="th"><b>${this.bossDown ? 'Boss defeated' : 'Trial ongoing'}<span class="more-i" title="Hover for tips">ⓘ</span></b><span class="keys">${keys || '<i>No keys yet</i>'}</span></div>${left}
-      <ul>${tips}</ul>`;
-    $$('.key', el).forEach((k) => {
-      k.onclick = () => this.spend(k.dataset.k, 1);
-      k.oncontextmenu = (e) => { e.preventDefault(); this.spend(k.dataset.k, -1); };
-    });
-  }
-};
+const Trial = (parts.Trial = createTrial({ parts }));
 
 // ── the map you are in: how long you have been in it, and how many times you died there ──
 // Going to the hideout and back through a portal logs the same map again with the same seed: that is one run, and the clock
@@ -3668,6 +2940,7 @@ const MapRun = {
   fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
   tick() { const r = this.run; if (r?.since) { r.beat = Date.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } else if (this.statsOpen && Date.now() - r.since >= 10000) this.drawStats(); } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
 };
+parts.MapRun = MapRun;
 // one time: the maps saved before this with level 71 or more were saved with the log's level; take the usual extra level off them (a level 71 map was a Tier 6 waystone)
 if (!store.get('mapLvFix', false)) {
   const fix = (h) => { if (h && MapRun.plain(h.id) && h.level >= 71) h.level -= 1; };
@@ -3684,34 +2957,7 @@ document.addEventListener('click', (e) => {
   openInFull(() => $('#tabs [data-tab="mapping"]').click());
 });
 
-// ── boss fights with stages (route.json "fight") ──────────────────────────
-// A boss's own lines show which stage the fight is in: each stage lists the openings of the lines that start it. The card
-// names the stage and has the tips for it, until the boss step is ticked or you leave the zone.
-const Fight = {
-  now: null, // { id, zone, name, stage, of, tips }
-  onSay(d) {
-    const who = Campaign.sayNorm(d.who), text = Campaign.sayNorm(d.text);
-    for (const z of Campaign.flat) for (const t of z.tasks) {
-      const f = t.fight; if (!f || Campaign.sayNorm(f.who) !== who) continue;
-      const i = f.stages.findIndex((s) => s.on.some((o) => text.startsWith(Campaign.sayNorm(o))));
-      if (i < 0) continue;
-      this.now = { id: t.id, zone: Campaign.norm(z.name), name: f.name, stage: i + 1, of: f.stages.length, tips: f.stages[i].tips };
-      this.draw();
-      return;
-    }
-  },
-  onZone(name) { if (this.now && !/^act \d/i.test(name) && Campaign.norm(name) !== this.now.zone) { this.now = null; this.draw(); } },
-  draw() {
-    const el = $('#fightCard'); if (!el) return;
-    const f = this.now, show = !!f && Chars.live(), won = show && !!Campaign.done[f.id];
-    el.classList.toggle('hidden', !show);
-    el.classList.toggle('won', won); // stays, in green, until you leave the zone
-    if (!show) return;
-    el.innerHTML = won ? `<div class="th"><b>✓ ${esc(f.name)} defeated</b></div>`
-      : `<div class="th"><b>${esc(f.name)} · Stage ${f.stage}/${f.of}<span class="more-i" title="Hover for tips">ⓘ</span></b></div>
-      <ul>${f.tips.map((x) => `<li>${Campaign.markup(x)}</li>`).join('')}</ul>`;
-  }
-};
+const Fight = (parts.Fight = createFight({ parts }));
 
 // Your zone on the map and your act's tab pulse together. Each is redrawn at its own moments, which would restart its
 // animation out of step, so every new one is put on the same clock.
@@ -3719,76 +2965,7 @@ document.addEventListener('animationstart', (e) => {
   if (e.animationName === 'pulse' || e.animationName === 'herePulse') e.target.getAnimations().forEach((a) => (a.startTime = 0));
 });
 
-// ── guides: build pages by well-known creators, and by class ──────────────
-// Everything here opens in the browser. A page without "https://" is on Mobalytics, relative to MOBA.
-const MOBA = 'https://mobalytics.gg/poe-2/';
-const Builds = {
-  // [name, initials, what to find there, page]
-  CREATORS: [
-    ['P4wnyhof', 'P4', 'Minions & totems', 'profile/p4wnyhof/builds'], // stays first: made the app this one grew from
-    ['Fubgun', 'Fu', 'Bow builds', 'profile/fubgun/builds'],
-    ['GuyThatDies', 'GT', 'Leveling', 'profile/guythatdies/builds'],
-    ['DEADRABB1T', 'DR', 'League starters', 'profile/deadrabb1t/builds'],
-    ['SiahZ', 'SZ', 'Starters & endgame', 'profile/siahz/builds'],
-    ['Allie', 'Al', 'Starter guides', 'profile/allie/builds'],
-    ['Ronarray', 'Ro', 'Starter to endgame', 'profile/ronarray/builds'],
-    ['Path of Evening', 'PE', 'Leveling & endgame', 'profile/pathofevening/builds'],
-    ['Jungroan', 'Ju', 'Off-meta builds', 'profile/jungroan/builds'],
-    ['Scorpius', 'Sc', 'Many classes', 'profile/scorpius/builds'],
-    ['TheFarmerX', 'FX', 'Starters & farming', 'profile/xthefarmerx/builds'],
-    ['Dreamcore', 'Dc', 'Titan & Monk', 'profile/dreamcore/builds'],
-    ['LexD', 'Lx', 'Tanky Warriors', 'profile/lexd/builds'],
-    ['Maxroll', 'Mx', 'Palsteron, Ziz & more', 'https://maxroll.gg/poe2/build-guides'],
-    ['All creators', '＋', 'Everyone else', 'creator-builds'],
-  ],
-  // [class, its ascendancies (the game log may name either), page, icon]
-  // In the order shown: the two new in 1.0, then most played first (top 1,000 of the last league, Nov 2026).
-  CLASSES: [
-    ['Shadow', ['Assassin', 'Infiltrator'], 'shadow-builds', 'M12 2l3 4v9H9V6zM6 15h12M12 15v7'],
-    ['Duelist', ['Master at Arms', 'Master-at-Arms'], 'duelist-builds', 'M4 4h3l11 11M4 4v3l11 11M20 4h-3L6 15M20 4v3L9 18M5 19l-2 2M19 19l2 2'],
-    ['Mercenary', ['Tactician', 'Witchhunter', 'Gemling Legionnaire'], 'mercenary-builds', 'M3 10c4-6 14-6 18 0M3 10h18M12 5.500V21M9 16h6'],
-    ['Huntress', ['Amazon', 'Ritualist', 'Spirit Walker'], 'huntress-builds', 'M3 21L14 10M13 5l8-2-2 8-3 1-4-4z'],
-    ['Witch', ['Infernalist', 'Blood Mage', 'Lich', 'Abyssal Lich'], 'witch-builds', 'M5 11a7 7 0 1 1 14 0c0 2-1 3.500-2.500 4.500V20h-9v-4.500C6 14.500 5 13 5 11zM9 11h1M14 11h1M10.500 20v-2.500M13.500 20v-2.500'],
-    ['Monk', ['Invoker', 'Acolyte of Chayula', 'Martial Artist'], 'monk-builds', 'M7 12V7.500a1.500 1.500 0 0 1 3 0V11V6a1.500 1.500 0 0 1 3 0v5V7a1.500 1.500 0 0 1 3 0v4V9.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6v-2a1.500 1.500 0 0 1 3 0'],
-    ['Ranger', ['Deadeye', 'Pathfinder'], 'ranger-builds', 'M6 3c9 0 15 6 15 15M6 3l15 15M3 21l11-11M14 15v-5H9'],
-    ['Warrior', ['Titan', 'Warbringer', 'Smith of Kitava'], 'builds?ws-ngf1-be4f2cc6-36db-4465-8284-409d7c7fe9cf=tag-class%2Cwarrior', 'M4 8l5-5 6 6-5 5zM12.500 11.500L21 20'],
-    ['Sorceress', ['Stormweaver', 'Chronomancer', 'Disciple of Varashta'], 'sorceress-builds', 'M12 3c1 5 6 6 6 11.500a6 6 0 0 1-12 0c0-2.500 1-4 2.500-5 0 2 1 3 2 3 0-3-.500-6 1.500-9.500z'],
-    ['Druid', ['Shaman', 'Oracle'], 'druid-builds', 'M8 17c0-2.500 2-5 4-5s4 2.500 4 5c0 1.500-1 2.500-2 2.500s-1-.500-2-.500-1 .500-2 .500-2-1-2-2.500zM5.500 12.500v-1M9 7.500v-2M15 7.500v-2M18.500 12.500v-1'],
-  ],
-  // the class of the character you are playing, if the game log has named it
-  mine() {
-    const c = (Chars.list[Chars.active]?.cls || '').toLowerCase();
-    return this.CLASSES.find(([name, asc]) => [name, ...asc].some((x) => x.toLowerCase() === c))?.[0];
-  },
-  draw() {
-    const el = $('#builds'), mine = this.mine(), scrolled = [...el.querySelectorAll('.car')].map((c) => c.scrollLeft);
-    const tile = (page, icon, name, sub, cls = '') => `<button class="gtile${cls}" data-go="${page}" title="Open in your browser"><span class="gi" aria-hidden="true">${icon}</span><b>${name}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
-    const arrow = (way, cls, label, d) => `<button class="carbtn ${cls}" data-car="${way}" title="${label}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
-    const row = (cls, what, tiles) => `<div class="carwrap">${arrow(-1, 'prev', 'Previous ' + what, 'M15 5l-7 7 7 7')}<div class="ggrid car ${cls}">${tiles.join('')}</div>${arrow(1, 'next', 'More ' + what, 'M9 5l7 7-7 7')}</div>`;
-    const classes = [...this.CLASSES].sort((a, b) => (b[0] === mine) - (a[0] === mine)); // yours first
-    el.innerHTML = `
-      <h3>Top Build Creators</h3>
-      ${row('creators', 'creators', this.CREATORS.map(([name, initials, sub, page]) => tile(page, initials, name, sub)))}
-      <h3>Builds by Class</h3>
-      ${row('classes', 'classes', classes.map(([name, , page, d]) => tile(page, `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`, name, name === mine ? 'Your class' : '', name === mine ? ' mine' : '')))}
-      <div class="row"><button data-go="starter-builds">Starter builds ↗</button><button data-go="tier-list">Tier list ↗</button></div>`;
-    el.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => window.api.open(b.dataset.go.startsWith('https://') ? b.dataset.go : MOBA + b.dataset.go)));
-    el.querySelectorAll('.carwrap').forEach((wrap, i) => this.carousel(wrap, scrolled[i] || 0));
-  },
-  // one row that scrolls sideways, with an arrow at each side. An arrow only shows when there is more that way.
-  carousel(wrap, scrolled) {
-    const car = $('.car', wrap), [back, on] = wrap.querySelectorAll('[data-car]');
-    const ends = () => {
-      const more = car.scrollWidth - car.clientWidth;
-      back.disabled = car.scrollLeft <= 1;
-      on.disabled = car.scrollLeft >= more - 1;
-    };
-    for (const b of [back, on]) b.onclick = () => car.scrollBy({ left: +b.dataset.car * car.clientWidth * 0.8, behavior: 'smooth' });
-    car.scrollLeft = scrolled;
-    car.onscroll = ends;
-    new ResizeObserver(ends).observe(car); // also when the tab is first shown
-  },
-};
+const Builds = (parts.Builds = createBuilds({ api: window.api, parts }));
 
 // The badges in the title bar (level, XP, buffs, copy regex) take you to their place in the app. Compact mode has no tabs,
 // so that means the full window first.
@@ -3796,57 +2973,9 @@ async function openInFull(go) {
   if (Compact.on) { await window.api.compact(false); for (let i = 0; i < 20 && Compact.on; i++) await new Promise((r) => setTimeout(r, 50)); }
   go();
 }
+parts.openInFull = openInFull;
 
-// compact mode: only the zone, its level and the next step, in a window just tall enough for them
-const Compact = {
-  on: false,
-  init() {
-    $('#lvPill').onclick = () => openInFull(() => $('#tabs [data-tab="character"]').click());
-    $('#buffPill').onclick = () => openInFull(() => { $('#tabs [data-tab="campaign"]').click(); Campaign.showBuffs = true; Campaign.render(); });
-    $('#btnCompact').onclick = () => window.api.compact(!this.on);
-    new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
-    new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#toast')); // a notice grows the window by its own height, and it shrinks back when the notice goes
-    let turned = 0, last = 0;
-    window.addEventListener('wheel', (e) => {
-      if (!this.on || e.ctrlKey) return;
-      e.preventDefault();
-      turned += e.deltaY;
-      if (Math.abs(turned) < 40 || Date.now() - last < 90) return; // one step per notch, also on a touchpad
-      // over the optional card: its own steps. Anywhere else: the main steps, on to the next zone when they run out
-      if (e.target.closest?.('#nextStep .nx.opt')) Campaign.scrollOpt(Math.sign(turned)); else Campaign.scrollStep(Math.sign(turned));
-      turned = 0; last = Date.now();
-    }, { passive: false });
-  },
-  set(on) {
-    if (on === this.on) return;
-    this.on = on;
-    document.body.classList.toggle('compact', on);
-    MapRun.drawStats();
-    const b = $('#btnCompact'), key = (S.hotkeys?.compact || '').replace(/Control/g, 'Ctrl').replace('Down', '↓');
-    b.textContent = on ? '⊞' : '⊟';
-    b.title = (on ? 'Show the full window' : 'Compact mode: just the zone and your next step') + (key ? ` (${key})` : '');
-    // it always shows the zone you are in, not one you were looking at
-    Campaign.peek = null; this.floor = 0;
-    if (on) { Campaign.sel = null; Campaign.showBuffs = false; Campaign.view = Campaign.flat[Campaign.cur]?.act || 0; $('main').scrollTop = 0; }
-    Campaign.render();
-    Regex.syncButton();
-    this.fit(); sendHotRect();
-  },
-  // tell the window how tall it needs to be
-  fit() {
-    const section = $('#tab-campaign');
-    if (!this.on || !section.offsetHeight) return; // not compact, or hidden because collapsed to the orb
-    const main = $('main'), c = getComputedStyle(main);
-    const around = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);
-    const note = $('#toast'), noteH = note.offsetHeight ? note.offsetHeight + parseFloat(getComputedStyle(note).marginTop) + parseFloat(getComputedStyle(note).marginBottom) : 0; // a notice sits below the content, it does not cover it
-    const needed = Math.ceil($('#bar').offsetHeight + section.offsetHeight + around + noteH) + 2; // 2 = the window border
-    // while scrolling through steps it does not shrink, so the window stays under the mouse. The hover details don't
-    // count towards that: it goes back to its size when the mouse leaves
-    const details = $$('#nextStep .more, #trialCard ul, #fightCard ul').reduce((n, e) => n + e.offsetHeight, 0);
-    this.floor = Campaign.peek ? Math.max(this.floor || 0, needed - details) : 0;
-    window.api.fitCompact(Math.max(needed, this.floor));
-  }
-};
+const Compact = (parts.Compact = createCompact({ api: window.api, clock, parts }));
 
 // ═════════════════════════════════════════════════════════════════════════
 // CHARACTER — the page about the character you play: who, where you are in the route, the build from the game's build planner, preferences
@@ -4236,6 +3365,7 @@ const CharPage = {
     if (html !== this.sig) { this.sig = html; el.innerHTML = html; }
   },
 };
+parts.CharPage = CharPage;
 
 // ═════════════════════════════════════════════════════════════════════════
 // JUICE — ticking a step off should feel good. Whatever ticks it (a click, or the game log by itself), a step that turns
@@ -4315,6 +3445,7 @@ const Juice = {
     if (n) new MutationObserver(() => { if (n.textContent !== last) { const had = last; last = n.textContent; if (had && n.textContent && !this.reduced()) { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); setTimeout(() => n.classList.remove('bump'), 500); } } }).observe(n, { childList: true, characterData: true, subtree: true });
   },
 };
+parts.Juice = Juice;
 
 // ── boot ──────────────────────────────────────────────────────────────────
 (async function boot() {

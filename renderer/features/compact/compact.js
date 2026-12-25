@@ -1,0 +1,59 @@
+// Compact mode: only the zone, its level and the next step, in a window just tall enough for them.
+// The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
+// objects of the page (parts) are now handed in.
+import { $, $$ } from '../../lib/dom.js';
+import { S } from '../../lib/state.js';
+
+export function createCompact({ api, clock, parts }) {
+// compact mode: only the zone, its level and the next step, in a window just tall enough for them
+const Compact = {
+  on: false,
+  init() {
+    $('#lvPill').onclick = () => parts.openInFull(() => $('#tabs [data-tab="character"]').click());
+    $('#buffPill').onclick = () => parts.openInFull(() => { $('#tabs [data-tab="campaign"]').click(); parts.Campaign.showBuffs = true; parts.Campaign.render(); });
+    $('#btnCompact').onclick = () => api.compact(!this.on);
+    new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
+    new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#toast')); // a notice grows the window by its own height, and it shrinks back when the notice goes
+    let turned = 0, last = 0;
+    window.addEventListener('wheel', (e) => {
+      if (!this.on || e.ctrlKey) return;
+      e.preventDefault();
+      turned += e.deltaY;
+      if (Math.abs(turned) < 40 || clock.now() - last < 90) return; // one step per notch, also on a touchpad
+      // over the optional card: its own steps. Anywhere else: the main steps, on to the next zone when they run out
+      if (e.target.closest?.('#nextStep .nx.opt')) parts.Campaign.scrollOpt(Math.sign(turned)); else parts.Campaign.scrollStep(Math.sign(turned));
+      turned = 0; last = clock.now();
+    }, { passive: false });
+  },
+  set(on) {
+    if (on === this.on) return;
+    this.on = on;
+    document.body.classList.toggle('compact', on);
+    parts.MapRun.drawStats();
+    const b = $('#btnCompact'), key = (S.hotkeys?.compact || '').replace(/Control/g, 'Ctrl').replace('Down', '↓');
+    b.textContent = on ? '⊞' : '⊟';
+    b.title = (on ? 'Show the full window' : 'Compact mode: just the zone and your next step') + (key ? ` (${key})` : '');
+    // it always shows the zone you are in, not one you were looking at
+    parts.Campaign.peek = null; this.floor = 0;
+    if (on) { parts.Campaign.sel = null; parts.Campaign.showBuffs = false; parts.Campaign.view = parts.Campaign.flat[parts.Campaign.cur]?.act || 0; $('main').scrollTop = 0; }
+    parts.Campaign.render();
+    parts.Regex.syncButton();
+    this.fit(); parts.sendHotRect();
+  },
+  // tell the window how tall it needs to be
+  fit() {
+    const section = $('#tab-campaign');
+    if (!this.on || !section.offsetHeight) return; // not compact, or hidden because collapsed to the orb
+    const main = $('main'), c = getComputedStyle(main);
+    const around = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);
+    const note = $('#toast'), noteH = note.offsetHeight ? note.offsetHeight + parseFloat(getComputedStyle(note).marginTop) + parseFloat(getComputedStyle(note).marginBottom) : 0; // a notice sits below the content, it does not cover it
+    const needed = Math.ceil($('#bar').offsetHeight + section.offsetHeight + around + noteH) + 2; // 2 = the window border
+    // while scrolling through steps it does not shrink, so the window stays under the mouse. The hover details don't
+    // count towards that: it goes back to its size when the mouse leaves
+    const details = $$('#nextStep .more, #trialCard ul, #fightCard ul').reduce((n, e) => n + e.offsetHeight, 0);
+    this.floor = parts.Campaign.peek ? Math.max(this.floor || 0, needed - details) : 0;
+    api.fitCompact(Math.max(needed, this.floor));
+  }
+};
+return Compact;
+}

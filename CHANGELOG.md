@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.67
+
+### Under the hood
+- **Nothing changes for you in this version.** Fourteen parts of the page that all lived in one very long file (`renderer/app.js`) now have a file each: the level and XP badges with the level guide, the characters, compact mode, the Trial of the Sekhemas, the update button, the build guides, the hotkey editor, the Market's hover card, and the Campaign tab's setup list, way-finding, tips, vendor reminder, boss-fight card and step card (with the picture viewer). The code was moved as it was: a check reads each new file back, undoes the three small rewrites (the page's connection to the game, the clock, and the other parts by name) and finds the same text it was cut from. Each part is now handed the connection to the game and the clock it needs, instead of reaching for them itself, and the tests make each one from fakes.
+
 ## 0.16.66
 
 ### Under the hood

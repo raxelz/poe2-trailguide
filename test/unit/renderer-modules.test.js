@@ -1,0 +1,75 @@
+// The objects of the page that moved out of app.js into renderer/features/*: each is made by a createX({ api, clock, parts }) function, runs here in Node
+// with nothing but fakes, and has to offer the same methods and fields as before. And what they take from the others (parts.Name) must be something app.js makes.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+
+const RENDERER = path.join(__dirname, '..', '..', 'renderer');
+const app = fs.readFileSync(path.join(RENDERER, 'app.js'), 'utf8');
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+const features = walk(path.join(RENDERER, 'features')).filter((f) => f.endsWith('.js'));
+const code = (f) => fs.readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => !/^\s*\/\//.test(l)).join('\n'); // without the comment lines
+
+// what each module hands back: its objects, with the names of their methods and fields (a function stays 'function')
+const SURFACE = [
+  ['features/builds/builds.js', { Builds: ['CLASSES', 'CREATORS', 'carousel', 'draw', 'mine'] }],
+  ['features/campaign/fight.js', { Fight: ['draw', 'now', 'onSay', 'onZone'] }],
+  ['features/campaign/setup.js', { Setup: ['ITEMS', 'PLACES', 'draw', 'fill', 'folded', 'init', 'save', 'state'] }],
+  ['features/campaign/stepcard.js', { openLightbox: 'function', StepCard: ['hide', 'show', 'timer', 'wait'] }],
+  ['features/campaign/tips.js', { Tips: ['draw', 'enable', 'enabled', 'init', 'mark', 'now', 'open', 'rename', 'section', 'seen', 'show', 'undo'] }],
+  ['features/campaign/vendors.js', { Vendors: ['draw', 'enable', 'enabled', 'init', 'onLevel', 'onZone', 'set', 'tip', 'turnOff', 'undo'] }],
+  ['features/campaign/wayfinding.js', { Wayfinding: ['act', 'at', 'data', 'draw', 'init', 'ways'] }],
+  ['features/chars/chars.js', { Chars: ['active', 'archive', 'draw', 'erase', 'hidden', 'hide', 'ignored', 'init', 'label', 'latest', 'list', 'live', 'manage', 'newCharacter', 'newName', 'onFreshLog', 'onLevel', 'onZone', 'open', 'pending', 'persist', 'progress', 'restore', 'stay', 'switchTo'] }],
+  ['features/compact/compact.js', { Compact: ['fit', 'init', 'on', 'set'] }],
+  ['features/prices/itemtip.js', { ItemTip: ['asked', 'chart', 'el', 'fx', 'hide', 'info', 'init', 'lookup', 'note', 'open', 'over', 'place', 'strip', 'timer', 'unstrip', 'watch', 'x', 'y'] }],
+  ['features/settings/hotkeys.js', { Hotkeys: ['KEYMAP', 'LABELS', 'draw', 'init', 'save', 'status'] }],
+  ['features/trial/trial.js', { Trial: ['KEY_ICON', 'area', 'ascended', 'bossDown', 'crystalTimer', 'crystals', 'draw', 'fromLog', 'held', 'key', 'keys', 'noKey', 'on', 'onArea', 'onCrystals', 'onKey', 'onNoKey', 'onPassive', 'onSay', 'onZone', 'run', 'save', 'say', 'spend', 'spent', 'zone'] }],
+  ['features/update/update.js', { Update: ['get', 'info', 'init', 'line', 'open', 'paint', 'set'] }],
+  ['features/xp/xp.js', { Guide: ['get', 'html', 'init', 'line', 'norm', 'status', 'z'], Xp: ['area', 'char', 'color', 'forgetLevel', 'init', 'logOk', 'manual', 'mult', 'onArea', 'onLevel', 'onZoneName', 'render', 'renderRule', 'renderTables', 'renderTip', 'safe', 'source', 'warn'] }],
+];
+
+// a page that is not there: the little that the factories touch while they are made (the ones with page-level listeners attach them then)
+function fakePage() {
+  const el = () => new Proxy(function () {}, { get: (_, k) => (k === 'classList' ? { add() {}, remove() {}, toggle() {}, contains: () => false } : k === 'style' ? {} : k === 'querySelectorAll' ? () => [] : () => el()), set: () => true, apply: () => el() });
+  globalThis.document = { querySelector: () => el(), querySelectorAll: () => [], addEventListener() {}, body: el(), documentElement: el(), getElementById: () => el(), createElement: () => el(), hidden: false };
+  globalThis.localStorage = { getItem: () => null, setItem() {} };
+}
+
+for (const [file, want] of SURFACE) {
+  test(`${file} is made from fakes and offers what it did in app.js`, async () => {
+    fakePage();
+    const m = await import(pathToFileURL(path.join(RENDERER, file)).href);
+    const make = Object.entries(m).find(([k, v]) => /^create/.test(k) && typeof v === 'function')[1];
+    const api = new Proxy({}, { get: () => () => {} });
+    const got = make({ api, clock: { now: () => 0 }, parts: {} });
+    const names = Object.keys(want);
+    const objects = names.length === 1 && want[names[0]] !== 'function' ? { [names[0]]: got } : got; // one object, or several by name
+    const shape = Object.fromEntries(Object.entries(objects).map(([k, v]) => [k, typeof v === 'function' ? 'function' : Object.keys(v).sort()]));
+    assert.deepEqual(shape, want);
+  });
+}
+
+test('every other object a module reaches for (parts.Name) is one that app.js makes', () => {
+  const made = new Set([...app.matchAll(/^parts\.(\w+) = /gm), ...app.matchAll(/\(parts\.(\w+) = create/g)].map((x) => x[1]));
+  for (const m of app.matchAll(/^const \{ ([\w, ]+) \} = Object\.assign\(parts, /gm)) m[1].split(', ').forEach((n) => made.add(n));
+  for (const f of features) for (const m of code(f).matchAll(/\bparts\.(\w+)/g)) assert.ok(made.has(m[1]), path.relative(RENDERER, f) + ' uses parts.' + m[1] + ', which app.js never makes');
+});
+
+test('the modules get the page and the clock handed in: no window.api and no Date.now() of their own', () => {
+  for (const f of features) {
+    const text = code(f);
+    assert.ok(!/window\.api\b/.test(text), path.relative(RENDERER, f) + ' reaches for window.api');
+    assert.ok(!/Date\.now\(\)/.test(text), path.relative(RENDERER, f) + ' reads the clock itself');
+  }
+});
+
+test('the saved settings are one shared, live value: whoever imports S sees the object that setSettings gives', async () => {
+  const state = await import(pathToFileURL(path.join(RENDERER, 'lib', 'state.js')).href);
+  assert.deepEqual(state.S, {});
+  const first = state.S;
+  state.setSettings({ opacity: 0.5 });
+  assert.deepEqual(state.S, { opacity: 0.5 });
+  assert.notEqual(state.S, first);
+});
