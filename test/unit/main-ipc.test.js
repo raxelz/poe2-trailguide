@@ -28,7 +28,7 @@ function world(over = {}) {
     data: { get: (n) => { rec('data.get', n); return 'dg'; }, refreshItemInfo: () => { rec('data.refresh'); return true; }, folder: () => { rec('data.folder'); return 'C:/folder'; } },
     builds: {
       importGiven: async (g, pick) => { rec('builds.importGiven', g); return { picked: await pick() }; }, recentDownloads: () => { rec('builds.recent'); return ['d']; },
-      read: () => { rec('builds.read'); if (w.readFails) throw new Error('boom'); return { dir: 'x', builds: [1], active: [] }; },
+      read: async () => { rec('builds.read'); if (w.readFails) throw new Error('boom'); return { dir: 'x', builds: [1], active: [] }; }, // the real one answers later (a promise)
     },
     overlay, win: () => (hasWin ? win : undefined), // the real window is undefined until it is made
     openDialog: async (o) => { rec('dialog', o); return dialogs.shift(); },

@@ -8,12 +8,16 @@
 const nodeFs = require('fs');
 const { GEN_RE, LEVEL_RE, NAME_RE } = require('./logparse.js');
 
+// lets the rest of the main process (the page's calls, the hotkeys, the tray) have a turn before the work goes on
+const yieldToLoop = () => new Promise((r) => setImmediate(r));
+const LINES_PER_TURN = 8000;
+
 // Background scan for the "potentially done" hints: spoken lines and rewards from the current character's run
 // (since the log last named a different character), each tagged with the zone it happened in. Reads in 4 MB steps and yields
 // between them, so the window never stalls; a 60 MB log takes well under a second of work.
 async function scanRun(fs, parser, learn, p) {
   if (!p) return [];
-  const st = fs.statSync(p), CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024, yieldUi = () => new Promise((r) => setImmediate(r));
+  const st = fs.statSync(p), CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024;
   const events = [], fd = fs.openSync(p, 'r');
   try {
     // 1. whose log is this? The current character is the last one named in the log; the window starts right
@@ -35,7 +39,7 @@ async function scanRun(fs, parser, learn, p) {
       }
       if (from === 0) break;
       end = from + 512; // overlap, so a line cut by the step edge is still seen whole
-      await yieldUi();
+      await yieldToLoop();
     }
     // 2. read forward from there, line by line, remembering the zone
     let zone = '', carry = Buffer.alloc(0);
@@ -49,7 +53,7 @@ async function scanRun(fs, parser, learn, p) {
         if (t === 'zone') { zone = d.zone; events.push({ t, d, zone }); }
         else if (t === 'say' || t === 'reward' || t === 'area' || t === 'key' || t === 'nokey' || t === 'passive') events.push({ t, d, zone });
       });
-      await yieldUi();
+      await yieldToLoop();
     }
   } finally { fs.closeSync(fd); }
   return events;
@@ -129,8 +133,17 @@ function readNew(fs, parser, send, tail, p, cur) {
   } catch (e) { console.error(e); }
 }
 
-// the speedrun timer: every area load since a moment (or since the newest Riverbank start), read backwards from the log
-function areas(fs, p, sinceStamp) {
+// what one line of the log means to the speedrun timer: an area load, a level-up, or nothing
+function timerEvent(line) {
+  const m = line.match(GEN_RE);
+  if (m) return { time: line.slice(0, 19), id: m[2], level: +m[1] };
+  const l = line.match(LEVEL_RE);
+  return l ? { time: line.slice(0, 19), lvlName: l[1], level: +l[3] } : null;
+}
+
+// the speedrun timer: every area load since a moment (or since the newest Riverbank start), read backwards from the log.
+// Gives the rest of the main process a turn every few thousand lines: a 15 MB log takes about 70 ms in one go, and nothing else is answered meanwhile.
+async function areas(fs, p, sinceStamp) {
   if (!p) return [];
   const out = [], seen = new Set(), CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024;
   let st, fd; try { st = fs.statSync(p); fd = fs.openSync(p, 'r'); } catch { return []; }
@@ -140,10 +153,10 @@ function areas(fs, p, sinceStamp) {
       const start = Math.max(0, end - CH), buf = Buffer.alloc(end - start);
       fs.readSync(fd, buf, 0, buf.length, start);
       let text = buf.toString('utf8'); if (start > 0) text = text.slice(text.indexOf('\n') + 1);
-      const chunk = [];
-      for (const line of text.split(/\r?\n/)) {
-        const m = line.match(GEN_RE); if (!m) { const l = line.match(LEVEL_RE); if (l) chunk.push({ time: line.slice(0, 19), lvlName: l[1], level: +l[3] }); continue; }
-        chunk.push({ time: line.slice(0, 19), id: m[2], level: +m[1] });
+      const chunk = [], lines = text.split(/\r?\n/);
+      for (let k = 0; k < lines.length; k++) {
+        if (k % LINES_PER_TURN === LINES_PER_TURN - 1) await yieldToLoop();
+        const e = timerEvent(lines[k]); if (e) chunk.push(e);
       }
       // newest first while walking back
       for (let i = chunk.length - 1; i >= 0; i--) {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.74
+
+### Starting up
+- **The part of the app that answers the page, the hotkeys and the tray no longer gets stuck for long while the overlay opens.** When the window opens, the page asks for your area list (for the speedrun timer) and your builds, and the app tidies its picture folder. Each of these was done in one piece, so for up to about 0.1 seconds nothing else was answered: not the page, not a hotkey, not the tray. They now give everything else a turn every few thousand lines, every build file and every couple of hundred pictures, and the picture tidy-up waits until the window is up. The longest time the app was stuck while starting went from about 0.12 seconds to about 0.07 seconds (what is left is loading the program itself, making the window and the first look at the game log). Your areas and builds come out exactly the same: the old and the new way gave identical answers in 56 comparisons on a real game log, a real build folder and 8 made-up logs.
+
+### Under the hood
+- The start-up tool (`npx electron scripts/perf/startup.js --my-data`) now also prints every time the main process was stuck for more than 40 milliseconds, and the longest.
+- New tests check that the area list, the build list and the picture tidy-up really give the rest of the program turns (the old way fails them).
+
 ## 0.16.73
 
 ### Starting up

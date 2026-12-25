@@ -178,30 +178,43 @@ test('icon: different pictures are downloaded separately', async () => {
 });
 
 // ---- the cache folder ----
-test('prune: the oldest pictures go first until at most 4000 are left; nothing happens under that', () => {
+test('prune: the oldest pictures go first until at most 4000 are left; nothing happens under that', async () => {
   const files = {};
   for (let k = 0; k < 4003; k++) files[path.join(CACHE, 'p' + k + '.png')] = { size: 1, mtime: 10000 - k }; // p4002 is the oldest
   const t = world({ files });
-  t.a.pruneIconCache();
+  await t.a.pruneIconCache();
   const gone = t.log.filter((l) => l[0] === 'unlink').map((l) => path.basename(l[1]));
   assert.deepEqual(gone, ['p4002.png', 'p4001.png', 'p4000.png']);
   const small = world({ files: { [path.join(CACHE, 'a.png')]: 1, [path.join(CACHE, 'b.png')]: 1 } });
-  small.a.pruneIconCache();
+  await small.a.pruneIconCache();
   assert.deepEqual(small.log, []);
 });
 
-test('prune: a limit can be given; zero clears the folder; a missing folder is fine', () => {
+test('prune: the rest of the main process gets turns while 4,000 pictures are looked at', async () => {
+  const files = {};
+  for (let k = 0; k < 4000; k++) files[path.join(CACHE, 'p' + k + '.png')] = { size: 1, mtime: k };
+  const t = world({ files });
+  let turns = 0, running = true;
+  const tick = () => { turns++; if (running) setImmediate(tick); };
+  setImmediate(tick);
+  await t.a.pruneIconCache();
+  running = false;
+  assert.ok(turns >= 10, 'only ' + turns + ' turns for the rest of the program');
+  assert.deepEqual(t.log, []); // 4000 pictures fit
+});
+
+test('prune: a limit can be given; zero clears the folder; a missing folder is fine', async () => {
   const files = {};
   for (let k = 0; k < 5; k++) files[path.join(CACHE, 'p' + k + '.png')] = { size: 1, mtime: k };
-  const t = world({ files }); t.a.pruneIconCache(2);
+  const t = world({ files }); await t.a.pruneIconCache(2);
   assert.deepEqual(t.log.filter((l) => l[0] === 'unlink').map((l) => path.basename(l[1])), ['p0.png', 'p1.png', 'p2.png']);
-  const all = world({ files }); all.a.pruneIconCache(0);
+  const all = world({ files }); await all.a.pruneIconCache(0);
   assert.equal(all.log.filter((l) => l[0] === 'unlink').length, 5);
-  const exact = world({ files }); exact.a.pruneIconCache(5);
+  const exact = world({ files }); await exact.a.pruneIconCache(5);
   assert.deepEqual(exact.log, []);
-  const roomy = world({ files }); roomy.a.pruneIconCache(6); // more room than pictures: nothing goes
+  const roomy = world({ files }); await roomy.a.pruneIconCache(6); // more room than pictures: nothing goes
   assert.deepEqual(roomy.log, []);
-  assert.doesNotThrow(() => world().a.pruneIconCache());
+  await assert.doesNotReject(world().a.pruneIconCache());
 });
 
 test('with no timer handed in, the lock on a picture is let go by the real clock', async (t) => {

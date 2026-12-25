@@ -63,6 +63,10 @@ Module._load = function (request, ...rest) { return request === 'electron' ? fak
 // every call the page makes to the main process, and how long the handler was busy
 const handle = ipcMain.handle.bind(ipcMain);
 ipcMain.handle = (channel, fn) => handle(channel, async (...a) => { const t = performance.now(); try { return await fn(...a); } finally { mark(`ipc ${channel} (${(performance.now() - t).toFixed(1)} ms in the handler)`); } });
+// the main process looks at the clock every few milliseconds; a gap well over that means something kept it busy (it answers nobody meanwhile:
+// not the page, not the hotkeys, not the tray). The "ms in the handler" lines above name the call; this line shows how long it was really stuck.
+let lastBeat = performance.now(), worst = 0;
+setInterval(() => { const t = performance.now(), gap = t - lastBeat; lastBeat = t; if (gap > 40) { worst = Math.max(worst, gap); mark(`MAIN process was stuck for ${Math.round(gap)} ms`); } }, 5);
 app.whenReady().then(() => {
   mark('app ready');
   real.session.defaultSession.registerPreloadScript({ type: 'frame', filePath: path.join(__dirname, 'probe-preload.js') });
@@ -73,6 +77,7 @@ app.on('browser-window-created', () => mark('a window is created'));
 
 setTimeout(() => {
   console.log(timeline.map(([t, what]) => String(t).padStart(6) + ' ms  ' + what).join('\n'));
+  console.log(`\nlongest time the main process was stuck: ${Math.round(worst)} ms (it should stay under about 50)`);
   if (!mainProfile) return app.exit(0);
   mainProfile.post('Profiler.stop', (_e, r) => {
     fs.mkdirSync(PROFILES, { recursive: true }); fs.writeFileSync(path.join(PROFILES, 'main.cpuprofile'), JSON.stringify(r.profile));

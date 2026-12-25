@@ -144,7 +144,6 @@ else {
     health.claim();
     protocol.handle('p4icon', assets.serveIcon);
     protocol.handle('p4data', assets.serveData);
-    assets.pruneIconCache();
     if (OWN_FILES()) updater.tidy(OWN_FILES());
     store.load();
     priceCheck = require('./pricecheck.js')({ app, getSettings: cfg, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
@@ -162,6 +161,7 @@ else {
       logStatus = cfg().logPath ? logTail.start(cfg().logPath) : { ok: false, error: 'Client.txt not found — set it in Settings' };
       if (switched && switched.switchedFrom) logStatus.switchedFrom = switched.switchedFrom;
       overlayWin().webContents.send('log-status', logStatus);
+      setTimeout(() => assets.pruneIconCache(), 5000); // housekeeping: once the page is up and has asked for its pictures
     });
   }));
   app.on('will-quit', () => { health.release(); hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });

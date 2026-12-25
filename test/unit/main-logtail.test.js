@@ -221,34 +221,34 @@ test('scan reaches back over several 4 MB steps to where the character began', a
   assert.deepEqual(ev.map((e) => e.d.text), ['Start.', 'End.']);
 });
 
-test('areas: every area load since the campaign start, oldest first, and the level-ups between', () => {
+test('areas: every area load since the campaign start, oldest first, and the level-ups between', async () => {
   const p = file(area(0, 'G1_town') + area(5, 'G1_1') + levelUp(6, 'Aria', 2) + area(10, 'G1_2', 2) + zone(11, 'x') + area(20, 'G1_3', 3));
   const t = make();
-  assert.deepEqual(t.areas(p), [
+  assert.deepEqual((await t.areas(p)), [
     { time: at(5), id: 'G1_1', level: 1 }, { time: at(6), lvlName: 'Aria', level: 2 }, { time: at(10), id: 'G1_2', level: 2 }, { time: at(20), id: 'G1_3', level: 3 },
   ]);
 });
 
-test('areas: since a time, without needing a campaign start', () => {
+test('areas: since a time, without needing a campaign start', async () => {
   const p = file(area(0, 'G1_town') + area(5, 'G1_2', 2) + area(10, 'G1_3', 3));
   const t = make();
-  assert.deepEqual(t.areas(p, at(5)).map((e) => e.id), ['G1_2', 'G1_3']);
-  assert.deepEqual(t.areas(p, at(6)).map((e) => e.id), ['G1_3']);
-  assert.deepEqual(t.areas(p, at(99)), []);
-  assert.deepEqual(t.areas(p), []); // no campaign start in this log
+  assert.deepEqual((await t.areas(p, at(5))).map((e) => e.id), ['G1_2', 'G1_3']);
+  assert.deepEqual((await t.areas(p, at(6))).map((e) => e.id), ['G1_3']);
+  assert.deepEqual((await t.areas(p, at(99))), []);
+  assert.deepEqual((await t.areas(p)), []); // no campaign start in this log
 });
 
-test('areas: the same moment is listed once, and a missing file or path is an empty list', () => {
+test('areas: the same moment is listed once, and a missing file or path is an empty list', async () => {
   const p = file(area(5, 'G1_1') + area(5, 'G1_1') + area(6, 'G1_2'));
-  assert.deepEqual(make().areas(p).map((e) => e.id), ['G1_1', 'G1_2']);
-  assert.deepEqual(make().areas(path.join(dir, 'missing.txt')), []);
-  assert.deepEqual(make().areas(''), []);
+  assert.deepEqual((await make().areas(p)).map((e) => e.id), ['G1_1', 'G1_2']);
+  assert.deepEqual((await make().areas(path.join(dir, 'missing.txt'))), []);
+  assert.deepEqual((await make().areas('')), []);
 });
 
-test('areas: reads back over several steps to find the campaign start', () => {
+test('areas: reads back over several steps to find the campaign start', async () => {
   const noise = L(0, 'Some engine line that means nothing '.repeat(40)).repeat(Math.ceil(9 * 1024 * 1024 / 1500));
   const p = file(area(1, 'G1_1') + area(2, 'G1_2', 2) + noise + area(3, 'G1_3', 3));
-  assert.deepEqual(make().areas(p).map((e) => e.id), ['G1_1', 'G1_2', 'G1_3']);
+  assert.deepEqual((await make().areas(p)).map((e) => e.id), ['G1_1', 'G1_2', 'G1_3']);
 });
 
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -327,23 +327,34 @@ test('a line cut by the edge of a step is read whole from the step before (start
   assert.deepEqual(t.catchup().area, { level: 2, id: 'G1_2', seed: '77', time: at(10), deaths: 0, catchup: true });
 });
 
-test('a line cut by the edge of a step is read whole from the step before (areas)', () => {
-  const line = area(10, 'G1_2', 2);
-  const p = file(area(0, 'G1_1') + line + cut(line, 51));
-  assert.deepEqual(make().areas(p), [{ time: at(0), id: 'G1_1', level: 1 }, { time: at(10), id: 'G1_2', level: 2 }]);
+test('areas: the rest of the main process gets turns while a long log is read (it is not one block of work)', async () => {
+  const p = file(area(1, 'G1_1') + area(2, 'G1_2', 2) + L(0, 'An engine line that means nothing at all').repeat(60000) + area(3, 'G1_3', 3));
+  let turns = 0, running = true;
+  const tick = () => { turns++; if (running) setImmediate(tick); };
+  setImmediate(tick);
+  const got = await make().areas(p);
+  running = false;
+  assert.deepEqual(got.map((e) => e.id), ['G1_1', 'G1_2', 'G1_3']);
+  assert.ok(turns >= 5,'only ' + turns + ' turns for the rest of the program while 60,000 lines were read');
 });
 
-test('a line in the overlap of two steps is listed once (areas)', () => {
+test('a line cut by the edge of a step is read whole from the step before (areas)', async () => {
+  const line = area(10, 'G1_2', 2);
+  const p = file(area(0, 'G1_1') + line + cut(line, 51));
+  assert.deepEqual((await make().areas(p)), [{ time: at(0), id: 'G1_1', level: 1 }, { time: at(10), id: 'G1_2', level: 2 }]);
+});
+
+test('a line in the overlap of two steps is listed once (areas)', async () => {
   const line = area(7, 'G1_2', 2);
   // the newest step is the last 4 MB: a line it throws away (it may be cut), then G1_2, which the step before also reads (its 4096-character overlap)
   const p = file(area(0, 'G1_1') + junk(100) + junk(200) + line + junk(CH - 200 - line.length));
-  const ids = make().areas(p).map((e) => e.id);
+  const ids = (await make().areas(p)).map((e) => e.id);
   assert.deepEqual(ids, ['G1_1', 'G1_2']);
 });
 
-test('two things at the same second are both listed (areas)', () => {
+test('two things at the same second are both listed (areas)', async () => {
   const p = file(area(5, 'G1_1') + levelUp(5, 'Aria', 2) + levelUp(5, 'Aria', 3));
-  assert.deepEqual(make().areas(p).map((e) => e.level), [1, 2, 3]);
+  assert.deepEqual((await make().areas(p)).map((e) => e.level), [1, 2, 3]);
 });
 
 test('scan: a line that names a character, cut by the edge of a step, is still seen whole', async () => {

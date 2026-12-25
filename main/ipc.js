@@ -63,7 +63,7 @@ function registerData(handle, d, pickBuildFile) {
   handle('data:folder', () => { const dir = d.data.folder(); d.openPath(dir); return dir; });
   handle('builds:import', (_e, given) => d.builds.importGiven(given, pickBuildFile));
   handle('builds:downloads', () => d.builds.recentDownloads());
-  handle('builds:get', () => { try { return d.builds.read(); } catch { return { dir: '', builds: [], active: [] }; } });
+  handle('builds:get', async () => { try { return await d.builds.read(); } catch { return { dir: '', builds: [], active: [] }; } });
   handle('clip:write', (_e, text) => { d.writeClipboard(String(text)); return true; });
   handle('open', (_e, url) => { if (/^https?:\/\//.test(url)) d.openExternal(url); });
 }

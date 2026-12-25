@@ -76,7 +76,8 @@ function createBuilds({ fs = nodeFs, path = nodePath, os = nodeOs, dataDir, docu
   // Everything in a .build file is somebody else's text: the renderer escapes it.
   const { artFor, reqFor, gemOf } = createItemInfo({ fs, path, dataDir });
 
-  function readBuilds() {
+  // Gives the rest of the main process a turn between one build file and the next (many builds with long gear lists add up to tens of milliseconds).
+  async function readBuilds() {
     const roots = buildRoots();
     const dir = roots.find((d) => fs.existsSync(path.join(d, 'BuildPlanner')) || fs.existsSync(path.join(d, 'poe2_production_Config.ini')));
     if (!dir) return { dir: '', builds: [], active: [] };
@@ -84,6 +85,7 @@ function createBuilds({ fs = nodeFs, path = nodePath, os = nodeOs, dataDir, docu
     try {
       for (const f of fs.readdirSync(path.join(dir, 'BuildPlanner'))) {
         if (!/\.build$/i.test(f)) continue;
+        await new Promise((r) => setImmediate(r));
         try {
           const p = path.join(dir, 'BuildPlanner', f), st = fs.statSync(p);
           if (st.size > 2e6) continue;
