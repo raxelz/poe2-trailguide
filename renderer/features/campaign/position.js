@@ -11,9 +11,11 @@ return {
   // when the previous / next hotkeys were only used to look ahead, which then sent you "back" to a zone you had never seen).
   trimReach(events) {
     let seen = -1;
-    const been = new Set();
+    const been = new Set(), stopsOf = new Map(); // (the stops of a name are worked out once: the log names the same few dozen zones thousands of times)
     for (const e of this.movedOn(events)) {
-      const n = this.norm(e.d.zone), all = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
+      const n = this.norm(e.d.zone);
+      if (!stopsOf.has(n)) stopsOf.set(n, this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0));
+      const all = stopsOf.get(n);
       const stops = all.filter((i, k) => !k || been.has(this.norm(this.flat[i - 1].name))); // a later visit needs the stop before it
       been.add(n);
       // a name the route uses twice: the later stop counts when it is the one just ahead
@@ -102,11 +104,12 @@ return {
   // the zone changes in the log that mean you moved on: stepping out for a waypoint and straight back does not
   movedOn(events) {
     let from = '';
+    const names = this.flat.map((z) => this.norm(z.name));
     return events.filter((e) => {
       if (e.t !== 'zone') return false;
       const n = this.norm(e.d.zone);
       if (/^act \d/.test(n)) return false; // the map being open
-      const trip = this.flat.some((z) => this.norm(z.name) === from && z.tasks.some((t) => this.norm(this.tripTo(t)) === n));
+      const trip = this.flat.some((z, i) => names[i] === from && z.tasks.some((t) => this.norm(this.tripTo(t)) === n));
       if (!trip) from = n;
       return !trip;
     });

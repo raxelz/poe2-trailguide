@@ -1,0 +1,41 @@
+{
+ "cur": 0,
+ "reach": 78,
+ "points": {},
+ "done": [
+  "act3-chimeral-enter-temple",
+  "act3-chimeral-kill-xyclucian",
+  "act3-trial-chaos-use-ultimatum",
+  "act4-journeys-end-tujen-reward",
+  "endgame-origin-tower-2-40",
+  "endgame-origin-tower-2-41",
+  "endgame-origin-tower-2-42",
+  "endgame-origin-tower-2-43",
+  "endgame-origin-tower-2-44"
+ ],
+ "auto": [
+  "act3-chimeral-enter-temple",
+  "act3-chimeral-kill-xyclucian",
+  "act3-trial-chaos-use-ultimatum",
+  "act4-journeys-end-tujen-reward",
+  "endgame-origin-tower-2-40",
+  "endgame-origin-tower-2-41",
+  "endgame-origin-tower-2-42",
+  "endgame-origin-tower-2-43",
+  "endgame-origin-tower-2-44"
+ ],
+ "hint": [
+  "act3-aggorat-place-heart",
+  "act3-aggorat-sacrificial-altar",
+  "act3-black-chambers-kill-doryani",
+  "act3-utzaal-farm-heart"
+ ],
+ "visited": [
+  "z:azak-bog",
+  "z:eternal-pantheon",
+  "z:kingsmarch",
+  "z:kingsmarch-hideout",
+  "z:riverbank",
+  "z:the-grand-arena"
+ ]
+}

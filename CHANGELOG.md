@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.73
+
+### Starting up
+- **The overlay no longer freezes for a couple of seconds right after it opens.** A moment after the window appears, the app looks through your game log (Client.txt) for steps you already did. With a long log (about 13,000 lines of this campaign, which is normal after a few sessions) that took the page about 2 seconds, during which nothing could be clicked and the window did not redraw. The cause was the zone names being cleaned up again and again, for every line, in every step of that look-through; each name is now cleaned up once, and the repeated searches through the route are done once per name. The same look-through now takes about 0.15 seconds. What it ticks and suggests is exactly the same: it was run before and after on your real log and on made-up ones, and the saved result was identical every time.
+
+### Under the hood
+- A new test, `log-replay`, runs that look-through on made-up log lines (saves what it ticks, and fails if 50,000 lines keep the page busy for more than 0.3 seconds).
+- `npx electron scripts/perf/startup.js --my-data --profile` starts the real app in a profile of its own (your running copy is not touched, nothing of yours is changed) and prints a timeline: when the window appears, every time the page could not react for more than 50 ms, how long the main process was busy answering each call, and CPU profiles to read with `node scripts/perf/profile-top.js`.
+
 ## 0.16.72
 
 ### Under the hood
