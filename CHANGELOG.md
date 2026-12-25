@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.56
+
+### Under the hood
+- **Nothing changes for you in this version.** What the overlay window looks like and where it sits has moved out of `main.js` into `main/overlay.js`: collapsing to the small icon or timer and opening it again, compact mode and its height following what it shows, keeping the icon on a screen, pinning and dragging it, click-through with the header buttons that stay clickable, and remembering where the window was left. It is handed the window, the screens, the timers and the clock, so the tests can move a pretend window around and try the edges (a window half off the screen, a drag that runs for 20 seconds, collapsing while click-through is on).
+
 ## 0.16.55
 
 ### Under the hood

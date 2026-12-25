@@ -19,6 +19,7 @@ behaviour is right, only that it did not change. That is what makes them safe to
 
 - **Unit tests** (`test/unit`). Plain Node, with Node's own test runner.
   - `ratelimit`, `iteminfo`, `itemparse`: their results for fixed inputs.
+  - `main-overlay`: `main/overlay.js` with a fake window, two fake screens, timers run by hand and a clock: collapsing and expanding, the compact form and its height following the content, the icon kept on a screen, dragging with its 20 second stop, pinning, click-through and the header’s hot zone, and what is saved when the window moves.
   - `main-update`: `main/update.js` with a fake GitHub, updater and page: which version counts as newer, what a release turns into (the zip, the small patch, the notes), the skipped version, failures, and the install and restart.
   - `main-builds`: `main/builds.js` on temp folders standing in for Documents, OneDrive and Downloads: which folder is the game’s, what a build file turns into (gear, pictures, levels, gems, active builds), importing (names, copies, size limits) and the Downloads watcher, with a fake clock.
   - `main-logfiles`: `main/logfiles.js` with a fake disk and clock: the places it looks, newest first, and when the saved log is swapped for another install’s.
