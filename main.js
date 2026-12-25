@@ -342,49 +342,26 @@ const ninja = require('./main/ninja.js').createNinjaCache({
 });
 
 // ── IPC ───────────────────────────────────────────────────────────────────
-// ── update check: latest GitHub release vs. this version (startup + every 6 h) ──
+// ── update check: latest GitHub release vs. this version (startup + every 6 h): see main/update.js ──
 const REPO = 'raxelz/poe2-trailguide';
-let update = null;
 const updater = require('./updater.js');
 // only the downloaded app updates itself in place; run from source, updating is up to git
 const OWN_FILES = () => (app.isPackaged && path.resolve(__dirname) === path.join(process.resourcesPath, 'app') ? __dirname : null);
-const verNum = (v) => String(v || '').replace(/^v/i, '').split(/[.-]/).slice(0, 3).map((n) => parseInt(n, 10) || 0);
-const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i < 3; i++) { if (x[i] !== y[i]) return x[i] > y[i]; } return false; };
-async function checkUpdate(manual) {
-  try {
-    const r = await net.fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PoE2-Trailguide/' + APP_VERSION } });
-    if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
-    const d = await r.json();
-    const asset = (d.assets || []).find((a) => /win64\.zip$/i.test(a.name)) || (d.assets || [])[0];
-    const small = OWN_FILES() && (d.assets || []).find((a) => a.name === updater.patchName(process.versions.electron));
-    const patch = small ? { url: small.browser_download_url, digest: small.digest || '' } : null;
-    const info = { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: (small || asset)?.size || 0, patch, current: APP_VERSION };
-    update = newer(info.version, APP_VERSION) ? info : null;
-    if (win && !win.isDestroyed()) win.webContents.send('update', update ? { ...update, skipped: settings.skipVersion === update.version && !manual } : null);
-    if (tray && update) tray.setToolTip(`PoE2 Trailguide — update ${update.version} available`);
-    return { ok: true, update, current: APP_VERSION };
-  } catch (e) { return { ok: false, error: String(e.message || e), current: APP_VERSION }; }
-}
-ipcMain.handle('update:check', () => checkUpdate(true));
-ipcMain.handle('update:get', () => (update ? { ...update, skipped: settings.skipVersion === update.version } : null));
-ipcMain.handle('update:download', () => { if (update) shell.openExternal(update.download); });
-let installing = false;
-ipcMain.handle('update:install', async () => {
-  if (!update?.patch || installing) return { ok: false, error: 'nothing to install' };
-  installing = true;
-  try {
-    await updater.install({ appDir: OWN_FILES(), url: update.patch.url, digest: update.patch.digest, version: update.version, fetch: (u) => net.fetch(u),
-      progress: (p) => win && !win.isDestroyed() && win.webContents.send('update-progress', p) });
-    setTimeout(() => { app.relaunch(); app.quit(); }, 300); // after the page has had its answer
-    return { ok: true };
-  } catch (e) {
-    console.error('Update failed:', e);
-    return { ok: false, error: String(e.message || e) };
-  } finally { installing = false; }
+const updates = require('./main/update.js').createUpdates({
+  repo: REPO, version: APP_VERSION, updater, ownFiles: OWN_FILES, electronVersion: process.versions.electron,
+  fetch: (u, o) => net.fetch(u, o),
+  skipVersion: () => settings.skipVersion,
+  send: (type, data) => { if (win && !win.isDestroyed()) win.webContents.send(type, data); },
+  announce: (u) => { if (tray) tray.setToolTip(`PoE2 Trailguide — update ${u.version} available`); },
+  relaunch: () => { app.relaunch(); app.quit(); },
 });
-ipcMain.handle('update:page', () => shell.openExternal(update ? update.page : `https://github.com/${REPO}/releases/latest`));
+ipcMain.handle('update:check', () => updates.check(true));
+ipcMain.handle('update:get', () => updates.get());
+ipcMain.handle('update:download', () => { const u = updates.current(); if (u) shell.openExternal(u.download); });
+ipcMain.handle('update:install', () => updates.install());
+ipcMain.handle('update:page', () => shell.openExternal(updates.pageUrl()));
 ipcMain.handle('update:skip', (_e, v) => { settings.skipVersion = String(v || ''); saveSettings(); });
-app.whenReady().then(() => { setTimeout(() => checkUpdate(false), 8000); setInterval(() => checkUpdate(false), 6 * 3600e3); });
+app.whenReady().then(() => { setTimeout(() => updates.check(false), 8000); setInterval(() => updates.check(false), 6 * 3600e3); });
 
 ipcMain.handle('settings:get', () => ({ ...settings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys }));
 ipcMain.handle('settings:set', (_e, patch) => {

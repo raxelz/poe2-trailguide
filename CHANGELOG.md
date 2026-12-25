@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.55
+
+### Under the hood
+- **Nothing changes for you in this version.** The update check has moved out of `main.js` into `main/update.js`: asking GitHub for the latest release every few hours, deciding whether it is newer than the version you run, the “skip this version” choice, the download link, and installing the small update patch and restarting. It is handed GitHub, the updater and the page instead of reaching for them, so the tests can try a release with no assets, a failed answer, two installs at once and a failed install.
+
 ## 0.16.54
 
 ### Builds
