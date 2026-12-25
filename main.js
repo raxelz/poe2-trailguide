@@ -88,123 +88,21 @@ const DEFAULTS = {
 // a stray error must never pop up a crash dialog over the game: log it and carry on
 process.on('uncaughtException', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + (e && e.stack || e) + '\n'); } catch {} });
 process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' (promise) ' + (e && e.stack || e) + '\n'); } catch {} });
-let win, ecoWin, tray, settings, clickThrough = false, collapsed = false, priceCheck = null;
+let win, ecoWin, tray, settings, priceCheck = null;
 
-// ── collapse to a small draggable icon ────────────────────────────────────
-// collapsed form: the app icon, or a small speedrun timer when collapsed from the Timer tab
-const MINI = { orb: { w: 68, h: 68 }, timer: { w: 318, h: 76 } };
-let collapseKind = 'orb';
-const mini = () => MINI[collapseKind] || MINI.orb;
-const ORB_BOUNDS = (x, y) => ({ x: Math.round(x), y: Math.round(y), width: mini().w, height: mini().h });
-// keep a point on a visible screen
-function clampToScreen(x, y, w, h) {
-  const wa = screen.getDisplayNearestPoint({ x: Math.round(x), y: Math.round(y) }).workArea;
-  return { x: Math.min(Math.max(wa.x, x), wa.x + wa.width - w), y: Math.min(Math.max(wa.y, y), wa.y + wa.height - h) };
-}
-// ── compact mode: a small window with just the zone and the next step ──────
-// It remembers its own position and width; its height follows what it shows (reported by the renderer).
-let compact = false, compactH = 180, compactW = 360, applying = false;
-function compactBounds() {
-  const c = settings.compactBounds || settings.bounds, width = compactW = settings.compactBounds?.width || 360;
-  return { ...clampToScreen(c.x, c.y, width, compactH), width, height: compactH };
-}
-function fullBounds() {
-  const n = settings.bounds || DEFAULTS.bounds;
-  return { ...clampToScreen(n.x, n.y, n.width, n.height), width: n.width, height: n.height };
-}
-// resize, then set the limits for the form the overlay is in (compact can be made wider, but not taller than its content)
-function setOverlayBounds(b) {
-  applying = true; // the window's own resize events below are not the user dragging an edge
-  try {
-    win.setMinimumSize(100, 50); win.setMaximumSize(10000, 10000);
-    win.setBounds(b);
-    win.setMinimumSize(compact ? 280 : 320, compact ? compactH : 220);
-    if (compact) win.setMaximumSize(10000, compactH);
-  } finally { applying = false; }
-}
-function setCompact(on) {
-  if (!win || win.isDestroyed()) return;
-  if (collapsed) setCollapsed(false);
-  if (on === compact) return;
-  if (on) settings.bounds = win.getBounds(); else settings.compactBounds = win.getBounds();
-  compact = on;
-  setOverlayBounds(on ? compactBounds() : fullBounds());
-  settings.compact = compact; saveSettings();
-  sendOrbState();
-  if (tray) buildTray();
-}
-function fitCompact(h) {
-  if (!compact || collapsed || !win || win.isDestroyed() || win.isMinimized()) return;
-  const room = screen.getDisplayMatching(win.getBounds()).workAreaSize.height; // tall enough for the setup checklist
-  compactH = Math.round(Math.min(Math.max(h, 50), 900, room));
-  const b = win.getBounds();
-  // Only the height follows the content. The width is the one you chose (compactW), never read back from the window: on
-  // screens with fractional scaling (125%, 150%) the window can come back a pixel off, and feeding that in again made it
-  // grow a little with every fit. A pixel of difference is not worth another resize.
-  if (Math.abs(b.height - compactH) > 1) setOverlayBounds({ x: b.x, y: b.y, width: compactW, height: compactH });
-}
-function setCollapsed(on, kind) {
-  if (!win || win.isDestroyed() || on === collapsed) return;
-  if (on) collapseKind = MINI[kind] ? kind : 'orb';
-  dragEnd();
-  if (on) {
-    if (clickThrough) setClickThrough(false);
-    const from = win.getBounds();
-    if (compact) settings.compactBounds = from; else settings.bounds = from;
-    collapsed = true;
-    // pinned orb → its fixed spot; otherwise → the overlay's top-left corner
-    const target = settings.orbPin || { x: from.x, y: from.y };
-    const p = clampToScreen(target.x, target.y, mini().w, mini().h);
-    win.setResizable(false);
-    win.setMinimumSize(mini().w, mini().h); win.setMaximumSize(mini().w, mini().h); // the collapsed form can never grow
-    win.setBounds(ORB_BOUNDS(p.x, p.y));
-  } else {
-    collapsed = false;
-    const n = compact ? compactBounds() : settings.bounds || DEFAULTS.bounds;
-    // the overlay opens with its top-left corner where the orb is
-    const [bx, by] = win.getPosition(), p = clampToScreen(bx, by, n.width, n.height);
-    win.setResizable(true);
-    setOverlayBounds({ x: p.x, y: p.y, width: n.width, height: n.height });
-  }
-  settings.collapsed = collapsed; settings.collapseKind = collapseKind; saveSettings();
-  sendOrbState();
-  if (tray) buildTray();
-}
-function sendOrbState() { if (win && !win.isDestroyed()) { win.webContents.send('collapsed', { on: collapsed, kind: collapseKind, compact }); win.webContents.send('orb-pinned', !!settings.orbPin); } }
-function setOrbPinned(on) {
-  if (on) { const [x, y] = win.getPosition(); settings.orbPin = { x, y }; } else delete settings.orbPin;
-  saveSettings(); sendOrbState(); if (tray) buildTray();
-}
+// ── the overlay's form: full, compact, collapsed to an icon, click-through (see main/overlay.js) ──
+const overlay = require('./main/overlay.js').createOverlay({
+  win: () => win, settings: () => settings, saveSettings, screen, defaultBounds: DEFAULTS.bounds,
+  refreshTray: () => { if (tray) buildTray(); }, buildTray,
+});
 function orbMenu() {
   Menu.buildFromTemplate([
-    { label: 'Open overlay', click: () => setCollapsed(false) },
-    { label: settings.orbPin ? 'Unpin icon (allow moving)' : '📌 Pin icon here', click: () => setOrbPinned(!settings.orbPin) },
+    { label: 'Open overlay', click: () => overlay.setCollapsed(false) },
+    { label: settings.orbPin ? 'Unpin icon (allow moving)' : '📌 Pin icon here', click: () => overlay.setOrbPinned(!settings.orbPin) },
     { type: 'separator' },
     { label: 'Hide  (' + settings.hotkeys.toggle + ')', click: () => win.hide() },
     { label: 'Quit', click: () => app.quit() }
   ]).popup({ window: win });
-}
-// Dragging the orb. The renderer only calls dragStart once the pointer has really moved,
-// so a plain click never touches the window. Each step sets the full bounds (fixed 56×56),
-// which stops Windows display scaling from growing the window, and skips unchanged positions.
-let drag = null;
-function dragStart() {
-  if (!collapsed || settings.orbPin) return;
-  dragEnd();
-  const c = screen.getCursorScreenPoint(), [wx, wy] = win.getPosition();
-  drag = { c, wx, wy, last: '', started: Date.now() };
-  drag.timer = setInterval(() => {
-    if (!win || win.isDestroyed() || !collapsed || Date.now() - drag.started > 20000) return dragEnd(); // safety stop
-    const p = screen.getCursorScreenPoint(), x = drag.wx + p.x - drag.c.x, y = drag.wy + p.y - drag.c.y, key = x + ',' + y;
-    if (key === drag.last) return;
-    drag.last = key;
-    win.setBounds(ORB_BOUNDS(x, y));
-  }, 16);
-}
-function dragEnd() {
-  if (!drag) return;
-  clearInterval(drag.timer); drag = null;
-  if (win && !win.isDestroyed() && collapsed) { const [x, y] = win.getPosition(); const p = clampToScreen(x, y, mini().w, mini().h); win.setBounds(ORB_BOUNDS(p.x, p.y)); }
 }
 
 // ── full-size economy tracker (normal window, like poe.ninja) ─────────────
@@ -255,24 +153,19 @@ function createWindow() {
   let saveT = null; // debounce: moving fires many events
   const remember = () => {
     clearTimeout(saveT);
-    saveT = setTimeout(() => {
-      if (win.isDestroyed() || win.isMinimized()) return; // a minimised window reports a position off screen
-      if (collapsed) { const [x, y] = win.getPosition(); settings.bubble = { x, y }; } else if (compact) settings.compactBounds = win.getBounds(); else settings.bounds = win.getBounds();
-      saveSettings();
-    }, 400);
+    saveT = setTimeout(() => overlay.rememberBounds(), 400);
   };
   win.on('moved', remember); win.on('resized', remember);
-  win.on('resize', () => { if (compact && !collapsed && !applying && !win.isMinimized()) compactW = win.getBounds().width; }); // you dragged an edge
+  win.on('resize', () => overlay.resized());
   win.on('restore', () => win.setAlwaysOnTop(true, 'screen-saver')); // back on top of the game after a minimise
-  win.on('resize', () => { if (collapsed && !win.isMinimized()) { const b = win.getBounds(); if (b.width !== mini().w || b.height !== mini().h) win.setBounds(ORB_BOUNDS(b.x, b.y)); } });
-  win.webContents.once('did-finish-load', () => { if (settings.compact) setCompact(true); if (settings.collapsed) setCollapsed(true, settings.collapseKind); sendOrbState(); });
+  win.webContents.once('did-finish-load', () => overlay.restore());
   // If the page's process crashes, the see-through window stays on screen but empty, so it looks gone: load it again.
   let crashedAt = 0; // at most twice a minute, so a page that always crashes does not loop
   win.webContents.on('render-process-gone', (_e, d) => {
     if (d.reason === 'clean-exit' || Date.now() - crashedAt < 30000) return;
     crashedAt = Date.now();
     console.error(`The overlay page stopped (${d.reason}), loading it again`);
-    if (clickThrough) setClickThrough(false); // the new page would not know it is on
+    if (overlay.clickThrough()) overlay.setClickThrough(false); // the new page would not know it is on
     if (logTail.path()) logStatus = logTail.start(logTail.path()); // so it is told the zone you are in now
     setTimeout(() => { if (!win.isDestroyed()) win.reload(); }, 500);
   });
@@ -284,15 +177,6 @@ function toggleWindow() {
   if (win.isMinimized()) { win.restore(); return; }
   if (win.isVisible()) win.hide(); else { win.showInactive(); win.setAlwaysOnTop(true, 'screen-saver'); }
 }
-function setClickThrough(on) {
-  if (on && collapsed) return; // the icon must always stay grabbable
-  clickThrough = on;
-  win.setIgnoreMouseEvents(on, { forward: true });
-  if (on) startHotZone(); else stopHotZone();
-  win.webContents.send('clickthrough', on);
-  buildTray();
-}
-
 // ── hotkeys & tray ────────────────────────────────────────────────────────
 function registerHotkeys() {
   globalShortcut.unregisterAll();
@@ -305,8 +189,8 @@ function registerHotkeys() {
   reg(h.timerFinish, () => win.webContents.send('timer', 'finish'));
   reg(h.timerSplit, () => win.webContents.send('timer', 'split'));
   reg(h.timerReset, () => win.webContents.send('timer', 'reset'));
-  reg(h.clickThrough, () => setClickThrough(!clickThrough));
-  reg(h.compact, () => setCompact(!compact));
+  reg(h.clickThrough, () => overlay.setClickThrough(!overlay.clickThrough()));
+  reg(h.compact, () => overlay.setCompact(!overlay.compact()));
   reg(h.next, () => win.webContents.send('route-step', +1));
   reg(h.prev, () => win.webContents.send('route-step', -1));
   return fails;
@@ -315,11 +199,11 @@ function buildTray() {
   if (!tray) { tray = new Tray(ICON); tray.setToolTip('PoE2 Trailguide'); tray.on('click', toggleWindow); }
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Show / Hide  (' + settings.hotkeys.toggle + ')', click: toggleWindow },
-    { label: collapsed ? 'Expand overlay' : 'Collapse to icon', click: () => setCollapsed(!collapsed) },
-    { label: 'Compact mode  (' + settings.hotkeys.compact + ')', type: 'checkbox', checked: compact, click: () => setCompact(!compact) },
-    { label: 'Pin icon in place', type: 'checkbox', checked: !!settings.orbPin, enabled: collapsed || !!settings.orbPin, click: () => setOrbPinned(!settings.orbPin) },
+    { label: overlay.collapsed() ? 'Expand overlay' : 'Collapse to icon', click: () => overlay.setCollapsed(!overlay.collapsed()) },
+    { label: 'Compact mode  (' + settings.hotkeys.compact + ')', type: 'checkbox', checked: overlay.compact(), click: () => overlay.setCompact(!overlay.compact()) },
+    { label: 'Pin icon in place', type: 'checkbox', checked: !!settings.orbPin, enabled: overlay.collapsed() || !!settings.orbPin, click: () => overlay.setOrbPinned(!settings.orbPin) },
     { label: 'Economy tracker  (' + settings.hotkeys.economy + ')', click: openEconomy },
-    { label: 'Click-through', type: 'checkbox', checked: clickThrough, click: () => setClickThrough(!clickThrough) },
+    { label: 'Click-through', type: 'checkbox', checked: overlay.clickThrough(), click: () => overlay.setClickThrough(!overlay.clickThrough()) },
     { type: 'separator' },
     { label: 'Quit', click: () => app.quit() }
   ]));
@@ -432,32 +316,18 @@ ipcMain.handle('win:minimize', () => win.minimize()); // a real minimise: it sta
 ipcMain.handle('win:economy', () => openEconomy());
 // which hotkeys are really active (false = another program has that key)
 ipcMain.handle('hotkeys:status', () => Object.fromEntries(Object.entries(settings.hotkeys).filter(([, a]) => a).map(([k, a]) => { try { return [k, globalShortcut.isRegistered(a)]; } catch { return [k, false]; } })));
-ipcMain.handle('win:collapse', (_e, on, kind) => setCollapsed(!!on, kind));
-ipcMain.handle('win:collapsed', () => ({ on: collapsed, kind: collapseKind, compact }));
-ipcMain.handle('win:compact', (_e, on) => setCompact(!!on));
-ipcMain.on('win:compact-height', (_e, h) => fitCompact(+h || 0));
-ipcMain.on('drag:start', () => dragStart());
-ipcMain.on('drag:end', () => dragEnd());
+ipcMain.handle('win:collapse', (_e, on, kind) => overlay.setCollapsed(!!on, kind));
+ipcMain.handle('win:collapsed', () => overlay.state());
+ipcMain.handle('win:compact', (_e, on) => overlay.setCompact(!!on));
+ipcMain.on('win:compact-height', (_e, h) => overlay.fitCompact(+h || 0));
+ipcMain.on('drag:start', () => overlay.dragStart());
+ipcMain.on('drag:end', () => overlay.dragEnd());
 ipcMain.on('orb:menu', () => orbMenu());
-ipcMain.handle('orb:pin', (_e, on) => setOrbPinned(!!on));
+ipcMain.handle('orb:pin', (_e, on) => overlay.setOrbPinned(!!on));
 ipcMain.handle('win:pin', (e, on) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setAlwaysOnTop(!!on, on ? 'screen-saver' : undefined); return !!on; });
 ipcMain.handle('win:quit', () => app.quit());
-ipcMain.handle('win:clickthrough', (_e, on) => setClickThrough(!!on));
-// While click-through is on, the header buttons stay clickable: we poll the cursor and
-// switch mouse input back on only while it's over that area (reported by the renderer).
-let hotRect = null, hotTimer = null, hotOn = false;
-ipcMain.on('win:hot-rect', (_e, r) => { hotRect = r; });
-function startHotZone() {
-  stopHotZone();
-  hotTimer = setInterval(() => {
-    if (!clickThrough || !win || win.isDestroyed() || !win.isVisible() || !hotRect) return;
-    const p = screen.getCursorScreenPoint(), b = win.getContentBounds();
-    const x = p.x - b.x, y = p.y - b.y;
-    const over = x >= hotRect.x && x <= hotRect.x + hotRect.w && y >= hotRect.y && y <= hotRect.y + hotRect.h;
-    if (over !== hotOn) { hotOn = over; win.setIgnoreMouseEvents(!over, { forward: true }); }
-  }, 120);
-}
-function stopHotZone() { if (hotTimer) clearInterval(hotTimer); hotTimer = null; hotOn = false; }
+ipcMain.handle('win:clickthrough', (_e, on) => overlay.setClickThrough(!!on));
+ipcMain.on('win:hot-rect', (_e, r) => overlay.setHotRect(r)); // the header area that stays clickable while click-through is on
 
 // Does this file's text parse? The page's files are ES modules now (import / export), which vm.Script cannot read, so
 // the import and export lines are taken out first: what is left is checked as a plain script. That is enough to tell "saved half-way" from "fine".
@@ -487,7 +357,7 @@ function watchSource() {
   let timer = null, restart = false;
   const apply = () => {
     if (restart) { app.relaunch(); app.quit(); return; }
-    if (clickThrough) setClickThrough(false); // the new page would not know it is on
+    if (overlay.clickThrough()) overlay.setClickThrough(false); // the new page would not know it is on
     if (logTail.path()) logStatus = logTail.start(logTail.path()); // so the new page is told the zone you are in now, not the one at startup
     win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.send('toast', 'Reloaded with the latest changes'), 1500));
     for (const w of BrowserWindow.getAllWindows()) if (w.webContents.getURL().startsWith('file:')) w.webContents.reloadIgnoringCache();
@@ -533,6 +403,6 @@ else {
       win.webContents.send('log-status', logStatus);
     });
   });
-  app.on('will-quit', () => { globalShortcut.unregisterAll(); logTail.stop(); stopHotZone(); dragEnd(); });
+  app.on('will-quit', () => { globalShortcut.unregisterAll(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });
   app.on('window-all-closed', () => app.quit());
 }
