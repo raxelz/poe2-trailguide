@@ -207,39 +207,14 @@ const updates = require('./main/update.js').createUpdates({
   announce: (u) => trayMenu.setToolTip(`PoE2 Trailguide — update ${u.version} available`),
   relaunch: () => { app.relaunch(); app.quit(); },
 });
-ipcMain.handle('update:check', () => updates.check(true));
-ipcMain.handle('update:get', () => updates.get());
-ipcMain.handle('update:download', () => { const u = updates.current(); if (u) shell.openExternal(u.download); });
-ipcMain.handle('update:install', () => updates.install());
-ipcMain.handle('update:page', () => shell.openExternal(updates.pageUrl()));
-ipcMain.handle('update:skip', (_e, v) => { cfg().skipVersion = String(v || ''); saveSettings(); });
 app.whenReady().then(() => { setTimeout(() => updates.check(false), 8000); setInterval(() => updates.check(false), 6 * 3600e3); });
 
-ipcMain.handle('settings:get', () => ({ ...cfg(), version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys }));
-ipcMain.handle('settings:set', (_e, patch) => {
-  store.update(patch);
-  if (patch.hotkeys) { const fails = hotkeys.register(); trayMenu.build(); return { fails }; }
-  return {};
-});
-ipcMain.handle('log:autodetect', () => logFiles.autodetect());
-ipcMain.handle('log:pick', async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Select Path of Exile 2 Client.txt', filters: [{ name: 'Client.txt', extensions: ['txt'] }], properties: ['openFile'] });
-  return r.canceled ? '' : r.filePaths[0];
-});
-// speedrun timer: every area load since a moment (or since the newest Riverbank start), read backwards from the log
-ipcMain.handle('log:areas', (_e, sinceStamp) => logTail.areas(cfg().logPath, sinceStamp));
-ipcMain.handle('log:scan', () => logTail.scan(logTail.path() || cfg().logPath).catch((e) => { console.error(e); return []; }));
-ipcMain.handle('log:catchup', () => ({ ...(logTail.catchup() || {}), status: logStatus }));
-ipcMain.handle('log:start', (_e, p) => { cfg().logPath = p; saveSettings(); return (logStatus = logTail.start(p)); });
-ipcMain.handle('ninja:get', (_e, rel, force) => ninja.get(rel, !!force));
 // data files, and the hover-card list that is downloaded when the shipped one lacks an item (see main/data.js)
 const data = require('./main/data.js').createDataFiles({
   fs, path, userDir: () => path.join(app.getPath('userData'), 'data'), bundledDir: () => path.join(__dirname, 'data'),
   iteminfo: () => require('./iteminfo'), version: APP_VERSION,
 });
 data.dropStaleItemInfo();
-ipcMain.handle('data:get', (_e, name) => data.get(name));
-ipcMain.handle('itemInfo:refresh', () => data.refreshItemInfo());
 // the game's build planner (see main/builds.js)
 const builds = require('./main/builds.js').createBuilds({
   dataDir: () => path.join(__dirname, 'data'),
@@ -247,33 +222,15 @@ const builds = require('./main/builds.js').createBuilds({
   downloadsDir: () => app.getPath('downloads'),
   send: (type, data) => { if (win && !win.isDestroyed()) win.webContents.send(type, data); },
 });
-const pickBuildFile = async () => {
-  const r = await dialog.showOpenDialog(win, { title: 'Choose a build file', filters: [{ name: 'Path of Exile 2 build', extensions: ['build', 'json'] }], properties: ['openFile'] });
-  return r.canceled || !r.filePaths[0] ? null : r.filePaths[0];
-};
-ipcMain.handle('builds:import', (_e, given) => builds.importGiven(given, pickBuildFile));
-ipcMain.handle('builds:downloads', () => builds.recentDownloads());
-ipcMain.handle('builds:get', () => { try { return builds.read(); } catch { return { dir: '', builds: [], active: [] }; } });
-ipcMain.handle('data:folder', () => { const d = data.folder(); shell.openPath(d); return d; });
-ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text)); return true; });
-ipcMain.handle('open', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
-ipcMain.handle('win:hide', () => win.hide());
-ipcMain.handle('win:minimize', () => win.minimize()); // a real minimise: it stays on the taskbar
-ipcMain.handle('win:economy', () => openEconomy());
-// which hotkeys are really active (false = another program has that key)
-ipcMain.handle('hotkeys:status', () => hotkeys.status());
-ipcMain.handle('win:collapse', (_e, on, kind) => overlay.setCollapsed(!!on, kind));
-ipcMain.handle('win:collapsed', () => overlay.state());
-ipcMain.handle('win:compact', (_e, on) => overlay.setCompact(!!on));
-ipcMain.on('win:compact-height', (_e, h) => overlay.fitCompact(+h || 0));
-ipcMain.on('drag:start', () => overlay.dragStart());
-ipcMain.on('drag:end', () => overlay.dragEnd());
-ipcMain.on('orb:menu', () => orbMenu());
-ipcMain.handle('orb:pin', (_e, on) => overlay.setOrbPinned(!!on));
-ipcMain.handle('win:pin', (e, on) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.setAlwaysOnTop(!!on, on ? 'screen-saver' : undefined); return !!on; });
-ipcMain.handle('win:quit', () => app.quit());
-ipcMain.handle('win:clickthrough', (_e, on) => overlay.setClickThrough(!!on));
-ipcMain.on('win:hot-rect', (_e, r) => overlay.setHotRect(r)); // the header area that stays clickable while click-through is on
+
+// what the page can ask of the main process (see main/ipc.js)
+require('./main/ipc.js').registerIpc(ipcMain, {
+  updates, store, cfg, saveSettings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys, hotkeys, rebuildTray: () => trayMenu.build(),
+  logFiles, logTail, logStatus: { get: () => logStatus, set: (v) => { logStatus = v; } }, ninja, data, builds, overlay,
+  win: () => win, openDialog: (options) => dialog.showOpenDialog(win, options), windowOf: (sender) => BrowserWindow.fromWebContents(sender),
+  openExternal: (url) => shell.openExternal(url), openPath: (p) => shell.openPath(p), writeClipboard: (text) => clipboard.writeText(text),
+  openEconomy, orbMenu, quit: () => app.quit(),
+});
 
 // Does this file's text parse? The page's files are ES modules now (import / export), which vm.Script cannot read, so
 // the import and export lines are taken out first: what is left is checked as a plain script. That is enough to tell "saved half-way" from "fine".

@@ -25,7 +25,8 @@ test('the preload: what it asks main for, and what main may send it', () => {
 
 test('every channel the preload asks on has a handler in the main process', () => {
   const asks = uniq(all(/ipcRenderer\.(?:invoke|send)\('([^']+)'/g, preload));
-  const handled = new Set(all(/ipcMain\.(?:handle|on)\('([^']+)'/g, mainSources));
+  // pricecheck.js and alerts.js register with ipcMain.handle('x'...; main/ipc.js hands its channels to local handle('x'... / on('x'... helpers
+  const handled = new Set([...all(/ipcMain\.(?:handle|on)\('([^']+)'/g, mainSources), ...all(/^\s*(?:handle|on)\('([^']+)'/gm, read('main/ipc.js'))]);
   assert.deepEqual(asks.filter((c) => !handled.has(c)), []);
 });
 
