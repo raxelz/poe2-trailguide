@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.69
+
+### Under the hood
+- **Nothing changes for you in this version.** Three more parts of the page moved out of the one long file into a file each: the Mapping tab with the map you are in (how long, how many deaths, the history), the Character tab, and the small flourish when a step is ticked off. They were moved as they were and checked the same way as before: a check reads each new file back and finds the text it was cut from, apart from the connection to the game, the clock and the other parts of the page that each one is now handed. The Mapping tab's one-second clock and its click handlers start when the part is made, at the same place as before.
+
 ## 0.16.68
 
 ### Under the hood
