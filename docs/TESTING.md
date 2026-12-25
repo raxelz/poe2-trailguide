@@ -19,6 +19,7 @@ behaviour is right, only that it did not change. That is what makes them safe to
 
 - **Unit tests** (`test/unit`). Plain Node, with Node's own test runner.
   - `ratelimit`, `iteminfo`, `itemparse`: their results for fixed inputs.
+  - `main-windows`: `main/windows.js` with a fake window and menu: how the overlay and economy windows are made, remembering their place 400 ms after the last move, the reload of a crashed overlay page (and the 30-second limit), bringing the open economy window forward, the icon menu and toggling.
   - `main-ipc`: `main/ipc.js` with a fake `ipcMain` and fake pieces: the list of channels and which are one-way, what each calls and answers, and how the page's argument is shaped (true/false, text, a number, only http(s) links opened, a cancelled dialog, a failing read).
   - `main-data`: `main/data.js` on a fake disk and network: your copy against the shipped one, a name that tries to leave the folder, the out-of-date downloaded list, and the once-a-month download of the hover-card list (the 30-day line, a failed try not repeated, a short or broken answer, no augments list).
   - `main-settings`: `main/settings.js` on a fake disk: the defaults, a missing, broken or partly filled settings.json, filling the hotkeys in one by one, writing, a write that fails, and changing settings.

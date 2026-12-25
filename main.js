@@ -84,106 +84,47 @@ const saveSettings = () => store.save();
 // a stray error must never pop up a crash dialog over the game: log it and carry on
 process.on('uncaughtException', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + (e && e.stack || e) + '\n'); } catch {} });
 process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' (promise) ' + (e && e.stack || e) + '\n'); } catch {} });
-let win, ecoWin, priceCheck = null;
+let priceCheck = null;
 
 // ── the overlay's form: full, compact, collapsed to an icon, click-through (see main/overlay.js) ──
 const overlay = require('./main/overlay.js').createOverlay({
-  win: () => win, settings: cfg, saveSettings, screen, defaultBounds: DEFAULTS.bounds,
+  win: () => windows.main(), settings: cfg, saveSettings, screen, defaultBounds: DEFAULTS.bounds,
   refreshTray: () => trayMenu.refresh(), buildTray: () => trayMenu.build(),
 });
-function orbMenu() {
-  Menu.buildFromTemplate([
-    { label: 'Open overlay', click: () => overlay.setCollapsed(false) },
-    { label: cfg().orbPin ? 'Unpin icon (allow moving)' : '📌 Pin icon here', click: () => overlay.setOrbPinned(!cfg().orbPin) },
-    { type: 'separator' },
-    { label: 'Hide  (' + cfg().hotkeys.toggle + ')', click: () => win.hide() },
-    { label: 'Quit', click: () => app.quit() }
-  ]).popup({ window: win });
-}
-
-// ── full-size economy tracker (normal window, like poe.ninja) ─────────────
-function openEconomy() {
-  if (ecoWin && !ecoWin.isDestroyed()) { if (ecoWin.isMinimized()) ecoWin.restore(); ecoWin.show(); ecoWin.focus(); return; }
-  const b = cfg().ecoBounds || { width: 1180, height: 780 };
-  ecoWin = new BrowserWindow({
-    width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 760, minHeight: 480,
-    title: 'PoE2 Economy — PoE2 Trailguide', icon: ICON, backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
-  });
-  ecoWin.loadFile(path.join(__dirname, 'renderer', 'economy.html'));
-  ecoWin.once('ready-to-show', () => ecoWin.show());
-  let saveT = null;
-  const remember = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (ecoWin && !ecoWin.isDestroyed()) { cfg().ecoBounds = ecoWin.getBounds(); saveSettings(); } }, 400); };
-  ecoWin.on('moved', remember); ecoWin.on('resized', remember);
-  ecoWin.on('closed', () => { clearTimeout(saveT); ecoWin = null; });
-  ecoWin.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-}
-
-// ── window ─────────────────────────────────────────────────────────────────
-function createWindow() {
-  const b = cfg().bounds || DEFAULTS.bounds;
-  win = new BrowserWindow({
-    width: b.width, height: b.height, x: b.x, y: b.y,
-    minWidth: 320, minHeight: 220,
-    frame: false, transparent: true, resizable: true,
-    alwaysOnTop: true, skipTaskbar: false, show: false,
-    backgroundColor: '#00000000',
-    title: 'PoE2 Trailguide', icon: ICON,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
-  });
-  win.setAlwaysOnTop(true, 'screen-saver'); // stay above borderless-fullscreen games
-  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.show());
-  let saveT = null; // debounce: moving fires many events
-  const remember = () => {
-    clearTimeout(saveT);
-    saveT = setTimeout(() => overlay.rememberBounds(), 400);
-  };
-  win.on('moved', remember); win.on('resized', remember);
-  win.on('resize', () => overlay.resized());
-  win.on('restore', () => win.setAlwaysOnTop(true, 'screen-saver')); // back on top of the game after a minimise
-  win.webContents.once('did-finish-load', () => overlay.restore());
-  // If the page's process crashes, the see-through window stays on screen but empty, so it looks gone: load it again.
-  let crashedAt = 0; // at most twice a minute, so a page that always crashes does not loop
-  win.webContents.on('render-process-gone', (_e, d) => {
-    if (d.reason === 'clean-exit' || Date.now() - crashedAt < 30000) return;
-    crashedAt = Date.now();
-    console.error(`The overlay page stopped (${d.reason}), loading it again`);
-    if (overlay.clickThrough()) overlay.setClickThrough(false); // the new page would not know it is on
-    if (logTail.path()) logStatus = logTail.start(logTail.path()); // so it is told the zone you are in now
-    setTimeout(() => { if (!win.isDestroyed()) win.reload(); }, 500);
-  });
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
-}
-
-function toggleWindow() {
-  if (!win) return;
-  if (win.isMinimized()) { win.restore(); return; }
-  if (win.isVisible()) win.hide(); else { win.showInactive(); win.setAlwaysOnTop(true, 'screen-saver'); }
-}
+// ── the windows: the overlay, the economy tracker and the icon's menu (see main/windows.js) ──
+const windows = require('./main/windows.js').createWindows({
+  BrowserWindow, Menu, shell, settings: cfg, saveSettings, defaultBounds: DEFAULTS.bounds, overlay, icon: ICON,
+  page: (name) => path.join(__dirname, 'renderer', name), preload: path.join(__dirname, 'preload.js'), prepareReload: () => prepareReload(), quit: () => app.quit(),
+});
+const overlayWin = () => windows.main();
+const sendToPage = (type, data) => { const w = overlayWin(); if (w && !w.isDestroyed()) w.webContents.send(type, data); }; // not while the window is closing
 // ── hotkeys & tray: see main/hotkeys.js and main/tray.js ─────────────────────────
 const hotkeys = require('./main/hotkeys.js').createHotkeys({
   globalShortcut, settings: cfg,
   actions: {
-    priceCheck: () => priceCheck && priceCheck.trigger(), toggle: toggleWindow, economy: openEconomy,
-    timer: (cmd) => win.webContents.send('timer', cmd),
+    priceCheck: () => priceCheck && priceCheck.trigger(), toggle: windows.toggle, economy: windows.openEconomy,
+    timer: (cmd) => overlayWin().webContents.send('timer', cmd),
     clickThrough: () => overlay.setClickThrough(!overlay.clickThrough()), compact: () => overlay.setCompact(!overlay.compact()),
-    step: (n) => win.webContents.send('route-step', n),
+    step: (n) => overlayWin().webContents.send('route-step', n),
   },
 });
 const trayMenu = require('./main/tray.js').createTray({
   Tray, Menu, icon: ICON, settings: cfg, overlay,
-  actions: { toggle: toggleWindow, economy: openEconomy, quit: () => app.quit() },
+  actions: { toggle: windows.toggle, economy: windows.openEconomy, quit: () => app.quit() },
 });
 
 // ── Client.txt tailing ────────────────────────────────────────────────────
 const logTail = require('./main/logtail.js').createLogTail({ // who is playing and where, and the new lines as the game writes them
   parser: require('./main/logparse.js').createLogParser(), // what the lines mean
-  send: (type, data) => win.webContents.send(type, data),
+  send: (type, data) => overlayWin().webContents.send(type, data),
 });
 const logFiles = require('./main/logfiles.js').createLogFinder(); // where Client.txt is
 let logStatus = null;
+// before the overlay page is loaded again (it crashed, or the code changed): the new page would not know click-through is on, and is told the zone you are in now
+function prepareReload() {
+  if (overlay.clickThrough()) overlay.setClickThrough(false);
+  if (logTail.path()) logStatus = logTail.start(logTail.path());
+}
 
 
 // ── poe.ninja (cached, polite): see main/ninja.js ────────────────────────
@@ -203,7 +144,7 @@ const updates = require('./main/update.js').createUpdates({
   repo: REPO, version: APP_VERSION, updater, ownFiles: OWN_FILES, electronVersion: process.versions.electron,
   fetch: (u, o) => net.fetch(u, o),
   skipVersion: () => cfg().skipVersion,
-  send: (type, data) => { if (win && !win.isDestroyed()) win.webContents.send(type, data); },
+  send: sendToPage,
   announce: (u) => trayMenu.setToolTip(`PoE2 Trailguide — update ${u.version} available`),
   relaunch: () => { app.relaunch(); app.quit(); },
 });
@@ -220,16 +161,16 @@ const builds = require('./main/builds.js').createBuilds({
   dataDir: () => path.join(__dirname, 'data'),
   documentsDir: () => app.getPath('documents'),
   downloadsDir: () => app.getPath('downloads'),
-  send: (type, data) => { if (win && !win.isDestroyed()) win.webContents.send(type, data); },
+  send: sendToPage,
 });
 
 // what the page can ask of the main process (see main/ipc.js)
 require('./main/ipc.js').registerIpc(ipcMain, {
   updates, store, cfg, saveSettings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys, hotkeys, rebuildTray: () => trayMenu.build(),
   logFiles, logTail, logStatus: { get: () => logStatus, set: (v) => { logStatus = v; } }, ninja, data, builds, overlay,
-  win: () => win, openDialog: (options) => dialog.showOpenDialog(win, options), windowOf: (sender) => BrowserWindow.fromWebContents(sender),
+  win: overlayWin, openDialog: (options) => dialog.showOpenDialog(overlayWin(), options), windowOf: (sender) => BrowserWindow.fromWebContents(sender),
   openExternal: (url) => shell.openExternal(url), openPath: (p) => shell.openPath(p), writeClipboard: (text) => clipboard.writeText(text),
-  openEconomy, orbMenu, quit: () => app.quit(),
+  openEconomy: windows.openEconomy, orbMenu: windows.orbMenu, quit: () => app.quit(),
 });
 
 // Does this file's text parse? The page's files are ES modules now (import / export), which vm.Script cannot read, so
@@ -260,9 +201,8 @@ function watchSource() {
   let timer = null, restart = false;
   const apply = () => {
     if (restart) { app.relaunch(); app.quit(); return; }
-    if (overlay.clickThrough()) overlay.setClickThrough(false); // the new page would not know it is on
-    if (logTail.path()) logStatus = logTail.start(logTail.path()); // so the new page is told the zone you are in now, not the one at startup
-    win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.send('toast', 'Reloaded with the latest changes'), 1500));
+    prepareReload();
+    overlayWin().webContents.once('did-finish-load', () => setTimeout(() => overlayWin().webContents.send('toast', 'Reloaded with the latest changes'), 1500));
     for (const w of BrowserWindow.getAllWindows()) if (w.webContents.getURL().startsWith('file:')) w.webContents.reloadIgnoringCache();
   };
   const watch = (dir, wanted, needsRestart, recursive = false) => {
@@ -284,7 +224,7 @@ function watchSource() {
 // ── lifecycle ─────────────────────────────────────────────────────────────
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { if (win) { win.show(); win.focus(); } });
+  app.on('second-instance', () => { const w = overlayWin(); if (w) { w.show(); w.focus(); } });
   app.whenReady().then(() => {
     protocol.handle('p4icon', serveIcon);
     protocol.handle('p4data', serveData);
@@ -292,18 +232,18 @@ else {
     if (OWN_FILES()) updater.tidy(OWN_FILES());
     store.load();
     priceCheck = require('./pricecheck.js')({ app, getSettings: cfg, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
-      toast: (m) => win && !win.isDestroyed() && win.webContents.send('toast', m) });
-    createWindow();
+      toast: (m) => sendToPage('toast', m) });
+    windows.create();
     trayMenu.build();
     const fails = hotkeys.register();
     watchSource(); builds.watchDownloads();
-    win.webContents.once('did-finish-load', () => {
-      if (fails.length) win.webContents.send('toast', 'Hotkey taken by another app: ' + fails.join(', '));
+    overlayWin().webContents.once('did-finish-load', () => {
+      if (fails.length) overlayWin().webContents.send('toast', 'Hotkey taken by another app: ' + fails.join(', '));
       const switched = logFiles.choose(cfg().logPath);
       if (switched) { cfg().logPath = switched.path; saveSettings(); }
       logStatus = cfg().logPath ? logTail.start(cfg().logPath) : { ok: false, error: 'Client.txt not found — set it in Settings' };
       if (switched && switched.switchedFrom) logStatus.switchedFrom = switched.switchedFrom;
-      win.webContents.send('log-status', logStatus);
+      overlayWin().webContents.send('log-status', logStatus);
     });
   });
   app.on('will-quit', () => { hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });
