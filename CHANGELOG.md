@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.66
+
+### Under the hood
+- **Nothing changes for you in this version.** The part of the app that brings your settings and progress over from the old name (“P4wny PoE2 Companion”) the first time it starts under the new one has moved out of `main.js` into `main/firstrun.js`. The tests run it on a real temporary disk: what is copied and in which order, which caches are left out, and the cases where nothing is copied.
+
 ## 0.16.65
 
 ### Endgame quest

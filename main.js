@@ -10,19 +10,10 @@ protocol.registerSchemesAsPrivileged([
 const fs = require('fs');
 const path = require('path');
 
-// The app used to be called "P4wny PoE2 Companion", and Windows keeps each name's settings and progress in a folder of
-// its own. On the first start under the new name they are copied over; the old folder is left as it was.
-(function bringOverOldData() {
-  const to = app.getPath('userData'), appData = app.getPath('appData'), from = path.join(appData, 'P4wny PoE2 Companion');
-  const here = (f) => fs.existsSync(path.join(to, f));
-  if (to !== path.join(appData, app.getName()) || here('settings.json') || here('Local Storage') || !fs.existsSync(from)) return;
-  const skip = /^(LOCK|Cache|Code Cache|.*GPUCache|.*ShaderCache|Dawn.*Cache|Service Worker|mobalytics)$/;
-  // settings.json last: "Local State" holds the key to the trade site's saved login
-  for (const name of ['Local Storage', 'Local State', 'Partitions', 'data', 'icon-cache', 'trade', 'settings.json']) {
-    try { if (fs.existsSync(path.join(from, name))) fs.cpSync(path.join(from, name), path.join(to, name), { recursive: true, filter: (f) => !skip.test(path.basename(f)) }); }
-    catch (e) { console.error('Could not bring over ' + name + ':', e.message); }
-  }
-})();
+// first start under the new name: bring over the old name's settings and progress (see main/firstrun.js)
+require('./main/firstrun.js').createFirstRun({
+  fs, path, userDir: () => app.getPath('userData'), appDataDir: () => app.getPath('appData'), appName: () => app.getName(), oldName: 'P4wny PoE2 Companion',
+}).bringOver();
 
 const ICON = path.join(__dirname, 'renderer', 'icon.ico');
 const APP_VERSION = require('./package.json').version;
