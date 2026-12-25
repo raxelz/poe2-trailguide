@@ -25,6 +25,9 @@ const SURFACE = [
   ['features/campaign/wayfinding.js', { Wayfinding: ['act', 'at', 'data', 'draw', 'init', 'ways'] }],
   ['features/chars/chars.js', { Chars: ['active', 'archive', 'draw', 'erase', 'hidden', 'hide', 'ignored', 'init', 'label', 'latest', 'list', 'live', 'manage', 'newCharacter', 'newName', 'onFreshLog', 'onLevel', 'onZone', 'open', 'pending', 'persist', 'progress', 'restore', 'stay', 'switchTo'] }],
   ['features/compact/compact.js', { Compact: ['fit', 'init', 'on', 'set'] }],
+  ['features/maprun/maprun.js', { MapRun: ['adj', 'archive', 'ask', 'avgFor', 'base', 'btns', 'complete', 'dis', 'doneChip', 'doneFx', 'draw', 'drawLast', 'drawStats', 'exclude', 'f', 'favBtn', 'favFx', 'favName', 'favs', 'flip', 'fmt', 'fold', 'foldT', 'folded', 'folding', 'here', 'hist', 'isDis', 'isFav', 'isFolded', 'key', 'logMs', 'ms', 'n', 'off', 'onArea', 'onDeath', 'onLevelUp', 'paceClass', 'plain', 'pos', 'rate', 'redrawCard', 'rowTrend', 'run', 'save', 'scheduleFold', 'setName', 'setRate', 'shift', 'starHtml', 'stats', 'sumTrend', 'tick', 'tierOf', 'tiers', 'tilesHtml', 'trend', 'xpAt'] }],
+  ['features/charpage/charpage.js', { CharPage: ['AREA', 'BADGE', 'BADGE_METAL', 'HOF', 'ICON', 'LAYOUT_NAME', 'SLOT_ICON', 'TINT', 'achievements', 'badge', 'badgeDefs', 'busy', 'className', 'data', 'dlList', 'dlRows', 'draw', 'foundHtml', 'gearFor', 'gearHtml', 'got', 'ico', 'importBuild', 'importPanel', 'init', 'load', 'long', 'numbers', 'open', 'pollDl', 'roster', 'sig', 'skillsHtml', 'slotIcon', 'slotNames', 'statsHtml', 'svg', 'tab', 'tint', 'trophy', 'whereIs'] }],
+  ['features/juice/juice.js', { Juice: ['card', 'init', 'pop', 'reduced', 'ring', 'sparks', 'watch'] }],
   ['features/prices/itemtip.js', { ItemTip: ['asked', 'chart', 'el', 'fx', 'hide', 'info', 'init', 'lookup', 'note', 'open', 'over', 'place', 'strip', 'timer', 'unstrip', 'watch', 'x', 'y'] }],
   ['features/regex/regex.js', { Regex: ['activePreset', 'build', 'init', 'mode', 'presetKeys', 'relics', 'renderLists', 'sel', 'syncButton', 'update', 'vendor'] }],
   ['features/settings/hotkeys.js', { Hotkeys: ['KEYMAP', 'LABELS', 'draw', 'init', 'save', 'status'] }],
@@ -47,7 +50,10 @@ for (const [file, want] of SURFACE) {
     const m = await import(pathToFileURL(path.join(RENDERER, file)).href);
     const make = Object.entries(m).find(([k, v]) => /^create/.test(k) && typeof v === 'function')[1];
     const api = new Proxy({}, { get: () => () => {} });
-    const got = make({ api, clock: { now: () => 0 }, peers: {} });
+    const realSetInterval = globalThis.setInterval;
+    globalThis.setInterval = () => 0; // the Mapping tab's clock starts when it is made: not here, or the test would never end
+    let got;
+    try { got = make({ api, clock: { now: () => 0 }, peers: {} }); } finally { globalThis.setInterval = realSetInterval; }
     const names = Object.keys(want);
     const objects = names.length === 1 && want[names[0]] !== 'function' ? { [names[0]]: got } : got; // one object, or several by name
     const shape = Object.fromEntries(Object.entries(objects).map(([k, v]) => [k, typeof v === 'function' ? 'function' : Object.keys(v).sort()]));
