@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.70
+
+### Under the hood
+- **Nothing changes for you in this version.** The Campaign tab (the route through the acts, what the game log ticks off, the permanent buffs and the saved progress), the largest part of the page at about 1,200 lines, moved out of the one long file into a file of its own. It was moved as it was and checked the same way as before: a check reads the new file back and finds the text it was cut from, apart from the connection to the game, the clock and the other parts of the page that it is now handed. The long file is now only what ties the parts together, the settings, the title bar and the start-up.
+
 ## 0.16.69
 
 ### Under the hood
