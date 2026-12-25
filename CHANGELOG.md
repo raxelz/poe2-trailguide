@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.63
+
+### Starting up
+- **A copy that fails to start no longer hides in the background.** If something goes wrong while the app starts, or no window has opened 20 seconds after the start, you now get a message saying so and the app quits (the details go to errors.log). Before, the app could stay alive without a window, and the next start then came up blank: Act 1, no buffs, setup ticks gone, and nothing it did was saved, because the hidden copy was still holding your saved progress.
+- **Starting next to a copy that is still running asks first.** If another copy of the app is still alive, for example one stuck without a window, you are told which process it is and how to close it, and can choose to quit or to start anyway. A copy that is just restarting itself (an update, or the dev reload) is waited for up to three seconds, so that case does not ask.
+
+### Under the hood
+- Starting safely lives in `main/health.js` with its own tests, which run it on a pretend disk, process list, dialog and clock.
+
 ## 0.16.62
 
 ### Under the hood
