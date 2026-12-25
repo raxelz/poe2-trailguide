@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.59
+
+### Under the hood
+- **Nothing changes for you in this version.** The data files (route, mods, vendor and the rest, where a copy in your own data folder wins over the one shipped with the app), the “open the data folder” button, removing a downloaded hover-card list that is older than the one in an update, and the once-a-month download of a fresh one have moved out of `main.js` into `main/data.js`. The tests run it on a pretend disk and network, including a name that tries to leave the folder, the 30-day line, a failed try that must not be repeated and an answer that is too short.
+
 ## 0.16.58
 
 ### Under the hood
