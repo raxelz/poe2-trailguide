@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.64
+
+### Under the hood
+- **Nothing changes for you in this version.** The part of the app that watches its own files when it is run from source (`npm start`: a changed page or data file reloads the windows, a changed main-process file restarts the app, and a file saved half-way is left alone) has moved out of `main.js` into `main/devwatch.js`. The installed app never used it. The tests run it on a pretend disk and clock, including several saves close together, a file that was only read, and files that do not parse.
+
 ## 0.16.63
 
 ### Starting up

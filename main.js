@@ -133,53 +133,15 @@ require('./main/ipc.js').registerIpc(ipcMain, {
   openEconomy: windows.openEconomy, orbMenu: windows.orbMenu, quit: () => app.quit(),
 });
 
-// Does this file's text parse? The page's files are ES modules now (import / export), which vm.Script cannot read, so
-// the import and export lines are taken out first: what is left is checked as a plain script. That is enough to tell "saved half-way" from "fine".
-function parsesAsCode(text) {
-  const plain = text
-    .replace(/^import\s[^;]*?from\s*['"][^'"]+['"];?/gm, '')
-    .replace(/^import\s*['"][^'"]+['"];?/gm, '')
-    .replace(/^export\s*(\{[^}]*\}|\*[^;]*?)\s*(from\s*['"][^'"]+['"])?;?/gm, '')
-    .replace(/^export\s+(default\s+)?/gm, '');
-  new (require('vm').Script)(plain);
-}
-
-// ── run from source: pick up edits while running ──────────────────────────
-// Only for `npm start`, never the packaged app. A changed page or data file reloads the windows; a changed main-process
-// file restarts the app. A file that doesn't parse (saved half-way) is left alone until its next save.
-function watchSource() {
-  if (app.isPackaged) return;
-  const seen = new Map(); // file -> last change. Windows also reports files that were merely read.
-  const mtime = (f) => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
-  const parses = (f) => {
-    try {
-      const text = fs.readFileSync(f, 'utf8');
-      if (f.endsWith('.json')) JSON.parse(text); else if (f.endsWith('.js')) parsesAsCode(text);
-      return true;
-    } catch (e) { console.error(`Not reloading, ${path.basename(f)}: ${e.message}`); return false; }
-  };
-  let timer = null, restart = false;
-  const apply = () => {
-    if (restart) { app.relaunch(); app.quit(); return; }
+// ── run from source: pick up edits while running (see main/devwatch.js) ─────
+const devWatch = require('./main/devwatch.js').createDevWatch({
+  fs, path, root: __dirname, isPackaged: app.isPackaged, relaunch: () => { app.relaunch(); app.quit(); },
+  reload: () => {
     prepareReload();
     overlayWin().webContents.once('did-finish-load', () => setTimeout(() => overlayWin().webContents.send('toast', 'Reloaded with the latest changes'), 1500));
     for (const w of BrowserWindow.getAllWindows()) if (w.webContents.getURL().startsWith('file:')) w.webContents.reloadIgnoringCache();
-  };
-  const watch = (dir, wanted, needsRestart, recursive = false) => {
-    for (const name of fs.readdirSync(dir, { recursive })) if (wanted.test(name)) seen.set(path.join(dir, name), mtime(path.join(dir, name)));
-    fs.watch(dir, { recursive }, (_e, name) => {
-      if (!name || !wanted.test(name)) return;
-      const f = path.join(dir, name), t = mtime(f);
-      if (!t || t === seen.get(f) || !parses(f)) return;
-      seen.set(f, t); restart = restart || needsRestart;
-      clearTimeout(timer); timer = setTimeout(apply, 500); // several files saved together = one reload
-    });
-  };
-  watch(__dirname, /^(main|preload|pricecheck|ratelimit|alerts|updater)\.js$/, true);
-  watch(path.join(__dirname, 'main'), /\.js$/, true);
-  watch(path.join(__dirname, 'renderer'), /\.(js|css|html)$/, false, true);
-  watch(path.join(__dirname, 'data'), /\.json$/, false);
-}
+  },
+});
 
 // ── lifecycle ─────────────────────────────────────────────────────────────
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -199,7 +161,7 @@ else {
     windows.create();
     trayMenu.build();
     const fails = hotkeys.register();
-    watchSource(); builds.watchDownloads();
+    devWatch.start(); builds.watchDownloads();
     const opened = health.watchdog(() => { const w = overlayWin(); return !!w && !w.isDestroyed(); });
     overlayWin().webContents.once('did-finish-load', () => {
       opened();
