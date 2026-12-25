@@ -75,32 +75,28 @@ const path = require('path');
 
 const ICON = path.join(__dirname, 'renderer', 'icon.ico');
 const APP_VERSION = require('./package.json').version;
-const SETTINGS_FILE = () => path.join(app.getPath('userData'), 'settings.json');
-const DEFAULTS = {
-  logPath: '',
-  league: '',
-  ninjaBase: 'https://poe.ninja/poe2/api/economy', // swap for your own proxy later
-  opacity: 0.94,
-  bounds: { width: 480, height: 760 },
-  hotkeys: { priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' }
-};
+// ── settings: see main/settings.js ─────────────────────────────────────────
+const { createSettings, DEFAULTS } = require('./main/settings.js');
+const store = createSettings({ fs, path, file: () => path.join(app.getPath('userData'), 'settings.json') });
+const cfg = () => store.get(); // the saved settings (the object is replaced when the page changes some, so ask each time)
+const saveSettings = () => store.save();
 
 // a stray error must never pop up a crash dialog over the game: log it and carry on
 process.on('uncaughtException', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + (e && e.stack || e) + '\n'); } catch {} });
 process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' (promise) ' + (e && e.stack || e) + '\n'); } catch {} });
-let win, ecoWin, settings, priceCheck = null;
+let win, ecoWin, priceCheck = null;
 
 // ── the overlay's form: full, compact, collapsed to an icon, click-through (see main/overlay.js) ──
 const overlay = require('./main/overlay.js').createOverlay({
-  win: () => win, settings: () => settings, saveSettings, screen, defaultBounds: DEFAULTS.bounds,
+  win: () => win, settings: cfg, saveSettings, screen, defaultBounds: DEFAULTS.bounds,
   refreshTray: () => trayMenu.refresh(), buildTray: () => trayMenu.build(),
 });
 function orbMenu() {
   Menu.buildFromTemplate([
     { label: 'Open overlay', click: () => overlay.setCollapsed(false) },
-    { label: settings.orbPin ? 'Unpin icon (allow moving)' : '📌 Pin icon here', click: () => overlay.setOrbPinned(!settings.orbPin) },
+    { label: cfg().orbPin ? 'Unpin icon (allow moving)' : '📌 Pin icon here', click: () => overlay.setOrbPinned(!cfg().orbPin) },
     { type: 'separator' },
-    { label: 'Hide  (' + settings.hotkeys.toggle + ')', click: () => win.hide() },
+    { label: 'Hide  (' + cfg().hotkeys.toggle + ')', click: () => win.hide() },
     { label: 'Quit', click: () => app.quit() }
   ]).popup({ window: win });
 }
@@ -108,7 +104,7 @@ function orbMenu() {
 // ── full-size economy tracker (normal window, like poe.ninja) ─────────────
 function openEconomy() {
   if (ecoWin && !ecoWin.isDestroyed()) { if (ecoWin.isMinimized()) ecoWin.restore(); ecoWin.show(); ecoWin.focus(); return; }
-  const b = settings.ecoBounds || { width: 1180, height: 780 };
+  const b = cfg().ecoBounds || { width: 1180, height: 780 };
   ecoWin = new BrowserWindow({
     width: b.width, height: b.height, x: b.x, y: b.y, minWidth: 760, minHeight: 480,
     title: 'PoE2 Economy — PoE2 Trailguide', icon: ICON, backgroundColor: '#14110d', autoHideMenuBar: true, show: false,
@@ -117,26 +113,15 @@ function openEconomy() {
   ecoWin.loadFile(path.join(__dirname, 'renderer', 'economy.html'));
   ecoWin.once('ready-to-show', () => ecoWin.show());
   let saveT = null;
-  const remember = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (ecoWin && !ecoWin.isDestroyed()) { settings.ecoBounds = ecoWin.getBounds(); saveSettings(); } }, 400); };
+  const remember = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (ecoWin && !ecoWin.isDestroyed()) { cfg().ecoBounds = ecoWin.getBounds(); saveSettings(); } }, 400); };
   ecoWin.on('moved', remember); ecoWin.on('resized', remember);
   ecoWin.on('closed', () => { clearTimeout(saveT); ecoWin = null; });
   ecoWin.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
 }
 
-// ── settings ───────────────────────────────────────────────────────────────
-function loadSettings() {
-  try {
-    const s = JSON.parse(fs.readFileSync(SETTINGS_FILE(), 'utf8'));
-    return { ...DEFAULTS, ...s, hotkeys: { ...DEFAULTS.hotkeys, ...(s.hotkeys || {}) } };
-  } catch { return JSON.parse(JSON.stringify(DEFAULTS)); }
-}
-function saveSettings() {
-  try { fs.mkdirSync(path.dirname(SETTINGS_FILE()), { recursive: true }); fs.writeFileSync(SETTINGS_FILE(), JSON.stringify(settings, null, 2)); } catch (e) { console.error(e); }
-}
-
 // ── window ─────────────────────────────────────────────────────────────────
 function createWindow() {
-  const b = settings.bounds || DEFAULTS.bounds;
+  const b = cfg().bounds || DEFAULTS.bounds;
   win = new BrowserWindow({
     width: b.width, height: b.height, x: b.x, y: b.y,
     minWidth: 320, minHeight: 220,
@@ -179,7 +164,7 @@ function toggleWindow() {
 }
 // ── hotkeys & tray: see main/hotkeys.js and main/tray.js ─────────────────────────
 const hotkeys = require('./main/hotkeys.js').createHotkeys({
-  globalShortcut, settings: () => settings,
+  globalShortcut, settings: cfg,
   actions: {
     priceCheck: () => priceCheck && priceCheck.trigger(), toggle: toggleWindow, economy: openEconomy,
     timer: (cmd) => win.webContents.send('timer', cmd),
@@ -188,7 +173,7 @@ const hotkeys = require('./main/hotkeys.js').createHotkeys({
   },
 });
 const trayMenu = require('./main/tray.js').createTray({
-  Tray, Menu, icon: ICON, settings: () => settings, overlay,
+  Tray, Menu, icon: ICON, settings: cfg, overlay,
   actions: { toggle: toggleWindow, economy: openEconomy, quit: () => app.quit() },
 });
 
@@ -204,7 +189,7 @@ let logStatus = null;
 // ── poe.ninja (cached, polite): see main/ninja.js ────────────────────────
 const ninja = require('./main/ninja.js').createNinjaCache({
   file: () => path.join(app.getPath('userData'), 'ninja-cache.json'),
-  base: () => settings.ninjaBase,
+  base: () => cfg().ninjaBase,
   version: APP_VERSION,
 });
 
@@ -217,7 +202,7 @@ const OWN_FILES = () => (app.isPackaged && path.resolve(__dirname) === path.join
 const updates = require('./main/update.js').createUpdates({
   repo: REPO, version: APP_VERSION, updater, ownFiles: OWN_FILES, electronVersion: process.versions.electron,
   fetch: (u, o) => net.fetch(u, o),
-  skipVersion: () => settings.skipVersion,
+  skipVersion: () => cfg().skipVersion,
   send: (type, data) => { if (win && !win.isDestroyed()) win.webContents.send(type, data); },
   announce: (u) => trayMenu.setToolTip(`PoE2 Trailguide — update ${u.version} available`),
   relaunch: () => { app.relaunch(); app.quit(); },
@@ -227,13 +212,12 @@ ipcMain.handle('update:get', () => updates.get());
 ipcMain.handle('update:download', () => { const u = updates.current(); if (u) shell.openExternal(u.download); });
 ipcMain.handle('update:install', () => updates.install());
 ipcMain.handle('update:page', () => shell.openExternal(updates.pageUrl()));
-ipcMain.handle('update:skip', (_e, v) => { settings.skipVersion = String(v || ''); saveSettings(); });
+ipcMain.handle('update:skip', (_e, v) => { cfg().skipVersion = String(v || ''); saveSettings(); });
 app.whenReady().then(() => { setTimeout(() => updates.check(false), 8000); setInterval(() => updates.check(false), 6 * 3600e3); });
 
-ipcMain.handle('settings:get', () => ({ ...settings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys }));
+ipcMain.handle('settings:get', () => ({ ...cfg(), version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys }));
 ipcMain.handle('settings:set', (_e, patch) => {
-  settings = { ...settings, ...patch };
-  saveSettings();
+  store.update(patch);
   if (patch.hotkeys) { const fails = hotkeys.register(); trayMenu.build(); return { fails }; }
   return {};
 });
@@ -243,10 +227,10 @@ ipcMain.handle('log:pick', async () => {
   return r.canceled ? '' : r.filePaths[0];
 });
 // speedrun timer: every area load since a moment (or since the newest Riverbank start), read backwards from the log
-ipcMain.handle('log:areas', (_e, sinceStamp) => logTail.areas(settings.logPath, sinceStamp));
-ipcMain.handle('log:scan', () => logTail.scan(logTail.path() || settings.logPath).catch((e) => { console.error(e); return []; }));
+ipcMain.handle('log:areas', (_e, sinceStamp) => logTail.areas(cfg().logPath, sinceStamp));
+ipcMain.handle('log:scan', () => logTail.scan(logTail.path() || cfg().logPath).catch((e) => { console.error(e); return []; }));
 ipcMain.handle('log:catchup', () => ({ ...(logTail.catchup() || {}), status: logStatus }));
-ipcMain.handle('log:start', (_e, p) => { settings.logPath = p; saveSettings(); return (logStatus = logTail.start(p)); });
+ipcMain.handle('log:start', (_e, p) => { cfg().logPath = p; saveSettings(); return (logStatus = logTail.start(p)); });
 ipcMain.handle('ninja:get', (_e, rel, force) => ninja.get(rel, !!force));
 // data files: a copy in <userData>/data/ overrides the bundled one (lets you update the route for new patches)
 ipcMain.handle('data:get', (_e, name) => {
@@ -370,8 +354,8 @@ else {
     protocol.handle('p4data', serveData);
     pruneIconCache();
     if (OWN_FILES()) updater.tidy(OWN_FILES());
-    settings = loadSettings();
-    priceCheck = require('./pricecheck.js')({ app, getSettings: () => settings, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
+    store.load();
+    priceCheck = require('./pricecheck.js')({ app, getSettings: cfg, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
       toast: (m) => win && !win.isDestroyed() && win.webContents.send('toast', m) });
     createWindow();
     trayMenu.build();
@@ -379,9 +363,9 @@ else {
     watchSource(); builds.watchDownloads();
     win.webContents.once('did-finish-load', () => {
       if (fails.length) win.webContents.send('toast', 'Hotkey taken by another app: ' + fails.join(', '));
-      const switched = logFiles.choose(settings.logPath);
-      if (switched) { settings.logPath = switched.path; saveSettings(); }
-      logStatus = settings.logPath ? logTail.start(settings.logPath) : { ok: false, error: 'Client.txt not found — set it in Settings' };
+      const switched = logFiles.choose(cfg().logPath);
+      if (switched) { cfg().logPath = switched.path; saveSettings(); }
+      logStatus = cfg().logPath ? logTail.start(cfg().logPath) : { ok: false, error: 'Client.txt not found — set it in Settings' };
       if (switched && switched.switchedFrom) logStatus.switchedFrom = switched.switchedFrom;
       win.webContents.send('log-status', logStatus);
     });

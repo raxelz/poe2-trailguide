@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.58
+
+### Under the hood
+- **Nothing changes for you in this version.** Your saved settings (what each setting is when nothing is saved, reading `settings.json`, filling in whatever is missing, writing it back and what happens when the page changes some) have moved out of `main.js` into `main/settings.js`. They used to exist only after the app had finished starting, so anything that asked earlier would have crashed; they now start as the defaults. The tests run it on a pretend disk, including a missing, broken or half-filled file and a disk that refuses the write.
+
 ## 0.16.57
 
 ### Under the hood
