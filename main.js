@@ -88,12 +88,12 @@ const DEFAULTS = {
 // a stray error must never pop up a crash dialog over the game: log it and carry on
 process.on('uncaughtException', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' ' + (e && e.stack || e) + '\n'); } catch {} });
 process.on('unhandledRejection', (e) => { try { require('fs').appendFileSync(require('path').join(app.getPath('userData'), 'errors.log'), new Date().toISOString() + ' (promise) ' + (e && e.stack || e) + '\n'); } catch {} });
-let win, ecoWin, tray, settings, priceCheck = null;
+let win, ecoWin, settings, priceCheck = null;
 
 // ── the overlay's form: full, compact, collapsed to an icon, click-through (see main/overlay.js) ──
 const overlay = require('./main/overlay.js').createOverlay({
   win: () => win, settings: () => settings, saveSettings, screen, defaultBounds: DEFAULTS.bounds,
-  refreshTray: () => { if (tray) buildTray(); }, buildTray,
+  refreshTray: () => trayMenu.refresh(), buildTray: () => trayMenu.build(),
 });
 function orbMenu() {
   Menu.buildFromTemplate([
@@ -177,37 +177,20 @@ function toggleWindow() {
   if (win.isMinimized()) { win.restore(); return; }
   if (win.isVisible()) win.hide(); else { win.showInactive(); win.setAlwaysOnTop(true, 'screen-saver'); }
 }
-// ── hotkeys & tray ────────────────────────────────────────────────────────
-function registerHotkeys() {
-  globalShortcut.unregisterAll();
-  const h = settings.hotkeys, fails = [];
-  const reg = (acc, fn) => { try { if (acc && !globalShortcut.register(acc, fn)) fails.push(acc); } catch { fails.push(acc); } };
-  reg(h.priceCheck, () => priceCheck && priceCheck.trigger());
-  reg(h.toggle, toggleWindow);
-  reg(h.economy, openEconomy);
-  reg(h.timerPause, () => win.webContents.send('timer', 'pause'));
-  reg(h.timerFinish, () => win.webContents.send('timer', 'finish'));
-  reg(h.timerSplit, () => win.webContents.send('timer', 'split'));
-  reg(h.timerReset, () => win.webContents.send('timer', 'reset'));
-  reg(h.clickThrough, () => overlay.setClickThrough(!overlay.clickThrough()));
-  reg(h.compact, () => overlay.setCompact(!overlay.compact()));
-  reg(h.next, () => win.webContents.send('route-step', +1));
-  reg(h.prev, () => win.webContents.send('route-step', -1));
-  return fails;
-}
-function buildTray() {
-  if (!tray) { tray = new Tray(ICON); tray.setToolTip('PoE2 Trailguide'); tray.on('click', toggleWindow); }
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Show / Hide  (' + settings.hotkeys.toggle + ')', click: toggleWindow },
-    { label: overlay.collapsed() ? 'Expand overlay' : 'Collapse to icon', click: () => overlay.setCollapsed(!overlay.collapsed()) },
-    { label: 'Compact mode  (' + settings.hotkeys.compact + ')', type: 'checkbox', checked: overlay.compact(), click: () => overlay.setCompact(!overlay.compact()) },
-    { label: 'Pin icon in place', type: 'checkbox', checked: !!settings.orbPin, enabled: overlay.collapsed() || !!settings.orbPin, click: () => overlay.setOrbPinned(!settings.orbPin) },
-    { label: 'Economy tracker  (' + settings.hotkeys.economy + ')', click: openEconomy },
-    { label: 'Click-through', type: 'checkbox', checked: overlay.clickThrough(), click: () => overlay.setClickThrough(!overlay.clickThrough()) },
-    { type: 'separator' },
-    { label: 'Quit', click: () => app.quit() }
-  ]));
-}
+// ── hotkeys & tray: see main/hotkeys.js and main/tray.js ─────────────────────────
+const hotkeys = require('./main/hotkeys.js').createHotkeys({
+  globalShortcut, settings: () => settings,
+  actions: {
+    priceCheck: () => priceCheck && priceCheck.trigger(), toggle: toggleWindow, economy: openEconomy,
+    timer: (cmd) => win.webContents.send('timer', cmd),
+    clickThrough: () => overlay.setClickThrough(!overlay.clickThrough()), compact: () => overlay.setCompact(!overlay.compact()),
+    step: (n) => win.webContents.send('route-step', n),
+  },
+});
+const trayMenu = require('./main/tray.js').createTray({
+  Tray, Menu, icon: ICON, settings: () => settings, overlay,
+  actions: { toggle: toggleWindow, economy: openEconomy, quit: () => app.quit() },
+});
 
 // ── Client.txt tailing ────────────────────────────────────────────────────
 const logTail = require('./main/logtail.js').createLogTail({ // who is playing and where, and the new lines as the game writes them
@@ -236,7 +219,7 @@ const updates = require('./main/update.js').createUpdates({
   fetch: (u, o) => net.fetch(u, o),
   skipVersion: () => settings.skipVersion,
   send: (type, data) => { if (win && !win.isDestroyed()) win.webContents.send(type, data); },
-  announce: (u) => { if (tray) tray.setToolTip(`PoE2 Trailguide — update ${u.version} available`); },
+  announce: (u) => trayMenu.setToolTip(`PoE2 Trailguide — update ${u.version} available`),
   relaunch: () => { app.relaunch(); app.quit(); },
 });
 ipcMain.handle('update:check', () => updates.check(true));
@@ -251,7 +234,7 @@ ipcMain.handle('settings:get', () => ({ ...settings, version: APP_VERSION, defau
 ipcMain.handle('settings:set', (_e, patch) => {
   settings = { ...settings, ...patch };
   saveSettings();
-  if (patch.hotkeys) { const fails = registerHotkeys(); buildTray(); return { fails }; }
+  if (patch.hotkeys) { const fails = hotkeys.register(); trayMenu.build(); return { fails }; }
   return {};
 });
 ipcMain.handle('log:autodetect', () => logFiles.autodetect());
@@ -315,7 +298,7 @@ ipcMain.handle('win:hide', () => win.hide());
 ipcMain.handle('win:minimize', () => win.minimize()); // a real minimise: it stays on the taskbar
 ipcMain.handle('win:economy', () => openEconomy());
 // which hotkeys are really active (false = another program has that key)
-ipcMain.handle('hotkeys:status', () => Object.fromEntries(Object.entries(settings.hotkeys).filter(([, a]) => a).map(([k, a]) => { try { return [k, globalShortcut.isRegistered(a)]; } catch { return [k, false]; } })));
+ipcMain.handle('hotkeys:status', () => hotkeys.status());
 ipcMain.handle('win:collapse', (_e, on, kind) => overlay.setCollapsed(!!on, kind));
 ipcMain.handle('win:collapsed', () => overlay.state());
 ipcMain.handle('win:compact', (_e, on) => overlay.setCompact(!!on));
@@ -391,8 +374,8 @@ else {
     priceCheck = require('./pricecheck.js')({ app, getSettings: () => settings, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
       toast: (m) => win && !win.isDestroyed() && win.webContents.send('toast', m) });
     createWindow();
-    buildTray();
-    const fails = registerHotkeys();
+    trayMenu.build();
+    const fails = hotkeys.register();
     watchSource(); builds.watchDownloads();
     win.webContents.once('did-finish-load', () => {
       if (fails.length) win.webContents.send('toast', 'Hotkey taken by another app: ' + fails.join(', '));
@@ -403,6 +386,6 @@ else {
       win.webContents.send('log-status', logStatus);
     });
   });
-  app.on('will-quit', () => { globalShortcut.unregisterAll(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });
+  app.on('will-quit', () => { hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });
   app.on('window-all-closed', () => app.quit());
 }
