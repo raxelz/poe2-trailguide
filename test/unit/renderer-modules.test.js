@@ -14,6 +14,8 @@ const code = (f) => fs.readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => !/^\
 
 // what each module hands back: its objects, with the names of their methods and fields (a function stays 'function')
 const SURFACE = [
+  ['features/atlas/atlas.js', { Atlas: ['bindMap', 'busy', 'choice', 'data', 'draw', 'exp', 'freshen', 'genesis', 'got', 'how', 'howto', 'init', 'isRef', 'item', 'load', 'loadRows', 'map', 'md', 'needKey', 'needTag', 'node', 'open', 'openBreach', 'order', 'path', 'place', 'ready', 'recTag', 'route', 'row', 'rows', 'sel', 'show', 'stamp', 'stat', 'sub', 'takeBtn', 'taken', 'toggle', 'treeMap'] }],
+  ['features/prices/prices.js', { Prices: ['EVERY', 'SV_CUR', 'SV_PROPS', 'TIERS', 'adj', 'adjP', 'all', 'chart', 'chartHover', 'cur', 'deferred', 'divOf', 'draw', 'drawAlerts', 'drawCompare', 'drawDetail', 'drawFlip', 'drawHeat', 'drawMovers', 'drawRates', 'drawSaved', 'drawTypes', 'ensure', 'fetchType', 'filtered', 'flips', 'fmt', 'freshen', 'hc', 'heatColor', 'hist', 'icons', 'img', 'init', 'itemHead', 'itemHtml', 'load', 'loadAll', 'loadSeason', 'money', 'nm', 'open', 'paintDetail', 'paintStatus', 'pct', 'pick', 'picks', 'pool', 'priceBound', 'rate2', 'rateOf', 'ready', 'refRows', 'rowByKey', 'rowChart', 'rows', 'saved', 'searched', 'seasonBox', 'seasons', 'series', 'seriesFor', 'spark', 'stamp', 'svAdd', 'svFields', 'svForm', 'svMods', 'svNameList', 'svOpen', 'svPic', 'svPlay', 'svSave', 'svSuggest', 'svText', 'tierIndex', 'tierOf', 'tips', 'typeSel', 'uid', 'uname', 'unit', 'unit2', 'unitId', 'units', 'val', 'view'], pretty: 'function' }],
   ['features/builds/builds.js', { Builds: ['CLASSES', 'CREATORS', 'carousel', 'draw', 'mine'] }],
   ['features/campaign/fight.js', { Fight: ['draw', 'now', 'onSay', 'onZone'] }],
   ['features/campaign/setup.js', { Setup: ['ITEMS', 'PLACES', 'draw', 'fill', 'folded', 'init', 'save', 'state'] }],
@@ -24,7 +26,9 @@ const SURFACE = [
   ['features/chars/chars.js', { Chars: ['active', 'archive', 'draw', 'erase', 'hidden', 'hide', 'ignored', 'init', 'label', 'latest', 'list', 'live', 'manage', 'newCharacter', 'newName', 'onFreshLog', 'onLevel', 'onZone', 'open', 'pending', 'persist', 'progress', 'restore', 'stay', 'switchTo'] }],
   ['features/compact/compact.js', { Compact: ['fit', 'init', 'on', 'set'] }],
   ['features/prices/itemtip.js', { ItemTip: ['asked', 'chart', 'el', 'fx', 'hide', 'info', 'init', 'lookup', 'note', 'open', 'over', 'place', 'strip', 'timer', 'unstrip', 'watch', 'x', 'y'] }],
+  ['features/regex/regex.js', { Regex: ['activePreset', 'build', 'init', 'mode', 'presetKeys', 'relics', 'renderLists', 'sel', 'syncButton', 'update', 'vendor'] }],
   ['features/settings/hotkeys.js', { Hotkeys: ['KEYMAP', 'LABELS', 'draw', 'init', 'save', 'status'] }],
+  ['features/timer/timer.js', { Timer: ['ACTS', 'actOf', 'advance', 'best', 'el', 'finish', 'fmt', 'init', 'ms', 'n', 'onEvent', 'pb', 'render', 'reset', 'run', 'save', 'showInCompact', 'split', 'start', 'tick', 'togglePause'] }],
   ['features/trial/trial.js', { Trial: ['KEY_ICON', 'area', 'ascended', 'bossDown', 'crystalTimer', 'crystals', 'draw', 'fromLog', 'held', 'key', 'keys', 'noKey', 'on', 'onArea', 'onCrystals', 'onKey', 'onNoKey', 'onPassive', 'onSay', 'onZone', 'run', 'save', 'say', 'spend', 'spent', 'zone'] }],
   ['features/update/update.js', { Update: ['get', 'info', 'init', 'line', 'open', 'paint', 'set'] }],
   ['features/xp/xp.js', { Guide: ['get', 'html', 'init', 'line', 'norm', 'status', 'z'], Xp: ['area', 'char', 'color', 'forgetLevel', 'init', 'logOk', 'manual', 'mult', 'onArea', 'onLevel', 'onZoneName', 'render', 'renderRule', 'renderTables', 'renderTip', 'safe', 'source', 'warn'] }],

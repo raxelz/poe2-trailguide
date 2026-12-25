@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.68
+
+### Under the hood
+- **Nothing changes for you in this version.** Four more parts of the page moved out of the one long file into a file each: the run timer, the Regex tool, the Market tab (poe.ninja prices, search, favourites, movers, flips, charts) and the Atlas tab. They were moved as they were and checked the same way as in the last version: a check reads each new file back and finds the text it was cut from, apart from the three things they are now handed (the connection to the game, the clock and the other parts of the page). The list of the page's parts is now called `peers`, because `parts` was also the name of a list of pieces inside the Regex and log-scan code.
+
 ## 0.16.67
 
 ### Under the hood
