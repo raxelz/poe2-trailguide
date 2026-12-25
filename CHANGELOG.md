@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.61
+
+### Under the hood
+- **Nothing changes for you in this version.** Making the windows (the overlay, the economy tracker and the small menu of the collapsed icon) and showing or hiding the overlay have moved out of `main.js` into `main/windows.js`: how each window looks, where it opens, remembering where you left it, loading the overlay page again after it crashes (at most twice a minute), and bringing the economy window forward when it is already open. The tests give it a pretend window, menu and clock, so they can crash the page twice in a row, close a window while its position is about to be saved, and press every entry of the icon menu.
+
 ## 0.16.60
 
 ### Under the hood
