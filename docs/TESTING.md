@@ -19,6 +19,7 @@ behaviour is right, only that it did not change. That is what makes them safe to
 
 - **Unit tests** (`test/unit`). Plain Node, with Node's own test runner.
   - `ratelimit`, `iteminfo`, `itemparse`: their results for fixed inputs.
+  - `main-settings`: `main/settings.js` on a fake disk: the defaults, a missing, broken or partly filled settings.json, filling the hotkeys in one by one, writing, a write that fails, and changing settings.
   - `main-hotkeys`: `main/hotkeys.js` and `main/tray.js` with a fake global-shortcut list, tray and menu: each key does its own thing, keys that are unset, taken by another program or invalid, the order they are claimed in, and the tray menu’s labels, ticks and clicks.
   - `main-overlay`: `main/overlay.js` with a fake window, two fake screens, timers run by hand and a clock: collapsing and expanding, the compact form and its height following the content, the icon kept on a screen, dragging with its 20 second stop, pinning, click-through and the header’s hot zone, and what is saved when the window moves.
   - `main-update`: `main/update.js` with a fake GitHub, updater and page: which version counts as newer, what a release turns into (the zip, the small patch, the notes), the skipped version, failures, and the install and restart.
