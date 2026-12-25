@@ -232,35 +232,14 @@ ipcMain.handle('log:scan', () => logTail.scan(logTail.path() || cfg().logPath).c
 ipcMain.handle('log:catchup', () => ({ ...(logTail.catchup() || {}), status: logStatus }));
 ipcMain.handle('log:start', (_e, p) => { cfg().logPath = p; saveSettings(); return (logStatus = logTail.start(p)); });
 ipcMain.handle('ninja:get', (_e, rel, force) => ninja.get(rel, !!force));
-// data files: a copy in <userData>/data/ overrides the bundled one (lets you update the route for new patches)
-ipcMain.handle('data:get', (_e, name) => {
-  if (!/^[a-z-]+$/.test(name)) return null; // letters and dashes only (item-art), so a name cannot point outside the folder
-  for (const dir of [path.join(app.getPath('userData'), 'data'), path.join(__dirname, 'data')]) {
-    try { return JSON.parse(fs.readFileSync(path.join(dir, name + '.json'), 'utf8')); } catch {}
-  }
-  return null;
+// data files, and the hover-card list that is downloaded when the shipped one lacks an item (see main/data.js)
+const data = require('./main/data.js').createDataFiles({
+  fs, path, userDir: () => path.join(app.getPath('userData'), 'data'), bundledDir: () => path.join(__dirname, 'data'),
+  iteminfo: () => require('./iteminfo'), version: APP_VERSION,
 });
-// The hover card on the Market tab (data/item-info.json, shipped with the app). When an item turns up that the shipped list does not know (a new league),
-// the app downloads the game data once and keeps the result in <userData>/data/item-info.json, which data:get prefers. It asks at most once a month, so nothing is fetched while you hover.
-try { // a newer list shipped with an update replaces an older downloaded copy
-  const mine = path.join(app.getPath('userData'), 'data', 'item-info.json');
-  if (fs.statSync(mine).mtimeMs < fs.statSync(path.join(__dirname, 'data', 'item-info.json')).mtimeMs) fs.unlinkSync(mine);
-} catch {}
-ipcMain.handle('itemInfo:refresh', async () => {
-  const dir = path.join(app.getPath('userData'), 'data'), stamp = path.join(dir, 'item-info.at');
-  try { if (Date.now() - Number(fs.readFileSync(stamp, 'utf8')) < 30 * 24 * 60 * 60 * 1000) return false; } catch {}
-  try {
-    fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(stamp, String(Date.now())); // marked first, so a failed try is not repeated until next month
-    const { compact, SOURCE, AUGMENTS } = require('./iteminfo');
-    const res = await fetch(SOURCE, { headers: { 'User-Agent': `PoE2Trailguide/${APP_VERSION}` } });
-    if (!res.ok) return false;
-    let aug = null; try { const ar = await fetch(AUGMENTS, { headers: { 'User-Agent': `PoE2Trailguide/${APP_VERSION}` } }); if (ar.ok) aug = await ar.json(); } catch {} // without it the cards just lack the socket effects
-    const out = compact(await res.json(), aug);
-    if (Object.keys(out).length < 200) return false; // not the list we expected
-    fs.writeFileSync(path.join(dir, 'item-info.json'), JSON.stringify(out));
-    return true;
-  } catch { return false; }
-});
+data.dropStaleItemInfo();
+ipcMain.handle('data:get', (_e, name) => data.get(name));
+ipcMain.handle('itemInfo:refresh', () => data.refreshItemInfo());
 // the game's build planner (see main/builds.js)
 const builds = require('./main/builds.js').createBuilds({
   dataDir: () => path.join(__dirname, 'data'),
@@ -275,7 +254,7 @@ const pickBuildFile = async () => {
 ipcMain.handle('builds:import', (_e, given) => builds.importGiven(given, pickBuildFile));
 ipcMain.handle('builds:downloads', () => builds.recentDownloads());
 ipcMain.handle('builds:get', () => { try { return builds.read(); } catch { return { dir: '', builds: [], active: [] }; } });
-ipcMain.handle('data:folder', () => { const d = path.join(app.getPath('userData'), 'data'); fs.mkdirSync(d, { recursive: true }); shell.openPath(d); return d; });
+ipcMain.handle('data:folder', () => { const d = data.folder(); shell.openPath(d); return d; });
 ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text)); return true; });
 ipcMain.handle('open', (_e, url) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); });
 ipcMain.handle('win:hide', () => win.hide());
