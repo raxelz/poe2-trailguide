@@ -21,7 +21,7 @@ function world(over = {}) {
   };
   w.advance = (ms) => { now += ms; for (const [id, t] of [...timers]) if (t.at <= now) { timers.delete(id); t.fn(); } };
   w.pending = () => timers.size;
-  w.health = createHealth({
+  w.health = createHealth({ platform: 'win32',
     fs, path, userDir: () => '/data', pid: 100, isAlive: (p) => { calls.push(['isAlive', p]); return alive.has(p); },
     dialog: w.dialog, exit: (code) => calls.push(['exit', code]), log: (t) => w.logs.push(t),
     timers: { setTimeout: (fn, ms) => { const id = nextTimer++; timers.set(id, { at: now + ms, fn }); calls.push(['setTimeout', ms]); return id; }, clearTimeout: (id) => { timers.delete(id); } },

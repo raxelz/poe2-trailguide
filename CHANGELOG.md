@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.17.0
+
+### Getting started and reporting problems
+- **A short tour on a fresh install** shows where the main things are. Replay it from Settings → About.
+- **Deaths per act**: the Campaign tab counts where each character dies, by act and area.
+- **Report a problem**, under Settings → About, opens a GitHub issue with your app version and system filled in.
+
+### Linux and macOS
+- **The app now has Linux (x64) and macOS (Apple Silicon) downloads.** Both are new and have not been tried with the game running yet, so please report what does not work.
+- **Linux:** for PoE2 through Steam Proton. The app finds the game log and your builds in your Steam libraries. Price check needs `xdotool` (or `ydotool`).
+- **macOS:** open it once, then allow it under System Settings → Privacy & Security. Price check also needs Accessibility permission. New versions are downloaded by hand.
+- Windows works as before.
+
+### Regex builder
+- **A new "% increased damage" group:** any, elemental, fire, cold, lightning, chaos, attack, melee, projectile and minion. Spell and physical damage stay under Offence.
+- **One-hand sword and Two-hand sword** next to the other weapon types. "Sword" still finds both.
+
+### League
+- **The app follows the current league** unless you pick one yourself. If you had picked a different league before, pick it once more.
+- **The poe.ninja builds link for a gem no longer opens Standard.**
+
 ## 0.16.73
 
 ### Starting up

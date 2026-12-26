@@ -3,11 +3,12 @@
 // a release that moves to another Electron needs the full download.
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { execFile } = require('child_process');
+const zipFile = require('./main/unzip.js');
 
 const patchName = (electron) => `update-for-electron-${electron}.zip`;
 const gone = (p) => fs.rmSync(p, { recursive: true, force: true });
-// the tar that comes with Windows reads zip files
-const unzip = (zip, to) => new Promise((resolve, reject) => execFile(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', zip, '-C', to], { windowsHide: true }, (e) => (e ? reject(new Error('Could not unpack the update')) : resolve())));
+// the tar that comes with Windows reads zip files; elsewhere the app reads them itself (main/unzip.js)
+const unzip = (zip, to) => new Promise((resolve, reject) => (process.platform !== 'win32' ? resolve(zipFile.unzip(zip, to)) : execFile(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', zip, '-C', to], { windowsHide: true }, (e) => (e ? reject(new Error('Could not unpack the update')) : resolve()))));
 
 // what the last update left behind
 function tidy(appDir) { for (const p of [appDir + '.old', appDir + '.new', appDir + '.zip']) { try { gone(p); } catch {} } }

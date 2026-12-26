@@ -23,7 +23,7 @@ export function registerTabs({ tabs, peers }) {
 }
 
 export async function boot({ api, peers }) {
-  const { Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, initSettings, showLog } = peers;
+  const { Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, Tour, initSettings, showLog } = peers;
   await initSettings();
   await Guide.init();
   await Campaign.init();
@@ -64,7 +64,8 @@ export async function boot({ api, peers }) {
   }
   // in the background: look through the log of the current campaign run for steps that look done
   api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
-  api.onNamed((d) => { Chars.onLevel({ name: d.name }); MapRun.onDeath(); Campaign.onDeath(); if (Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); }); // a death names the character as well
+  api.onNamed((d) => { Chars.onLevel({ name: d.name }); if (!d.time) return; // no time: not a death, only the name of who is playing, sent when the log is opened
+    MapRun.onDeath(); Campaign.onDeath(); if (Chars.live()) Campaign.countDeath(Xp.area); if (Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); }); // a death names the character as well
   api.onReward((d) => { if (d.who) Chars.onLevel({ name: d.who }); });
   api.onLevel((d) => { MapRun.onLevelUp(d); Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   api.onLogStatus(showLog);
@@ -79,4 +80,5 @@ export async function boot({ api, peers }) {
   applyCollapsed(await api.isCollapsed()); // in case we started collapsed
   const last = store.get('tab', 'character').replace(/^home$/, 'character');
   if (last !== 'character') $('#tabs [data-tab="' + last + '"]')?.click();
+  Tour.init(); // last, so the tab it points at is the one you see
 }

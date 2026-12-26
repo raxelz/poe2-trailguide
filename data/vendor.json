@@ -352,6 +352,18 @@
         {
           "label": "Talisman",
           "re": "talisman"
+        },
+        {
+         "label": "One-hand sword",
+         "re": "one hand sw",
+         "of": "Sword",
+         "weapon": true
+        },
+        {
+         "label": "Two-hand sword",
+         "re": "two hand sw",
+         "of": "Sword",
+         "weapon": true
         }
       ]
     },
@@ -384,6 +396,54 @@
           "re": "cherub's"
         }
       ]
+    },
+    {
+     "name": "% increased damage",
+     "type": "multi",
+     "after": "Added damage",
+     "note": "Physical and spell damage are under Offence.",
+     "options": [
+      {
+       "label": "Any",
+       "re": "increased .*damage"
+      },
+      {
+       "label": "Elemental",
+       "re": "d elemental dam"
+      },
+      {
+       "label": "Fire",
+       "re": "d fire dam"
+      },
+      {
+       "label": "Cold",
+       "re": "d cold dam"
+      },
+      {
+       "label": "Lightning",
+       "re": "d lightning dam"
+      },
+      {
+       "label": "Chaos",
+       "re": "d chaos dam"
+      },
+      {
+       "label": "Attack",
+       "re": "d attack dam"
+      },
+      {
+       "label": "Melee",
+       "re": "d melee dam"
+      },
+      {
+       "label": "Projectile",
+       "re": "d projectile dam"
+      },
+      {
+       "label": "Minion",
+       "re": "minions deal .*increased dam"
+      }
+     ]
     }
   ],
   "presets_note": "Each preset is a list of buttons (\"Group|Label\"). Clicking a preset replaces the current selection with exactly these buttons. Based on ExileXP's act presets (MIT, © 2026 andreins).",

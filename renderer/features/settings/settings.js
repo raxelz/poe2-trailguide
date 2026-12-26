@@ -30,6 +30,8 @@ export function createSettings({ api, peers }) {
     $('#leaveList').onchange = () => { store.set('leaveList', $('#leaveList').checked); if (!$('#leaveList').checked) { peers.Campaign.leaveGis = []; peers.Campaign.drawLeave(); } };
     $('#resetProgress').onclick =() => { peers.Campaign.reset(); toast('Campaign progress reset'); };
     $('#openData').onclick = () => api.openDataFolder();
+    $('#reportBtn').onclick = () => api.reportProblem();
+    $('#tourBtn').onclick = () => peers.Tour.start();
     $('#saveSettings').onclick = async () => {
       S.ninjaBase = $('#ninjaBase').value.trim() || 'https://poe.ninja/poe2/api/economy';
       await api.setSettings({ ninjaBase: S.ninjaBase });

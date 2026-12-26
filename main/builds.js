@@ -1,7 +1,7 @@
 // The game's build planner: <Documents>\My Games\Path of Exile 2\BuildPlanner\*.build, which build each character has picked, importing a build file
 // into that folder, and build files that land in the Downloads folder.
 //
-// createBuilds({ fs, path, os, dataDir, documentsDir, downloadsDir, now, send }) → { read(), importGiven(given, pick), recentDownloads(), watchDownloads() }
+// createBuilds({ fs, path, os, dataDir, documentsDir, downloadsDir, gameDirs = () => [], now, send }) → { read(), importGiven(given, pick), recentDownloads(), watchDownloads() }
 //   dataDir()/documentsDir()/downloadsDir()   the folders (the app's data, Documents, Downloads), looked up when needed
 //   send(type, data)   tells the page (build-found: a build file just arrived in Downloads)
 //   pick()             asks the person for a file (the open dialog): the path, or nothing
@@ -67,9 +67,9 @@ function createItemInfo({ fs, path, dataDir }) {
 // the lines under an item's name in a build ("1. +140 to maximum Life"): what the build's author wants on it
 function modsOf(t) { return String(t || '').split(/\r?\n/).slice(1).map((l) => l.replace(/^\s*\d+\.?\s*/, '').trim().slice(0, 120)).filter(Boolean).slice(0, 12); }
 
-function createBuilds({ fs = nodeFs, path = nodePath, os = nodeOs, dataDir, documentsDir, downloadsDir, now = () => Date.now(), send = () => {} }) {
+function createBuilds({ fs = nodeFs, path = nodePath, os = nodeOs, dataDir, documentsDir, downloadsDir, gameDirs = () => [], now = () => Date.now(), send = () => {} }) {
   // where the game keeps its files (the folder in Documents, which OneDrive sometimes moves)
-  const buildRoots = () => [path.join(documentsDir(), 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'OneDrive', 'Documents', 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'Documents', 'My Games', 'Path of Exile 2')];
+  const buildRoots = () => [path.join(documentsDir(), 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'OneDrive', 'Documents', 'My Games', 'Path of Exile 2'), path.join(os.homedir(), 'Documents', 'My Games', 'Path of Exile 2'), ...gameDirs()];
 
   // The game's build planner: <Documents>\\My Games\\Path of Exile 2\\BuildPlanner\\*.build (JSON, made by the game or imported from a guide site),
   // and which build each character has picked: poe2_production_Config.ini, "active_builds=[{"character":…,"path":"file:…x.build"}]".

@@ -37,6 +37,7 @@
   "price:search",
   "price:site",
   "price:text",
+  "report:open",
   "settings:get",
   "settings:set",
   "update:check",

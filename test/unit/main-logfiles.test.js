@@ -12,10 +12,10 @@ const C = 'E:/Games/Path of Exile 2/logs/Client.txt';
 function disk(files) {
   return { statSync: (p) => { if (!(p in files)) throw new Error('ENOENT: ' + p); return { isFile: () => files[p] >= 0, mtimeMs: files[p] }; } };
 }
-const finder = (files, now = NOW) => createLogFinder({ fs: disk(files), now: () => now });
+const finder = (files, now = NOW) => createLogFinder({ fs: disk(files), now: () => now, platform: 'win32' });
 
 test('the places it looks: the usual Steam and standalone folders on drives C to H', () => {
-  const paths = candidateLogPaths();
+  const paths = candidateLogPaths({ platform: 'win32' });
   assert.equal(paths.length, 6 * 11);
   assert.equal(paths[0], A);
   assert.equal(paths[10], 'C:/Games/Path of Exile 2/logs/Client.txt');
@@ -82,7 +82,7 @@ test('choose: a saved log that has gone is replaced by the newest one', () => {
 
 test('choose: the clock is asked each time', () => {
   let t = NOW;
-  const f = createLogFinder({ fs: disk({ [A]: NOW - 2 * HOUR, [B]: NOW }), now: () => t });
+  const f = createLogFinder({ fs: disk({ [A]: NOW - 2 * HOUR, [B]: NOW }), now: () => t, platform: 'win32' });
   assert.equal(f.choose(A), null); // the saved one was used 2 hours ago: still recent
   t = NOW + 2 * DAY; // two days later nothing has changed on disk, but the saved one is now long unused
   assert.deepEqual(f.choose(A), { path: B, switchedFrom: A });
@@ -96,6 +96,6 @@ test('with the real disk it finds nothing odd on a machine without the game', ()
 
 test('without a clock handed in, the real one is used', () => {
   const real = Date.now();
-  const f = createLogFinder({ fs: disk({ [A]: real - 3 * DAY, [B]: real - HOUR }) });
+  const f = createLogFinder({ fs: disk({ [A]: real - 3 * DAY, [B]: real - HOUR }), platform: 'win32' });
   assert.deepEqual(f.choose(A), { path: B, switchedFrom: A });
 });

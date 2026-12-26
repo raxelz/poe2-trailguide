@@ -6,11 +6,12 @@ const { BrowserWindow, ipcMain, clipboard, screen, shell, Menu } = require('elec
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const { copyKeys, copyHint, iconFile } = require('./main/platform.js');
 
 const ORIGIN = 'https://www.pathofexile.com';
 const PARTITION = 'persist:poetrade';
 
-module.exports = function setupPriceCheck({ app, getSettings, saveSettings, preload, rendererDir, toast }) {
+module.exports = function setupPriceCheck({ app, getSettings, saveSettings, preload, rendererDir, toast, buildsLeague }) {
   // ── 1. press Ctrl+C in the game (Windows): one long-lived PowerShell, so each press is instant ──
   // PowerShell also reads the clipboard for us ("CLIP <base64>"), as a second path next to Electron's.
   const logFile = path.join(app.getPath('userData'), 'pricecheck.log');
@@ -90,13 +91,33 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     return null;
   }
 
+  // Linux and macOS: press copy with each way in turn until an item shows up
+  const keys = copyKeys(process.platform);
+  let keyErrors = [];
+  async function waitForItem() {
+    for (let i = 0; i < 24; i++) { await new Promise((r) => setTimeout(r, 25)); const t = await elRead(); if (isItem(t)) return t; }
+    return null;
+  }
+  async function copyWithKeys() {
+    keyErrors = [];
+    for (const press of keys) {
+      const r = await press();
+      if (!r.ok) { keyErrors.push(r.error); log('copy key failed', r.error); continue; }
+      const t = await waitForItem(); if (t) return t;
+    }
+    return null;
+  }
+
   async function copyHoveredItem() {
     const before = await elRead();
     elWrite('');
-    if (!(await keysReady())) { log('keys not ready'); if (before) elWrite(before); return null; }
-    try { ps.stdin.write('copy\n'); } catch (e) { log('copy write failed', String(e)); return null; }
     let text = null;
-    for (let i = 0; i < 24 && !text; i++) { await new Promise((r) => setTimeout(r, 25)); const t = await elRead(); if (isItem(t)) text = t; }
+    if (process.platform !== 'win32') text = await copyWithKeys();
+    else {
+      if (!(await keysReady())) { log('keys not ready'); if (before) elWrite(before); return null; }
+      try { ps.stdin.write('copy\n'); } catch (e) { log('copy write failed', String(e)); return null; }
+      text = await waitForItem();
+    }
     if (!text) text = await readClip(); // Electron saw nothing: ask Windows directly
     if (before) setTimeout(() => elWrite(before), 200); // give the clipboard back
     log(text ? 'copied item ok (' + ((String(text).match(/^Item Class: (.+)$/m) || [])[1] || '?').trim() + ')' : 'copy found no item'); // the Item Class is logged to find items the app does not know
@@ -224,7 +245,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     const b = S.pcBounds || { x, y, width: w, height: h };
     pcWin = new BrowserWindow({
       ...b, minWidth: 340, minHeight: 300, frame: false, transparent: false, backgroundColor: '#15120e', alwaysOnTop: true, skipTaskbar: true,
-      resizable: true, show: false, title: 'Price check — PoE2 Trailguide', icon: path.join(rendererDir, 'icon.ico'),
+      resizable: true, show: false, title: 'Price check — PoE2 Trailguide', icon: path.join(rendererDir, iconFile(process.platform)),
       webPreferences: { preload, contextIsolation: true, nodeIntegration: false, sandbox: true }
     });
     pcWin.setAlwaysOnTop(true, 'screen-saver');
@@ -246,7 +267,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     if (getSettings().tradeInApp !== true) { if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); shell.openExternal(url); return; }
     if (siteWin && !siteWin.isDestroyed()) { siteWin.loadURL(url); siteWin.show(); siteWin.focus(); return; }
     const b = getSettings().tradeBounds || { width: 1200, height: 860 };
-    siteWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, title: 'PoE2 Trade — PoE2 Trailguide', icon: path.join(rendererDir, 'icon.ico'), backgroundColor: '#101014', webPreferences: { partition: PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    siteWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, title: 'PoE2 Trade — PoE2 Trailguide', icon: path.join(rendererDir, iconFile(process.platform)), backgroundColor: '#101014', webPreferences: { partition: PARTITION, sandbox: true, contextIsolation: true, nodeIntegration: false } });
     siteWin.webContents.setUserAgent(app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ (?:poe2-trailguide|PoE2 ?Trailguide)\/\S+/gi, ''));
     siteWin.webContents.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
     const pinItem = { label: '📌 Keep on top', type: 'checkbox', checked: false, click: (m) => siteWin.setAlwaysOnTop(m.checked, m.checked ? 'screen-saver' : undefined) };
@@ -266,10 +287,9 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   // ── poe.ninja builds for a skill gem, scrolled to "<skill> linked gems" ─────────
   // Opens poe.ninja's own page (no scraping of their protected API): always current, and visits count for them.
   let ninjaWin = null;
-  const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  function openNinjaBuilds(skill) {
+  async function openNinjaBuilds(skill) {
     skill = String(skill || '').trim(); if (!skill || skill.length > 80) return;
-    const league = slug(getSettings().league) || 'standard';
+    const league = await buildsLeague();
     const url = `https://poe.ninja/poe2/builds/${league}?skills=${encodeURIComponent(skill).replace(/%20/g, '+')}`;
     const find = `(() => new Promise((done) => {
       let n = 0; const want = ${JSON.stringify(skill.toLowerCase() + ' linked gems')};
@@ -295,7 +315,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     if (getSettings().ninjaInApp === false) { shell.openExternal(url); return; }
     if (ninjaWin && !ninjaWin.isDestroyed()) { ninjaWin.loadURL(url); ninjaWin.webContents.once('did-finish-load', go); ninjaWin.show(); ninjaWin.focus(); watchCf(); return; }
     const b = getSettings().ninjaBounds || { width: 1150, height: 860 };
-    ninjaWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, alwaysOnTop: true, title: 'poe.ninja builds — PoE2 Trailguide', icon: path.join(rendererDir, 'icon.ico'), backgroundColor: '#101014', webPreferences: { partition: 'persist:poeninja', sandbox: true, contextIsolation: true, nodeIntegration: false } });
+    ninjaWin = new BrowserWindow({ ...b, minWidth: 500, minHeight: 400, alwaysOnTop: true, title: 'poe.ninja builds — PoE2 Trailguide', icon: path.join(rendererDir, iconFile(process.platform)), backgroundColor: '#101014', webPreferences: { partition: 'persist:poeninja', sandbox: true, contextIsolation: true, nodeIntegration: false } });
     ninjaWin.setAlwaysOnTop(true, 'screen-saver');
     ninjaWin.webContents.setUserAgent(app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ (?:poe2-trailguide|PoE2 ?Trailguide)\/\S+/gi, ''));
     ninjaWin.webContents.session.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
@@ -324,11 +344,11 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
       if (pcWin && !pcWin.isDestroyed() && pcWin.isFocused()) { pcWin.hide(); await new Promise((r) => setTimeout(r, 90)); }
       let text = null;
       try { text = await copyHoveredItem(); } catch (e) { log('copy crashed', String(e && e.stack || e)); }
-      if (!text) { toast(process.platform === 'win32' ? 'No item under the mouse — hover an item in the game and press the price-check key' : 'Price check needs Windows'); return; }
+      if (!text) { toast(copyHint(process.platform, keyErrors)); return; }
       const gem = gemName(text);
       if (gem && getSettings().gemDirect === true) { log('gem → poe.ninja', gem); openNinjaBuilds(gem); return; } // off unless you turn it on: Ctrl+D shows the price popup, which has a button for poe.ninja
       showPopup(text);
-    } catch (e) { log('trigger failed', String(e && e.stack || e)); toast('Price check hit an error — details in %APPDATA%\\PoE2 Trailguide\\pricecheck.log'); }
+    } catch (e) { log('trigger failed', String(e && e.stack || e)); toast('Price check hit an error — details in pricecheck.log in the app’s data folder'); }
     finally { busy = false; }
   }
 

@@ -33,7 +33,7 @@ async function runScenario(sc, report) {
   const win = new BrowserWindow({
     show: false, width: 470, height: 1000, useContentSize: true,
     webPreferences: {
-      preload: path.join(__dirname, 'stub-preload.js'), additionalArguments: sc.realData ? ['--tg-data=real'] : [], contextIsolation: false, nodeIntegration: false, sandbox: false,
+      preload: path.join(__dirname, 'stub-preload.js'), additionalArguments: [...(sc.realData ? ['--tg-data=real'] : []), ...(sc.tour ? ['--tg-tour'] : [])], contextIsolation: false, nodeIntegration: false, sandbox: false,
       session: session.fromPartition('test-' + sc.name + '-' + Date.now()),
     },
   });
