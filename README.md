@@ -6,7 +6,7 @@
 
 [![Latest version](https://img.shields.io/github/v/release/raxelz/poe2-trailguide?style=for-the-badge&label=latest&color=b79a55&labelColor=1b140d)](https://github.com/raxelz/poe2-trailguide/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/raxelz/poe2-trailguide/total?style=for-the-badge&color=b79a55&labelColor=1b140d)](https://github.com/raxelz/poe2-trailguide/releases)
-![Windows](https://img.shields.io/badge/platform-Windows-b79a55?style=for-the-badge&labelColor=1b140d)
+![Windows](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-b79a55?style=for-the-badge&labelColor=1b140d)
 
 **[⬇ Download](https://github.com/raxelz/poe2-trailguide/releases/latest)** &nbsp;·&nbsp; **[Install in 1 minute](#-install)** &nbsp;·&nbsp; **[Features](#-what-it-does)** &nbsp;·&nbsp; **[Full reference](docs/REFERENCE.md)** &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
 
@@ -34,6 +34,8 @@ It is not a bot and it never touches the game. It only reads `Client.txt` and pu
 
 ## ⚜ Install
 
+**Windows**
+
 1. Download **PoE2-Trailguide-win64.zip** from the **[latest release](https://github.com/raxelz/poe2-trailguide/releases/latest)** (under *Assets*).
 2. Right-click the zip → **Extract All…** and put the folder anywhere (your Desktop is fine). Don't run it from inside the zip.
 3. Double-click **PoE2 Trailguide.exe**. Windows may say *"Windows protected your PC"* because the app isn't code-signed: click **More info → Run anyway**. You only do this once.
@@ -41,11 +43,24 @@ It is not a bot and it never touches the game. It only reads `Client.txt` and pu
 
 That's it. The app finds your game log by itself. If the Campaign tab says it can't, open ⚙ and press **Auto-detect** or **Browse** (it's in `Path of Exile 2\logs\Client.txt`).
 
+**Linux** (PoE2 through Steam Proton, x64) · *new, not yet tried with the game*
+
+1. Download **PoE2-Trailguide-linux-x64.tar.gz**, extract it and run `poe2-trailguide`.
+2. For price check, install `xdotool`.
+
+**macOS** (Apple Silicon) · *new, not yet tried on a Mac*
+
+1. Download **PoE2-Trailguide-mac-arm64.zip**, extract it and move the app to Applications.
+2. The app isn't signed by Apple: open it once, then allow it under **System Settings → Privacy & Security → Open Anyway**.
+3. For price check, also allow it under **Privacy & Security → Accessibility**.
+
+[HOW TO INSTALL.txt](HOW%20TO%20INSTALL.txt) has the details for each system.
+
 <details>
 <summary><b>Good to know</b></summary>
 
-- **Nothing gets installed.** To remove it, delete the folder. Settings live in `%APPDATA%\PoE2 Trailguide`.
-- **Updating:** a gold ⬆ button appears at the top when a new version is out. Press **Update now** and it restarts on the new version. Your settings, progress, personal bests and hotkeys carry over. Now and then a version needs the whole app again; the button then says **Download**: extract the new zip and delete the old folder.
+- **Nothing gets installed.** To remove it, delete the folder. Settings live in `%APPDATA%\PoE2 Trailguide` (Linux: `~/.config/PoE2 Trailguide`, macOS: `~/Library/Application Support/PoE2 Trailguide`).
+- **Updating:** a gold ⬆ button appears at the top when a new version is out. Press **Update now** and it restarts on the new version. Your settings, progress, personal bests and hotkeys carry over. On macOS you always download the new version. Now and then a version needs the whole app again; the button then says **Download**: extract the new zip and delete the old folder.
 - **Coming from P4wny PoE2 Companion?** Your settings and progress are copied over the first time you start.
 
 </details>

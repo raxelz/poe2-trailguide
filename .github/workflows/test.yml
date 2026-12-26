@@ -31,6 +31,8 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 && xvfb-run -a npm test
       - if: runner.os != 'Linux'
         run: npm test
+      # the download is built here too, so a broken packaging script shows before a release
+      - run: npm run package
       - name: What the UI tests drew, when they failed
         if: failure()
         uses: actions/upload-artifact@v7
