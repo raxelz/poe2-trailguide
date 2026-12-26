@@ -10,7 +10,7 @@ import * as pcharts from './charts.js';
 import * as pflips from './flips.js';
 import * as pfmt from './format.js';
 import * as pninja from './ninja.js';
-import * as pfolio from './portfolio.js';
+import { createFolio } from './folio.js';
 import * as prates from './rates.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
@@ -253,156 +253,7 @@ const Prices = {
     })));
     this.alT = setTimeout(() => { if ($('#tab-prices').classList.contains('on')) this.drawAlerts(); }, 15000);
   },
-  // 💼 Portfolio (the view is called 'folio'): what you hold, added with the portfolio hotkey (or from the clipboard), valued with the prices of this page.
-  // The lists and the maths are in portfolio.js.
-  folio: store.get('portfolio.items', []),
-  folioSave() { store.set('portfolio.items', this.folio); },
   get away() { return this.view === 'alerts' || this.view === 'saved' || this.view === 'folio'; }, // the pages that have no price list, search or season box
-  // the activity of the portfolio (what was added, changed, removed), newest first
-  flog: store.get('portfolio.log', []),
-  folioLog(kind, name, qty, total, price) { this.flog = pfolio.note(this.flog, { t: clock.now(), kind, name, qty, total, price }); store.set('portfolio.log', this.flog); },
-  folioAdd(text) {
-    const item = pfolio.readItem(text);
-    if (!item) { toast('That is not an item copied from the game', 4000); return false; }
-    const price = pfolio.priceFor(pfolio.priceIndex(this.pool()), item.name); // what one costs now, for the activity
-    const r = pfolio.add(this.folio, item, { now: clock.now(), text: String(text).replace(/\r/g, '').trim() });
-    if (r.repeat) { toast(`💼 Already in your portfolio: ${r.entry.name} (${r.entry.qty}). The same item pressed twice is counted once; change the count in the list if you need to.`, 4000); return true; }
-    this.folio = r.list; this.folioSave(); this.folioLog('add', r.entry.name, r.added, r.entry.qty, price);
-    toast(`💼 Added to your portfolio: ${r.entry.name}${r.added > 1 ? ' ×' + r.added : ''}${r.merged ? ` (now ${r.entry.qty})` : ''}`, 4000);
-    if (this.view === 'folio') this.drawFolio();
-    return true;
-  },
-  // The price series (in Divine) of a row for a range: the 7 days every row carries, or the item's own history (only the currency exchange has one).
-  // → a series, null (there is none), or undefined (not fetched yet: folioFetch gets it)
-  folioPts(row, range) {
-    if (row.id === this.primaryId) return [{ t: clock.now(), v: 1 }]; // the unit itself is always worth 1
-    if (range === '7') return pfolio.sparkSeries(row, this.adjP(row).data, clock.now());
-    if (!row.det || !row.ty) return null;
-    return this.fcache.get(this.folioKey(row));
-  },
-  fcache: new Map(), // league|type|id → the whole history as a series (null: none)
-  folioKey(row) { return $('#league').value + '|' + row.ty + '|' + row.det; },
-  async folioLoadOne(r) {
-    let pts = null;
-    try { const h = await this.hist(r), S = h && h.length ? await this.series(h, r, this.primaryId) : null; if (S && S.id === this.primaryId) pts = S.pts.map((p) => ({ t: p.t, v: p.v })); } catch {}
-    this.fcache.set(this.folioKey(r), pts);
-  },
-  // fetch the histories that are missing (a few at a time), then draw again if the portfolio is still on show with the same range
-  async folioFetch(rows, range) {
-    const token = (this._ftok = (this._ftok || 0) + 1), todo = [...new Set(rows)], total = todo.length;
-    this.fload = { range, done: 0, total };
-    const one = async (r) => {
-      await this.folioLoadOne(r); this.fload.done++;
-      if (token === this._ftok && this.view === 'folio' && this.fload.done % 4 === 0) this.drawFolio();
-    };
-    const queue = todo.slice(); await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => { while (queue.length && token === this._ftok) await one(queue.shift()); }));
-    if (token === this._ftok) { this.fload = null; if (this.view === 'folio') this.drawFolio(); }
-  },
-  // the whole history of the one position that is open (for its season low and high), without disturbing a range that is being fetched
-  async folioWarm(row) {
-    const key = this.folioKey(row); this._fwarm = this._fwarm || new Set();
-    if (this._fwarm.has(key)) return;
-    this._fwarm.add(key); await this.folioLoadOne(row);
-    if (this.view === 'folio') this.drawFolio();
-  },
-  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), sel: null },
-  // a choice of the portfolio. Opening a position only puts its details under its row, and sorting only redraws the table: the rest stays as it is (drawing it all again is what is slow)
-  folioSet(k, v) {
-    this.folioPref[k] = v;
-    if (k === 'sel') this.folioSelect(); else { store.set('portfolio.' + k, v); this.drawFolio(k === 'sort' ? 'table' : ''); }
-  },
-  folioSelect() {
-    const box = $('#pfolio'), V = this._fview, id = this.folioPref.sel;
-    box.querySelectorAll('.pfdetrow').forEach((r) => r.remove());
-    box.querySelectorAll('tr.sel').forEach((r) => r.classList.remove('sel'));
-    const tr = id && box.querySelector('tr[data-id="' + CSS.escape(id) + '"]'), l = tr && V && V.shown.lines.find((x) => x.entry.id === id);
-    if (l) { tr.classList.add('sel'); tr.insertAdjacentHTML('afterend', pfolio.detailRowHtml(l, V.h, V.o)); this.folioOpen(V.shown.lines, this.folioPref); }
-  },
-  // the series of every priced line (for the range, for the last 7 days, for the open one's season), and the rows still to fetch
-  folioSeries(lines, range) {
-    const series = new Map(), spark = new Map(), full = new Map(), missing = [];
-    for (const l of lines) {
-      if (!l.row) continue;
-      const sp = this.folioPts(l.row, '7'), pts = range === '7' ? sp : this.folioPts(l.row, range);
-      spark.set(l.entry.id, sp);
-      if (pts === undefined) missing.push(l.row); else series.set(l.entry.id, pts);
-      if (l.row.det && l.row.ty) full.set(l.entry.id, this.fcache.get(this.folioKey(l.row)));
-    }
-    return { series, spark, full, missing };
-  },
-  // the position that is open, if it is still there (its whole history is fetched for its season low and high)
-  folioOpen(lines, P) {
-    const open = P.sel && lines.find((l) => l.entry.id === P.sel);
-    if (open && open.row && open.row.det && open.row.ty && this.fcache.get(this.folioKey(open.row)) === undefined) this.folioWarm(open.row);
-    return open;
-  },
-  // the small picture of the shown unit that goes after an amount: drawn by the style from one picture (the unit's, set on the portfolio), or its name when it has none
-  unitMark() {
-    const ic = this.icons.get(this.uid), box = $('#pfolio');
-    if (ic) box.style.setProperty('--pfu', 'url("' + iconUrl(ic) + '")'); else box.style.removeProperty('--pfu');
-    return ic ? '<i class="pfu"></i>' : `<i class="pfu txt">${esc((this.uname || '').replace(/ Orb$/, ''))}</i>`;
-  },
-  // what the page lends the drawing of the portfolio
-  folioHelpers() {
-    return { esc, icon: (r, n) => iconHtml(r.icon, n), u: this.unitMark(), unit: () => { const ic = this.icons.get(this.uid); return (ic ? iconHtml(ic, this.uname, 'ui') + ' ' : '') + '<b>' + esc(this.uname || '') + '</b>'; }, money: (v) => this.money(v), pct: (c) => this.pct(c), val: (v) => this.val(v), fmt: (n) => this.fmt(n), uname: this.uname || '',
-      date: (ms) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }),
-      when: (ms) => new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) };
-  },
-  drawFolio(only) {
-    const box = $('#pfolio'), league = $('#league').value, P = this.folioPref, now = clock.now();
-    if (this.all.league !== league) this.loadAll(league); // the prices of every list, not only the one on show
-    const A = this.all, loading = A.league === league && A.done < A.total, index = pfolio.priceIndex(this.pool());
-    const summary = pfolio.summarize(this.folio, index), S7 = this.folioSeries(summary.lines, P.range);
-    if (S7.missing.length && !(this.fload && this.fload.range === P.range)) this.folioFetch(S7.missing, P.range);
-    const open = this.folioOpen(summary.lines, P);
-    const fetching = S7.missing.length > 0 && !!this.fload && this.fload.range === P.range;
-    const shown = pfolio.annotate(summary, S7.series, { from: pfolio.rangeStart(P.range, now), now, spark: S7.spark, full: S7.full });
-    const h = this.folioHelpers(), o =
-      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, sort: P.sort, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
-        cashIds: [this.primaryId, 'exalted', 'chaos'], history: fetching ? 'loading' : '', done: this.fload?.done, total: this.fload?.total };
-    this._fview = { shown, h, o, index };
-    const table = only === 'table' && box.querySelector('table.pf:not(.act)');
-    if (table) { table.innerHTML = pfolio.tableHtml(shown, h, o); return; }
-    box.innerHTML = pfolio.view(shown, h, o);
-    if (!box._bound) { box._bound = true; this.bindFolio(box); }
-  },
-  // the clicks of the portfolio: bound once on the whole of it (what is inside is drawn again and again)
-  bindFolio(box) {
-    const byId = (id) => this.folio.find((x) => x.id === id), price = (e) => pfolio.priceFor(this._fview.index, e.name);
-    const sortBy = (k) => { const cur = this.folioPref.sort; this.folioSet('sort', { key: k, dir: cur.key === k ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.firstDir(k) }); };
-    const drop = (e) => { this.folio = pfolio.remove(this.folio, e.id); this.folioLog('remove', e.name, -e.qty, 0, price(e)); this.folioPref.sel = null; this.folioSave(); this.drawFolio(); };
-    const clip = async () => {
-      let text = ''; try { text = await navigator.clipboard.readText(); } catch {}
-      if (!text) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; }
-      this.folioAdd(text);
-    };
-    box.addEventListener('click', (ev) => {
-      const el = ev.target.closest('button, th[data-sort], tr[data-id]');
-      if (!el || !box.contains(el)) return;
-      const d = el.dataset, row = el.closest('tr[data-id]');
-      if (el.id === 'pfclip') clip();
-      else if (d.pfr) this.folioSet('range', d.pfr);
-      else if (d.pfm) this.folioSet('mode', d.pfm);
-      else if (d.pft) this.folioSet('tab', d.pft);
-      else if (d.sort) sortBy(d.sort);
-      else if (el.classList.contains('pfx')) drop(byId(el.closest('.pfdet').dataset.id));
-      else if (el.classList.contains('pfcheck')) api.priceText(byId(row.dataset.id).text);
-      else if (el === row) this.folioSet('sel', this.folioPref.sel === row.dataset.id ? null : row.dataset.id);
-    });
-    box.addEventListener('mouseover', (ev) => { const g = ev.target.closest('.pfh'); if (g) pfolio.pointTip(g, g.dataset.tip); });
-    box.addEventListener('mouseout', (ev) => { const g = ev.target.closest('.pfh'); if (g && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.pfh'))) pfolio.pointTip(g, null); });
-    box.addEventListener('change', (ev) => {
-      const input = ev.target, det = input.closest('.pfdet');
-      if (!det) return;
-      const id = det.dataset.id, e = byId(id);
-      if (input.classList.contains('pfq')) {
-        this.folio = pfolio.setQty(this.folio, id, input.value);
-        const now = byId(id);
-        if (!now) { this.folioLog('remove', e.name, -e.qty, 0, price(e)); this.folioPref.sel = null; } else if (now.qty !== e.qty) this.folioLog('count', e.name, now.qty - e.qty, now.qty, price(e));
-      } else return;
-      this.folioSave(); this.drawFolio();
-    });
-  },
   // ★ Favorites (the view is called 'saved' inside): paste an item copied in the game (Ctrl+C over it) and it is kept and drawn the way the game shows it,
   // with a note you can edit (what it sold for, where it is listed…). The raw text is stored, so nothing is lost.
   saved: store.get('saved.items', []), svOpen: null,
@@ -873,5 +724,6 @@ const Prices = {
     $('#pflip').innerHTML = h;
   }
 };
+Object.assign(Prices, createFolio({ api, clock })); // the portfolio's members, in folio.js (`this` is still the Prices)
 return { Prices, pretty };
 }

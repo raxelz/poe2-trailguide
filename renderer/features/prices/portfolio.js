@@ -256,7 +256,7 @@ export function pointTip(g, text) {
 // s: an annotated summary. h: what the page lends it: esc(text), icon(row, name), money(divine value: the number with the unit's picture), pct(change), val(divine value → the shown
 //    unit's number), fmt(number), date(ms), when(ms) (a day and a time), unit() (the unit's picture and name), u (the small picture that goes after an amount), uname.
 // o: { key (the portfolio hotkey), loading (prices still coming), history ("loading" while the price history of a longer range is fetched, with `done`/`total`), range, mode,
-//      sort: { key, dir }, tab ("pos" | "alloc" | "act"), sel (the id of the position that is open), log (the activity), cashIds (the ids of the base currencies), now }
+//      sort: { key, dir }, tab ("pos" | "alloc" | "act" | "loss"), sel (the id of the position that is open), log (the activity), cashIds (the ids of the base currencies), now }
 const signOf = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
 const num = (h, v) => h.fmt(h.val(v)) + h.u; // a price as a number in the shown unit, with the unit's picture after it
 const snum = (h, x) => (x < 0 ? '−' : x > 0 ? '+' : '') + num(h, Math.abs(x)); // with its sign
@@ -347,13 +347,33 @@ export function tableHtml(s, h, o) {
     <tbody>${lines.map((l) => rowHtml(l, h, o, label, wait, from) + (open === l ? detailRowHtml(l, h, o) : '')).join('')}</tbody>`;
 }
 
+const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.map(([v, text]) => `<button class="pfb${v === cur ? ' on' : ''}" ${attr}="${v}">${text}</button>`).join('')}</div>`;
+
 function positionsHtml(s, h, o, label, wait) {
-  const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.map(([v, text]) => `<button class="pfb${v === cur ? ' on' : ''}" ${attr}="${v}">${text}</button>`).join('')}</div>`;
   return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}${pills('pfmode', 'data-pfm', o.mode, [['value', 'Value'], ['perf', 'Performance']])}</div>
     ${graphHtml(s, h, o, label, wait)}
     <table class="pf">${tableHtml(s, h, o)}</table>
     ${cashHtml(s, h, o)}`;
 }
+
+// What lost value over the range, the biggest loss (in worth) first: the things that are not worth keeping. What has no price history for the range cannot be judged, and is counted.
+export function losers(s) {
+  const lost = s.lines.filter((l) => l.change && l.change.gain < 0).sort((a, b) => a.change.gain - b.change.gain);
+  return { lost, total: lost.reduce((a, l) => a + l.change.gain, 0), was: lost.reduce((a, l) => a + l.entry.qty * l.change.start, 0), judged: s.lines.filter((l) => l.change).length, unjudged: s.lines.filter((l) => l.row && !l.change).length };
+}
+
+function losersHtml(s, h, o, label, wait) {
+  const { lost, total, was, judged, unjudged } = losers(s), from = rangeStart(o.range, o.now);
+  const sum = wait ? 'Loading the price history…' : lost.length ? `${lost.length} of ${judged} positions lost value over ${label.toLowerCase()}: ${snum(h, total)} in all${was > 0 ? ` (${pctText((total / was) * 100)} on what they were worth then)` : ''}. The biggest losses first.` : judged ? `Nothing lost value over ${label.toLowerCase()}.` : 'No price history for this range yet.';
+  const note = unjudged ? `<div class="muted small pfcap">${unjudged} priced ${unjudged === 1 ? 'item has' : 'items have'} no history for ${label.toLowerCase()} and ${unjudged === 1 ? 'is' : 'are'} not judged (only the currency exchange has more than 7 days).</div>` : '';
+  const row = (l) => `<tr><td class="nm"><div class="nmw">${h.icon(l.row, l.entry.name)}<span><b>${h.esc(l.entry.name)}</b><i>${h.esc(l.row.cat || '')}</i></span></div></td>
+      <td class="ch down">${sparkline(l.pts, from, o.now, l.row.v)}${pctText(l.change.pct)}</td><td class="down">${snum(h, l.change.gain)}</td><td>${num(h, l.value)}</td></tr>`;
+  return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}</div><div class="pfsum">${sum}</div>
+    ${lost.length ? `<table class="pf"><thead><tr><th class="l">Item</th><th>${label}</th><th>Lost</th><th>Worth now</th></tr></thead><tbody>${lost.map(row).join('')}</tbody></table>` : ''}${note}`;
+}
+
+// the bar under the tabs for putting things in: by name (with how many), or what you last copied in the game
+const addBar = (h) => `<div class="pfaddbar"><form id="pfaddf" autocomplete="off"><input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja"><input id="pfnum" type="number" min="1" step="1" value="1" title="How many"><button class="pfb add" type="submit">＋ Add</button></form><button id="pfclip" class="pfb add" title="Add the item you last copied in the game">＋ Copied item</button></div>`;
 
 function allocationHtml(s, h) {
   const bar = (name, share, right, sub = '') => `<div class="pfar"><span class="nm">${name}${sub}</span><span class="bar"><i style="width:${Math.min(100, share).toFixed(1)}%"></i></span><span class="sh">${share.toFixed(share < 10 ? 1 : 0)}%</span><span class="n">${right}</span></div>`;
@@ -381,11 +401,10 @@ function infoHtml(h, o) {
 
 export function view(s, h, o) {
   const label = rangeLabel(o.range), wait = o.history === 'loading';
-  const add = `<button id="pfclip" class="pfb add" title="Add the item you last copied in the game">＋ Add copied item</button>`;
-  if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div><div class="pftabs"><span class="gap"></span>${add}</div>${infoHtml(h, o)}`;
+  if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${addBar(h)}${infoHtml(h, o)}`;
   const tab = (id, text) => `<button class="pfb${o.tab === id ? ' on' : ''}" data-pft="${id}">${text}</button>`;
-  const body = o.tab === 'alloc' ? allocationHtml(s, h) : o.tab === 'act' ? activityHtml(h, o) : positionsHtml(s, h, o, label, wait);
+  const body = o.tab === 'alloc' ? allocationHtml(s, h) : o.tab === 'act' ? activityHtml(h, o) : o.tab === 'loss' ? losersHtml(s, h, o, label, wait) : positionsHtml(s, h, o, label, wait);
   return `${headHtml(s, h, o, label, wait)}
-    <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}<span class="gap"></span>${add}</div>
-    ${body}${infoHtml(h, o)}`;
+    <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}${tab('loss', 'Losers')}</div>
+    ${addBar(h)}${body}${infoHtml(h, o)}`;
 }

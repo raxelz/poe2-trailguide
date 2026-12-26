@@ -386,3 +386,22 @@ test('chart: the scale is on both sides, every point carries what it says, and t
   assert.match(html, /^<div class="pfrd" data-def="day 2 · 15 after 12"><span>day 2 · 15 after 12<\/span><i class="pfu"><\/i><\/div><svg/);
   assert.doesNotMatch(html, /<title>/);
 });
+
+test('losers: only what lost value over the range, the biggest loss in worth first; what has no history for it is counted, not judged', () => {
+  const s = shown2(), l = P.losers(s);
+  assert.deepEqual(l.lost.map((x) => x.entry.name), ['Chaos Orb']); // 1 → 0.04 while the others held or rose
+  assert.equal(Math.round(l.total * 100) / 100, -48); assert.deepEqual([l.judged, l.unjudged], [3, 0]);
+  const none = P.annotate(sum2(book()), new Map(), { from: 43 * DAY, now: 50 * DAY }); // no series at all: nothing can be judged
+  assert.deepEqual([P.losers(none).lost.length, P.losers(none).judged, P.losers(none).unjudged], [0, 0, 3]);
+  const html = P.view(s, helpers, { ...OPT2, tab: 'loss' });
+  assert.match(html, /<button class="pfb on" data-pft="loss">Losers<\/button>/);
+  assert.match(html, /1 of 3 positions lost value over 7 days: −48<i class="pfu"><\/i> in all/);
+  assert.match(html, /<b>Chaos Orb<\/b>/); assert.doesNotMatch(html, /<b>Headhunter<\/b>/); assert.match(html, /class="pfsp"/);
+  assert.doesNotMatch(html, /<tr data-id=/); assert.match(html, /id="pfrange"/); assert.doesNotMatch(html, /id="pfmode"/);
+  assert.match(P.view(none, helpers, { ...OPT2, tab: 'loss' }), /No price history for this range yet/);
+});
+
+test('view: a bar to add by name (with how many) or what was copied, in every state', () => {
+  const html = P.view(shown2(), helpers, OPT2), empty = P.view(P.annotate(P.summarize([], new Map()), new Map(), { from: 0, now: NOW }), helpers, OPT);
+  for (const h of [html, empty]) { assert.match(h, /<form id="pfaddf"[^>]*><input id="pfname" list="pfnames"/); assert.match(h, /<input id="pfnum" type="number" min="1"/); assert.match(h, /id="pfclip"/); }
+});

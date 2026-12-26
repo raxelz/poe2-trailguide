@@ -1969,3 +1969,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfinfo { margin-top: 8px; font-size: 12px; } #pfolio .pfinfo summary { cursor: pointer; color: #cdbf9a; } #pfolio .pfinfo .muted { color: #cdbf9a; } #pfolio .pfinfo p { margin: 4px 0; }
 #pfolio .pfempty { padding: 16px 0; text-align: center; }
 #pfolio .pfgraph { position: relative; } #pfolio .pftip { position: absolute; z-index: 5; pointer-events: none; white-space: nowrap; padding: 2px 8px; border: 1px solid var(--gold); border-radius: 5px; background: #0b0906; font-size: 12.5px; font-weight: 600; color: #fff4d6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
+#pfolio .pfaddbar { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; } #pfolio .pfaddbar form { display: flex; flex: 1; min-width: 0; gap: 4px; }
+#pfolio .pfaddbar #pfname { flex: 1; min-width: 0; padding: 2px 7px; font-size: 12.5px; } #pfolio .pfaddbar #pfnum { width: 56px; padding: 2px 4px; font-size: 12.5px; text-align: right; }
+#pfolio .pfaddbar .pfb.add { border: 1px solid var(--gold); border-radius: 5px; color: var(--gold2); padding: 2px 9px; white-space: nowrap; }
+#pfolio .pfsum { margin: 4px 0 6px; font-size: 12.5px; color: #cdbf9a; }
