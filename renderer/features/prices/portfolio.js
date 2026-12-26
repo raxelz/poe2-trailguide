@@ -182,10 +182,12 @@ function totals(lines) {
 }
 
 // ── sorting ──
-export const SORTS = { name: (l) => l.entry.name.toLowerCase(), qty: (l) => l.entry.qty, each: (l) => (l.row ? l.row.v : null), value: (l) => l.value, share: (l) => l.share, change: (l) => (l.change ? l.change.pct : null) };
+export const SORTS = { name: (l) => l.entry.name.toLowerCase(), qty: (l) => l.entry.qty, each: (l) => (l.row ? l.row.v : null), value: (l) => l.value, share: (l) => l.share, change: (l) => (l.change ? l.change.pct : null), lost: (l) => (l.change ? -l.change.gain : null) };
 // the first press on a column sorts the way that is most useful for it: names from A, numbers from the biggest
 export const firstDir = (key) => (key === 'name' ? 'asc' : 'desc');
-// A new list, by the column `key` (name, qty, each, value, share, change), "asc" or "desc". What has no value in that column (no price, no change) is always last. Equal ones: the more valuable first.
+// in the Losers tab the worst change is the first press of the change column
+export const lossDir = (key) => (key === 'name' || key === 'change' ? 'asc' : 'desc');
+// A new list, by the column `key` (name, qty, each, value, share, change, lost: what the count you hold lost over the range), "asc" or "desc". What has no value in that column (no price, no change) is always last. Equal ones: the more valuable first.
 export function sortLines(lines, key, dir) {
   const get = SORTS[key] || SORTS.value, sign = dir === 'asc' ? 1 : -1, none = (x) => x == null || Number.isNaN(x);
   return lines.slice().sort((a, b) => {
@@ -356,20 +358,22 @@ function positionsHtml(s, h, o, label, wait) {
     ${cashHtml(s, h, o)}`;
 }
 
-// What lost value over the range, the biggest loss (in worth) first: the things that are not worth keeping. What has no price history for the range cannot be judged, and is counted.
+// What of yours lost value over the range (the loss is what the count you hold lost): the things that are not worth keeping. What has no price history for the range cannot be judged, and is counted.
 export function losers(s) {
   const lost = s.lines.filter((l) => l.change && l.change.gain < 0).sort((a, b) => a.change.gain - b.change.gain);
   return { lost, total: lost.reduce((a, l) => a + l.change.gain, 0), was: lost.reduce((a, l) => a + l.entry.qty * l.change.start, 0), judged: s.lines.filter((l) => l.change).length, unjudged: s.lines.filter((l) => l.row && !l.change).length };
 }
 
 function losersHtml(s, h, o, label, wait) {
-  const { lost, total, was, judged, unjudged } = losers(s), from = rangeStart(o.range, o.now);
-  const sum = wait ? 'Loading the price history…' : lost.length ? `${lost.length} of ${judged} positions lost value over ${label.toLowerCase()}: ${snum(h, total)} in all${was > 0 ? ` (${pctText((total / was) * 100)} on what they were worth then)` : ''}. The biggest losses first.` : judged ? `Nothing lost value over ${label.toLowerCase()}.` : 'No price history for this range yet.';
+  const found = losers(s), judged = found.judged, unjudged = found.unjudged, from = rangeStart(o.range, o.now), ls = o.lsort || { key: 'lost', dir: 'desc' };
+  const lost = sortLines(found.lost, ls.key, ls.dir);
+  const sum = wait ? 'Loading the price history…' : lost.length ? `${lost.length} of your ${judged} priced positions lost value over ${label.toLowerCase()}. Press a column to sort them.` : judged ? `None of your positions lost value over ${label.toLowerCase()}.` : 'No price history for this range yet.';
+  const th = (k, text, cls = '') => `<th class="srt ${cls} ${ls.key === k ? 'on' : ''}" data-lsort="${k}" title="Sort by ${text.toLowerCase()}">${text}${ls.key === k ? (ls.dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`;
   const note = unjudged ? `<div class="muted small pfcap">${unjudged} priced ${unjudged === 1 ? 'item has' : 'items have'} no history for ${label.toLowerCase()} and ${unjudged === 1 ? 'is' : 'are'} not judged (only the currency exchange has more than 7 days).</div>` : '';
   const row = (l) => `<tr><td class="nm"><div class="nmw">${h.icon(l.row, l.entry.name)}<span><b>${h.esc(l.entry.name)}</b><i>${h.esc(l.row.cat || '')}</i></span></div></td>
-      <td class="ch down">${sparkline(l.pts, from, o.now, l.row.v)}${pctText(l.change.pct)}</td><td class="down">${snum(h, l.change.gain)}</td><td>${num(h, l.value)}</td></tr>`;
+      <td class="ch down">${sparkline(l.pts, from, o.now, l.row.v)}${pctText(l.change.pct)}</td><td>${l.entry.qty.toLocaleString()}</td><td class="down">${snum(h, l.change.gain)}</td><td>${num(h, l.value)}</td></tr>`;
   return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}</div><div class="pfsum">${sum}</div>
-    ${lost.length ? `<table class="pf"><thead><tr><th class="l">Item</th><th>${label}</th><th>Lost</th><th>Worth now</th></tr></thead><tbody>${lost.map(row).join('')}</tbody></table>` : ''}${note}`;
+    ${lost.length ? `<table class="pf"><thead><tr>${th('name', 'Item', 'l')}${th('change', label)}${th('qty', 'Count')}${th('lost', 'Lost')}${th('value', 'Worth now')}</tr></thead><tbody>${lost.map(row).join('')}</tbody></table>` : ''}${note}`;
 }
 
 // the bar under the tabs for putting things in: by name (with how many), or what you last copied in the game

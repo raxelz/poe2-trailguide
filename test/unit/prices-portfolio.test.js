@@ -395,10 +395,17 @@ test('losers: only what lost value over the range, the biggest loss in worth fir
   assert.deepEqual([P.losers(none).lost.length, P.losers(none).judged, P.losers(none).unjudged], [0, 0, 3]);
   const html = P.view(s, helpers, { ...OPT2, tab: 'loss' });
   assert.match(html, /<button class="pfb on" data-pft="loss">Losers<\/button>/);
-  assert.match(html, /1 of 3 positions lost value over 7 days: −48<i class="pfu"><\/i> in all/);
+  assert.match(html, /1 of your 3 priced positions lost value over 7 days/); assert.doesNotMatch(html, /in all/);
+  assert.match(html, /data-lsort="lost" title="Sort by lost">Lost ▼<\/th>/); assert.match(html, /data-lsort="qty"/);
   assert.match(html, /<b>Chaos Orb<\/b>/); assert.doesNotMatch(html, /<b>Headhunter<\/b>/); assert.match(html, /class="pfsp"/);
   assert.doesNotMatch(html, /<tr data-id=/); assert.match(html, /id="pfrange"/); assert.doesNotMatch(html, /id="pfmode"/);
   assert.match(P.view(none, helpers, { ...OPT2, tab: 'loss' }), /No price history for this range yet/);
+  assert.equal(P.view(s, helpers, { ...OPT2, tab: 'loss', lsort: { key: 'change', dir: 'asc' } }).includes('data-lsort="change" title="Sort by 7 days">7 days ▲</th>'), true);
+  // two losers: sorted by the loss in worth (50 Chaos fell more than 1 Headhunter), or by the change in % the other way round
+  const two = shown2({ spark: new Map() }); two.lines.find((x) => x.entry.name === 'Headhunter').change = { start: 4, pct: -12.5, gain: -0.5 };
+  const names = (key, dir) => P.sortLines(P.losers(two).lost, key, dir).map((x) => x.entry.name);
+  assert.deepEqual(names('lost', 'desc'), ['Chaos Orb', 'Headhunter']); assert.deepEqual(names('change', 'asc'), ['Chaos Orb', 'Headhunter']); assert.deepEqual(names('name', 'asc'), ['Chaos Orb', 'Headhunter']); assert.deepEqual(names('lost', 'asc'), ['Headhunter', 'Chaos Orb']);
+  assert.deepEqual([P.lossDir('change'), P.lossDir('name'), P.lossDir('lost'), P.lossDir('qty')], ['asc', 'asc', 'desc', 'desc']);
 });
 
 test('view: a bar to add by name (with how many) or what was copied, in every state', () => {

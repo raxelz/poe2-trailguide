@@ -165,9 +165,15 @@ async function byNameAndLosers(t) {
     t.check(await t.eval(`document.querySelector('#pfname').value`) === 'there is no such item', 'what was typed should stay when it was not added');
     t.check(await t.eval(`document.querySelectorAll('#pfnames option').length`) > 0, 'the names that can be typed should be offered');
 
+    await t.eval(`window.__peers.Prices.pool().forEach((r) => { r.sparkRaw = [0, -2, -4, -6, -8, -10, -12]; r.spark = r.sparkRaw; r.chRaw = r.ch = -12; })`); // everything fell this week
+    await t.click('#pfrange [data-pfr="7"]');
     await t.click('#pfolio [data-pft="loss"]');
     await t.wait(300);
     const loss = await t.eval(`({ sum: !!document.querySelector('#pfolio .pfsum'), rows: document.querySelectorAll('#pfolio table.pf tbody tr').length, pos: document.querySelectorAll('#pfolio tr[data-id]').length, on: document.querySelector('#pfolio .pftabs .on').dataset.pft })`);
     t.check(loss.sum && loss.on === 'loss' && loss.pos === 0, 'the Losers tab should say what lost value and have no position rows: ' + JSON.stringify(loss));
+    t.check(await t.eval(`document.querySelectorAll('#pfolio th[data-lsort]').length`) === 5, 'the columns of the Losers tab should be sortable');
+    await t.click('#pfolio th[data-lsort="name"]');
+    await t.wait(200);
+    t.check(await t.eval(`window.__peers.Prices.folioPref.lsort.key + document.querySelector('#pfolio th[data-lsort=name]').textContent`) === 'nameItem ▲', 'pressing a column should sort by it: ' + await t.eval(`window.__peers.Prices.folioPref.lsort.key + document.querySelector('#pfolio th[data-lsort=name]').textContent`));
     await t.snapshot('losers', '#pfolio');
 }

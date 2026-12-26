@@ -73,7 +73,7 @@ return {
     this._fwarm.add(key); await this.folioLoadOne(row);
     if (this.view === 'folio') this.drawFolio();
   },
-  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), sel: null },
+  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), lsort: store.get('portfolio.lsort', { key: 'lost', dir: 'desc' }), sel: null },
   // a choice of the portfolio. Opening a position only puts its details under its row, and sorting only redraws the table: the rest stays as it is (drawing it all again is what is slow)
   folioSet(k, v) {
     this.folioPref[k] = v;
@@ -133,7 +133,7 @@ return {
     const fetching = S7.missing.length > 0 && !!this.fload && this.fload.range === P.range;
     const shown = pfolio.annotate(summary, S7.series, { from: pfolio.rangeStart(P.range, now), now, spark: S7.spark, full: S7.full });
     const h = this.folioHelpers(), o =
-      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, sort: P.sort, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
+      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, sort: P.sort, lsort: P.lsort, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
         cashIds: [this.primaryId, 'exalted', 'chaos'], history: fetching ? 'loading' : '', done: this.fload?.done, total: this.fload?.total };
     this._fview = { shown, h, o, index };
     const table = only === 'table' && box.querySelector('table.pf:not(.act)');
@@ -152,7 +152,7 @@ return {
       this.folioAdd(text);
     };
     box.addEventListener('click', (ev) => {
-      const el = ev.target.closest('button, th[data-sort], tr[data-id]');
+      const el = ev.target.closest('button, th[data-sort], th[data-lsort], tr[data-id]');
       if (!el || !box.contains(el)) return;
       const d = el.dataset, row = el.closest('tr[data-id]');
       if (el.id === 'pfclip') clip();
@@ -160,6 +160,7 @@ return {
       else if (d.pfm) this.folioSet('mode', d.pfm);
       else if (d.pft) this.folioSet('tab', d.pft);
       else if (d.sort) sortBy(d.sort);
+      else if (d.lsort) { const cur = this.folioPref.lsort; this.folioSet('lsort', { key: d.lsort, dir: cur.key === d.lsort ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.lossDir(d.lsort) }); }
       else if (el.classList.contains('pfx')) drop(byId(el.closest('.pfdet').dataset.id));
       else if (el.classList.contains('pfcheck')) api.priceText(byId(row.dataset.id).text);
       else if (el === row) this.folioSet('sel', this.folioPref.sel === row.dataset.id ? null : row.dataset.id);
