@@ -2,6 +2,7 @@
 // same thing is added twice, and edited from the list.
 const stack = (name, n) => `Item Class: Stackable Currency\nRarity: Currency\n${name}\n--------\nStack Size: ${n}/20\n--------\nRight click this item then left click a modifiable item to apply it.`;
 const RARE = 'Item Class: Rings\nRarity: Rare\nDoom Coil\nIron Ring\n--------\nItem Level: 75\n--------\n+40 to maximum Life';
+const counts = `[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[3].textContent.trim()).join(',')`; // the Count column
 const fire = (sel, ev, set) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return 0; ${set} e.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return 1; })()`;
 
 module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); } };
@@ -22,17 +23,22 @@ async function adding(t) {
 
     await t.emit('portfolio-add', stack('Chaos Orb', 6)); // the same thing again: 14 + 6
     await t.wait(300);
-    t.check(await t.eval(`document.querySelector('#pfolio tr[data-id] .pfq') && [...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.querySelector('.pfq').value).join(',')`) === '3,20,1', 'the same thing added twice should be counted together');
+    t.check(await t.eval(counts) === '3,20,1', 'the same thing added twice should be counted together');
     await t.snapshot('counted-together', '#pfolio');
 
     await t.emit('portfolio-add', stack('Chaos Orb', 6)); // the very same stack pressed again: counted once
     await t.wait(300);
-    t.check(await t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.querySelector('.pfq').value).join(',')`) === '3,20,1', 'the same stack pressed twice was added twice');
+    t.check(await t.eval(counts) === '3,20,1', 'the same stack pressed twice was added twice');
     t.check(/Already in your portfolio/.test(await t.eval(`document.querySelector('#toast').textContent`)), 'pressing the same stack twice should say it is already there');
 
-    await t.eval(fire('#pfolio tr[data-id] .pfq', 'change', "e.value = '5';"));
+    await t.click('#pfolio tr[data-id]'); // the count is edited in the position's details
+    await t.wait(200);
+    await t.eval(fire('#pfolio .pfdet .pfq', 'change', "e.value = '5';"));
     await t.wait(300);
+    t.check(await t.eval(counts) === '5,20,1', 'the new count should show in the table: ' + await t.eval(counts));
     await t.snapshot('count-changed', '#pfolio');
+    await t.click('#pfolio tr[data-id]');
+    await t.wait(200);
 
     await t.emit('portfolio-add', 'this is not an item');
     await t.wait(200);
@@ -44,8 +50,11 @@ async function adding(t) {
 async function inspecting(t) {
     // press a position: its details open under the table, its cost can be changed (the P&L follows it), and pressing it again closes them
     t.check(await t.eval(`!document.querySelector('#pfolio .pfdet')`), 'no position should be open at first');
+    await t.eval(`window.__other = document.querySelectorAll('#pfolio tr[data-id]')[1]; window.__img = document.querySelector('#pfolio tr[data-id] img')`);
     await t.click('#pfolio tr[data-id]');
     await t.wait(300);
+    t.check(await t.eval(`document.querySelector('#pfolio tr.sel').nextElementSibling.classList.contains('pfdetrow')`), 'the details should open as the row right under the one pressed');
+    t.check(await t.eval(`document.querySelectorAll('#pfolio tr[data-id]')[1] === window.__other && document.querySelector('#pfolio tr[data-id] img') === window.__img`), 'opening a position should not draw the rest again');
     t.check(await t.eval(`!!document.querySelector('#pfolio .pfdet .pfcost') && document.querySelectorAll('#pfolio tr.sel').length`) === 1, 'pressing a row should open its details and mark the row');
     await t.snapshot('position-open', '#pfolio');
     await t.eval(fire('#pfolio .pfdet .pfcost', 'change', "e.value = '0.5';"));
@@ -89,16 +98,28 @@ async function inspecting(t) {
 async function graphing(t) {
     // the graph: the value of what you hold through the last 7 days (every row carries them), or how it performed
     const col = (cell) => t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[${cell}].querySelector('b').textContent.trim())`);
+    t.check(await t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].filter((r) => !r.querySelector('.pfcheck')).every((r) => r.querySelector('.pfsp')) && document.querySelectorAll('#pfolio .pfsp').length > 0`), 'every priced row should have its own small graph');
     t.check(await t.eval(`!!document.querySelector('#pfolio .pfchart') && document.querySelector('#pfrange .on').dataset.pfr + document.querySelector('#pfmode .on').dataset.pfm`) === '7value', 'the 7 day graph of the value should be the first thing shown');
     await t.snapshot('graph-value-7d', '#pfolio');
+    // the point under the pointer is told above the graph, and the line goes back to the last point when the pointer leaves
+    const told = () => t.eval(`document.querySelector('#pfolio .pfrd span').textContent`);
+    const last = await told();
+    await t.eval(`document.querySelector('#pfolio .pfh').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`);
+    const first = await told();
+    t.check(first !== last && first === await t.eval(`document.querySelector('#pfolio .pfh').dataset.tip`), 'pointing at the first point of the graph should tell its day and value: ' + first);
+    await t.eval(`document.querySelector('#pfolio .pfh').dispatchEvent(new MouseEvent('mouseout', { bubbles: true }))`);
+    t.check(await told() === last, 'the line above the graph should go back to the last point when the pointer leaves');
+    t.check(await t.eval(`document.querySelectorAll('#pfolio .pfchart text').length`) >= 6, 'the scale should be on both sides of the graph');
     await t.click('#pfmode [data-pfm="perf"]');
     await t.wait(200);
     t.check(await t.eval(`!!document.querySelector('#pfolio .pfchart .pz') && document.querySelector('#pfmode .on').dataset.pfm`) === 'perf', 'Performance should draw the graph as % from the start, with a zero line');
     await t.snapshot('graph-performance-7d', '#pfolio');
 
     // sorting: a column once, the same column again for the other way
-    const names = () => col(1);
+    const names = () => col(0);
+    await t.eval(`window.__graph = document.querySelector('#pfolio .pfgraph')`);
     await t.click('#pfolio th[data-sort="name"]');
+    t.check(await t.eval(`document.querySelector('#pfolio .pfgraph') === window.__graph`), 'sorting should only draw the table again, not the graph');
     const asc = await names();
     t.check(JSON.stringify(asc) === JSON.stringify([...asc].sort((a, b) => a.localeCompare(b))), 'Item should sort A to Z at the first press: ' + asc);
     await t.click('#pfolio th[data-sort="name"]');
@@ -106,7 +127,7 @@ async function graphing(t) {
     t.check(JSON.stringify(desc) === JSON.stringify([...asc].reverse()), 'a second press should sort Z to A: ' + desc);
     await t.snapshot('sorted-by-name-down', '#pfolio');
     await t.click('#pfolio th[data-sort="qty"]');
-    const qty = (await t.eval(`[...document.querySelectorAll('#pfolio .pfq')].map((i) => +i.value)`));
+    const qty = (await t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => +r.children[3].textContent.replace(/,/g, ''))`));
     t.check(qty.every((x, i) => i === 0 || qty[i - 1] >= x), 'Count should start with the most: ' + qty);
     t.check(await t.eval(`window.__peers.Prices.folioPref.sort.key`) === 'qty', 'the sort should be remembered');
 

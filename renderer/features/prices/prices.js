@@ -306,7 +306,18 @@ const Prices = {
     if (this.view === 'folio') this.drawFolio();
   },
   folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), sel: null },
-  folioSet(k, v) { this.folioPref[k] = v; if (k !== 'sel') store.set('portfolio.' + k, v); this.drawFolio(); },
+  // a choice of the portfolio. Opening a position only puts its details under its row, and sorting only redraws the table: the rest stays as it is (drawing it all again is what is slow)
+  folioSet(k, v) {
+    this.folioPref[k] = v;
+    if (k === 'sel') this.folioSelect(); else { store.set('portfolio.' + k, v); this.drawFolio(k === 'sort' ? 'table' : ''); }
+  },
+  folioSelect() {
+    const box = $('#pfolio'), V = this._fview, id = this.folioPref.sel;
+    box.querySelectorAll('.pfdetrow').forEach((r) => r.remove());
+    box.querySelectorAll('tr.sel').forEach((r) => r.classList.remove('sel'));
+    const tr = id && box.querySelector('tr[data-id="' + CSS.escape(id) + '"]'), l = tr && V && V.shown.lines.find((x) => x.entry.id === id);
+    if (l) { tr.classList.add('sel'); tr.insertAdjacentHTML('afterend', pfolio.detailRowHtml(l, V.h, V.o)); this.folioOpen(V.shown.lines, this.folioPref); }
+  },
   // the series of every priced line (for the range, for the last 7 days, for the open one's season), and the rows still to fetch
   folioSeries(lines, range) {
     const series = new Map(), spark = new Map(), full = new Map(), missing = [];
@@ -325,13 +336,19 @@ const Prices = {
     if (open && open.row && open.row.det && open.row.ty && this.fcache.get(this.folioKey(open.row)) === undefined) this.folioWarm(open.row);
     return open;
   },
+  // the small picture of the shown unit that goes after an amount: drawn by the style from one picture (the unit's, set on the portfolio), or its name when it has none
+  unitMark() {
+    const ic = this.icons.get(this.uid), box = $('#pfolio');
+    if (ic) box.style.setProperty('--pfu', 'url("' + iconUrl(ic) + '")'); else box.style.removeProperty('--pfu');
+    return ic ? '<i class="pfu"></i>' : `<i class="pfu txt">${esc((this.uname || '').replace(/ Orb$/, ''))}</i>`;
+  },
   // what the page lends the drawing of the portfolio
   folioHelpers() {
-    return { esc, icon: (r, n) => iconHtml(r.icon, n), money: (v) => this.money(v), pct: (c) => this.pct(c), val: (v) => this.val(v), fmt: (n) => this.fmt(n), uname: this.uname || '',
+    return { esc, icon: (r, n) => iconHtml(r.icon, n), u: this.unitMark(), unit: () => { const ic = this.icons.get(this.uid); return (ic ? iconHtml(ic, this.uname, 'ui') + ' ' : '') + '<b>' + esc(this.uname || '') + '</b>'; }, money: (v) => this.money(v), pct: (c) => this.pct(c), val: (v) => this.val(v), fmt: (n) => this.fmt(n), uname: this.uname || '',
       date: (ms) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }),
       when: (ms) => new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) };
   },
-  drawFolio() {
+  drawFolio(only) {
     const box = $('#pfolio'), league = $('#league').value, P = this.folioPref, now = clock.now();
     if (this.all.league !== league) this.loadAll(league); // the prices of every list, not only the one on show
     const A = this.all, loading = A.league === league && A.done < A.total, index = pfolio.priceIndex(this.pool());
@@ -341,40 +358,53 @@ const Prices = {
     const open = this.folioOpen(summary.lines, P);
     const fetching = S7.missing.length > 0 && !!this.fload && this.fload.range === P.range;
     const shown = pfolio.annotate(summary, S7.series, { from: pfolio.rangeStart(P.range, now), now, spark: S7.spark, full: S7.full });
-    box.innerHTML = pfolio.view(shown, this.folioHelpers(),
+    const h = this.folioHelpers(), o =
       { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, sort: P.sort, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
-        cashIds: [this.primaryId, 'exalted', 'chaos'], history: fetching ? 'loading' : '', done: this.fload?.done, total: this.fload?.total });
-    this.bindFolio(box, P, index);
+        cashIds: [this.primaryId, 'exalted', 'chaos'], history: fetching ? 'loading' : '', done: this.fload?.done, total: this.fload?.total };
+    this._fview = { shown, h, o, index };
+    const table = only === 'table' && box.querySelector('table.pf:not(.act)');
+    if (table) { table.innerHTML = pfolio.tableHtml(shown, h, o); return; }
+    box.innerHTML = pfolio.view(shown, h, o);
+    if (!box._bound) { box._bound = true; this.bindFolio(box); }
   },
-  // the clicks of the portfolio
-  bindFolio(box, P, index) {
-    $('#pfclip').onclick = async () => {
-      let t = ''; try { t = await navigator.clipboard.readText(); } catch {}
-      if (!t) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; }
-      this.folioAdd(t);
+  // the clicks of the portfolio: bound once on the whole of it (what is inside is drawn again and again)
+  bindFolio(box) {
+    const byId = (id) => this.folio.find((x) => x.id === id), price = (e) => pfolio.priceFor(this._fview.index, e.name);
+    const sortBy = (k) => { const cur = this.folioPref.sort; this.folioSet('sort', { key: k, dir: cur.key === k ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.firstDir(k) }); };
+    const drop = (e) => { this.folio = pfolio.remove(this.folio, e.id); this.folioLog('remove', e.name, -e.qty, 0, price(e)); this.folioPref.sel = null; this.folioSave(); this.drawFolio(); };
+    const clip = async () => {
+      let text = ''; try { text = await navigator.clipboard.readText(); } catch {}
+      if (!text) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; }
+      this.folioAdd(text);
     };
-    const set = (sel, key, attr) => box.querySelectorAll(sel).forEach((b) => { b.onclick = () => this.folioSet(key, b.dataset[attr]); });
-    set('[data-pfr]', 'range', 'pfr'); set('[data-pfm]', 'mode', 'pfm'); set('[data-pft]', 'tab', 'pft');
-    box.querySelectorAll('th[data-sort]').forEach((th) => { th.onclick = () => { const k = th.dataset.sort, cur = P.sort; this.folioSet('sort', { key: k, dir: cur.key === k ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.firstDir(k) }); }; });
-    const drop = (e) => { this.folio = pfolio.remove(this.folio, e.id); this.folioLog('remove', e.name, -e.qty, 0, pfolio.priceFor(index, e.name)); this.folioPref.sel = null; this.folioSave(); this.drawFolio(); };
-    box.querySelectorAll('tr[data-id]').forEach((tr) => {
-      const id = tr.dataset.id, e = this.folio.find((x) => x.id === id);
-      tr.onclick = () => this.folioSet('sel', P.sel === id ? null : id);
-      const q = tr.querySelector('.pfq'); q.onclick = (ev) => ev.stopPropagation();
-      q.onchange = (ev) => {
-        this.folio = pfolio.setQty(this.folio, id, ev.target.value);
-        const now = this.folio.find((x) => x.id === id), price = pfolio.priceFor(index, e.name);
-        if (!now) this.folioLog('remove', e.name, -e.qty, 0, price); else if (now.qty !== e.qty) this.folioLog('count', e.name, now.qty - e.qty, now.qty, price);
-        this.folioSave(); this.drawFolio();
-      };
-      const c = tr.querySelector('.pfcheck'); if (c) c.onclick = (ev) => { ev.stopPropagation(); api.priceText(e.text); };
+    box.addEventListener('click', (ev) => {
+      const el = ev.target.closest('button, th[data-sort], tr[data-id]');
+      if (!el || !box.contains(el)) return;
+      const d = el.dataset, row = el.closest('tr[data-id]');
+      if (el.id === 'pfclip') clip();
+      else if (d.pfr) this.folioSet('range', d.pfr);
+      else if (d.pfm) this.folioSet('mode', d.pfm);
+      else if (d.pft) this.folioSet('tab', d.pft);
+      else if (d.sort) sortBy(d.sort);
+      else if (el.classList.contains('pfx')) drop(byId(el.closest('.pfdet').dataset.id));
+      else if (el.classList.contains('pfcheck')) api.priceText(byId(row.dataset.id).text);
+      else if (el === row) this.folioSet('sel', this.folioPref.sel === row.dataset.id ? null : row.dataset.id);
     });
-    const det = box.querySelector('.pfdet');
-    if (det) {
-      const id = det.dataset.id; det.querySelector('.pfx').onclick = () => drop(this.folio.find((x) => x.id === id));
-      const ci = det.querySelector('.pfcost');
-      if (ci) ci.onchange = (ev) => { this.folio = pfolio.setCost(this.folio, id, Number(ev.target.value) / (this.val(1) || 1)); this.folioSave(); this.drawFolio(); }; // typed in the shown unit, kept in Divine
-    }
+    const tell = (g, text) => { const rd = g.closest('.pfgraph').querySelector('.pfrd span'); if (rd) rd.textContent = text; };
+    box.addEventListener('mouseover', (ev) => { const g = ev.target.closest('.pfh'); if (g) tell(g, g.dataset.tip); });
+    box.addEventListener('mouseout', (ev) => { const g = ev.target.closest('.pfh'); if (g && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.pfh'))) tell(g, g.closest('.pfgraph').querySelector('.pfrd').dataset.def); });
+    box.addEventListener('change', (ev) => {
+      const input = ev.target, det = input.closest('.pfdet');
+      if (!det) return;
+      const id = det.dataset.id, e = byId(id);
+      if (input.classList.contains('pfcost')) { this.folio = pfolio.setCost(this.folio, id, Number(input.value) / (this.val(1) || 1)); } // typed in the shown unit, kept in Divine
+      else if (input.classList.contains('pfq')) {
+        this.folio = pfolio.setQty(this.folio, id, input.value);
+        const now = byId(id);
+        if (!now) { this.folioLog('remove', e.name, -e.qty, 0, price(e)); this.folioPref.sel = null; } else if (now.qty !== e.qty) this.folioLog('count', e.name, now.qty - e.qty, now.qty, price(e));
+      } else return;
+      this.folioSave(); this.drawFolio();
+    });
   },
   // ★ Favorites (the view is called 'saved' inside): paste an item copied in the game (Ctrl+C over it) and it is kept and drawn the way the game shows it,
   // with a note you can edit (what it sold for, where it is listed…). The raw text is stored, so nothing is lost.
