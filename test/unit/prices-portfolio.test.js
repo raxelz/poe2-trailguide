@@ -54,6 +54,18 @@ test('add: the same name on another base is another thing; at most 300 things ar
   assert.equal(list[0].name, 'Thing 304'); assert.equal(list.at(-1).name, 'Thing 5');
 });
 
+test('add: the very same copy as the one added last (the same stack pressed twice) is counted once; after something else it adds again', () => {
+  const a = P.add([], item('Chaos Orb', 14), { now: 1, text: 'chaos 14' });
+  const again = P.add(a.list, item('Chaos Orb', 14), { now: 1, text: 'chaos 14' });
+  assert.equal(again.repeat, true);
+  assert.equal(again.added, 0);
+  assert.equal(again.list, a.list); // nothing changed
+  assert.equal(again.entry.qty, 14);
+  const b = P.add(a.list, item('Divine Orb', 2), { now: 1, text: 'divine 2' });
+  const other = P.add(b.list, item('Chaos Orb', 14), { now: 1, text: 'chaos 14' }); // something else came in between: a second stack
+  assert.deepEqual([other.repeat || false, other.entry.qty], [false, 28]);
+});
+
 test('add: the count cannot grow past a billion', () => {
   const a = P.add([], item('Gold', 999999999), opts(1));
   assert.equal(P.add(a.list, item('Gold', 999999999), opts(2)).entry.qty, 1e9);

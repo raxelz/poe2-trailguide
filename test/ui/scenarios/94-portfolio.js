@@ -24,6 +24,11 @@ module.exports = {
     t.check(await t.eval(`document.querySelector('#pfolio tr[data-id] .pfq') && [...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.querySelector('.pfq').value).join(',')`) === '3,20,1', 'the same thing added twice should be counted together');
     await t.snapshot('counted-together', '#pfolio');
 
+    await t.emit('portfolio-add', stack('Chaos Orb', 6)); // the very same stack pressed again: counted once
+    await t.wait(300);
+    t.check(await t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.querySelector('.pfq').value).join(',')`) === '3,20,1', 'the same stack pressed twice was added twice');
+    t.check(/Already in your portfolio/.test(await t.eval(`document.querySelector('#toast').textContent`)), 'pressing the same stack twice should say it is already there');
+
     await t.eval(fire('#pfolio tr[data-id] .pfq', 'change', "e.value = '5';"));
     await t.wait(300);
     await t.snapshot('count-changed', '#pfolio');

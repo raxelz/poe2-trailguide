@@ -262,6 +262,7 @@ const Prices = {
     const item = pfolio.readItem(text);
     if (!item) { toast('That is not an item copied from the game', 4000); return false; }
     const r = pfolio.add(this.folio, item, { now: clock.now(), text: String(text).replace(/\r/g, '').trim() });
+    if (r.repeat) { toast(`💼 Already in your portfolio: ${r.entry.name} (${r.entry.qty}). The same item pressed twice is counted once; change the count in the list if you need to.`, 4000); return true; }
     this.folio = r.list; this.folioSave();
     toast(`💼 Added to your portfolio: ${r.entry.name}${r.added > 1 ? ' ×' + r.added : ''}${r.merged ? ` (now ${r.entry.qty})` : ''}`, 4000);
     if (this.view === 'folio') this.drawFolio();

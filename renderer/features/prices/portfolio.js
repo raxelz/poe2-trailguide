@@ -29,14 +29,19 @@ export function readItem(text) {
 const nextId = (list) => 'p' + (1 + list.reduce((m, e) => Math.max(m, parseInt(String(e.id).slice(1), 10) || 0), 0));
 
 // Put an item into the list. The same thing again (same name and base) adds to the count of the one that is there; anything new goes on top.
-// → { list (a new one), entry, added (how many this time), merged (it was there already) }
+// But the very same copy (the same text) as the one added last is the same stack pressed twice: nothing is added, `repeat` says so.
+// (A second stack of the same currency: add something else in between, or change the count in the list.)
+// → { list (a new one), entry, added (how many this time), merged (it was there already), repeat }
 export function add(list, item, { now, text }) {
+  const newest = list.reduce((a, e) => (!a || e.at > a.at ? e : a), null);
+  if (text && newest && newest.text === text) return { list, entry: newest, added: 0, merged: true, repeat: true };
+  const at = Math.max(now, newest ? newest.at + 1 : 0); // every add is later than the one before, even within the same millisecond: that is how "the one added last" is known
   const key = keyOf(item.name, item.base), i = list.findIndex((e) => keyOf(e.name, e.base) === key);
   if (i >= 0) {
-    const entry = { ...list[i], qty: Math.min(MAX_QTY, list[i].qty + item.qty), at: now, text: text || list[i].text };
+    const entry = { ...list[i], qty: Math.min(MAX_QTY, list[i].qty + item.qty), at, text: text || list[i].text };
     return { list: list.map((e, k) => (k === i ? entry : e)), entry, added: item.qty, merged: true };
   }
-  const entry = { id: nextId(list), name: item.name, base: item.base, rarity: item.rarity, cls: item.cls, qty: Math.min(MAX_QTY, item.qty), text: text || '', at: now };
+  const entry = { id: nextId(list), name: item.name, base: item.base, rarity: item.rarity, cls: item.cls, qty: Math.min(MAX_QTY, item.qty), text: text || '', at };
   return { list: [entry, ...list].slice(0, MAX_ENTRIES), entry, added: item.qty, merged: false };
 }
 
