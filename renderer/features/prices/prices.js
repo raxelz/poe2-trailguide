@@ -42,7 +42,7 @@ const Prices = {
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
     $('#ptype').value = store.get('ptype', 'ALL');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
-    $('#league').onchange = () => { this.all = { league: '', rows: [], done: 0, total: 0 }; S.league = $('#league').value; api.setSettings({ league: S.league }); this.load(); };
+    $('#league').onchange = () => { this.all = { league: '', rows: [], done: 0, total: 0 }; S.league = $('#league').value; S.leaguePinned = true; api.setSettings({ league: S.league, leaguePinned: true }); this.load(); };
     // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on
     $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.drawMovers(); this.draw(); }, 300); };
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
@@ -64,7 +64,9 @@ const Prices = {
     if (r.ok) { const d = r.data; leagues = (Array.isArray(d) ? d : d.leagues || d.economyLeagues || []).map((l) => ({ id: l.id || l.name || l, name: l.name || l.displayName || l.id || l })); }
     if (!leagues.length) leagues = [{ id: 'Standard', name: 'Standard' }];
     $('#league').innerHTML = leagues.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
-    $('#league').value = leagues.some((l) => l.id === S.league) ? S.league : leagues[0].id;
+    // the league you picked, else the current one (first in the list), which is then saved
+    $('#league').value = S.leaguePinned && leagues.some((l) => l.id === S.league) ? S.league : leagues[0].id;
+    if (r.ok && $('#league').value !== S.league) { S.league = $('#league').value; api.setSettings({ league: S.league }); }
     if (!r.ok) $('#pstatus').textContent = 'Could not load leagues: ' + r.error;
     if (lite && !$('#tab-prices').classList.contains('on')) { this.deferred = true; $('#pstatus').textContent = ''; } else { this.stamp = clock.now(); this.load(); }
   },

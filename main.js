@@ -91,6 +91,8 @@ const ninja = require('./main/ninja.js').createNinjaCache({
   version: APP_VERSION,
 });
 
+const league = require('./main/league.js').createLeague({ ninja, settings: cfg, save: saveSettings });
+
 // ── IPC ───────────────────────────────────────────────────────────────────
 // ── update check: latest GitHub release vs. this version (startup + every 6 h): see main/update.js ──
 const REPO = 'raxelz/poe2-trailguide';
@@ -157,7 +159,8 @@ else {
     if (OWN_FILES()) updater.tidy(OWN_FILES());
     store.load();
     priceCheck = require('./pricecheck.js')({ app, getSettings: cfg, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
-      toast: (m) => sendToPage('toast', m) });
+      toast: (m) => sendToPage('toast', m), buildsLeague: league.buildsSlug });
+    setTimeout(() => league.follow().catch(() => {}), 3000); // a new league is picked up without opening the Market tab
     windows.create();
     trayMenu.build();
     const fails = hotkeys.register();

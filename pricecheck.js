@@ -11,7 +11,7 @@ const { copyKeys, copyHint, iconFile } = require('./main/platform.js');
 const ORIGIN = 'https://www.pathofexile.com';
 const PARTITION = 'persist:poetrade';
 
-module.exports = function setupPriceCheck({ app, getSettings, saveSettings, preload, rendererDir, toast }) {
+module.exports = function setupPriceCheck({ app, getSettings, saveSettings, preload, rendererDir, toast, buildsLeague }) {
   // ── 1. press Ctrl+C in the game (Windows): one long-lived PowerShell, so each press is instant ──
   // PowerShell also reads the clipboard for us ("CLIP <base64>"), as a second path next to Electron's.
   const logFile = path.join(app.getPath('userData'), 'pricecheck.log');
@@ -287,10 +287,9 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   // ── poe.ninja builds for a skill gem, scrolled to "<skill> linked gems" ─────────
   // Opens poe.ninja's own page (no scraping of their protected API): always current, and visits count for them.
   let ninjaWin = null;
-  const slug = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  function openNinjaBuilds(skill) {
+  async function openNinjaBuilds(skill) {
     skill = String(skill || '').trim(); if (!skill || skill.length > 80) return;
-    const league = slug(getSettings().league) || 'standard';
+    const league = await buildsLeague();
     const url = `https://poe.ninja/poe2/builds/${league}?skills=${encodeURIComponent(skill).replace(/%20/g, '+')}`;
     const find = `(() => new Promise((done) => {
       let n = 0; const want = ${JSON.stringify(skill.toLowerCase() + ' linked gems')};

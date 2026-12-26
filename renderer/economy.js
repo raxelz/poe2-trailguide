@@ -39,7 +39,7 @@ const E = {
     $$('a[data-url]').forEach((a) => (a.onclick = (e) => { e.preventDefault(); window.api.open(a.dataset.url); }));
     $('#q').oninput = () => { this.q = $('#q').value.trim().toLowerCase(); this.draw(); };
     $('#unit').onchange = () => { this.unit = $('#unit').value; store.set('eco.unit', this.unit); this.draw(); this.drawDetail(); };
-    $('#league').onchange = () => { this.setLeague($('#league').value); this.loadAll(); };
+    $('#league').onchange = () => { this.setLeague($('#league').value); this.S.leaguePinned = true; window.api.setSettings({ leaguePinned: true }); this.loadAll(); };
     $('#refresh').onclick = async () => { this.force = true; try { await this.loadAll(); } finally { this.force = false; } };
     $('#pin').onclick = async () => { this.pinned = await window.api.pin(!this.pinned); $('#pin').classList.toggle('on', this.pinned); };
     document.addEventListener('keydown', (e) => {
@@ -62,7 +62,7 @@ const E = {
     if (r.ok) { const d = r.data; ls = (Array.isArray(d) ? d : d.leagues || d.economyLeagues || []).map((l) => ({ id: l.id || l.name || l, name: l.name || l.displayName || l.id || l })); }
     if (!ls.length) ls = [{ id: 'Standard', name: 'Standard' }];
     $('#league').innerHTML = ls.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
-    $('#league').value = ls.some((l) => l.id === this.S.league) ? this.S.league : ls[0].id;
+    $('#league').value = this.S.leaguePinned && ls.some((l) => l.id === this.S.league) ? this.S.league : ls[0].id;
     this.setLeague($('#league').value);
   },
 
