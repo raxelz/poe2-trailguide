@@ -37,7 +37,10 @@ const Regex = {
     const active = this.activePreset();
     let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
     const inPreset = new Set(active ? this.presetKeys(active) : []);
-    V.groups.forEach((g, gi) => {
+    // saved picks are kept by position, so a new group goes at the end of the file and says with "after" where it is shown
+    const shown = V.groups.map((g, gi) => [g, gi]).filter(([g]) => !g.after);
+    V.groups.forEach((g, gi) => { if (g.after) shown.splice(shown.findIndex(([x]) => x.name === g.after) + 1, 0, [g, gi]); });
+    shown.forEach(([g, gi]) => {
       h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : g.join === 'and' ? ' <span class="muted">(needs all you pick)</span>' : ''}</h4>${g.note ? `<div class="muted small" style="margin:-2px 0 5px">${esc(g.note)}</div>` : ''}<div class="chips">` +
         g.options.map((o, oi) => `<span class="chip ${sv[gi + ':' + oi] ? 'on' : ''} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
     });
