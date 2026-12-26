@@ -8,9 +8,11 @@ const newer = (a, b) => { const x = verNum(a), y = verNum(b); for (let i = 0; i 
 
 // what the page shows about a release (GitHub's "latest release" answer): its version, notes, where to get it, and the small patch if this app can use one
 // (patchName(): the file name of the patch for this Electron, asked only when the app can update itself)
-function releaseInfo(d, { version, ownFiles, patchName }) {
+function releaseInfo(d, { version, ownFiles, patchName, platform = 'win32', arch = 'x64' }) {
   const assets = d.assets || [];
-  const asset = assets.find((a) => /win64\.zip$/i.test(a.name)) || assets[0];
+  const wanted = { win32: 'win64.zip', linux: `linux-${arch}.tar.gz`, darwin: `mac-${arch}.zip` }[platform] || 'win64.zip';
+  // a release without a download for this system leads to its page (Windows takes the first file, as it always has)
+  const asset = assets.find((a) => String(a.name).toLowerCase().endsWith(wanted)) || (platform === 'win32' ? assets[0] : undefined);
   const small = ownFiles() && assets.find((a) => a.name === patchName());
   const patch = small ? { url: small.browser_download_url, digest: small.digest || '' } : null;
   return { version: String(d.tag_name || '').replace(/^v/i, ''), name: d.name || d.tag_name, notes: String(d.body || '').slice(0, 4000), page: d.html_url, download: asset ? asset.browser_download_url : d.html_url, size: (small || asset)?.size || 0, patch, current: version };
@@ -20,7 +22,7 @@ function releaseInfo(d, { version, ownFiles, patchName }) {
 // ownFiles(): the app's own folder when it can update itself in place, else null. skipVersion(): the version the person chose to skip.
 // send(type, data): to the page (does nothing when there is no page). announce(update): a newer version was found.
 // relaunch(): restart into the new files. later(fn, ms): setTimeout.
-function createUpdates({ repo, version, fetch, updater, ownFiles, electronVersion, skipVersion = () => '', send = () => {}, announce = () => {}, relaunch = () => {}, later = setTimeout }) {
+function createUpdates({ repo, version, fetch, updater, ownFiles, electronVersion, skipVersion = () => '', platform, arch, send = () => {}, announce = () => {}, relaunch = () => {}, later = setTimeout }) {
   let update = null, installing = false;
 
   async function check(manual) {
@@ -28,7 +30,7 @@ function createUpdates({ repo, version, fetch, updater, ownFiles, electronVersio
       const r = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'PoE2-Trailguide/' + version } });
       if (!r.ok) throw new Error('GitHub HTTP ' + r.status);
       const d = await r.json();
-      const info = releaseInfo(d, { version, ownFiles, patchName: () => updater.patchName(electronVersion) });
+      const info = releaseInfo(d, { version, ownFiles, patchName: () => updater.patchName(electronVersion), platform, arch });
       update = newer(info.version, version) ? info : null;
       send('update', update ? { ...update, skipped: skipVersion() === update.version && !manual } : null);
       if (update) announce(update);

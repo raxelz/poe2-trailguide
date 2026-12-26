@@ -28,6 +28,24 @@ To update: when the gold arrow button appears at the top, click it and press
 "Update now". The app restarts on the new version.
 Your settings, progress, personal bests and hotkeys carry over.
 
+Linux (PoE2 through Steam Proton)
+---------------------------------
+1. Extract PoE2-Trailguide-linux-x64.tar.gz and run "poe2-trailguide" in the folder.
+2. For price check install xdotool (e.g. sudo apt install xdotool, or sudo pacman -S xdotool).
+3. Set PoE2 to Windowed Fullscreen.
+If it does not start and mentions "chrome-sandbox" (Ubuntu 24.04 and later), run this once in the folder:
+   sudo chown root:root chrome-sandbox && sudo chmod 4755 chrome-sandbox
+Settings are in ~/.config/PoE2 Trailguide.
+
+macOS (Apple Silicon)
+---------------------
+1. Extract PoE2-Trailguide-mac-arm64.zip and move "PoE2 Trailguide" to Applications.
+2. The app isn't signed by Apple. Open it once, then allow it under
+   System Settings > Privacy & Security > "Open Anyway".
+3. For price check, also allow it under Privacy & Security > Accessibility.
+4. Updates: download the new version and replace the app.
+Settings are in ~/Library/Application Support/PoE2 Trailguide.
+
 Latest version, source code and changelog:
 https://github.com/raxelz/poe2-trailguide
 

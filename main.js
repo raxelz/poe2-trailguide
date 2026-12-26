@@ -15,7 +15,13 @@ require('./main/firstrun.js').createFirstRun({
   fs, path, userDir: () => app.getPath('userData'), appDataDir: () => app.getPath('appData'), appName: () => app.getName(), oldName: 'P4wny PoE2 Companion',
 }).bringOver();
 
-const ICON = path.join(__dirname, 'renderer', 'icon.ico');
+// Linux: the game under Proton is an X11 window, and Wayland gives an app no global hotkeys, always-on-top or cursor position.
+// So the app runs under XWayland. The choice has to be on the command line, hence the restart.
+const toX11 = process.platform === 'linux' && !!process.env.WAYLAND_DISPLAY && !process.argv.some((a) => a.startsWith('--ozone-platform'));
+if (toX11) { app.relaunch({ args: [...process.argv.slice(1), '--ozone-platform=x11'] }); app.exit(0); }
+
+const platform = require('./main/platform.js');
+const ICON = path.join(__dirname, 'renderer', platform.iconFile(process.platform));
 const APP_VERSION = require('./package.json').version;
 const assets = require('./main/assets.js').createAssets({
   fs, path, crypto: require('crypto'), userDir: () => app.getPath('userData'), appDir: __dirname, fetch: (u, o) => net.fetch(u, o), version: APP_VERSION,
@@ -44,7 +50,7 @@ const overlay = require('./main/overlay.js').createOverlay({
 });
 // ── the windows: the overlay, the economy tracker and the icon's menu (see main/windows.js) ──
 const windows = require('./main/windows.js').createWindows({
-  BrowserWindow, Menu, shell, settings: cfg, saveSettings, defaultBounds: DEFAULTS.bounds, overlay, icon: ICON,
+  BrowserWindow, Menu, shell, platform: process.platform, settings: cfg, saveSettings, defaultBounds: DEFAULTS.bounds, overlay, icon: ICON,
   page: (name) => path.join(__dirname, 'renderer', name), preload: path.join(__dirname, 'preload.js'), prepareReload: () => prepareReload(), quit: () => app.quit(),
 });
 const overlayWin = () => windows.main();
@@ -60,7 +66,7 @@ const hotkeys = require('./main/hotkeys.js').createHotkeys({
   },
 });
 const trayMenu = require('./main/tray.js').createTray({
-  Tray, Menu, icon: ICON, settings: cfg, overlay,
+  Tray, Menu, icon: path.join(__dirname, 'renderer', platform.trayIconFile(process.platform)), settings: cfg, overlay,
   actions: { toggle: windows.toggle, economy: windows.openEconomy, quit: () => app.quit() },
 });
 
@@ -89,10 +95,11 @@ const ninja = require('./main/ninja.js').createNinjaCache({
 // ── update check: latest GitHub release vs. this version (startup + every 6 h): see main/update.js ──
 const REPO = 'raxelz/poe2-trailguide';
 const updater = require('./updater.js');
-// only the downloaded app updates itself in place; run from source, updating is up to git
-const OWN_FILES = () => (app.isPackaged && path.resolve(__dirname) === path.join(process.resourcesPath, 'app') ? __dirname : null);
+// only the downloaded app updates itself in place; run from source, updating is up to git. Not on macOS, where changing the
+// app's files would break its signature: there the new version is downloaded by hand.
+const OWN_FILES = () => (app.isPackaged && process.platform !== 'darwin' && path.resolve(__dirname) === path.join(process.resourcesPath, 'app') ? __dirname : null);
 const updates = require('./main/update.js').createUpdates({
-  repo: REPO, version: APP_VERSION, updater, ownFiles: OWN_FILES, electronVersion: process.versions.electron,
+  repo: REPO, version: APP_VERSION, platform: process.platform, arch: process.arch, updater, ownFiles: OWN_FILES, electronVersion: process.versions.electron,
   fetch: (u, o) => net.fetch(u, o),
   skipVersion: () => cfg().skipVersion,
   send: sendToPage,
@@ -112,6 +119,7 @@ const builds = require('./main/builds.js').createBuilds({
   dataDir: () => path.join(__dirname, 'data'),
   documentsDir: () => app.getPath('documents'),
   downloadsDir: () => app.getPath('downloads'),
+  gameDirs: () => platform.unixGameDirs({ platform: process.platform }),
   send: sendToPage,
 });
 
@@ -135,13 +143,14 @@ const devWatch = require('./main/devwatch.js').createDevWatch({
 });
 
 // ── lifecycle ─────────────────────────────────────────────────────────────
-if (!app.requestSingleInstanceLock()) app.quit();
+if (toX11 || !app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { const w = overlayWin(); if (w) { w.show(); w.focus(); } });
   app.whenReady().then(() => health.guard(async () => {
     const other = await health.runningElsewhere();
     if (other && !health.askAboutOther(other)) { app.exit(0); return; }
     health.claim();
+    if (process.platform === 'darwin') app.dock?.hide(); // needed to show over a full-screen game; the menu-bar icon stays
     protocol.handle('p4icon', assets.serveIcon);
     protocol.handle('p4data', assets.serveData);
     assets.pruneIconCache();
