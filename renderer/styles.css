@@ -1924,14 +1924,24 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #moBody .modh { position: sticky; top: 0; z-index: 5; padding: 6px 0; background: linear-gradient(#0b0906 70%, rgba(11, 9, 6, 0)); }
 
 /* Market: the portfolio */
-#pfolio .pftot { margin: 8px 0 2px; font-size: 14px; } #pfolio .pftot b { color: var(--gold2); }
+#pfolio .pfbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0 6px; } #pfolio .pfbar .seg { margin: 0; } #pfolio .pfbar .seg button { min-height: 26px; padding: 2px 10px; font-size: 12.5px; }
+#pfolio .pfstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 8px; }
+#pfolio .pft { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 6px 9px; border: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px; background: color-mix(in srgb, #1b1610 70%, transparent); }
+#pfolio .pft b { font-size: 15px; color: var(--gold2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #pfolio .pft b.up { color: var(--green); } #pfolio .pft b.down { color: var(--red); }
+#pfolio .pft span { line-height: 1.25; }
+#pfolio .pfgraph { margin: 2px 0; } #pfolio .pfchart { display: block; width: 100%; height: auto; } #pfolio .pfchart text { fill: var(--muted); font-size: 10.5px; }
+#pfolio .pfchart .pg { stroke: rgba(200, 170, 110, 0.16); stroke-width: 1; } #pfolio .pfchart .pz { stroke: rgba(230, 220, 190, 0.45); stroke-width: 1; stroke-dasharray: 4 3; }
+#pfolio .pfh rect { fill: transparent; } #pfolio .pfh .pfcx, #pfolio .pfh circle { display: none; } #pfolio .pfh .pfcx { stroke: var(--gold2); stroke-width: 1; stroke-dasharray: 3 3; } #pfolio .pfh:hover .pfcx, #pfolio .pfh:hover circle { display: block; }
+#pfolio .pfcap { margin: 2px 0; } #pfolio .pfwait { padding: 22px 0; text-align: center; }
+#pfolio table.pf th.srt { cursor: pointer; user-select: none; white-space: nowrap; } #pfolio table.pf th.srt:hover, #pfolio table.pf th.srt.on { color: var(--gold2); } #pfolio table.pf th.r { text-align: right; }
+#pfolio table.pf td.sh { position: relative; width: 58px; text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; } #pfolio table.pf td.sh i { position: absolute; left: 4px; bottom: 3px; height: 2px; max-width: calc(100% - 8px); border-radius: 2px; background: var(--gold); opacity: .55; }
 #pfolio table.pf { width: 100%; border-collapse: separate; border-spacing: 0 3px; margin-top: 4px; }
 #pfolio table.pf th { text-align: left; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 0 4px; }
 #pfolio table.pf td { padding: 4px 4px; vertical-align: middle; border-top: 1px solid rgba(200, 170, 110, 0.42); border-bottom: 1px solid rgba(200, 170, 110, 0.42); background: color-mix(in srgb, #14110d var(--solid), transparent); }
 #pfolio table.pf td:first-child { border-left: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px 0 0 8px; padding-left: 8px; } #pfolio table.pf td:last-child { border-right: 1px solid rgba(200, 170, 110, 0.42); border-radius: 0 8px 8px 0; padding-right: 6px; }
 #pfolio table.pf td.ic { width: 34px; } #pfolio table.pf td.ic img { width: 28px; height: 28px; object-fit: contain; display: block; }
 #pfolio table.pf td.v { text-align: right; white-space: nowrap; color: var(--gold2); font-variant-numeric: tabular-nums; }
-#pfolio table.pf td.ch { width: 44px; text-align: right; font-size: 11px; }
+#pfolio table.pf td.ch { width: 52px; text-align: right; font-size: 11px; }
 #pfolio table.pf tr.nop td { opacity: .85; }
 #pfolio .pfq { width: 64px; text-align: right; }
 #pfolio .pfx, #pfolio .pfcheck { padding: 0 6px; }

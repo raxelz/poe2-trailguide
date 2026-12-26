@@ -105,7 +105,7 @@ const Prices = {
   // the lists come from poe.ninja at most once a day (the app keeps them); the refresh button asks sooner, but never more than every 15 minutes
   async load(force) {
     const league = $('#league').value, sel = $('#ptype').value;
-    if (force || clock.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.seasons = {}; this.all = { league: '', rows: [], done: 0, total: 0 }; }
+    if (force || clock.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.fcache.clear(); this.seasons = {}; this.all = { league: '', rows: [], done: 0, total: 0 }; }
     $('#pstatus').textContent = 'Loading…'; this.rows = [];
     try {
       const jobs = sel === 'ALL' ? EXCHANGE_TYPES.map((t) => ['ex', t]) : [sel.split(':')];
@@ -268,18 +268,52 @@ const Prices = {
     if (this.view === 'folio') this.drawFolio();
     return true;
   },
+  // The price series (in Divine) of a row for a range: the 7 days every row carries, or the item's own history (only the currency exchange has one).
+  // → a series, null (there is none), or undefined (not fetched yet: folioFetch gets it)
+  folioPts(row, range) {
+    if (row.id === this.primaryId) return [{ t: clock.now(), v: 1 }]; // the unit itself is always worth 1
+    if (range === '7') return pfolio.sparkSeries(row, this.adjP(row).data, clock.now());
+    if (!row.det || !row.ty) return null;
+    return this.fcache.get($('#league').value + '|' + row.ty + '|' + row.det);
+  },
+  fcache: new Map(), // league|type|id → series (null: none)
+  // fetch the histories that are missing (a few at a time), then draw again if the portfolio is still on show with the same range
+  async folioFetch(rows, range) {
+    const token = (this._ftok = (this._ftok || 0) + 1), league = $('#league').value, todo = [...new Set(rows)], total = todo.length;
+    this.fload = { range, done: 0, total };
+    const one = async (r) => {
+      let pts = null;
+      try { const h = await this.hist(r), S = h && h.length ? await this.series(h, r, this.primaryId) : null; if (S && S.id === this.primaryId) pts = S.pts.map((p) => ({ t: p.t, v: p.v })); } catch {}
+      this.fcache.set(league + '|' + r.ty + '|' + r.det, pts);
+      this.fload.done++;
+      if (token === this._ftok && this.view === 'folio' && this.fload.done % 4 === 0) this.drawFolio();
+    };
+    const queue = todo.slice(); await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => { while (queue.length && token === this._ftok) await one(queue.shift()); }));
+    if (token === this._ftok) { this.fload = null; if (this.view === 'folio') this.drawFolio(); }
+  },
+  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }) },
+  folioSet(k, v) { this.folioPref[k] = v; store.set('portfolio.' + k, v); this.drawFolio(); },
   drawFolio() {
-    const box = $('#pfolio'), league = $('#league').value;
+    const box = $('#pfolio'), league = $('#league').value, P = this.folioPref, now = clock.now();
     if (this.all.league !== league) this.loadAll(league); // the prices of every list, not only the one on show
     const A = this.all, loading = A.league === league && A.done < A.total;
     const summary = pfolio.summarize(this.folio, pfolio.priceIndex(this.pool()));
-    box.innerHTML = pfolio.view(summary, { esc, icon: (r, n) => iconHtml(r.icon, n), money: (v) => this.money(v), pct: (c) => this.pct(c) },
-      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading });
+    const series = new Map(), missing = [];
+    for (const l of summary.lines) { if (!l.row) continue; const pts = this.folioPts(l.row, P.range); if (pts === undefined) missing.push(l.row); else series.set(l.entry.id, pts); }
+    if (missing.length && !(this.fload && this.fload.range === P.range)) this.folioFetch(missing, P.range);
+    const fetching = missing.length > 0 && !!this.fload && this.fload.range === P.range;
+    const date = (ms) => new Date(ms).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    const shown = pfolio.annotate(summary, series, { from: pfolio.rangeStart(P.range, now), now });
+    box.innerHTML = pfolio.view(shown, { esc, icon: (r, n) => iconHtml(r.icon, n), money: (v) => this.money(v), pct: (c) => this.pct(c), val: (v) => this.val(v), fmt: (n) => this.fmt(n), date, uname: this.uname || '' },
+      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, sort: P.sort, history: fetching ? 'loading' : '', done: this.fload?.done, total: this.fload?.total });
     $('#pfclip').onclick = async () => {
       let t = ''; try { t = await navigator.clipboard.readText(); } catch {}
       if (!t) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; }
       this.folioAdd(t);
     };
+    box.querySelectorAll('[data-pfr]').forEach((b) => { b.onclick = () => this.folioSet('range', b.dataset.pfr); });
+    box.querySelectorAll('[data-pfm]').forEach((b) => { b.onclick = () => this.folioSet('mode', b.dataset.pfm); });
+    box.querySelectorAll('th[data-sort]').forEach((th) => { th.onclick = () => { const k = th.dataset.sort, cur = P.sort; this.folioSet('sort', { key: k, dir: cur.key === k ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.firstDir(k) }); }; });
     box.querySelectorAll('tr[data-id]').forEach((tr) => {
       const id = tr.dataset.id, e = this.folio.find((x) => x.id === id);
       tr.querySelector('.pfq').onchange = (ev) => { this.folio = pfolio.setQty(this.folio, id, ev.target.value); this.folioSave(); this.drawFolio(); };

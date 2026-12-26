@@ -11,36 +11,223 @@ to add it (a stack of currency adds its whole count); or copy one with Ctrl+C an
 📋 Add the copied item
 </button>
 </div>
-<div class="pftot">
-Worth about
-<b>
+<div class="pfbar">
+<div class="seg" id="pfrange">
+<button data-pfr="7" class="on">
+7 days
+</button>
+<button data-pfr="14">
+14 days
+</button>
+<button data-pfr="30">
+30 days
+</button>
+<button data-pfr="all">
+Season
+</button>
+</div>
+<div class="seg" id="pfmode">
+<button data-pfm="value" class="on">
+Value
+</button>
+<button data-pfm="perf">
+Performance
+</button>
+</div>
+</div>
+<div class="pfstats">
+<div class="pft">
+<span class="muted small">
+Worth now
+</span>
+<b class="">
 3.73
 <span class="ph ui">
 DO
 </span>
 </b>
-<span class="muted small">
-2 priced · 1 with no price (rares, and what poe.ninja does not list)
+<span class="small muted">
+2 priced · 1 with no price
 </span>
+</div>
+<div class="pft">
+<span class="muted small">
+Change, 7 days
+</span>
+<b class="down">
+−0.383
+<span class="ph ui">
+DO
+</span>
+</b>
+<span class="small muted">
+−9%
+</span>
+</div>
+<div class="pft">
+<span class="muted small">
+Best mover
+</span>
+<b class="">
+—
+</b>
+<span class="small muted">
+</span>
+</div>
+<div class="pft">
+<span class="muted small">
+Worst mover
+</span>
+<b class="down">
+Chaos Orb
+</b>
+<span class="small muted">
+−34% · −0.383
+<span class="ph ui">
+DO
+</span>
+</span>
+</div>
+</div>
+<div class="pfgraph">
+<svg class="pfchart" viewBox="0 0 560 150">
+<line x1="52" x2="552" y1="130.0" y2="130.0" class="pg">
+</line>
+<text x="47" y="133.0" text-anchor="end">
+3.58
+</text>
+<line x1="52" x2="552" y1="69.0" y2="69.0" class="pg">
+</line>
+<text x="47" y="72.0" text-anchor="end">
+3.87
+</text>
+<line x1="52" x2="552" y1="8.0" y2="8.0" class="pg">
+</line>
+<text x="47" y="11.0" text-anchor="end">
+4.16
+</text>
+<path d="M52.0,130.0 L52.0,18.2 L152.0,30.3 L252.0,61.9 L352.0,96.5 L452.0,119.8 L552.0,98.4 L552.0,130.0 Z" fill="#d2553f" opacity=".14">
+</path>
+<polyline points="52.0,18.2 152.0,30.3 252.0,61.9 352.0,96.5 452.0,119.8 552.0,98.4" fill="none" stroke="#d2553f" stroke-width="2" stroke-linejoin="round">
+</polyline>
+<text x="52.0" y="145" text-anchor="start">
+Dec 19
+</text>
+<text x="152.0" y="145" text-anchor="middle">
+Dec 20
+</text>
+<text x="352.0" y="145" text-anchor="middle">
+Dec 22
+</text>
+<text x="452.0" y="145" text-anchor="middle">
+Dec 23
+</text>
+<text x="552.0" y="145" text-anchor="end">
+Dec 24
+</text>
+<g class="pfh">
+<rect x="52.0" y="8" width="50.0" height="122">
+</rect>
+<line class="pfcx" x1="52.0" x2="52.0" y1="8" y2="130">
+</line>
+<circle cx="52.0" cy="18.2" r="3" fill="#d2553f">
+</circle>
+<title>
+Dec 19 · 4.11 Divine Orb
+</title>
+</g>
+<g class="pfh">
+<rect x="102.0" y="8" width="100.0" height="122">
+</rect>
+<line class="pfcx" x1="152.0" x2="152.0" y1="8" y2="130">
+</line>
+<circle cx="152.0" cy="30.3" r="3" fill="#d2553f">
+</circle>
+<title>
+Dec 20 · 4.05 Divine Orb (−1.4% on the point before)
+</title>
+</g>
+<g class="pfh">
+<rect x="202.0" y="8" width="100.0" height="122">
+</rect>
+<line class="pfcx" x1="252.0" x2="252.0" y1="8" y2="130">
+</line>
+<circle cx="252.0" cy="61.9" r="3" fill="#d2553f">
+</circle>
+<title>
+Dec 21 · 3.9 Divine Orb (−3.7% on the point before)
+</title>
+</g>
+<g class="pfh">
+<rect x="302.0" y="8" width="100.0" height="122">
+</rect>
+<line class="pfcx" x1="352.0" x2="352.0" y1="8" y2="130">
+</line>
+<circle cx="352.0" cy="96.5" r="3" fill="#d2553f">
+</circle>
+<title>
+Dec 22 · 3.74 Divine Orb (−4.2% on the point before)
+</title>
+</g>
+<g class="pfh">
+<rect x="402.0" y="8" width="100.0" height="122">
+</rect>
+<line class="pfcx" x1="452.0" x2="452.0" y1="8" y2="130">
+</line>
+<circle cx="452.0" cy="119.8" r="3" fill="#d2553f">
+</circle>
+<title>
+Dec 23 · 3.63 Divine Orb (−3.0% on the point before)
+</title>
+</g>
+<g class="pfh">
+<rect x="502.0" y="8" width="50.0" height="122">
+</rect>
+<line class="pfcx" x1="552.0" x2="552.0" y1="8" y2="130">
+</line>
+<circle cx="552.0" cy="98.4" r="3" fill="#d2553f">
+</circle>
+<title>
+Dec 24 · 3.73 Divine Orb (+2.8% on the point before)
+</title>
+</g>
+</svg>
+</div>
+<div class="muted small pfcap">
+Dec 19 – Dec 24 · high 4.11
+<span class="ph ui">
+DO
+</span>
+(Dec 19) · low 3.63
+<span class="ph ui">
+DO
+</span>
+(Dec 23) · in Divine Orb
+</div>
+<div class="muted small pfcap">
+The graph shows what you hold now would have been worth on each day: the portfolio does not know what you held before you added it.
 </div>
 <table class="pf">
 <thead>
 <tr>
 <th>
 </th>
-<th>
+<th class="srt  " data-sort="name" title="Sort by item">
 Item
 </th>
-<th>
+<th class="srt  " data-sort="qty" title="Sort by count">
 Count
 </th>
-<th>
+<th class="srt r " data-sort="each" title="Sort by each">
 Each
 </th>
-<th>
-Worth
+<th class="srt r on" data-sort="value" title="Sort by worth">
+Worth ▼
 </th>
-<th>
+<th class="srt r " data-sort="share" title="Sort by share">
+Share
+</th>
+<th class="srt r " data-sort="change" title="Sort by 7 days">
 7 days
 </th>
 <th>
@@ -76,8 +263,13 @@ DO
 </span>
 </b>
 </td>
-<td class="ch down">
-−1%
+<td class="sh">
+80%
+<i style="width:80%">
+</i>
+</td>
+<td class="ch " title="7 days: 0.0 Divine Orb for the 3 you hold">
+0%
 </td>
 <td>
 <button class="pfx" title="Take it out of the portfolio">
@@ -113,7 +305,12 @@ DO
 </span>
 </b>
 </td>
-<td class="ch down">
+<td class="sh">
+20%
+<i style="width:20%">
+</i>
+</td>
+<td class="ch down" title="7 days: −0.383 Divine Orb for the 20 you hold">
 −34%
 </td>
 <td>
@@ -146,7 +343,9 @@ no price
 💲
 </button>
 </td>
-<td class="ch ">
+<td class="sh">
+</td>
+<td class="ch " title="">
 </td>
 <td>
 <button class="pfx" title="Take it out of the portfolio">

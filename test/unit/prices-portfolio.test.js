@@ -111,26 +111,146 @@ test('summarize: what each is worth in Divine, the total, the most valuable firs
   assert.deepEqual(P.summarize([], P.priceIndex(rows)), { lines: [], total: 0, priced: 0, unpriced: 0 });
 });
 
-const helpers = { esc: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), icon: (r, n) => `<img alt="${n}">`, money: (v) => v + ' div', pct: (c) => c + '%' };
+const helpers = { esc: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), icon: (r, n) => `<img alt="${n}">`, money: (v) => v + ' div', pct: (c) => c + '%', val: (v) => v, fmt: (n) => String(Math.round(n * 100) / 100), date: (t) => 'day ' + Math.round(t / 864e5), uname: 'Divine' };
+const DAY = 864e5, NOW = 100 * DAY;
+const annotated = (list, series = new Map(), range = '7') => P.annotate(P.summarize(list, P.priceIndex(rows)), series, { from: P.rangeStart(range, NOW), now: NOW });
+const OPT = { key: 'Ctrl+Shift+Z', loading: false, range: '7', mode: 'value', sort: { key: 'value', dir: 'desc' } };
 
 test('view: the key, the total, a line for each, a button to look an unpriced one up, and a note while the prices are still loading', () => {
   let list = P.add(P.add([], item('Divine Orb', 12), opts(1)).list, item('Doom Coil', 1, 'Iron Ring'), opts(2)).list;
-  const html = P.view(P.summarize(list, P.priceIndex(rows)), helpers, { key: 'Ctrl+Shift+Z', loading: false });
+  const html = P.view(annotated(list), helpers, OPT);
   assert.match(html, /<b>Ctrl\+Shift\+Z<\/b>/);
-  assert.match(html, /Worth about <b>12 div<\/b>/);
+  assert.match(html, /Worth now<\/span><b class="">12 div<\/b>/);
   assert.match(html, /1 priced · 1 with no price/);
-  assert.doesNotMatch(html, /still loading/);
+  assert.doesNotMatch(html, /loading prices/);
   assert.equal((html.match(/<tr data-id=/g) || []).length, 2);
   assert.match(html, /data-id="p1"[\s\S]*value="12"/);
   assert.match(html, /no price/); assert.match(html, /class="pfcheck"/);
   assert.equal((html.match(/class="pfcheck"/g) || []).length, 1); // only the one without a price
-  assert.match(P.view(P.summarize(list, P.priceIndex(rows)), helpers, { key: 'k', loading: true }), /still loading prices/);
+  assert.match(P.view(annotated(list), helpers, { ...OPT, loading: true }), /loading prices/);
 });
 
 test('view: nothing yet says so; a name from the game cannot put markup in the page', () => {
-  assert.match(P.view(P.summarize([], new Map()), helpers, { key: 'k' }), /Nothing in your portfolio yet/);
+  assert.match(P.view(P.annotate(P.summarize([], new Map()), new Map(), { from: 0, now: NOW }), helpers, OPT), /Nothing in your portfolio yet/);
   const evil = P.add([], { name: '<img src=x onerror=alert(1)>', base: '"><b>', rarity: 'Rare', cls: '', qty: 1 }, { id: '"><i>', now: 1, text: '' });
-  const html = P.view(P.summarize(evil.list, new Map()), helpers, { key: '<u>k</u>' });
+  const html = P.view(P.annotate(P.summarize(evil.list, new Map()), new Map(), { from: 0, now: NOW }), helpers, { ...OPT, key: '<u>k</u>' });
   assert.doesNotMatch(html, /<img src=x|<b>"|<i>|<u>k/);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
+
+test('ranges: where each starts, and what it is called', () => {
+  assert.equal(P.rangeStart('7', NOW), NOW - 7 * DAY);
+  assert.equal(P.rangeStart('30', NOW), NOW - 30 * DAY);
+  assert.equal(P.rangeStart('all', NOW), 0);
+  assert.equal(P.rangeStart('nonsense', NOW), NOW - 7 * DAY);
+  assert.deepEqual(P.RANGES.map((r) => r[0]), ['7', '14', '30', 'all']);
+  assert.equal(P.rangeLabel('all'), 'Season'); assert.equal(P.rangeLabel('x'), '7 days');
+});
+
+test('valueAt: the last price at or before the time; before the first one, the first', () => {
+  const pts = [{ t: 10, v: 1 }, { t: 20, v: 2 }, { t: 30, v: 3 }];
+  assert.deepEqual([5, 10, 15, 20, 29, 30, 99].map((t) => P.valueAt(pts, t)), [1, 1, 1, 2, 2, 3, 3]);
+});
+
+test('sparkSeries: the 7 days of a row (% from the first day) become prices that end at today\'s price; unusable weeks are null', () => {
+  const s = P.sparkSeries({ v: 2 }, [0, 10, 20, 50, 100], NOW);
+  assert.deepEqual(s.map((p) => Math.round(p.v * 1000) / 1000), [1, 1.1, 1.2, 1.5, 2]);
+  assert.equal(s[s.length - 1].t, NOW); assert.equal(s[0].t, NOW - 4 * DAY);
+  assert.equal(P.sparkSeries({ v: 2 }, [null, 0, null, 100], NOW).length, 2); // days with no data are skipped
+  for (const [row, data] of [[{ v: 2 }, []], [{ v: 2 }, null], [{ v: 2 }, [null, null]], [{ v: 0 }, [0, 5]], [{ v: 2 }, [0, -100]], [{ v: 2 }, [5]]]) assert.equal(P.sparkSeries(row, data, NOW), null, JSON.stringify([row, data]));
+});
+
+test('timeline: the value of everything, day by day, ending at today\'s prices; a series that starts later is held at its first price; no history means it is left out', () => {
+  const A = { qty: 2, pts: [{ t: 1 * DAY, v: 1 }, { t: 2 * DAY, v: 2 }, { t: 3 * DAY, v: 3 }], price: 4 }, B = { qty: 1, pts: [{ t: 2 * DAY, v: 10 }], price: 10 };
+  const all = P.timeline([A, B], { from: 0, now: 4 * DAY });
+  assert.deepEqual(all.points.map((p) => [p.t / DAY, p.v]), [[1, 12], [2, 14], [3, 16], [4, 18]]);
+  assert.deepEqual([all.used, all.missing], [2, 0]);
+  assert.deepEqual(P.timeline([A, B], { from: 2 * DAY, now: 4 * DAY }).points.map((p) => [p.t / DAY, p.v]), [[2, 14], [3, 16], [4, 18]]);
+  assert.deepEqual(P.timeline([A, B], { from: 2.5 * DAY, now: 4 * DAY }).points.map((p) => [p.t / DAY, p.v]), [[2.5, 14], [3, 16], [4, 18]]); // starts on the day asked, at the price then
+  const withNone = P.timeline([A, { qty: 5, pts: null, price: 1 }], { from: 0, now: 4 * DAY });
+  assert.deepEqual([withNone.used, withNone.missing, withNone.points.length], [1, 1, 4]);
+  assert.deepEqual(P.timeline([{ qty: 1, pts: null, price: 1 }], { from: 0, now: 4 * DAY }), { points: [], used: 0, missing: 1 });
+  assert.deepEqual(P.timeline([], { from: 0, now: 1 }), { points: [], used: 0, missing: 0 });
+});
+
+test('changeOver and stats', () => {
+  const pts = [{ t: 0, v: 2 }, { t: 5, v: 4 }];
+  assert.deepEqual(P.changeOver(pts, 3, 5), { start: 4, pct: -25 });
+  assert.deepEqual(P.changeOver(pts, 3, -9), { start: 2, pct: 50 });
+  for (const bad of [[null, 1], [[], 1], [pts, 0], [pts, NaN]]) assert.equal(P.changeOver(bad[0], bad[1], 0), null);
+  assert.equal(P.stats([{ t: 1, v: 1 }]), null);
+  const s = P.stats([{ t: 1, v: 10 }, { t: 2, v: 15 }, { t: 3, v: 5 }, { t: 4, v: 12 }]);
+  assert.deepEqual([s.change, Math.round(s.pct * 100) / 100, s.high.v, s.low.v, s.first.t, s.last.t], [2, 20, 15, 5, 1, 4]);
+});
+
+test('annotate: each line gets its change over the range and its share; the whole gets its graph, the best and the worst mover', () => {
+  let list = P.add(P.add([], item('Chaos Orb', 50), opts(1)).list, item('Divine Orb', 12), opts(2)).list;
+  const idOf = (name) => list.find((e) => e.name === name).id;
+  const series = new Map([[idOf('Chaos Orb'), [{ t: NOW - 7 * DAY, v: 0.08 }, { t: NOW, v: 0.04 }]], [idOf('Divine Orb'), [{ t: NOW, v: 1 }]]]);
+  const s = annotated(list, series, '7');
+  const by = Object.fromEntries(s.lines.map((l) => [l.entry.name, l]));
+  assert.deepEqual([by['Chaos Orb'].change.pct, by['Chaos Orb'].change.gain], [-50, -2]);
+  assert.deepEqual([by['Divine Orb'].change.pct, by['Divine Orb'].change.gain], [0, 0]);
+  assert.deepEqual([Math.round(by['Chaos Orb'].share), Math.round(by['Divine Orb'].share)], [14, 86]);
+  assert.deepEqual([s.stats.first.v, s.stats.last.v, s.stats.change, s.stats.pct], [16, 14, -2, -12.5]);
+  assert.equal(s.best, null); assert.equal(s.worst.entry.name, 'Chaos Orb');
+  assert.deepEqual([s.used, s.missing], [2, 0]);
+  const none = annotated(list, new Map(), '7'); // no series at all
+  assert.deepEqual([none.points, none.stats, none.best, none.worst, none.lines[0].change], [[], null, null, null, null]);
+  assert.equal(none.missing, 2);
+  const rare = annotated(P.add(list, item('Doom Coil', 1, 'Iron Ring'), opts(3)).list, series, '7'); // an unpriced item is no part of it
+  assert.deepEqual([rare.used, rare.missing, rare.lines.find((l) => l.entry.name === 'Doom Coil').share], [2, 0, null]);
+});
+
+test('sortLines: by each column in both directions; what has no value in the column is always last; equal ones, the more valuable first', () => {
+  let list = [];
+  for (const [name, qty, base] of [['Doom Coil', 1, 'Iron Ring'], ['Chaos Orb', 50, ''], ['Divine Orb', 12, ''], ['Headhunter', 1, 'Leather Belt']]) list = P.add(list, item(name, qty, base), opts(list.length + 1)).list;
+  const series = new Map(list.map((e) => [e.id, [{ t: NOW - 7 * DAY, v: 1 }, { t: NOW, v: 1 }]]));
+  const s = annotated(list, series, '7'), names = (key, dir) => P.sortLines(s.lines, key, dir).map((l) => l.entry.name);
+  assert.deepEqual(names('value', 'desc'), ['Divine Orb', 'Headhunter', 'Chaos Orb', 'Doom Coil']);
+  assert.deepEqual(names('value', 'asc'), ['Chaos Orb', 'Headhunter', 'Divine Orb', 'Doom Coil']); // Doom Coil has no price: last
+  assert.deepEqual(names('name', 'asc'), ['Chaos Orb', 'Divine Orb', 'Doom Coil', 'Headhunter']);
+  assert.deepEqual(names('name', 'desc'), ['Headhunter', 'Doom Coil', 'Divine Orb', 'Chaos Orb']);
+  assert.deepEqual(names('qty', 'desc'), ['Chaos Orb', 'Divine Orb', 'Headhunter', 'Doom Coil']); // 1 and 1: the more valuable first
+  assert.deepEqual(names('qty', 'asc'), ['Headhunter', 'Doom Coil', 'Divine Orb', 'Chaos Orb']);
+  assert.deepEqual(names('each', 'desc'), ['Headhunter', 'Divine Orb', 'Chaos Orb', 'Doom Coil']);
+  assert.deepEqual(names('each', 'asc'), ['Chaos Orb', 'Divine Orb', 'Headhunter', 'Doom Coil']);
+  assert.deepEqual(names('change', 'desc').slice(-1), ['Doom Coil']); assert.deepEqual(names('change', 'asc').slice(-1), ['Doom Coil']);
+  assert.deepEqual(names('share', 'desc'), ['Divine Orb', 'Headhunter', 'Chaos Orb', 'Doom Coil']);
+  assert.deepEqual(names('nonsense', 'desc'), names('value', 'desc')); // an unknown column sorts by worth
+  assert.deepEqual([P.firstDir('name'), P.firstDir('value'), P.firstDir('change')], ['asc', 'desc', 'desc']);
+  assert.equal(s.lines[0].entry.name, 'Divine Orb'); // the summary itself is not reordered
+});
+
+test('chart: one hover column and one tip for every point, a dashed zero line for the performance, and the text of the tips is escaped', () => {
+  const pts = [{ t: 0, v: -5 }, { t: DAY, v: 2 }, { t: 2 * DAY, v: 8 }];
+  const o = { esc: helpers.esc, date: helpers.date, fmtY: (v) => v.toFixed(0), tip: (p) => '<b>' + p.v + '</b>' };
+  const perf = P.chart(pts, { ...o, mode: 'perf' }), value = P.chart(pts.map((p) => ({ ...p, v: p.v + 10 })), { ...o, mode: 'value' });
+  assert.equal((perf.match(/class="pfh"/g) || []).length, 3);
+  assert.match(perf, /class="pz"/); assert.doesNotMatch(value, /class="pz"/);
+  assert.match(perf, /&lt;b&gt;8&lt;\/b&gt;/); assert.doesNotMatch(perf, /<b>8<\/b>/);
+  assert.match(perf, /stroke="#6cbf6a"/); // it ends above zero
+  assert.match(P.chart([{ t: 0, v: 3 }, { t: 1, v: 1 }], { ...o, mode: 'value' }), /stroke="#d2553f"/); // it fell
+  assert.match(P.chart([{ t: 0, v: 3 }], { ...o, mode: 'value' }), /<polyline/); // a single point does not break it
+});
+
+test('view: the range and the view you are on are marked, the column you sort by shows its arrow, and the graph says what it cannot show', () => {
+  let list = P.add(P.add([], item('Chaos Orb', 50), opts(1)).list, item('Divine Orb', 12), opts(2)).list;
+  const series = new Map([[list[0].id, [{ t: NOW - 7 * DAY, v: 0.5 }, { t: NOW - 3 * DAY, v: 0.9 }, { t: NOW, v: 1 }]]]); // only Divine has a history
+  const shown = annotated(list, series, '7');
+  const html = P.view(shown, helpers, { ...OPT, range: '14', mode: 'perf', sort: { key: 'name', dir: 'asc' } });
+  assert.match(html, /<button data-pfr="14" class="on">14 days<\/button>/); assert.match(html, /<button data-pfr="7">7 days<\/button>/);
+  assert.match(html, /<button data-pfm="perf" class="on">Performance<\/button>/);
+  assert.match(html, /data-sort="name" title="Sort by item">Item ▲<\/th>/); assert.match(html, /data-sort="value" title="Sort by worth">Worth<\/th>/);
+  assert.match(html, /data-sort="change" title="Sort by 14 days">14 days<\/th>/);
+  assert.match(html, /class="pfchart"/); assert.match(html, /class="pz"/);
+  assert.match(html, /1 of 2 priced items have no history for 14 days and are left out of the graph/);
+  assert.match(html, /does not know what you held before you added it/);
+  const body = (x) => x.slice(x.indexOf('<tbody>')); // the table, not the tiles above it
+  assert.ok(body(html).indexOf('>Chaos Orb<') < body(html).indexOf('>Divine Orb<'), 'sorted by name, A first');
+  const byValue = P.view(shown, helpers, OPT);
+  assert.ok(body(byValue).indexOf('>Divine Orb<') < body(byValue).indexOf('>Chaos Orb<'), 'sorted by worth, the most first');
+  assert.match(byValue, /Worth ▼<\/th>/);
+  assert.match(P.view(shown, helpers, { ...OPT, history: 'loading', done: 1, total: 3 }), /Loading the price history… 1 of 3/);
+  assert.match(P.view(annotated(list), helpers, OPT), /no price history yet/);
 });
