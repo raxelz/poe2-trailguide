@@ -143,7 +143,9 @@ test('ranges: where each starts, and what it is called', () => {
   assert.equal(P.rangeStart('30', NOW), NOW - 30 * DAY);
   assert.equal(P.rangeStart('all', NOW), 0);
   assert.equal(P.rangeStart('nonsense', NOW), NOW - 7 * DAY);
-  assert.deepEqual(P.RANGES.map((r) => r[0]), ['7', '14', '30', 'all']);
+  assert.deepEqual(P.RANGES.map((r) => r[0]), ['1', '2', '3', '4', '5', '6', '7', '14', '30', 'all']);
+  assert.deepEqual(['1', '6', '7', '14', 'all'].map(P.shortRange), [true, true, true, false, false]); // the 7 days of every row cover 1 to 7
+  assert.equal(P.rangeLabel('1'), '1 day'); assert.equal(P.rangeLabel('3'), '3 days'); assert.equal(P.rangeStart('3', NOW), NOW - 3 * DAY);
   assert.equal(P.rangeLabel('all'), 'Season'); assert.equal(P.rangeLabel('x'), '7 days');
 });
 
@@ -239,7 +241,7 @@ test('view: the range and the view you are on are marked, the column you sort by
   const series = new Map([[list[0].id, [{ t: NOW - 7 * DAY, v: 0.5 }, { t: NOW - 3 * DAY, v: 0.9 }, { t: NOW, v: 1 }]]]); // only Divine has a history
   const shown = annotated(list, series, '7');
   const html = P.view(shown, helpers, { ...OPT, range: '14', mode: 'perf', sort: { key: 'name', dir: 'asc' } });
-  assert.match(html, /<button class="pfb on" data-pfr="14">14 days<\/button>/); assert.match(html, /<button class="pfb" data-pfr="7">7 days<\/button>/);
+  assert.match(html, /<button class="pfb on" data-pfr="14" title="14 days">14d<\/button>/); assert.match(html, /<button class="pfb" data-pfr="3" title="3 days">3d<\/button>/); assert.match(html, /data-pfr="all">Season<\/button>/);
   assert.match(html, /<button class="pfb on" data-pfm="perf">Performance<\/button>/);
   assert.match(html, /data-sort="name" title="Sort by item">Item ▲<\/th>/); assert.match(html, /data-sort="value" title="Sort by worth">Worth<\/th>/);
   assert.match(html, /data-sort="change" title="Sort by 14 days">14 days<\/th>/);

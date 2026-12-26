@@ -1941,8 +1941,8 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfb { background: none; border: 0; border-radius: 0; box-shadow: none; text-shadow: none; color: #cdbf9a; padding: 3px 9px; min-height: 0; font-size: 13px; cursor: pointer; } #pfolio .pfb:hover { color: var(--gold2); }
 #pfolio .pftabs .pfb.on, #pfolio .pfpills .pfb.on { background: none; border: 0; border-radius: 0; box-shadow: none; text-shadow: none; color: var(--gold2); } /* (the theme paints every button that is "on" with the ember, and with an id in its selector) */
 #pfolio .pftabs .pfb.on { font-weight: 600; box-shadow: inset 0 -2px 0 var(--gold); } #pfolio .pftabs .pfb.add { color: var(--gold); }
-#pfolio .pfctl { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 2px 0; }
-#pfolio .pfpills { display: flex; gap: 2px; } #pfolio .pfpills .pfb { padding: 1px 8px; border-radius: 10px; font-size: 12.5px; } #pfolio .pfpills .pfb.on { background: rgba(200, 170, 110, 0.22); border-radius: 10px; }
+#pfolio .pfctl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 8px; margin: 2px 0; }
+#pfolio .pfpills { display: flex; gap: 2px; } #pfolio .pfpills .pfb { padding: 1px 6px; border-radius: 10px; font-size: 12.5px; } #pfolio .pfpills .pfb.on { background: rgba(200, 170, 110, 0.22); border-radius: 10px; }
 #pfolio .pfgraph { margin: 0; } #pfolio .pfchart { display: block; width: 100%; height: auto; } #pfolio .pfchart text { fill: #cdbf9a; font-size: 10.5px; text-shadow: none; }
 #pfolio .pfrd { display: flex; align-items: center; min-height: 20px; margin: 2px 0 0; font-size: 12.5px; font-weight: 600; color: var(--gold2); }
 #pfolio .pfchart .pg { stroke: rgba(200, 170, 110, 0.14); stroke-width: 1; } #pfolio .pfchart .pz { stroke: rgba(230, 220, 190, 0.45); stroke-width: 1; stroke-dasharray: 4 3; }

@@ -85,8 +85,10 @@ export function summarize(list, index) {
 // A price series is [{ t (ms), v (the price in Divine) }], oldest first. Nothing here knows what you held on an earlier day: the graph is what what you hold NOW
 // would have been worth on each day of the range.
 const DAY = 864e5;
-export const RANGES = [['7', '7 days'], ['14', '14 days'], ['30', '30 days'], ['all', 'Season']];
-export const rangeLabel = (range) => (RANGES.find((r) => r[0] === range) || RANGES[0])[1];
+// [id, name, short name (on the buttons)]. 1 to 7 days come out of the 7 days every price row carries; longer ones need the item's own history.
+export const RANGES = [['1', '1 day', '1d'], ['2', '2 days', '2d'], ['3', '3 days', '3d'], ['4', '4 days', '4d'], ['5', '5 days', '5d'], ['6', '6 days', '6d'], ['7', '7 days', '7d'], ['14', '14 days', '14d'], ['30', '30 days', '30d'], ['all', 'Season']];
+export const shortRange = (range) => range !== 'all' && +range <= 7; // a range the 7 days of every row cover
+export const rangeLabel = (range) => (RANGES.find((r) => r[0] === range) || RANGES.find((r) => r[0] === '7'))[1];
 export const rangeStart = (range, now) => (range === 'all' ? 0 : now - (+range || 7) * DAY); // "all" starts at the first day there is
 
 // the price at time t: the last point at or before it (before the first point, the first one)
@@ -349,7 +351,7 @@ export function tableHtml(s, h, o) {
     <tbody>${lines.map((l) => rowHtml(l, h, o, label, wait, from) + (open === l ? detailRowHtml(l, h, o) : '')).join('')}</tbody>`;
 }
 
-const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.map(([v, text]) => `<button class="pfb${v === cur ? ' on' : ''}" ${attr}="${v}">${text}</button>`).join('')}</div>`;
+const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.map(([v, text, short]) => `<button class="pfb${v === cur ? ' on' : ''}" ${attr}="${v}"${short ? ` title="${text}"` : ''}>${short || text}</button>`).join('')}</div>`;
 
 function positionsHtml(s, h, o, label, wait) {
   return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}${pills('pfmode', 'data-pfm', o.mode, [['value', 'Value'], ['perf', 'Performance']])}</div>

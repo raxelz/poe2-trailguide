@@ -44,7 +44,7 @@ return {
   // → a series, null (there is none), or undefined (not fetched yet: folioFetch gets it)
   folioPts(row, range) {
     if (row.id === this.primaryId) return [{ t: clock.now(), v: 1 }]; // the unit itself is always worth 1
-    if (range === '7') return pfolio.sparkSeries(row, this.adjP(row).data, clock.now());
+    if (pfolio.shortRange(range)) return pfolio.sparkSeries(row, this.adjP(row).data, clock.now());
     if (!row.det || !row.ty) return null;
     return this.fcache.get(this.folioKey(row));
   },
@@ -91,7 +91,7 @@ return {
     const series = new Map(), spark = new Map(), full = new Map(), missing = [];
     for (const l of lines) {
       if (!l.row) continue;
-      const sp = this.folioPts(l.row, '7'), pts = range === '7' ? sp : this.folioPts(l.row, range);
+      const sp = this.folioPts(l.row, '7'), pts = pfolio.shortRange(range) ? sp : this.folioPts(l.row, range);
       spark.set(l.entry.id, sp);
       if (pts === undefined) missing.push(l.row); else series.set(l.entry.id, pts);
       if (l.row.det && l.row.ty) full.set(l.entry.id, this.fcache.get(this.folioKey(l.row)));

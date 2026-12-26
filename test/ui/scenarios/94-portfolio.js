@@ -98,6 +98,12 @@ async function graphing(t) {
     t.check(await t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].filter((r) => !r.querySelector('.pfcheck')).every((r) => r.querySelector('.pfsp')) && document.querySelectorAll('#pfolio .pfsp').length > 0`), 'every priced row should have its own small graph');
     t.check(await t.eval(`!!document.querySelector('#pfolio .pfchart') && document.querySelector('#pfrange .on').dataset.pfr + document.querySelector('#pfmode .on').dataset.pfm`) === '7value', 'the 7 day graph of the value should be the first thing shown');
     await t.snapshot('graph-value-7d', '#pfolio');
+    // a short range comes out of the 7 days every row has: no fetching, and it names itself in the column
+    await t.click('#pfrange [data-pfr="3"]');
+    await t.wait(300);
+    t.check(await t.eval(`document.querySelector('#pfolio th[data-sort="change"]').textContent.trim() + !!document.querySelector('#pfolio .pfchart') + !document.querySelector('#pfolio .pfwait')`) === '3 daystruetrue', 'the 3 day range should draw its graph from the 7 days and name itself in the column');
+    await t.click('#pfrange [data-pfr="7"]');
+    await t.wait(200);
     // the point under the pointer is told above the graph, and the line goes back to the last point when the pointer leaves
     const told = () => t.eval(`document.querySelector('#pfolio .pfrd span').textContent`);
     const last = await told();
