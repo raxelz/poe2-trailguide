@@ -12,7 +12,7 @@ const EVENTS = {
   onKey: [{ k: 1 }], onNoKey: [{ k: 2 }], onPassive: [{ off: false }, { off: true }],
   onSay: [{ who: 'A', text: 'hi', time: 1 }], onCrystals: [{ n: 3 }], onReward: [{ who: 'B', text: 'r', time: 2 }, { text: 'r' }],
   onArea: [{ id: 'a1', catchup: false }, { id: 'a2', catchup: true }], onNamed: [{ name: 'N' }], onLevel: [{ name: 'L', level: 5 }],
-  onLogStatus: [{ ok: true, path: 'p' }], onRouteStep: [{ s: 1 }], onCollapsed: [{ on: true, kind: 'timer', compact: true }, { on: false }],
+  onLogStatus: [{ ok: true, path: 'p' }], onPortfolioAdd: ['Item Class: Currency'], onRouteStep: [{ s: 1 }], onCollapsed: [{ on: true, kind: 'timer', compact: true }, { on: false }],
 };
 const CATCHUPS = {
   'level, area and zone': { status: { ok: true }, level: { name: 'X', level: 3 }, area: { id: 'z' }, zone: { zone: 'Z', time: 1 } },

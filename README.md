@@ -124,7 +124,7 @@ Live data from [poe.ninja](https://poe.ninja), with a chart in every row, the pe
 - **Search and sort** the list, pick the currency you think in (Divine, Exalted or Chaos), and read the three main rates at the top. Point at an item to see **what it does**, its price and how many fit in a stack.
 - **Three carousels of this week's biggest movers**: early, mid and late season currency.
 - Click an item for a **full price chart** (7 days, 14 days, 30 days or the whole season) and **tips**: worth converting, worth keeping, near its high or low, with the **day of the season** and what past leagues usually did.
-- **Heatmap** and **Flips** views, a **watchlist** with alerts, **★ Favorites** for items you want to remember (paste an item from the game and note what you sold it for), and a full-size **economy tracker** window (`Ctrl+Shift+E`).
+- **Heatmap** and **Flips** views, a **watchlist** with alerts, **★ Favorites** for items you want to remember (paste an item from the game and note what you sold it for), a **💼 Portfolio** of what you own (hover an item and press `Ctrl+Shift+Z`; it is valued with poe.ninja's prices), and a full-size **economy tracker** window (`Ctrl+Shift+E`).
 - It asks poe.ninja only for the page you have open (Market, Money or Atlas), every half hour at most, and keeps every answer on disk; a page you are not looking at asks for nothing. The app itself goes to their servers only when its copy is 15 minutes old, so it is gentle on them.
 
 ### Price check any item
@@ -225,6 +225,7 @@ Pick one in **⚙ Settings → Overlay → Look**. Both fade with the *Backgroun
 | `Ctrl+Shift+↓` | Compact mode on / off |
 | `Ctrl+Shift+P` | Speedrun timer: start / pause / resume |
 | `Ctrl+Shift+E` | Economy tracker |
+| `Ctrl+Shift+Z` | Add the item under your mouse to your portfolio |
 
 Every hotkey can be changed under ⚙ → **Hotkeys**: click a box and press the key. The tray icon (the gold diamond) has the same actions.
 

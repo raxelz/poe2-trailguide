@@ -49,11 +49,19 @@ const windows = require('./main/windows.js').createWindows({
 });
 const overlayWin = () => windows.main();
 const sendToPage = (type, data) => { const w = overlayWin(); if (w && !w.isDestroyed()) w.webContents.send(type, data); }; // not while the window is closing
+// the portfolio key: the item under the mouse goes to the page, which adds it to the Market's portfolio (and says so)
+async function addToPortfolio() {
+  if (!priceCheck) return;
+  const text = await priceCheck.copyForPortfolio();
+  if (text === undefined) return; // another copy is under way
+  if (text) sendToPage('portfolio-add', text);
+  else sendToPage('toast', 'No item under the mouse — hover an item in the game and press the portfolio key');
+}
 // ── hotkeys & tray: see main/hotkeys.js and main/tray.js ─────────────────────────
 const hotkeys = require('./main/hotkeys.js').createHotkeys({
   globalShortcut, settings: cfg,
   actions: {
-    priceCheck: () => priceCheck && priceCheck.trigger(), toggle: windows.toggle, economy: windows.openEconomy,
+    priceCheck: () => priceCheck && priceCheck.trigger(), portfolio: addToPortfolio, toggle: windows.toggle, economy: windows.openEconomy,
     timer: (cmd) => overlayWin().webContents.send('timer', cmd),
     clickThrough: () => overlay.setClickThrough(!overlay.clickThrough()), compact: () => overlay.setCompact(!overlay.compact()),
     step: (n) => overlayWin().webContents.send('route-step', n),

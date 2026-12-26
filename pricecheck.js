@@ -317,13 +317,20 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
 
   // ── 4. the hotkey ──────────────────────────────────────────────────────────
   let busy = false;
+  // the item under the mouse (null when there is none); if our popup still has focus, the game gets it back first so that Ctrl+C reaches PoE
+  async function grabItem() {
+    if (pcWin && !pcWin.isDestroyed() && pcWin.isFocused()) { pcWin.hide(); await new Promise((r) => setTimeout(r, 90)); }
+    try { return await copyHoveredItem(); } catch (e) { log('copy crashed', String(e && e.stack || e)); return null; }
+  }
+  // for the portfolio: the same copy as the price check, without the popup. undefined = another copy is under way (the key was pressed twice), null = no item there
+  async function copyForPortfolio() {
+    if (busy) return undefined; busy = true;
+    try { return await grabItem(); } finally { busy = false; }
+  }
   async function trigger() {
     if (busy) return; busy = true;
     try {
-      // if our popup still has focus, give it back to the game first so Ctrl+C reaches PoE
-      if (pcWin && !pcWin.isDestroyed() && pcWin.isFocused()) { pcWin.hide(); await new Promise((r) => setTimeout(r, 90)); }
-      let text = null;
-      try { text = await copyHoveredItem(); } catch (e) { log('copy crashed', String(e && e.stack || e)); }
+      const text = await grabItem();
       if (!text) { toast(process.platform === 'win32' ? 'No item under the mouse — hover an item in the game and press the price-check key' : 'Price check needs Windows'); return; }
       const gem = gemName(text);
       if (gem && getSettings().gemDirect === true) { log('gem → poe.ninja', gem); openNinjaBuilds(gem); return; } // off unless you turn it on: Ctrl+D shows the price popup, which has a button for poe.ninja
@@ -352,5 +359,5 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
 
   app.on('will-quit', () => { try { ps && ps.kill(); } catch {} });
   setTimeout(startKeys, 3000); // warm up so the first check is instant
-  return { trigger, showPopup };
+  return { trigger, showPopup, copyForPortfolio };
 };

@@ -32,7 +32,7 @@ const nextTurn = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 export async function boot({ api: connection, peers }) {
   const held = { busy: false, queue: [] }, api = holdWhileBusy(held, connection);
-  const { Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, initSettings, showLog } = peers;
+  const { Prices, Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, initSettings, showLog } = peers;
   await initSettings();
   await Guide.init();
   await Campaign.init();
@@ -85,6 +85,7 @@ export async function boot({ api: connection, peers }) {
   api.onReward((d) => { if (d.who) Chars.onLevel({ name: d.who }); });
   api.onLevel((d) => { MapRun.onLevelUp(d); Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   api.onLogStatus(showLog);
+  api.onPortfolioAdd((text) => Prices.folioAdd(text));
   api.onRouteStep((d) => Campaign.step(d));
   api.onClickThrough(TitleBar.onClickThrough);
   api.onToast((m) => toast(m, 4000));
