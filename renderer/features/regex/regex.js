@@ -111,7 +111,9 @@ const Regex = {
       let hide = [];
       if (mods.length && pickedWeapons.length) {
         const tg = V.groups.find((g) => g.types);
-        hide = tg.options.filter((o) => o.weapon && !types.includes(o)).map((o) => o.re);
+        // picking "Sword" keeps both kinds of sword, and picking one kind must not hide it through "Sword"
+        const kin = (a, b) => a.of === b.label || b.of === a.label;
+        hide = tg.options.filter((o) => o.weapon && !types.includes(o) && !pickedWeapons.some((p) => kin(o, p))).map((o) => o.re);
         mods.push(...types.filter((o) => !o.weapon).map((o) => o.re)); // a picked focus, quiver ... is highlighted along with the mods
       } else mods.push(...types.map((o) => o.re));
       const uniq = [...new Set(mods)];

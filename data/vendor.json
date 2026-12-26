@@ -352,6 +352,18 @@
         {
           "label": "Talisman",
           "re": "talisman"
+        },
+        {
+         "label": "One-hand sword",
+         "re": "one hand sw",
+         "of": "Sword",
+         "weapon": true
+        },
+        {
+         "label": "Two-hand sword",
+         "re": "two hand sw",
+         "of": "Sword",
+         "weapon": true
         }
       ]
     },
