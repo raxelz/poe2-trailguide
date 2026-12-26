@@ -107,7 +107,9 @@ async function graphing(t) {
     await t.eval(`document.querySelector('#pfolio .pfh').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }))`);
     const first = await told();
     t.check(first !== last && first === await t.eval(`document.querySelector('#pfolio .pfh').dataset.tip`), 'pointing at the first point of the graph should tell its day and value: ' + first);
+    t.check(await t.eval(`(() => { const x = document.querySelector('#pfolio .pftip'); return !!x && !x.hidden && x.textContent.startsWith(document.querySelector('#pfolio .pfh').dataset.tip) && x.offsetWidth > 0; })()`), 'a box with the value should show over the point under the pointer');
     await t.eval(`document.querySelector('#pfolio .pfh').dispatchEvent(new MouseEvent('mouseout', { bubbles: true }))`);
+    t.check(await t.eval(`document.querySelector('#pfolio .pftip').hidden`), 'the box should go when the pointer leaves');
     t.check(await told() === last, 'the line above the graph should go back to the last point when the pointer leaves');
     t.check(await t.eval(`document.querySelectorAll('#pfolio .pfchart text').length`) >= 6, 'the scale should be on both sides of the graph');
     await t.click('#pfmode [data-pfm="perf"]');

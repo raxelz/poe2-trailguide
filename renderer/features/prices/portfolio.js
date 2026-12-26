@@ -251,6 +251,22 @@ export function chart(points, o) {
   return `<div class="pfrd" data-def="${def}"><span>${def}</span>${o.unit || ''}</div><svg class="pfchart" viewBox="0 0 ${W} ${H}">${grid}${perf ? `<line x1="${L}" x2="${W - R}" y1="${f(Y(0))}" y2="${f(Y(0))}" class="pz"/>` : ''}<path d="${area}" fill="${col}" opacity=".14"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>${dates}${hover}</svg>`;
 }
 
+// Tells what a point of a graph says (g: its .pfh column, text: what it says, or null when the pointer leaves): in the line above the graph, and in a small box
+// over the point itself (the box is made on first use and kept, hidden, afterwards).
+export function pointTip(g, text) {
+  const wrap = g.closest('.pfgraph'), rd = wrap.querySelector('.pfrd');
+  rd.firstElementChild.textContent = text == null ? rd.dataset.def : text;
+  let tip = wrap.querySelector('.pftip');
+  if (text == null) { if (tip) tip.hidden = true; return; }
+  if (!tip) { tip = document.createElement('div'); tip.className = 'pftip'; wrap.appendChild(tip); }
+  const unit = rd.querySelector('.pfu');
+  tip.textContent = text; if (unit) tip.appendChild(unit.cloneNode()); tip.hidden = false;
+  const svg = g.ownerSVGElement, box = wrap.getBoundingClientRect(), r = svg.getBoundingClientRect(), k = r.width / svg.viewBox.baseVal.width, dot = g.querySelector('circle');
+  const x = r.left - box.left + dot.cx.baseVal.value * k, y = r.top - box.top + dot.cy.baseVal.value * k;
+  tip.style.left = Math.max(0, Math.min(box.width - tip.offsetWidth, x - tip.offsetWidth / 2)) + 'px';
+  tip.style.top = (y - tip.offsetHeight - 9 < 0 ? y + 10 : y - tip.offsetHeight - 9) + 'px';
+}
+
 // ── drawing the portfolio ──
 // The look is a brokerage app's: flat and dense, thin lines, text tabs, colour only for gain and loss. An amount is a plain number with the unit's small picture after it.
 // s: an annotated summary. h: what the page lends it: esc(text), icon(row, name), money(divine value: the number with the unit's picture), pct(change), val(divine value → the shown

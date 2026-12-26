@@ -390,9 +390,8 @@ const Prices = {
       else if (el.classList.contains('pfcheck')) api.priceText(byId(row.dataset.id).text);
       else if (el === row) this.folioSet('sel', this.folioPref.sel === row.dataset.id ? null : row.dataset.id);
     });
-    const tell = (g, text) => { const rd = g.closest('.pfgraph').querySelector('.pfrd span'); if (rd) rd.textContent = text; };
-    box.addEventListener('mouseover', (ev) => { const g = ev.target.closest('.pfh'); if (g) tell(g, g.dataset.tip); });
-    box.addEventListener('mouseout', (ev) => { const g = ev.target.closest('.pfh'); if (g && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.pfh'))) tell(g, g.closest('.pfgraph').querySelector('.pfrd').dataset.def); });
+    box.addEventListener('mouseover', (ev) => { const g = ev.target.closest('.pfh'); if (g) pfolio.pointTip(g, g.dataset.tip); });
+    box.addEventListener('mouseout', (ev) => { const g = ev.target.closest('.pfh'); if (g && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.pfh'))) pfolio.pointTip(g, null); });
     box.addEventListener('change', (ev) => {
       const input = ev.target, det = input.closest('.pfdet');
       if (!det) return;
