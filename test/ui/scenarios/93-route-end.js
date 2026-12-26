@@ -14,5 +14,16 @@ module.exports = {
     t.check(mid.done && /Everything here is done/.test(mid.text) && /head to|Head to/i.test(mid.text), 'in the second zone, with everything done, the line should say so and where to head next: "' + mid.text + '"');
     const end = await shown(last);
     t.check(!end.done && end.text === '', 'at the end of the whole route the "everything is done" line should be gone: "' + end.text + '"');
+
+    // compact mode there: nothing is left under the bar, and the window must still be told to shrink to it (it used to stay as tall as it was)
+    const fit = await t.eval(`(() => {
+      window.__calls.length = 0;
+      Compact.set(true); Campaign.go(${last}, true); Campaign.drawNext(${last});
+      for (const e of document.querySelector('#tab-campaign').children) e.style.display = 'none'; // the real route end has nothing else on the card (this fake data still has a few things)
+      Compact.fit();
+      const heights = window.__calls.filter((c) => c[0] === 'fitCompact').map((c) => c[1]);
+      return { heights, bar: document.querySelector('#bar').offsetHeight, body: document.querySelector('#tab-campaign').offsetHeight };
+    })()`);
+    t.check(fit.heights.length > 0 && fit.heights[fit.heights.length - 1] < fit.bar + 40, 'in compact mode at the end of the route the window should shrink to the bar: ' + JSON.stringify(fit));
   },
 };

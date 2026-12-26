@@ -43,7 +43,7 @@ const Compact = {
   // tell the window how tall it needs to be
   fit() {
     const section = $('#tab-campaign');
-    if (!this.on || !section.offsetHeight) return; // not compact, or hidden because collapsed to the orb
+    if (!this.on || !section.getClientRects().length) return; // not compact, or hidden because collapsed to the orb (a section with nothing in it, at the end of the route, is still there: the window shrinks to the bar)
     const main = $('main'), c = getComputedStyle(main);
     const around = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);
     const note = $('#toast'), noteH = note.offsetHeight ? note.offsetHeight + parseFloat(getComputedStyle(note).marginTop) + parseFloat(getComputedStyle(note).marginBottom) : 0; // a notice sits below the content, it does not cover it
