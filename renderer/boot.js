@@ -26,7 +26,9 @@ export function registerTabs({ tabs, peers }) {
 // Used while the look through the log runs in slices: the page is free to answer clicks meanwhile, but the Campaign must not be changed by two things at once.
 function holdWhileBusy(held, api) {
   const hold = (cb) => (...a) => (held.busy ? held.queue.push(() => cb(...a)) : cb(...a));
-  return new Proxy(api, { get: (target, key) => (typeof key === 'string' && /^on[A-Z]/.test(key) ? (cb) => target[key](hold(cb)) : target[key]) });
+  // The proxy stands in front of an empty object, not of `api`: the real window.api comes from the preload frozen (read-only, not configurable),
+  // and a proxy may not answer differently from the object it wraps for such properties.
+  return new Proxy({}, { get: (_, key) => (typeof key === 'string' && /^on[A-Z]/.test(key) ? (cb) => api[key](hold(cb)) : api[key]) });
 }
 const nextTurn = () => new Promise((resolve) => setTimeout(resolve, 0));
 

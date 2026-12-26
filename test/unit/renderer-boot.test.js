@@ -3,6 +3,7 @@
 // and not) is kept as a golden file. It was first made from the code as it stood in app.js, so a change here shows up as a change in who hears what.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const golden = require('./golden');
@@ -86,4 +87,20 @@ test('while the look through the log runs in slices, what the game says waits an
   assert.ok(after.indexOf('peers.Chars.onZone("Clearfell", false)') < after.findIndex((l) => /^Campaign\.onSay/.test(l)) && after.findIndex((l) => /^Campaign\.onSay/.test(l)) < after.indexOf('peers.Chars.onZone("Mud Burrow", false)'), 'not in the order they came: ' + JSON.stringify(after));
   fire('onZone', { zone: 'Later', catchup: false });
   assert.ok(log.includes('peers.Chars.onZone("Later", false)'), 'after the replay the game is heard at once again');
+});
+
+test('boot also starts when window.api is the frozen object the preload makes (a proxy in front of it must not break the page)', async () => {
+  const { boot } = await import(pathToFileURL(path.join(__dirname, '..', '..', 'renderer', 'boot.js')).href);
+  const heard = [];
+  const answers = { logCatchup: async () => null, logScan: async () => [], isCollapsed: async () => ({ on: false, compact: true }) };
+  // every function of the real window.api (the list is the preload's), frozen like the one contextBridge hands the page
+  const api = Object.freeze(Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'snapshots', 'unit', 'ipc-window-api.json'), 'utf8')).map((n) => [n,
+    /^on[A-Z]/.test(n) ? Object.freeze((fn) => { heard.push(n); return fn; }) : Object.freeze(answers[n] || (async () => ({})))])));
+  const calls = (name) => new Proxy(function () {}, { get: (_, k) => (k === 'then' ? undefined : calls(name + '.' + String(k))), set: () => true, apply: () => (name.endsWith('.live') ? true : calls(name + '()')) });
+  const peers = new Proxy({}, { get: (_, k) => calls('peers.' + String(k)) });
+  globalThis.document = { body: { classList: { toggle() {} } }, hidden: false, querySelector: () => null };
+  globalThis.localStorage = { getItem: () => null, setItem() {} };
+  await boot({ api, peers });
+  for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+  assert.ok(heard.includes('onCollapsed') && heard.includes('onPortfolioAdd'), 'boot stopped before it had connected everything: ' + heard.join(', '));
 });
