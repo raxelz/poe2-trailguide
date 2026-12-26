@@ -1,12 +1,138 @@
 <div id="pfolio" class="">
-<div class="alhead">
+<div class="pfhead">
+<div>
+<span class="pfl">
+Net worth
+</span>
+<b class="pfbig">
+0.73
+<span class="ph ui">
+DO
+</span>
+</b>
+<span class="small muted">
+1 priced · 1 with no price
+</span>
+</div>
+<div class="r">
+<span class="pfl">
+Today
+</span>
+<b class="pfbig up">
++0.102
+<span class="ph ui">
+DO
+</span>
+<small>
++16%
+</small>
+</b>
+<span class="small muted">
+against a day ago
+</span>
+</div>
+</div>
+<div class="pfgrid">
+<div class="pft" title="The price of each item when it was added to the portfolio is its cost (change it in the item's details).">
+<span class="pfl">
+Unrealized P&amp;L
+</span>
+<b class="">
+0.0
+<span class="ph ui">
+DO
+</span>
+<small>
+0%
+</small>
+</b>
+<span class="small muted">
+against what each cost when added
+</span>
+</div>
+<div class="pft">
+<span class="pfl">
+Cost basis
+</span>
+<b class="">
+0.73
+<span class="ph ui">
+DO
+</span>
+</b>
+<span class="small muted">
+what it cost when added
+</span>
+</div>
+<div class="pft">
+<span class="pfl">
+Change, 14 days
+</span>
+<b class="up">
++0.108
+<span class="ph ui">
+DO
+</span>
+</b>
+<span class="small muted">
++17%
+</span>
+</div>
+<div class="pft">
+<span class="pfl">
+Biggest holding
+</span>
+<b class="">
+Chaos Orb
+</b>
+<span class="small muted">
+100% of the total
+</span>
+</div>
+<div class="pft">
+<span class="pfl">
+Best mover
+</span>
+<b class="up">
+Chaos Orb
+</b>
+<span class="small muted">
++17% · +0.108
+<span class="ph ui">
+DO
+</span>
+</span>
+</div>
+<div class="pft">
+<span class="pfl">
+Worst mover
+</span>
+<b class="">
+—
+</b>
+<span class="small muted">
+</span>
+</div>
+</div>
+<div class="muted small pfhelp">
 Point at an item in the game and press
 <b>
 its key (not set in Settings)
 </b>
-to add it (a stack of currency adds its whole count); or copy one with Ctrl+C and press the button below. It is valued with poe.ninja’s prices.
+to add it (a stack of currency adds its whole count); or copy one with Ctrl+C and use the button. Valued with poe.ninja’s prices.
 </div>
-<div class="row">
+<div class="pftabs">
+<div class="seg">
+<button data-pft="pos" class="on">
+Positions
+</button>
+<button data-pft="alloc">
+Allocation
+</button>
+<button data-pft="act">
+Activity
+</button>
+</div>
 <button id="pfclip" title="Add the item you last copied in the game">
 📋 Add the copied item
 </button>
@@ -33,60 +159,6 @@ Value
 <button data-pfm="perf">
 Performance
 </button>
-</div>
-</div>
-<div class="pfstats">
-<div class="pft">
-<span class="muted small">
-Worth now
-</span>
-<b class="">
-0.73
-<span class="ph ui">
-DO
-</span>
-</b>
-<span class="small muted">
-1 priced · 1 with no price
-</span>
-</div>
-<div class="pft">
-<span class="muted small">
-Change, 14 days
-</span>
-<b class="up">
-+0.108
-<span class="ph ui">
-DO
-</span>
-</b>
-<span class="small muted">
-+17%
-</span>
-</div>
-<div class="pft">
-<span class="muted small">
-Best mover
-</span>
-<b class="up">
-Chaos Orb
-</b>
-<span class="small muted">
-+17% · +0.108
-<span class="ph ui">
-DO
-</span>
-</span>
-</div>
-<div class="pft">
-<span class="muted small">
-Worst mover
-</span>
-<b class="">
-—
-</b>
-<span class="small muted">
-</span>
 </div>
 </div>
 <div class="pfgraph">
@@ -314,22 +386,20 @@ The graph shows what you hold now would have been worth on each day: the portfol
 <th class="srt  " data-sort="name" title="Sort by item">
 Item
 </th>
-<th class="srt  " data-sort="qty" title="Sort by count">
-Count
-</th>
-<th class="srt r " data-sort="each" title="Sort by each">
-Each
-</th>
-<th class="srt r on" data-sort="value" title="Sort by worth">
-Worth ▼
-</th>
-<th class="srt r " data-sort="share" title="Sort by share">
-Share
+<th class="srt r " data-sort="each" title="Sort by last">
+Last
 </th>
 <th class="srt r " data-sort="change" title="Sort by 14 days">
 14 days
 </th>
-<th>
+<th class="srt  " data-sort="qty" title="Sort by count">
+Count
+</th>
+<th class="srt r on" data-sort="value" title="Sort by worth">
+Worth ▼
+</th>
+<th class="srt r " data-sort="pl" title="Sort by p&amp;l">
+P&amp;L
 </th>
 </tr>
 </thead>
@@ -340,19 +410,25 @@ Share
 CO
 </span>
 </td>
-<td>
+<td class="nm">
 <b>
 Chaos Orb
 </b>
-</td>
-<td class="q">
-<input class="pfq" type="number" min="0" step="1" value="20" title="How many. 0 takes it out of the portfolio.">
+<div class="muted small">
+Currency
+</div>
 </td>
 <td class="v">
 0.036
 <span class="ph ui">
 DO
 </span>
+</td>
+<td class="ch up" title="14 days: +0.108 Divine Orb for the 20 you hold">
++17%
+</td>
+<td class="q">
+<input class="pfq" type="number" min="0" step="1" value="20" title="How many. 0 takes it out of the portfolio.">
 </td>
 <td class="v">
 <b>
@@ -362,24 +438,20 @@ DO
 </span>
 </b>
 </td>
-<td class="sh">
-100%
-<i style="width:100%">
-</i>
-</td>
-<td class="ch up" title="14 days: +0.108 Divine Orb for the 20 you hold">
-+17%
-</td>
-<td>
-<button class="pfx" title="Take it out of the portfolio">
-✕
-</button>
+<td class="pl ">
+0.0
+<span class="ph ui">
+DO
+</span>
+<div class="small">
+0%
+</div>
 </td>
 </tr>
 <tr data-id="p3" class="nop">
 <td class="ic">
 </td>
-<td>
+<td class="nm">
 <b>
 Doom Coil
 </b>
@@ -387,29 +459,63 @@ Doom Coil
 Iron Ring
 </div>
 </td>
-<td class="q">
-<input class="pfq" type="number" min="0" step="1" value="1" title="How many. 0 takes it out of the portfolio.">
-</td>
 <td class="v">
 <span class="muted small">
 no price
 </span>
+</td>
+<td class="ch " title="">
+</td>
+<td class="q">
+<input class="pfq" type="number" min="0" step="1" value="1" title="How many. 0 takes it out of the portfolio.">
 </td>
 <td class="v">
 <button class="pfcheck" title="Look this one up with the price check">
 💲
 </button>
 </td>
-<td class="sh">
-</td>
-<td class="ch " title="">
-</td>
-<td>
-<button class="pfx" title="Take it out of the portfolio">
-✕
-</button>
+<td class="pl ">
 </td>
 </tr>
 </tbody>
 </table>
+<div class="muted small pfcap">
+Press an item to see its own graph, its cost and its highs and lows.
+</div>
+<div class="pfcash">
+<div class="pfsec">
+Currency on hand
+</div>
+<div class="pfcr">
+<span>
+<span class="ph ">
+CO
+</span>
+Chaos Orb
+</span>
+<span class="muted">
+20
+</span>
+<b>
+0.73
+<span class="ph ui">
+DO
+</span>
+</b>
+</div>
+<div class="pfcr tot">
+<span>
+Total
+</span>
+<span class="muted">
+100% of the total
+</span>
+<b>
+0.73
+<span class="ph ui">
+DO
+</span>
+</b>
+</div>
+</div>
 </div>

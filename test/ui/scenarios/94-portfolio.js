@@ -4,9 +4,10 @@ const stack = (name, n) => `Item Class: Stackable Currency\nRarity: Currency\n${
 const RARE = 'Item Class: Rings\nRarity: Rare\nDoom Coil\nIron Ring\n--------\nItem Level: 75\n--------\n+40 to maximum Life';
 const fire = (sel, ev, set) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return 0; ${set} e.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return 1; })()`;
 
-module.exports = {
-  name: 'portfolio',
-  async run(t) {
+module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); } };
+
+// the key adds items; the same thing again is counted together; a count is edited
+async function adding(t) {
     await t.click('#tabs [data-tab="prices"]');
     await t.wait(1500);
     await t.click('#pview [data-v="folio"]');
@@ -37,16 +38,57 @@ module.exports = {
     await t.wait(200);
     t.check(await t.eval(`document.querySelectorAll('#pfolio tr[data-id]').length`) === 3, 'text that is not an item was added');
 
-    await t.eval(`document.querySelector('#pfolio tr[data-id] .pfx').click()`);
+}
+
+// a position opened, its cost changed, the other tabs, a removal
+async function inspecting(t) {
+    // press a position: its details open under the table, its cost can be changed (the P&L follows it), and pressing it again closes them
+    t.check(await t.eval(`!document.querySelector('#pfolio .pfdet')`), 'no position should be open at first');
+    await t.click('#pfolio tr[data-id]');
     await t.wait(300);
-    t.check(await t.eval(`document.querySelectorAll('#pfolio tr[data-id]').length`) === 2, 'the ✕ button did not take the item out');
+    t.check(await t.eval(`!!document.querySelector('#pfolio .pfdet .pfcost') && document.querySelectorAll('#pfolio tr.sel').length`) === 1, 'pressing a row should open its details and mark the row');
+    await t.snapshot('position-open', '#pfolio');
+    await t.eval(fire('#pfolio .pfdet .pfcost', 'change', "e.value = '0.5';"));
+    await t.wait(300);
+    t.check(/\+2\.5/.test(await t.eval(`document.querySelector('#pfolio .pfdet').textContent`)), 'with a cost of 0.5 against a price of 1, the 5 Divine Orbs should show +2.5 of P&L: ' + await t.eval(`document.querySelector('#pfolio .pfdet .pfkv').textContent.replace(/\\s+/g, ' ')`));
+    await t.click('#pfolio tr[data-id]');
+    await t.wait(200);
+    t.check(await t.eval(`!document.querySelector('#pfolio .pfdet')`), 'pressing the row again should close the details');
+
+    // the other tabs: where the value is, and what was done
+    await t.click('#pfolio [data-pft="alloc"]');
+    await t.wait(200);
+    t.check(await t.eval(`document.querySelectorAll('#pfolio .pfar').length`) > 2 && !(await t.eval(`document.querySelector('#pfolio table.pf')`)), 'the Allocation tab should list the kinds and the biggest positions');
+    await t.snapshot('allocation', '#pfolio');
+    await t.click('#pfolio [data-pft="act"]');
+    await t.wait(200);
+    const act = await t.eval(`document.querySelector('#pfolio table.act').textContent.replace(/\\s+/g, ' ')`);
+    t.check(/Added/.test(act) && /Count changed/.test(act) && /Divine Orb/.test(act) && /Chaos Orb/.test(act), 'the Activity tab should list the adds and the count change: ' + act);
+    await t.click('#pfolio [data-pft="pos"]');
+    await t.wait(200);
+
+    await t.click('#pfolio tr[data-id]');
+    await t.wait(200);
+    await t.eval(`document.querySelector('#pfolio .pfdet .pfx').click()`);
+    await t.wait(300);
+    t.check(await t.eval(`document.querySelectorAll('#pfolio tr[data-id]').length`) === 2, 'the Remove button did not take the item out');
+    await t.click('#pfolio [data-pft="act"]');
+    await t.wait(200);
+    t.check(/Removed/.test(await t.eval(`document.querySelector('#pfolio table.act').textContent`)), 'the removal should be in the Activity tab');
+    await t.snapshot('activity', '#pfolio');
+    await t.click('#pfolio [data-pft="pos"]');
+    await t.wait(200);
     await t.snapshot('one-removed', '#pfolio');
 
     // the list is kept: after a reload it is still there
     t.check(await t.eval(`JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => /portfolio.*items/.test(k))) || '[]').length`) === 2, 'the portfolio was not saved');
 
+}
+
+// the graph, sorting, a longer range
+async function graphing(t) {
     // the graph: the value of what you hold through the last 7 days (every row carries them), or how it performed
-    const col = (cell) => t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[${cell}].textContent.trim().replace(/\\s+/g, ' '))`);
+    const col = (cell) => t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[${cell}].querySelector('b').textContent.trim())`);
     t.check(await t.eval(`!!document.querySelector('#pfolio .pfchart') && document.querySelector('#pfrange .on').dataset.pfr + document.querySelector('#pfmode .on').dataset.pfm`) === '7value', 'the 7 day graph of the value should be the first thing shown');
     await t.snapshot('graph-value-7d', '#pfolio');
     await t.click('#pfmode [data-pfm="perf"]');
@@ -82,5 +124,4 @@ module.exports = {
     const long = await t.eval(`({ graph: !!document.querySelector('#pfolio .pfchart'), waiting: !!document.querySelector('#pfolio .pfwait'), range: document.querySelector('#pfrange .on').dataset.pfr, head: document.querySelector('#pfolio th[data-sort="change"]').textContent.trim(), saved: localStorage.getItem(Object.keys(localStorage).find((k) => /portfolio.range/.test(k))) })`);
     t.check(long.graph && !long.waiting && long.range === '14' && long.head === '14 days' && long.saved === '"14"', 'the 14 day range should show its graph, name itself in the column and be kept: ' + JSON.stringify(long));
     await t.snapshot('range-14-days', '#pfolio');
-  },
-};
+}
