@@ -295,6 +295,8 @@
         <div class="sh"><b><img class="logo" src="icon.svg" alt=""> PoE2 Trailguide</b></div>
         <p>A small overlay that guides you through the Path of Exile 2 campaign: what to do next, what not to miss, and how to find your way.</p>
         <p>It reads the game’s log file to follow along, so many steps tick themselves. It also has a speedrun timer, a search builder for vendors and relics, and price checks.</p>
+        <div class="row"><button id="tourBtn">Show the tour</button><button id="reportBtn">Report a problem ↗</button></div>
+        <p class="muted small">Reporting opens a new issue on GitHub with your app version and system filled in. You need a GitHub account, and issues are public.</p>
       </div>
       <details class="checkcard foldcard" id="xpHow">
         <summary><span class="hd"><b>How EXP is calculated</b><small>Which areas give you full XP, and why</small></span></summary>
@@ -347,6 +349,11 @@
     <div id="updNotes" class="updnotes small"></div>
     <div class="row"><button id="updDl" class="primary">⬇ Download</button><button id="updPage">What's new ↗</button><button id="updSkip">Skip this version</button></div>
     <div class="muted small" id="updHow"></div>
+  </div>
+  <div id="tour" class="hidden" role="dialog" aria-labelledby="tourTitle">
+    <b id="tourTitle"></b>
+    <p id="tourText"></p>
+    <div class="row between"><button id="tourSkip">Skip</button><span class="muted small" id="tourCount"></span><span><button id="tourBack">Back</button> <button id="tourNext" class="primary">Next</button></span></div>
   </div>
   <div id="toast" class="hidden"></div>
   <div id="stepCard" class="hidden" role="tooltip"></div>

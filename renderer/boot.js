@@ -23,7 +23,7 @@ export function registerTabs({ tabs, peers }) {
 }
 
 export async function boot({ api, peers }) {
-  const { Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, initSettings, showLog } = peers;
+  const { Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, Tour, initSettings, showLog } = peers;
   await initSettings();
   await Guide.init();
   await Campaign.init();
@@ -79,4 +79,5 @@ export async function boot({ api, peers }) {
   applyCollapsed(await api.isCollapsed()); // in case we started collapsed
   const last = store.get('tab', 'character').replace(/^home$/, 'character');
   if (last !== 'character') $('#tabs [data-tab="' + last + '"]')?.click();
+  Tour.init(); // last, so the tab it points at is the one you see
 }

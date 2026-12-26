@@ -131,7 +131,8 @@ require('./main/ipc.js').registerIpc(ipcMain, {
   logFiles, logTail, logStatus: { get: () => logStatus, set: (v) => { logStatus = v; } }, ninja, data, builds, overlay,
   win: overlayWin, openDialog: (options) => dialog.showOpenDialog(overlayWin(), options), windowOf: (sender) => BrowserWindow.fromWebContents(sender),
   openExternal: (url) => shell.openExternal(url), openPath: (p) => shell.openPath(p), writeClipboard: (text) => clipboard.writeText(text),
-  openEconomy: windows.openEconomy, orbMenu: windows.orbMenu, quit: () => app.quit(),
+  openEconomy: windows.openEconomy, orbMenu: windows.orbMenu,
+  reportUrl: () => require('./main/report.js').reportUrl({ repo: REPO, version: APP_VERSION, platform: process.platform, release: require('os').release(), arch: process.arch }), quit: () => app.quit(),
 });
 
 // ── run from source: pick up edits while running (see main/devwatch.js) ─────

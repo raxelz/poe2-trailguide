@@ -35,6 +35,7 @@ const SURFACE = [
   ['features/settings/settings.js', { initSettings: 'function', showLog: 'function' }],
   ['features/titlebar/titlebar.js', { sendHotRect: 'function', openInFull: 'function', TitleBar: ['onClickThrough', 'onOrbPinned'] }],
   ['features/timer/timer.js', { Timer: ['ACTS', 'actOf', 'advance', 'best', 'el', 'finish', 'fmt', 'init', 'ms', 'n', 'onEvent', 'pb', 'render', 'reset', 'run', 'save', 'showInCompact', 'split', 'start', 'tick', 'togglePause'] }],
+  ['features/tour/tour.js', { Tour: ['STEPS', 'draw', 'end', 'go', 'i', 'init', 'mark', 'start'] }],
   ['features/trial/trial.js', { Trial: ['KEY_ICON', 'area', 'ascended', 'bossDown', 'crystalTimer', 'crystals', 'draw', 'fromLog', 'held', 'key', 'keys', 'noKey', 'on', 'onArea', 'onCrystals', 'onKey', 'onNoKey', 'onPassive', 'onSay', 'onZone', 'run', 'save', 'say', 'spend', 'spent', 'zone'] }],
   ['features/update/update.js', { Update: ['get', 'info', 'init', 'line', 'open', 'paint', 'set'] }],
   ['features/xp/xp.js', { Guide: ['get', 'html', 'init', 'line', 'norm', 'status', 'z'], Xp: ['area', 'char', 'color', 'forgetLevel', 'init', 'logOk', 'manual', 'mult', 'onArea', 'onLevel', 'onZoneName', 'render', 'renderRule', 'renderTables', 'renderTip', 'safe', 'source', 'warn'] }],

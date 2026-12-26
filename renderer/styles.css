@@ -1922,3 +1922,8 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #moBody a.moback { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 9px; border: 1px solid var(--ac); border-radius: 999px; background: color-mix(in srgb, var(--ac) 16%, #0a0805); color: var(--ac2); font-size: 14px; font-weight: 700; text-decoration: none; box-shadow: 0 0 10px color-mix(in srgb, var(--ac) 25%, transparent); }
 #moBody a.moback:hover, #moBody a.moback:focus-visible { background: color-mix(in srgb, var(--ac) 30%, #0a0805); color: #fff3c4; outline: none; }
 #moBody .modh { position: sticky; top: 0; z-index: 5; padding: 6px 0; background: linear-gradient(#0b0906 70%, rgba(11, 9, 6, 0)); }
+
+/* the first-run tour: a card at the bottom, and a gold ring round what it is talking about */
+#tour { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 55; background: #1e1912; border: 1px solid var(--gold2); border-radius: 10px; padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+#tour p { margin: 6px 0 8px; }
+.tour-at { outline: 2px solid var(--gold2); outline-offset: 1px; border-radius: 6px; }

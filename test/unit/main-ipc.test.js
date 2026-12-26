@@ -34,7 +34,7 @@ function world(over = {}) {
     openDialog: async (o) => { rec('dialog', o); return dialogs.shift(); },
     windowOf: (s) => { rec('windowOf', s); return windowFound ? { setAlwaysOnTop: (...a) => rec('setAlwaysOnTop', ...a) } : null; },
     openExternal: (u) => { rec('openExternal', u); return 'oe'; }, openPath: (p) => { rec('openPath', p); return 'op'; }, writeClipboard: (t) => rec('clipboard', t),
-    openEconomy: () => { rec('openEconomy'); return 'eco'; }, orbMenu: () => rec('orbMenu'), quit: () => { rec('quit'); },
+    openEconomy: () => { rec('openEconomy'); return 'eco'; }, reportUrl: () => 'https://report', orbMenu: () => rec('orbMenu'), quit: () => { rec('quit'); },
     ...over,
   };
   w.scan = () => Promise.resolve(['scan']);
@@ -50,7 +50,7 @@ test('the channels, and which of them are one-way messages (on) rather than ques
   assert.deepEqual(on, ['drag:end', 'drag:start', 'orb:menu', 'win:compact-height', 'win:hot-rect']);
   assert.deepEqual(Object.keys(w.kinds).sort(), [
     'builds:downloads', 'builds:get', 'builds:import', 'clip:write', 'data:folder', 'data:get', 'drag:end', 'drag:start', 'hotkeys:status', 'itemInfo:refresh',
-    'log:areas', 'log:autodetect', 'log:catchup', 'log:pick', 'log:scan', 'log:start', 'ninja:get', 'open', 'orb:menu', 'orb:pin', 'settings:get', 'settings:set',
+    'log:areas', 'log:autodetect', 'log:catchup', 'log:pick', 'log:scan', 'log:start', 'ninja:get', 'open', 'orb:menu', 'orb:pin', 'report:open', 'settings:get', 'settings:set',
     'update:check', 'update:download', 'update:get', 'update:install', 'update:page', 'update:skip', 'win:clickthrough', 'win:collapse', 'win:collapsed', 'win:compact',
     'win:compact-height', 'win:economy', 'win:hide', 'win:hot-rect', 'win:minimize', 'win:pin', 'win:quit',
   ]);
@@ -79,6 +79,13 @@ test('plain hand-offs: the channel calls its piece and answers what it answered'
     assert.deepEqual(await w.call(ch, ...args), answer, ch);
     assert.deepEqual(w.calls, [call], ch);
   }
+});
+
+test('report:open: opens the address main.js builds, whatever the page sends', async () => {
+  const w = world();
+  w.calls.length = 0;
+  await w.call('report:open', 'https://elsewhere');
+  assert.deepEqual(w.calls, [['openExternal', 'https://report']]);
 });
 
 test('ninja:get: "force" is a true/false, whatever the page sent', async () => {

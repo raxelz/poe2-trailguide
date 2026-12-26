@@ -2,6 +2,10 @@
 
 ## 0.17.0
 
+### Getting started and reporting problems
+- **A short tour on a fresh install** shows where the main things are. Replay it from Settings → About.
+- **Report a problem**, under Settings → About, opens a GitHub issue with your app version and system filled in.
+
 ### Linux and macOS
 - **The app now has Linux (x64) and macOS (Apple Silicon) downloads.** Both are new and have not been tried with the game running yet, so please report what does not work.
 - **Linux:** for PoE2 through Steam Proton. The app finds the game log and your builds in your Steam libraries. Price check needs `xdotool` (or `ydotool`).
