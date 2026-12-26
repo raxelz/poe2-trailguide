@@ -4,6 +4,7 @@
 
 ### Getting started and reporting problems
 - **A short tour on a fresh install** shows where the main things are. Replay it from Settings → About.
+- **Deaths per act**: the Campaign tab counts where each character dies, by act and area.
 - **Report a problem**, under Settings → About, opens a GitHub issue with your app version and system filled in.
 
 ### Linux and macOS
