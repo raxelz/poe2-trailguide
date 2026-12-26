@@ -46,20 +46,17 @@ async function adding(t) {
 
 }
 
-// a position opened, its cost changed, the other tabs, a removal
+// a position opened, the other tabs, a removal
 async function inspecting(t) {
-    // press a position: its details open under the table, its cost can be changed (the P&L follows it), and pressing it again closes them
+    // press a position: its details open right under it, and pressing it again closes them
     t.check(await t.eval(`!document.querySelector('#pfolio .pfdet')`), 'no position should be open at first');
     await t.eval(`window.__other = document.querySelectorAll('#pfolio tr[data-id]')[1]; window.__img = document.querySelector('#pfolio tr[data-id] img')`);
     await t.click('#pfolio tr[data-id]');
     await t.wait(300);
     t.check(await t.eval(`document.querySelector('#pfolio tr.sel').nextElementSibling.classList.contains('pfdetrow')`), 'the details should open as the row right under the one pressed');
     t.check(await t.eval(`document.querySelectorAll('#pfolio tr[data-id]')[1] === window.__other && document.querySelector('#pfolio tr[data-id] img') === window.__img`), 'opening a position should not draw the rest again');
-    t.check(await t.eval(`!!document.querySelector('#pfolio .pfdet .pfcost') && document.querySelectorAll('#pfolio tr.sel').length`) === 1, 'pressing a row should open its details and mark the row');
+    t.check(await t.eval(`!!document.querySelector('#pfolio .pfdet .pfq') && document.querySelectorAll('#pfolio tr.sel').length`) === 1, 'pressing a row should open its details and mark the row');
     await t.snapshot('position-open', '#pfolio');
-    await t.eval(fire('#pfolio .pfdet .pfcost', 'change', "e.value = '0.5';"));
-    await t.wait(300);
-    t.check(/\+2\.5/.test(await t.eval(`document.querySelector('#pfolio .pfdet').textContent`)), 'with a cost of 0.5 against a price of 1, the 5 Divine Orbs should show +2.5 of P&L: ' + await t.eval(`document.querySelector('#pfolio .pfdet .pfkv').textContent.replace(/\\s+/g, ' ')`));
     await t.click('#pfolio tr[data-id]');
     await t.wait(200);
     t.check(await t.eval(`!document.querySelector('#pfolio .pfdet')`), 'pressing the row again should close the details');

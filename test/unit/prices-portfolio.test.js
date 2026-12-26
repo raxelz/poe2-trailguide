@@ -256,7 +256,7 @@ test('view: the range and the view you are on are marked, the column you sort by
 });
 
 const rows2 = [{ id: 'divine', name: 'Divine Orb', v: 1, cat: 'Currency', n: 9 }, { id: 'chaos', name: 'Chaos Orb', v: 0.04, cat: 'Currency', n: 9 }, { id: 'exalted', name: 'Exalted Orb', v: 0.005, cat: 'Currency', n: 9 }, { id: 'hh', name: 'Headhunter', v: 3.5, cat: 'Uniques', n: 3 }];
-// Chaos 50 (cost 0.08), Divine 12 (cost 1), Headhunter 1 (cost 2), Doom Coil 1 (no price)
+// Chaos 50, Divine 12, Headhunter 1, Doom Coil 1 (no price)
 function book() {
   let list = [];
   for (const [name, qty, base, price, n] of [['Chaos Orb', 50, '', 0.08, 1], ['Divine Orb', 12, '', 1, 2], ['Headhunter', 1, 'Leather Belt', 2, 3], ['Doom Coil', 1, 'Iron Ring', null, 4]]) list = P.add(list, item(name, qty, base), { now: n, text: 't' + n, price }).list;
@@ -265,31 +265,15 @@ function book() {
 const sum2 = (list) => P.summarize(list, P.priceIndex(rows2));
 const idIn = (list, name) => list.find((e) => e.name === name).id;
 
-test('add: the price at the time is the cost; more of it averages the cost; with no price the cost waits', () => {
-  const a = P.add([], item('Chaos Orb', 10), { now: 1, text: 'a', price: 0.04 });
-  assert.equal(a.entry.cost, 0.04);
-  const b = P.add(a.list, item('Chaos Orb', 30), { now: 2, text: 'b', price: 0.08 });
-  assert.equal(b.entry.cost, (10 * 0.04 + 30 * 0.08) / 40);
-  const c = P.add(b.list, item('Chaos Orb', 5), { now: 3, text: 'c' }); // no price this time: the cost stays
-  assert.equal(c.entry.cost, b.entry.cost);
-  const none = P.add([], item('Doom Coil'), { now: 1, text: 'x' });
-  assert.equal(none.entry.cost, null);
-  assert.equal(P.add(none.list, item('Doom Coil'), { now: 2, text: 'y', price: 2 }).entry.cost, 2); // had no cost: it is taken to have cost today's price
-  assert.equal(P.add([], item('Zero'), { now: 1, text: 'z', price: 0 }).entry.cost, null);
+test('add: more of the same adds to its count, the newest is on top, and the very same copy twice is counted once', () => {
+  const a = P.add([], item('Chaos Orb', 10), { now: 1, text: 'a' }), b = P.add(a.list, item('Chaos Orb', 30), { now: 2, text: 'b' });
+  assert.deepEqual([b.entry.qty, b.added, b.merged, b.list.length], [40, 30, true, 1]);
+  assert.equal(P.add(b.list, item('Chaos Orb', 30), { now: 3, text: 'b' }).repeat, true);
 });
 
-test('setCost, priceFor, fillCosts and note', () => {
-  const list = book(), id = idIn(list, 'Chaos Orb');
-  assert.equal(P.setCost(list, id, '0.1').find((e) => e.id === id).cost, 0.1);
-  for (const bad of ['', '  ', 'abc', 0, -1, NaN]) assert.equal(P.setCost(list, id, bad), list, String(bad));
+test('priceFor and note', () => {
   const idx = P.priceIndex(rows2);
   assert.deepEqual([P.priceFor(idx, 'chaos orb'), P.priceFor(idx, 'Doom Coil'), P.priceFor(idx, 'nothing')], [0.04, null, null]);
-  const filled = P.fillCosts(list, idx); // Doom Coil has no price, so nothing changes
-  assert.equal(filled, list);
-  const noCost = list.map((e) => (e.name === 'Divine Orb' ? { ...e, cost: null } : e));
-  const f2 = P.fillCosts(noCost, idx);
-  assert.notEqual(f2, noCost); assert.equal(f2.find((e) => e.name === 'Divine Orb').cost, 1);
-  assert.equal(noCost.find((e) => e.name === 'Divine Orb').cost, null); // the old list is left as it was
   let log = [];
   for (let i = 0; i < 5; i++) log = P.note(log, { t: i, kind: 'add', name: 'x' }, 3);
   assert.deepEqual(log.map((e) => e.t), [4, 3, 2]); // newest first, capped
@@ -302,31 +286,25 @@ test('allocation: by the kind of list each holding comes from, the biggest first
   assert.deepEqual(P.allocation([], 0), []);
 });
 
-test('annotate: the gain or loss against the cost, the change since a day ago, the biggest holding, and the series of each line', () => {
+test('annotate: the change since a day ago, the biggest holding, and the series of each line', () => {
   const list = book(), s0 = sum2(list), NOW2 = 50 * DAY;
   const spark = new Map([[idIn(list, 'Chaos Orb'), [{ t: NOW2 - DAY, v: 0.05 }, { t: NOW2, v: 0.04 }]]]);
   const full = new Map([[idIn(list, 'Chaos Orb'), [{ t: 1, v: 0.2 }, { t: NOW2, v: 0.04 }]]]);
   const s = P.annotate(s0, new Map(), { from: 0, now: NOW2, spark, full });
   const by = Object.fromEntries(s.lines.map((l) => [l.entry.name, l]));
-  assert.deepEqual([by['Chaos Orb'].pl.gain, by['Chaos Orb'].pl.pct], [-2, -50]);
-  assert.deepEqual([by['Headhunter'].pl.gain, by['Headhunter'].pl.pct], [1.5, 75]);
-  assert.equal(by['Divine Orb'].pl.gain, 0);
-  assert.equal(by['Doom Coil'].pl, null); // no price, no P&L
-  assert.equal(s.cost, 18); // 4 + 12 + 2
-  assert.equal(Math.round(s.pl.gain * 1000) / 1000, -0.5); assert.equal(Math.round(s.pl.pct * 100) / 100, -2.78);
   assert.deepEqual([Math.round(by['Chaos Orb'].day.pct * 1e6) / 1e6, Math.round(by['Chaos Orb'].day.gain * 1e6) / 1e6], [-20, -0.5]);
   assert.equal(by['Divine Orb'].day, null); // no 7 days: no "today"
   assert.deepEqual([Math.round(s.day.gain * 1e6) / 1e6, Math.round(s.day.pct * 1e6) / 1e6], [-0.5, -20]);
   assert.equal(s.biggest.entry.name, 'Divine Orb');
   assert.equal(by['Chaos Orb'].full.length, 2); assert.equal(by['Divine Orb'].full, null);
   const none = P.annotate(sum2([]), new Map(), { from: 0, now: NOW2 });
-  assert.deepEqual([none.pl, none.day, none.biggest, none.cost], [null, null, null, 0]);
+  assert.deepEqual([none.day, none.biggest], [null, null]);
 });
 
-test('sortLines: by P&L (the biggest gain first; no P&L last)', () => {
-  const s = P.annotate(sum2(book()), new Map(), { from: 0, now: 50 * DAY });
-  assert.deepEqual(P.sortLines(s.lines, 'pl', 'desc').map((l) => l.entry.name), ['Headhunter', 'Divine Orb', 'Chaos Orb', 'Doom Coil']);
-  assert.deepEqual(P.sortLines(s.lines, 'pl', 'asc').map((l) => l.entry.name), ['Chaos Orb', 'Divine Orb', 'Headhunter', 'Doom Coil']);
+test('sortLines: by the change over the range (the biggest first; no change last)', () => {
+  const s = P.annotate(sum2(book()), new Map([[idIn(book(), 'Chaos Orb'), [{ t: 0, v: 0.08 }, { t: 49 * DAY, v: 0.08 }]]]), { from: 0, now: 50 * DAY });
+  assert.equal(P.sortLines(s.lines, 'change', 'desc')[0].entry.name, 'Chaos Orb'); // a line that has a change is before those that have none
+  assert.equal(P.sortLines(s.lines, 'pl', 'desc').length, 4); // a column that is no longer there (an old saved choice) falls back to the worth
 });
 
 const OPT2 = { ...OPT, tab: 'pos', sel: null, log: [], cashIds: ['divine', 'exalted', 'chaos'], now: 50 * DAY };
@@ -337,10 +315,10 @@ test('view: the headline, the figures, the three tabs, the columns, and the curr
   const html = P.view(shown2({ spark }), helpers, OPT2);
   assert.match(html, /Net worth<\/span><div class="pfbig">17.5<i class="pfu"><\/i><\/div>/);
   assert.match(html, /Today<\/span><div class="pfday down">−0.5<i class="pfu"><\/i> <small>−20%<\/small>/);
-  assert.match(html, /Unrealized P&amp;L/); assert.match(html, /Cost basis<\/span><b class="">18<i class="pfu"><\/i><\/b>/);
+  assert.doesNotMatch(html, /P&amp;L|Cost basis|Unrealized/); // there is no way to know what anything cost, so there is no profit or loss
   assert.match(html, /Biggest holding<\/span><b class="">Divine Orb <small>69%<\/small><\/b>/);
   assert.match(html, /<button class="pfb on" data-pft="pos">Positions<\/button><button class="pfb" data-pft="alloc">Allocation<\/button><button class="pfb" data-pft="act">Activity<\/button>/);
-  for (const col of ['Item', 'Last', '7 days', 'Count', 'Worth', 'P&amp;L']) assert.match(html, new RegExp('<th class="srt [^"]*" data-sort="[a-z]+" title="Sort by [^"]*">' + col));
+  for (const col of ['Item', 'Last', '7 days', 'Count', 'Worth']) assert.match(html, new RegExp('<th class="srt [^"]*" data-sort="[a-z]+" title="Sort by [^"]*">' + col));
   assert.match(html, /Currency on hand/); assert.match(html, /Divine Orb<\/span><span class="n">12<\/span><span class="n">12<i class="pfu"><\/i><\/span>/);
   assert.doesNotMatch(html, /Exalted Orb/); // not held
   assert.equal((html.match(/class="pfsp"/g) || []).length, 3); // every priced position has its own small graph
@@ -350,17 +328,17 @@ test('view: the headline, the figures, the three tabs, the columns, and the curr
 });
 function idOf(list, name) { return list.find((e) => e.name === name).id; }
 
-test('view: an open position shows its figures, its cost to edit, a remove button and its own graph; one with no price says so', () => {
+test('view: an open position shows its figures, a remove button and its own graph; one with no price says so', () => {
   const list = book(), chaos = idOf(list, 'Chaos Orb'), doom = idOf(list, 'Doom Coil');
   const full = new Map([[chaos, [{ t: 1 * DAY, v: 0.2 }, { t: 50 * DAY, v: 0.04 }]]]);
   const html = P.view(shown2({ full }), helpers, { ...OPT2, sel: chaos });
   assert.match(html, new RegExp('class="pfdet" data-id="' + chaos + '"'));
   assert.match(html, /class="pfb pfx"[^>]*>Remove<\/button>/);
-  assert.match(html, /class="pfcost" type="number"[^>]*value="0.08"/);
+  assert.doesNotMatch(html, /pfcost|Cost each/);
   assert.match(html, /Season low – high<\/td><td class="">0.04 – 0.2<i class="pfu"><\/i><\/td>/);
   assert.match(html, /<tr data-id="[^"]+" class=" sel"/);
   assert.equal((html.match(/class="pfchart"/g) || []).length, 2); // the whole one and this one's
-  assert.match(html, /class=" sel">(?:(?!<tr )[\s\S])*<\/tr><tr class="pfdetrow"><td colspan="6"><div class="pfdet"/); // the details are the row right under their position
+  assert.match(html, /class=" sel">(?:(?!<tr )[\s\S])*<\/tr><tr class="pfdetrow"><td colspan="5"><div class="pfdet"/); // the details are the row right under their position
   assert.equal((html.match(/class="pfdetrow"/g) || []).length, 1);
   const noPrice = P.view(shown2(), helpers, { ...OPT2, sel: doom });
   assert.match(noPrice, /poe.ninja has no price for this one/); assert.match(noPrice, /class="pfb pfx"/);

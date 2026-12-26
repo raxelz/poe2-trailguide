@@ -264,8 +264,8 @@ const Prices = {
   folioAdd(text) {
     const item = pfolio.readItem(text);
     if (!item) { toast('That is not an item copied from the game', 4000); return false; }
-    const price = pfolio.priceFor(pfolio.priceIndex(this.pool()), item.name); // what one costs now: it is the cost of what is added
-    const r = pfolio.add(this.folio, item, { now: clock.now(), text: String(text).replace(/\r/g, '').trim(), price });
+    const price = pfolio.priceFor(pfolio.priceIndex(this.pool()), item.name); // what one costs now, for the activity
+    const r = pfolio.add(this.folio, item, { now: clock.now(), text: String(text).replace(/\r/g, '').trim() });
     if (r.repeat) { toast(`💼 Already in your portfolio: ${r.entry.name} (${r.entry.qty}). The same item pressed twice is counted once; change the count in the list if you need to.`, 4000); return true; }
     this.folio = r.list; this.folioSave(); this.folioLog('add', r.entry.name, r.added, r.entry.qty, price);
     toast(`💼 Added to your portfolio: ${r.entry.name}${r.added > 1 ? ' ×' + r.added : ''}${r.merged ? ` (now ${r.entry.qty})` : ''}`, 4000);
@@ -352,7 +352,6 @@ const Prices = {
     const box = $('#pfolio'), league = $('#league').value, P = this.folioPref, now = clock.now();
     if (this.all.league !== league) this.loadAll(league); // the prices of every list, not only the one on show
     const A = this.all, loading = A.league === league && A.done < A.total, index = pfolio.priceIndex(this.pool());
-    const filled = pfolio.fillCosts(this.folio, index); if (filled !== this.folio) { this.folio = filled; this.folioSave(); } // what was added before its price was known costs today's price
     const summary = pfolio.summarize(this.folio, index), S7 = this.folioSeries(summary.lines, P.range);
     if (S7.missing.length && !(this.fload && this.fload.range === P.range)) this.folioFetch(S7.missing, P.range);
     const open = this.folioOpen(summary.lines, P);
@@ -396,8 +395,7 @@ const Prices = {
       const input = ev.target, det = input.closest('.pfdet');
       if (!det) return;
       const id = det.dataset.id, e = byId(id);
-      if (input.classList.contains('pfcost')) { this.folio = pfolio.setCost(this.folio, id, Number(input.value) / (this.val(1) || 1)); } // typed in the shown unit, kept in Divine
-      else if (input.classList.contains('pfq')) {
+      if (input.classList.contains('pfq')) {
         this.folio = pfolio.setQty(this.folio, id, input.value);
         const now = byId(id);
         if (!now) { this.folioLog('remove', e.name, -e.qty, 0, price(e)); this.folioPref.sel = null; } else if (now.qty !== e.qty) this.folioLog('count', e.name, now.qty - e.qty, now.qty, price(e));

@@ -1,8 +1,7 @@
 // The Market's portfolio: the things you hold, kept with how many, and valued with poe.ninja's prices. Nothing here touches the page or the
 // network: the item text of the game comes in, plain data goes out. prices.js keeps the list, draws it, and says where the prices come from.
 //
-// An entry: { id ("p1", "p2"…), name, base, rarity, cls, qty, cost, text, at }.
-//   cost   what one cost, in Divine: the price when it was added (the average of the prices when more was added); null until a price is known. P&L is measured against it.
+// An entry: { id ("p1", "p2"…), name, base, rarity, cls, qty, text, at }.
 //   text   the item as the game copied it (the last time it was added), so the price check can look at it
 // A price row is a row of the Market (see ninja.js): { id, name, icon, v (the price in Divine), ch (the 7-day change in %), n (listings) }.
 
@@ -32,20 +31,17 @@ const nextId = (list) => 'p' + (1 + list.reduce((m, e) => Math.max(m, parseInt(S
 // Put an item into the list. The same thing again (same name and base) adds to the count of the one that is there; anything new goes on top.
 // But the very same copy (the same text) as the one added last is the same stack pressed twice: nothing is added, `repeat` says so.
 // (A second stack of the same currency: add something else in between, or change the count in the list.)
-// price: what one costs now, in Divine (null when there is no price): it is the cost of the new entry, and counts towards the average cost of one that is there.
 // → { list (a new one), entry, added (how many this time), merged (it was there already), repeat }
-export function add(list, item, { now, text, price }) {
+export function add(list, item, { now, text }) {
   const newest = list.reduce((a, e) => (!a || e.at > a.at ? e : a), null);
   if (text && newest && newest.text === text) return { list, entry: newest, added: 0, merged: true, repeat: true };
   const at = Math.max(now, newest ? newest.at + 1 : 0); // every add is later than the one before, even within the same millisecond: that is how "the one added last" is known
   const key = keyOf(item.name, item.base), i = list.findIndex((e) => keyOf(e.name, e.base) === key);
   if (i >= 0) {
-    const had = list[i], p = price > 0 ? price : null, total = had.qty + item.qty;
-    const cost = p == null ? had.cost ?? null : (had.qty * (had.cost ?? p) + item.qty * p) / total; // an item with no cost yet is taken to have cost today's price
-    const entry = { ...had, qty: Math.min(MAX_QTY, total), cost, at, text: text || had.text };
+    const had = list[i], entry = { ...had, qty: Math.min(MAX_QTY, had.qty + item.qty), at, text: text || had.text };
     return { list: list.map((e, k) => (k === i ? entry : e)), entry, added: item.qty, merged: true };
   }
-  const entry = { id: nextId(list), name: item.name, base: item.base, rarity: item.rarity, cls: item.cls, qty: Math.min(MAX_QTY, item.qty), cost: price > 0 ? price : null, text: text || '', at };
+  const entry = { id: nextId(list), name: item.name, base: item.base, rarity: item.rarity, cls: item.cls, qty: Math.min(MAX_QTY, item.qty), text: text || '', at };
   return { list: [entry, ...list].slice(0, MAX_ENTRIES), entry, added: item.qty, merged: false };
 }
 
@@ -58,19 +54,8 @@ export function setQty(list, id, qty) {
 }
 export const remove = (list, id) => list.filter((e) => e.id !== id);
 
-// the cost of one, typed in by hand (in Divine): a number above zero; anything else changes nothing
-export function setCost(list, id, cost) {
-  const n = String(cost).trim() === '' ? NaN : Number(cost);
-  return Number.isFinite(n) && n > 0 ? list.map((e) => (e.id === id ? { ...e, cost: n } : e)) : list;
-}
 // what one costs now, in Divine, from the price index (null: no price)
 export function priceFor(index, name) { const r = index.get(norm(name)); return r && r.v > 0 ? r.v : null; }
-// entries that have no cost yet (added while no price was known) get today's price as their cost. The same list when there is nothing to fill.
-export function fillCosts(list, index) {
-  let changed = false;
-  const out = list.map((e) => { if (e.cost != null) return e; const p = priceFor(index, e.name); if (p == null) return e; changed = true; return { ...e, cost: p }; });
-  return changed ? out : list;
-}
 // The activity: what was added, changed or removed, newest first. ev: { t, kind ("add" | "count" | "remove"), name, qty (how many more, or fewer), total (how many now), price (each, in Divine, or null) }
 export const note = (log, ev, cap = 200) => [ev, ...log].slice(0, cap);
 
@@ -162,9 +147,9 @@ export function allocation(lines, total) {
 }
 
 // What a summary gets for a range: for every line its `change` ({ start, pct, gain (for the whole count, in Divine) } or null), its `share` (% of the total worth), its
-// `pl` (the gain or loss against what it cost: { gain, pct } or null), its `day` (the change since a day ago, same shape as `change`), and its series (`pts` for the range,
+// its `day` (the change since a day ago, same shape as `change`), and its series (`pts` for the range,
 // `full` for the whole season, when there is one); and for the whole: `points` (the value through the range), `used`, `missing`, `stats`, `best` and `worst` (the biggest gain
-// and the biggest loss, if there is one), `biggest` (the largest share), `cost` (what the priced lines cost), `pl` and `day` (the sums).
+// and the biggest loss, if there is one), `biggest` (the largest share) and `day` (the sum of the lines').
 // series: entry id → price series (or null) for the range. spark: the same for the last 7 days (for "today"). full: entry id → the whole history (or nothing).
 export function annotate(summary, series, { from, now, spark = new Map(), full = new Map() }) {
   const holdings = [];
@@ -183,25 +168,24 @@ function annotateLine(l, total, { series, spark, full, from, now }) {
   l.share = l.value != null && total > 0 ? (l.value / total) * 100 : null;
   l.change = c ? { ...c, gain: e.qty * (row.v - c.start) } : null;
   l.day = d ? { ...d, gain: e.qty * (row.v - d.start) } : null;
-  l.pl = l.value != null && e.cost > 0 ? { gain: e.qty * (row.v - e.cost), pct: (row.v / e.cost - 1) * 100 } : null;
   l.pts = pts; l.full = row ? full.get(e.id) || null : null;
 }
 
-// what the lines add up to: the best and the worst mover, the biggest holding, what the priced ones cost, and the gain or loss and today's change of all
+// what the lines add up to: the best and the worst mover, the biggest holding, and today's change of all
 function totals(lines) {
   const pick = (list, better) => list.reduce((a, l) => (!a || better(l, a) ? l : a), null);
   const moved = lines.filter((l) => l.change), best = pick(moved, (l, a) => l.change.gain > a.change.gain), worst = pick(moved, (l, a) => l.change.gain < a.change.gain);
-  const sum = (list, f) => list.reduce((s, l) => s + f(l), 0), withPl = lines.filter((l) => l.pl), withDay = lines.filter((l) => l.day);
-  const cost = sum(withPl, (l) => l.entry.qty * l.entry.cost), plGain = sum(withPl, (l) => l.pl.gain), dayGain = sum(withDay, (l) => l.day.gain), dayStart = sum(withDay, (l) => l.entry.qty * l.day.start);
-  return { best: best && best.change.gain > 0 ? best : null, worst: worst && worst.change.gain < 0 ? worst : null, biggest: pick(lines.filter((l) => l.share != null), (l, a) => l.share > a.share), cost,
-    pl: cost > 0 ? { gain: plGain, pct: (plGain / cost) * 100 } : null, day: dayStart > 0 ? { gain: dayGain, pct: (dayGain / dayStart) * 100 } : null };
+  const sum = (list, f) => list.reduce((s, l) => s + f(l), 0), withDay = lines.filter((l) => l.day);
+  const dayGain = sum(withDay, (l) => l.day.gain), dayStart = sum(withDay, (l) => l.entry.qty * l.day.start);
+  return { best: best && best.change.gain > 0 ? best : null, worst: worst && worst.change.gain < 0 ? worst : null, biggest: pick(lines.filter((l) => l.share != null), (l, a) => l.share > a.share),
+    day: dayStart > 0 ? { gain: dayGain, pct: (dayGain / dayStart) * 100 } : null };
 }
 
 // ── sorting ──
-export const SORTS = { name: (l) => l.entry.name.toLowerCase(), qty: (l) => l.entry.qty, each: (l) => (l.row ? l.row.v : null), value: (l) => l.value, share: (l) => l.share, change: (l) => (l.change ? l.change.pct : null), pl: (l) => (l.pl ? l.pl.gain : null) };
+export const SORTS = { name: (l) => l.entry.name.toLowerCase(), qty: (l) => l.entry.qty, each: (l) => (l.row ? l.row.v : null), value: (l) => l.value, share: (l) => l.share, change: (l) => (l.change ? l.change.pct : null) };
 // the first press on a column sorts the way that is most useful for it: names from A, numbers from the biggest
 export const firstDir = (key) => (key === 'name' ? 'asc' : 'desc');
-// A new list, by the column `key` (name, qty, each, value, share, change, pl), "asc" or "desc". What has no value in that column (no price, no change) is always last. Equal ones: the more valuable first.
+// A new list, by the column `key` (name, qty, each, value, share, change), "asc" or "desc". What has no value in that column (no price, no change) is always last. Equal ones: the more valuable first.
 export function sortLines(lines, key, dir) {
   const get = SORTS[key] || SORTS.value, sign = dir === 'asc' ? 1 : -1, none = (x) => x == null || Number.isNaN(x);
   return lines.slice().sort((a, b) => {
@@ -276,19 +260,16 @@ export function pointTip(g, text) {
 const signOf = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
 const num = (h, v) => h.fmt(h.val(v)) + h.u; // a price as a number in the shown unit, with the unit's picture after it
 const snum = (h, x) => (x < 0 ? '−' : x > 0 ? '+' : '') + num(h, Math.abs(x)); // with its sign
-const amount = (h, x) => (x ? `${snum(h, x.gain)} <small>${pctText(x.pct)}</small>` : '—'); // a gain or loss with its %
 const stat = (h, name, value, cls = '', tip = '') => `<div class="pfs"${tip ? ` title="${h.esc(tip)}"` : ''}><span class="pfl">${name}</span><b class="${cls}">${value}</b></div>`;
 const mover = (h, name, l, cls) => stat(h, name, l ? `${h.esc(l.entry.name)} <small>${pctText(l.change.pct)}</small>` : '—', l ? cls : '');
 
 function headHtml(s, h, o, label, wait) {
-  const day = s.day, pl = s.pl, st = s.stats;
+  const day = s.day, st = s.stats;
   return `<div class="pfhead">
       <div><span class="pfl">Net worth</span><div class="pfbig">${num(h, s.total)}</div><div class="pfsub">${s.priced} priced${s.unpriced ? ` · ${s.unpriced} with no price` : ''}${o.loading ? ' · loading prices…' : ''}</div></div>
       <div class="r"><span class="pfl">Today</span><div class="pfday ${day ? signOf(day.gain) : ''}">${day ? `${snum(h, day.gain)} <small>${pctText(day.pct)}</small>` : '—'}</div></div>
     </div>
     <div class="pfgrid">
-      ${stat(h, 'Unrealized P&amp;L', amount(h, pl), pl ? signOf(pl.gain) : '', 'Against what each item cost: its price when it was added (you can change it in the item\'s details).')}
-      ${stat(h, 'Cost basis', s.cost > 0 ? num(h, s.cost) : '—')}
       ${stat(h, `Change, ${label}`, st ? `${snum(h, st.change)} <small>${st.pct != null ? pctText(st.pct) : ''}</small>` : wait ? '…' : '—', st ? signOf(st.change) : '')}
       ${stat(h, 'Biggest holding', s.biggest ? `${h.esc(s.biggest.entry.name)} <small>${s.biggest.share.toFixed(0)}%</small>` : '—')}
       ${mover(h, 'Best mover', s.best, 'up')}
@@ -321,23 +302,22 @@ function itemGraph(l, h, o, from) {
 
 // one position opened under the table: its graph on the left, its figures on the right
 function detailHtml(l, h, o, label, from) {
-  const e = l.entry, row = l.row, c = l.change, pl = l.pl;
+  const e = l.entry, row = l.row, c = l.change;
   const kv = (k, v, cls = '') => `<tr><td>${k}</td><td class="${cls}">${v}</td></tr>`;
   const hl = (pts) => (pts && pts.length > 1 ? `${h.fmt(h.val(Math.min(...pts.map((p) => p.v))))} – ${num(h, Math.max(...pts.map((p) => p.v)))}` : '—');
   const cut = l.pts ? l.pts.filter((p) => p.t >= from) : [];
   const qtyIn = `<input class="pfq" type="number" min="0" step="1" value="${e.qty}" title="How many. 0 takes it out of the portfolio.">`;
-  const costIn = `<input class="pfcost" type="number" min="0" step="any" value="${e.cost > 0 ? +h.val(e.cost).toPrecision(4) : ''}" title="What each one cost you, in ${h.esc(h.uname)}. It starts as the price when the item was added.">`;
   const head = `<div class="pfdh">${row ? h.icon(row, e.name) : ''}<b>${h.esc(e.name)}</b>${e.base && e.base !== e.name ? ` <span class="muted small">${h.esc(e.base)}</span>` : ''}${row && row.cat ? ` <span class="muted small">${h.esc(row.cat)}</span>` : ''}<button class="pfb pfx" title="Take it out of the portfolio">Remove</button></div>`;
   const body = row
-    ? `<div class="pfdg">${itemGraph(l, h, o, from)}</div><table class="pfkv"><tbody>${kv('Last', num(h, row.v))}${kv('Cost each', costIn)}${kv('Count', qtyIn)}${kv('Worth', num(h, l.value))}
-        ${kv('P&amp;L', amount(h, pl), pl ? signOf(pl.gain) : '')}${kv('Today', l.day ? pctText(l.day.pct) : '—', l.day ? signOf(l.day.pct) : '')}${kv(label, c ? pctText(c.pct) : '—', c ? signOf(c.pct) : '')}
+    ? `<div class="pfdg">${itemGraph(l, h, o, from)}</div><table class="pfkv"><tbody>${kv('Last', num(h, row.v))}${kv('Count', qtyIn)}${kv('Worth', num(h, l.value))}
+        ${kv('Today', l.day ? pctText(l.day.pct) : '—', l.day ? signOf(l.day.pct) : '')}${kv(label, c ? pctText(c.pct) : '—', c ? signOf(c.pct) : '')}
         ${kv('Share', l.share != null ? l.share.toFixed(1) + '%' : '—')}${kv(`${label} low – high`, hl(cut))}${kv('Season low – high', hl(l.full))}</tbody></table>`
     : `<div class="pfdg muted small">poe.ninja has no price for this one (a rare, say). Use 💲 to look it up with the price check.</div><table class="pfkv"><tbody>${kv('Count', qtyIn)}</tbody></table>`;
   return `<div class="pfdet" data-id="${h.esc(e.id)}">${head}<div class="pfdb">${body}</div></div>`;
 }
 
 // the row of the table that holds the details of an open position (it sits right under its position)
-export const detailRowHtml = (l, h, o) => `<tr class="pfdetrow"><td colspan="6">${detailHtml(l, h, o, rangeLabel(o.range), rangeStart(o.range, o.now))}</td></tr>`;
+export const detailRowHtml = (l, h, o) => `<tr class="pfdetrow"><td colspan="5">${detailHtml(l, h, o, rangeLabel(o.range), rangeStart(o.range, o.now))}</td></tr>`;
 
 // the base currencies you hold (the "cash" of the game), with what they are worth together
 function cashHtml(s, h, o) {
@@ -349,14 +329,13 @@ function cashHtml(s, h, o) {
 }
 
 function rowHtml(l, h, o, label, wait, from) {
-  const { entry: e, row, value } = l, c = l.change, pl = l.pl;
+  const { entry: e, row, value } = l, c = l.change;
   return `<tr data-id="${h.esc(e.id)}" class="${row ? '' : 'nop'}${o.sel === e.id ? ' sel' : ''}">
       <td class="nm"><div class="nmw">${row ? h.icon(row, e.name) : '<span class="ph"></span>'}<span><b>${h.esc(e.name)}</b><i>${h.esc((row && row.cat) || e.base || '')}</i></span></div></td>
       <td>${row ? num(h, row.v) : '<button class="pfb pfcheck" title="Look this one up with the price check">💲 look up</button>'}</td>
       <td class="ch ${c ? signOf(c.pct) : ''}" title="${c ? h.esc(`${label}: ${snum(h, c.gain)} ${h.uname} for the ${e.qty} you hold`) : ''}">${sparkline(l.pts, from, o.now, row && row.v)}${c ? pctText(c.pct) : row ? (wait ? '…' : '—') : ''}</td>
       <td>${e.qty.toLocaleString()}</td>
-      <td>${value != null ? num(h, value) : ''}</td>
-      <td class="pl ${pl ? signOf(pl.gain) : ''}">${pl ? `${snum(h, pl.gain)}<i>${pctText(pl.pct)}</i>` : ''}</td></tr>`;
+      <td>${value != null ? num(h, value) : ''}</td></tr>`;
 }
 
 // the table of the positions (what is redrawn alone when it is sorted): its head and its rows, the open one with its details right under it
@@ -364,7 +343,7 @@ export function tableHtml(s, h, o) {
   const label = rangeLabel(o.range), wait = o.history === 'loading', lines = sortLines(s.lines, o.sort.key, o.sort.dir), from = rangeStart(o.range, o.now);
   const th = (k, text, cls = '') => `<th class="srt ${cls} ${o.sort.key === k ? 'on' : ''}" data-sort="${k}" title="Sort by ${text.toLowerCase()}">${text}${o.sort.key === k ? (o.sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`;
   const open = o.sel ? s.lines.find((l) => l.entry.id === o.sel) : null;
-  return `<thead><tr>${th('name', 'Item', 'l')}${th('each', 'Last')}${th('change', label)}${th('qty', 'Count')}${th('value', 'Worth')}${th('pl', 'P&amp;L')}</tr></thead>
+  return `<thead><tr>${th('name', 'Item', 'l')}${th('each', 'Last')}${th('change', label)}${th('qty', 'Count')}${th('value', 'Worth')}</tr></thead>
     <tbody>${lines.map((l) => rowHtml(l, h, o, label, wait, from) + (open === l ? detailRowHtml(l, h, o) : '')).join('')}</tbody>`;
 }
 
@@ -396,7 +375,7 @@ function activityHtml(h, o) {
 function infoHtml(h, o) {
   return `<details class="pfinfo"><summary>About these numbers</summary><div class="small muted">
     <p>Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it (a stack of currency adds its whole count), or copy one with Ctrl+C and use <b>＋ Add copied item</b>. Prices are poe.ninja&rsquo;s, in ${h.unit()}.</p>
-    <p>An item&rsquo;s <b>cost</b> is its price when you added it (change it in the item&rsquo;s details); P&amp;L is measured against it. <b>Today</b> is the change since a day ago.</p>
+    <p><b>Today</b> is the change since a day ago. The portfolio does not know what you paid for anything, so it shows what you hold is worth and how that moved, not a profit or a loss.</p>
     <p>The graph shows what you hold <i>now</i> would have been worth on each day: the portfolio does not know what you held before you added it. The 7 days come with every price; 14 days and longer need an item&rsquo;s own history, which poe.ninja only has for the currency exchange.</p></div></details>`;
 }
 

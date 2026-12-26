@@ -1954,8 +1954,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio table.pf td { padding: 2px 3px; text-align: right; white-space: nowrap; line-height: 1.25; border-bottom: 1px solid rgba(200, 170, 110, 0.18); }
 #pfolio table.pf tr[data-id] { cursor: pointer; } #pfolio table.pf tr[data-id]:hover td { background: rgba(200, 170, 110, 0.07); } #pfolio table.pf tr.sel td { background: rgba(200, 170, 110, 0.13); }
 #pfolio table.pf td.nm { text-align: left; } #pfolio .nmw { display: flex; align-items: center; gap: 5px; min-width: 0; } #pfolio .nmw img, #pfolio .nmw .ph { width: 18px; height: 18px; object-fit: contain; flex: none; }
-#pfolio .nmw b { display: block; font-weight: 700; color: #fff4d6; overflow: hidden; text-overflow: ellipsis; max-width: 118px; } #pfolio .nmw i, #pfolio td.pl i:not(.pfu) { display: block; font-style: normal; font-size: 10.5px; color: #b9aa86; }
-#pfolio td.pl.up i:not(.pfu), #pfolio td.pl.down i:not(.pfu) { color: inherit; } #pfolio .pfsp { display: block; margin: 0 0 1px auto; }
+#pfolio .nmw b { display: block; font-weight: 700; color: #fff4d6; overflow: hidden; text-overflow: ellipsis; max-width: 118px; } #pfolio .nmw i { display: block; font-style: normal; font-size: 10.5px; color: #b9aa86; } #pfolio .pfsp { display: block; margin: 0 0 1px auto; }
 #pfolio table.pf tr.nop td { opacity: .85; } #pfolio .pfcheck { padding: 0 6px; font-size: 11px; color: var(--gold); }
 #pfolio table.pf.act td.l { white-space: normal; }
 #pfolio table.pf tr.pfdetrow > td { padding: 0; text-align: left; white-space: normal; background: rgba(0, 0, 0, 0.18); }
