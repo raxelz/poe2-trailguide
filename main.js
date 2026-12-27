@@ -98,7 +98,9 @@ const ninja = require('./main/ninja.js').createNinjaCache({
 const REPO = 'raxelz/poe2-trailguide';
 const updater = require('./updater.js');
 // only the downloaded app updates itself in place; run from source, updating is up to git
-const OWN_FILES = () => (app.isPackaged && path.resolve(__dirname) === path.join(process.resourcesPath, 'app') ? __dirname : null);
+// (`npm start` runs a renamed copy of Electron, which Electron takes for a packaged app: scripts/dev.js says otherwise with TRAILGUIDE_DEV)
+const fromSource = !app.isPackaged || process.env.TRAILGUIDE_DEV === '1';
+const OWN_FILES = () => (!fromSource && path.resolve(__dirname) === path.join(process.resourcesPath, 'app') ? __dirname : null);
 const updates = require('./main/update.js').createUpdates({
   repo: REPO, version: APP_VERSION, updater, ownFiles: OWN_FILES, electronVersion: process.versions.electron,
   fetch: (u, o) => net.fetch(u, o),
@@ -134,7 +136,7 @@ require('./main/ipc.js').registerIpc(ipcMain, {
 
 // ── run from source: pick up edits while running (see main/devwatch.js) ─────
 const devWatch = require('./main/devwatch.js').createDevWatch({
-  fs, path, root: __dirname, isPackaged: app.isPackaged, relaunch: () => { app.relaunch(); app.quit(); },
+  fs, path, root: __dirname, isPackaged: !fromSource, relaunch: () => { app.relaunch(); app.quit(); },
   reload: () => {
     prepareReload();
     overlayWin().webContents.once('did-finish-load', () => setTimeout(() => overlayWin().webContents.send('toast', 'Reloaded with the latest changes'), 1500));
