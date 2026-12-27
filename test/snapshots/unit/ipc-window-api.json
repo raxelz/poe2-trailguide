@@ -39,6 +39,7 @@
  "onNoKey",
  "onOrbPinned",
  "onPassive",
+ "onPortfolioAdd",
  "onPriceItem",
  "onReward",
  "onRouteStep",

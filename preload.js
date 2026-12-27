@@ -63,6 +63,7 @@ contextBridge.exposeInMainWorld('api', {
   updateSkip: (v) => ipcRenderer.invoke('update:skip', v),
   // price check
   onPriceItem: on('price:item'),
+  onPortfolioAdd: on('portfolio-add'),
   pricePending: () => ipcRenderer.invoke('price:pending'),
   priceSearch: (q, league) => ipcRenderer.invoke('price:search', q, league),
   priceData: (name) => ipcRenderer.invoke('price:data', name),

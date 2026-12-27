@@ -52,7 +52,7 @@ function registerLog(handle, d, pickFile) {
   // speedrun timer: every area load since a moment (or since the newest Riverbank start), read backwards from the log
   handle('log:areas', (_e, sinceStamp) => d.logTail.areas(d.cfg().logPath, sinceStamp));
   handle('log:scan', () => d.logTail.scan(d.logTail.path() || d.cfg().logPath).catch((e) => { console.error(e); return []; }));
-  handle('log:catchup', () => ({ ...(d.logTail.catchup() || {}), status: d.logStatus.get() }));
+  handle('log:catchup', async () => { await d.logTail.ready(); return { ...(d.logTail.catchup() || {}), status: d.logStatus.get() }; }); // the catch-up is read in turns after the log is started
   handle('log:start', (_e, p) => { d.cfg().logPath = p; d.saveSettings(); const status = d.logTail.start(p); d.logStatus.set(status); return status; });
 }
 
@@ -63,7 +63,7 @@ function registerData(handle, d, pickBuildFile) {
   handle('data:folder', () => { const dir = d.data.folder(); d.openPath(dir); return dir; });
   handle('builds:import', (_e, given) => d.builds.importGiven(given, pickBuildFile));
   handle('builds:downloads', () => d.builds.recentDownloads());
-  handle('builds:get', () => { try { return d.builds.read(); } catch { return { dir: '', builds: [], active: [] }; } });
+  handle('builds:get', async () => { try { return await d.builds.read(); } catch { return { dir: '', builds: [], active: [] }; } });
   handle('clip:write', (_e, text) => { d.writeClipboard(String(text)); return true; });
   handle('open', (_e, url) => { if (/^https?:\/\//.test(url)) d.openExternal(url); });
 }

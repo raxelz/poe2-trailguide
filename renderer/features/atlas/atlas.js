@@ -234,10 +234,7 @@ const Atlas = {
     $('#atSeg').innerHTML = maps.map((x) => `<button type="button" data-m="${esc(x.id)}"${x.id === m.id ? ' class="on"' : ''}${x.theme?.ac ? ` style="--bc:${esc(x.theme.ac)};--bc2:${esc(x.theme.ac2 || x.theme.ac)}"` : ''}>${esc(x.name)}</button>`).join('');
     $$('#atSeg button').forEach((b) => (b.onclick = () => { this.map = b.dataset.m; store.set('atlasMap', this.map); this.open = ''; this.draw(); this.load(); }));
     // the currency picker, shared with the Market tab
-    const opts = peers.Prices.units().map((id) => '<option value="' + esc(id) + '">' + esc((peers.Prices.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
-    if ($('#atUnit').dataset.o !== opts) { $('#atUnit').innerHTML = opts; $('#atUnit').dataset.o = opts; }
-    if (opts) $('#atUnit').value = peers.Prices.uid;
-    $('#atUnitBox').classList.toggle('hidden', !opts);
+    $('#atUnitBox').classList.toggle('hidden', !peers.Prices.fillUnit($('#atUnit')));
     const box = $('#atdetail'); $('#atHold').append(box); // keep the chart out of the way while the page is drawn again
     const th = m.theme || {}; $('#atBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, v]) => v).map(([k, v]) => `--at-${k}:${v}`).join(';');
     $('#atBody').className = 'at-' + m.id;

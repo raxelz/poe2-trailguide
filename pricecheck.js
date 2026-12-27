@@ -27,7 +27,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     const script = [
       "$ErrorActionPreference = 'Continue'",
       '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
-      "$sig = '[DllImport(\"user32.dll\")] public static extern void keybd_event(byte b, byte s, uint f, UIntPtr e);'",
+      "$sig = '[DllImport(\"user32.dll\")] public static extern void keybd_event(byte b, byte s, uint f, UIntPtr e); [DllImport(\"user32.dll\")] public static extern short GetAsyncKeyState(int k);'",
       'Add-Type -MemberDefinition $sig -Name K -Namespace P4',
       'function Clip { try { $t = Get-Clipboard -Raw -ErrorAction Stop } catch { $t = $null }; if ($t -eq $null) { $t = "" }; [Console]::Out.WriteLine("CLIP " + [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes([string]$t))) }',
       "[Console]::Out.WriteLine('ready')",
@@ -35,11 +35,21 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
       '  $l = [Console]::In.ReadLine()',
       '  if ($l -eq $null) { break }',
       "  if ($l -eq 'copy') {",
-      '    [P4.K]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero)',
+      // The hotkey is often still held (Ctrl+Shift+Z, pressed again and again with Ctrl and Shift kept down): the game must see exactly Ctrl+C, so Shift and Alt are let go
+      // for the copy and put back after it, and Ctrl is only lifted when it was not held. What the keyboard is doing then stays what the person is doing.
+      '    $ctrl = ([P4.K]::GetAsyncKeyState(0x11) -band 0x8000) -ne 0',
+      '    $shift = ([P4.K]::GetAsyncKeyState(0x10) -band 0x8000) -ne 0',
+      '    $alt = ([P4.K]::GetAsyncKeyState(0x12) -band 0x8000) -ne 0',
+      '    if ($shift) { [P4.K]::keybd_event(0x10, 0, 2, [UIntPtr]::Zero) }',
+      '    if ($alt) { [P4.K]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero) }',
+      '    if ($shift -or $alt) { Start-Sleep -Milliseconds 8 }',
+      '    if (-not $ctrl) { [P4.K]::keybd_event(0x11, 0, 0, [UIntPtr]::Zero) }',
       '    [P4.K]::keybd_event(0x43, 0, 0, [UIntPtr]::Zero)',
       '    Start-Sleep -Milliseconds 15',
       '    [P4.K]::keybd_event(0x43, 0, 2, [UIntPtr]::Zero)',
-      '    [P4.K]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero)',
+      '    if (-not $ctrl) { [P4.K]::keybd_event(0x11, 0, 2, [UIntPtr]::Zero) }',
+      '    if ($shift) { [P4.K]::keybd_event(0x10, 0, 0, [UIntPtr]::Zero) }',
+      '    if ($alt) { [P4.K]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero) }',
       "    [Console]::Out.WriteLine('ok')",
       '  }',
       "  elseif ($l -eq 'read') { Clip }",
@@ -317,13 +327,20 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
 
   // ── 4. the hotkey ──────────────────────────────────────────────────────────
   let busy = false;
+  // the item under the mouse (null when there is none); if our popup still has focus, the game gets it back first so that Ctrl+C reaches PoE
+  async function grabItem() {
+    if (pcWin && !pcWin.isDestroyed() && pcWin.isFocused()) { pcWin.hide(); await new Promise((r) => setTimeout(r, 90)); }
+    try { return await copyHoveredItem(); } catch (e) { log('copy crashed', String(e && e.stack || e)); return null; }
+  }
+  // for the portfolio: the same copy as the price check, without the popup. undefined = another copy is under way (the key was pressed twice), null = no item there
+  async function copyForPortfolio() {
+    if (busy) return undefined; busy = true;
+    try { return await grabItem(); } finally { busy = false; }
+  }
   async function trigger() {
     if (busy) return; busy = true;
     try {
-      // if our popup still has focus, give it back to the game first so Ctrl+C reaches PoE
-      if (pcWin && !pcWin.isDestroyed() && pcWin.isFocused()) { pcWin.hide(); await new Promise((r) => setTimeout(r, 90)); }
-      let text = null;
-      try { text = await copyHoveredItem(); } catch (e) { log('copy crashed', String(e && e.stack || e)); }
+      const text = await grabItem();
       if (!text) { toast(process.platform === 'win32' ? 'No item under the mouse — hover an item in the game and press the price-check key' : 'Price check needs Windows'); return; }
       const gem = gemName(text);
       if (gem && getSettings().gemDirect === true) { log('gem → poe.ninja', gem); openNinjaBuilds(gem); return; } // off unless you turn it on: Ctrl+D shows the price popup, which has a button for poe.ninja
@@ -352,5 +369,5 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
 
   app.on('will-quit', () => { try { ps && ps.kill(); } catch {} });
   setTimeout(startKeys, 3000); // warm up so the first check is instant
-  return { trigger, showPopup };
+  return { trigger, showPopup, copyForPortfolio };
 };

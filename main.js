@@ -49,11 +49,19 @@ const windows = require('./main/windows.js').createWindows({
 });
 const overlayWin = () => windows.main();
 const sendToPage = (type, data) => { const w = overlayWin(); if (w && !w.isDestroyed()) w.webContents.send(type, data); }; // not while the window is closing
+// the portfolio key: the item under the mouse goes to the page, which adds it to the Market's portfolio (and says so)
+async function addToPortfolio() {
+  if (!priceCheck) return;
+  const text = await priceCheck.copyForPortfolio();
+  if (text === undefined) return; // another copy is under way
+  if (text) sendToPage('portfolio-add', text);
+  else sendToPage('toast', 'No item under the mouse — hover an item in the game and press the portfolio key');
+}
 // ── hotkeys & tray: see main/hotkeys.js and main/tray.js ─────────────────────────
 const hotkeys = require('./main/hotkeys.js').createHotkeys({
   globalShortcut, settings: cfg,
   actions: {
-    priceCheck: () => priceCheck && priceCheck.trigger(), toggle: windows.toggle, economy: windows.openEconomy,
+    priceCheck: () => priceCheck && priceCheck.trigger(), portfolio: addToPortfolio, toggle: windows.toggle, economy: windows.openEconomy,
     timer: (cmd) => overlayWin().webContents.send('timer', cmd),
     clickThrough: () => overlay.setClickThrough(!overlay.clickThrough()), compact: () => overlay.setCompact(!overlay.compact()),
     step: (n) => overlayWin().webContents.send('route-step', n),
@@ -90,7 +98,9 @@ const ninja = require('./main/ninja.js').createNinjaCache({
 const REPO = 'raxelz/poe2-trailguide';
 const updater = require('./updater.js');
 // only the downloaded app updates itself in place; run from source, updating is up to git
-const OWN_FILES = () => (app.isPackaged && path.resolve(__dirname) === path.join(process.resourcesPath, 'app') ? __dirname : null);
+// (`npm start` runs a renamed copy of Electron, which Electron takes for a packaged app: scripts/dev.js says otherwise with TRAILGUIDE_DEV)
+const fromSource = !app.isPackaged || process.env.TRAILGUIDE_DEV === '1';
+const OWN_FILES = () => (!fromSource && path.resolve(__dirname) === path.join(process.resourcesPath, 'app') ? __dirname : null);
 const updates = require('./main/update.js').createUpdates({
   repo: REPO, version: APP_VERSION, updater, ownFiles: OWN_FILES, electronVersion: process.versions.electron,
   fetch: (u, o) => net.fetch(u, o),
@@ -126,7 +136,7 @@ require('./main/ipc.js').registerIpc(ipcMain, {
 
 // ── run from source: pick up edits while running (see main/devwatch.js) ─────
 const devWatch = require('./main/devwatch.js').createDevWatch({
-  fs, path, root: __dirname, isPackaged: app.isPackaged, relaunch: () => { app.relaunch(); app.quit(); },
+  fs, path, root: __dirname, isPackaged: !fromSource, relaunch: () => { app.relaunch(); app.quit(); },
   reload: () => {
     prepareReload();
     overlayWin().webContents.once('did-finish-load', () => setTimeout(() => overlayWin().webContents.send('toast', 'Reloaded with the latest changes'), 1500));
@@ -144,7 +154,6 @@ else {
     health.claim();
     protocol.handle('p4icon', assets.serveIcon);
     protocol.handle('p4data', assets.serveData);
-    assets.pruneIconCache();
     if (OWN_FILES()) updater.tidy(OWN_FILES());
     store.load();
     priceCheck = require('./pricecheck.js')({ app, getSettings: cfg, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
@@ -152,7 +161,7 @@ else {
     windows.create();
     trayMenu.build();
     const fails = hotkeys.register();
-    devWatch.start(); builds.watchDownloads();
+    builds.watchDownloads();
     const opened = health.watchdog(() => { const w = overlayWin(); return !!w && !w.isDestroyed(); });
     overlayWin().webContents.once('did-finish-load', () => {
       opened();
@@ -162,6 +171,8 @@ else {
       logStatus = cfg().logPath ? logTail.start(cfg().logPath) : { ok: false, error: 'Client.txt not found — set it in Settings' };
       if (switched && switched.switchedFrom) logStatus.switchedFrom = switched.switchedFrom;
       overlayWin().webContents.send('log-status', logStatus);
+      setTimeout(() => assets.pruneIconCache(), 5000); // housekeeping: once the page is up and has asked for its pictures
+      devWatch.start(); // (running from source only) after the window is up, not while it is being made
     });
   }));
   app.on('will-quit', () => { health.release(); hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });

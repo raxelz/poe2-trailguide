@@ -10,7 +10,9 @@ import * as pcharts from './charts.js';
 import * as pflips from './flips.js';
 import * as pfmt from './format.js';
 import * as pninja from './ninja.js';
+import { createFolio } from './folio.js';
 import * as prates from './rates.js';
+import { iconSelect } from '../../lib/iconselect.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
 export function createPrices({ api, clock, peers }) {
@@ -38,7 +40,7 @@ const Prices = {
       const r = await api.priceClip();
       if (!r || !r.ok) toast(r && r.seen ? `Not an item on the clipboard: "${r.seen}…" — hover an item in the game, press Ctrl+C, then try again` : 'The clipboard is empty — hover an item in the game, press Ctrl+C, then try again', 6000);
     };
-    $('#ptype').innerHTML = `<optgroup label="Currency exchange"><option value="ALL">All of these</option>${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
+    $('#ptype').innerHTML = `<optgroup label="Currency exchange"><option value="ALL">All item types</option>${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
     $('#ptype').value = store.get('ptype', 'ALL');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
@@ -104,7 +106,7 @@ const Prices = {
   // the lists come from poe.ninja at most once a day (the app keeps them); the refresh button asks sooner, but never more than every 15 minutes
   async load(force) {
     const league = $('#league').value, sel = $('#ptype').value;
-    if (force || clock.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.seasons = {}; this.all = { league: '', rows: [], done: 0, total: 0 }; }
+    if (force || clock.now() - (this.fetchedAt || 0) > 864e5) { this.hc.clear(); this.fcache.clear(); this._fwarm = null; this.seasons = {}; this.all = { league: '', rows: [], done: 0, total: 0 }; }
     $('#pstatus').textContent = 'Loading…'; this.rows = [];
     try {
       const jobs = sel === 'ALL' ? EXCHANGE_TYPES.map((t) => ['ex', t]) : [sel.split(':')];
@@ -127,6 +129,14 @@ const Prices = {
   get uid() { return prates.uid(this); },
   get uname() { return prates.uname(this); },
   units() { return prates.units(this); },
+  // fill a currency picker (the Market's, the Atlas's, the Money tab's: the same choice) with the units, each with its picture, and show the one in use → whether there are any
+  fillUnit(sel) {
+    const opts = this.units().map((id) => `<option value="${esc(id)}" data-img="${esc(this.icons.get(id) || '')}">${esc((this.nm[id] || (id === this.primaryId ? this.unit : id) || '').replace(/ Orb$/, '').replace(/ of Kalandra$/, ''))}</option>`).join('');
+    if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }
+    if (opts) sel.value = this.uid;
+    iconSelect(sel).sync();
+    return !!opts;
+  },
   // price + small currency picture (falls back to the unit's name)
   money(v) { const ic = this.icons.get(this.uid); return `${this.fmt(this.val(v))}${ic ? iconHtml(ic, this.uname, 'ui') : ` <span class="muted">${esc(this.uname || '')}</span>`}`; },
   spark(data) { return pcharts.spark(data); },
@@ -145,7 +155,8 @@ const Prices = {
       const have = this.rows.filter((r) => r.cat === pretty(t));
       try { mine.rows.push(...(have.length ? have : (await this.fetchType(k, t, league, false)).rows)); } catch {}
       mine.done++;
-      if (this.all === mine && $('#psearch').value.trim() && this.view !== 'alerts' && this.view !== 'saved') { this.drawMovers(); this.draw(); }
+      if (this.all === mine && this.view === 'folio') this.folioSoon();
+      else if (this.all === mine && $('#psearch').value.trim() && !this.away) { this.drawMovers(); this.draw(); }
     }
   },
   // search, then the order chosen: price, or by the 7-day change (items with no change come last)
@@ -167,14 +178,14 @@ const Prices = {
     return rows;
   },
   priceBound(id) { if (this.view !== 'list') return null; const v = parseFloat($('#' + id)?.value); return Number.isFinite(v) && v >= 0 ? v : null; },
-  // the kinds picked with the type buttons (none picked = every kind); they only count while "All of these" is the category
+  // the kinds picked with the type buttons (none picked = every kind); they only count while "All item types" is the category
   typeSel() { return $('#ptype')?.value === 'ALL' ? store.get('ptypes', []).filter((t) => EXCHANGE_TYPES.some((x) => pretty(x) === t)) : []; },
   // the filter bar under the search: which kinds (a menu of tick boxes), the price range, and a button that clears them
   drawTypes() {
     const bar = $('#pfilters'); if (!bar) return;
     const list = this.view === 'list', all = $('#ptype').value === 'ALL', sel = this.typeSel(), lo = this.priceBound('pmin'), hi = this.priceBound('pmax');
     bar.classList.toggle('hidden', !list); $('.pftype', bar).classList.toggle('hidden', !all); $('#pplu').textContent = (this.uname || '').replace(/ Orb$/, '');
-    $('#ptypeBtn').textContent = (!sel.length ? 'All types' : sel.length <= 2 ? sel.join(', ') : sel.length + ' types') + ' ▾'; $('#ptypeBtn').classList.toggle('on', sel.length > 0);
+    $('#ptypeBtn').textContent = (!sel.length ? 'All item types' : sel.length <= 2 ? sel.join(', ') : sel.length + ' types') + ' ▾'; $('#ptypeBtn').classList.toggle('on', sel.length > 0);
     $('#ptypeMenu').innerHTML = '<button type="button" data-t="" class="all">' + (sel.length ? 'Show every type' : '✓ Every type') + '</button>' + EXCHANGE_TYPES.map((t) => `<button type="button" data-t="${esc(pretty(t))}" class="${sel.includes(pretty(t)) ? 'on' : ''}"><i>${sel.includes(pretty(t)) ? '✓' : ''}</i>${esc(pretty(t))}</button>`).join('');
     $('#pclear').classList.toggle('hidden', !(sel.length || lo != null || hi != null));
   },
@@ -187,16 +198,16 @@ const Prices = {
     return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
   },
   draw() {
-    const opts = this.units().map((id) => '<option value="' + esc(id) + '">' + esc((this.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
-    if ($('#punit').dataset.o !== opts) { $('#punit').innerHTML = opts; $('#punit').dataset.o = opts; }
-    $('#punit').value = this.uid; $('#punit').title = 'Show prices, changes and charts in this currency';
+    this.fillUnit($('#punit')); $('#punit').title = 'Show prices, changes and charts in this currency';
     $('#ptable').classList.toggle('hidden', this.view !== 'list');
     $('#pheat').classList.toggle('hidden', this.view !== 'heat');
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
-    const al = this.view === 'alerts', sv = this.view === 'saved', away = al || sv; // these two pages have no price list, search or season box
-    $('#palerts').classList.toggle('hidden', !al); $('#psaved').classList.toggle('hidden', !sv); $('#psearch').classList.toggle('hidden', away); $('.prow', $('#tab-prices')).classList.toggle('hidden', away); $('#pstatus').classList.toggle('hidden', away);
-    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); if ($('#prates')) $('#prates').classList.toggle('hidden', away || !$('#prates').firstChild); if ($('#pmovers')) $('#pmovers').classList.toggle('hidden', away || !$('#pmovers').firstChild); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv);
-    if (away) { $('#pfilters').classList.add('hidden'); $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : this.drawSaved(); }
+    const al = this.view === 'alerts', sv = this.view === 'saved', fo = this.view === 'folio', away = this.away; // these pages have no price list, search or season box
+    if (!fo) this.folioTools(false);
+    $('#palerts').classList.toggle('hidden', !al); $('#psaved').classList.toggle('hidden', !sv); $('#pfolio').classList.toggle('hidden', !fo); $('#psearch').classList.toggle('hidden', away); $('.prow', $('#tab-prices')).classList.toggle('hidden', away); $('#pstatus').classList.toggle('hidden', away);
+    $('#pseason').classList.toggle('hidden', away || !this.seasonHtml); if ($('#prates')) $('#prates').classList.toggle('hidden', !$('#prates').firstChild); /* the rates are on every page */ if ($('#pmovers')) $('#pmovers').classList.toggle('hidden', away || !$('#pmovers').firstChild); $('.pchint', $('#tab-prices')).classList.toggle('hidden', sv || fo);
+    for (const box of ['div.ptools', 'div.pinfo']) $(box, $('#tab-prices')).classList.toggle('hidden', away); // (their margins would leave a gap over the page)
+    if (away) { $('#pfilters').classList.add('hidden'); $('#pcompare').classList.add('hidden'); $('#pdetail').classList.add('hidden'); if ($('#heatLegend')) $('#heatLegend').classList.add('hidden'); return al ? this.drawAlerts() : sv ? this.drawSaved() : this.drawFolio(); }
     $('#pstatus').classList.remove('hidden');
     this.drawTypes();
     this.drawCompare();
@@ -251,6 +262,7 @@ const Prices = {
     })));
     this.alT = setTimeout(() => { if ($('#tab-prices').classList.contains('on')) this.drawAlerts(); }, 15000);
   },
+  get away() { return this.view === 'alerts' || this.view === 'saved' || this.view === 'folio'; }, // the pages that have no price list, search or season box
   // ★ Favorites (the view is called 'saved' inside): paste an item copied in the game (Ctrl+C over it) and it is kept and drawn the way the game shows it,
   // with a note you can edit (what it sold for, where it is listed…). The raw text is stored, so nothing is lost.
   saved: store.get('saved.items', []), svOpen: null,
@@ -528,7 +540,7 @@ const Prices = {
     const ico = (id) => { const u = this.icons.get(id); return u ? iconHtml(u, this.nm[id] || id, 'ui') : ''; }, name = (id) => (this.nm[id] || id).replace(/ Orb$/, '');
     const one = (from, n, to) => `<span class="prt" title="${esc('1 ' + name(from) + ' buys ' + this.fmt(n) + ' ' + name(to))}"><b>1</b>${ico(from)}<i>=</i><b>${this.fmt(n)}</b>${ico(to)}<small>${esc(name(to))}</small></span>`;
     box.innerHTML = '<span class="ptl">Rates</span>' + one(d, ex, 'exalted') + one('chaos', ex / ch, 'exalted') + one(d, ch, 'chaos');
-    box.classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
+    box.classList.toggle('hidden', this.away);
   },
   drawMovers() {
     this.drawRates();
@@ -543,7 +555,7 @@ const Prices = {
       const slide = (cls, mark, word, list, none) => `<div class="sl ${cls}"><span class="mvl" title="${esc(tip + ' Top 8 gainers and losers over the last 7 days. Click to switch.')}"><b>${name.replace(' season', '<span class="ss"> season</span>')}</b><small><i class="${cls === 'g' ? 'up' : 'down'}">${mark}</i> ${word}</small></span><span class="mvr">${list.length ? list.map(chip).join('') : `<span class="muted small">${none}</span>`}</span></div>`;
       return `<div class="mv" data-s="0" data-i="${i}">${slide('g', '▲', 'Gainers', up, 'Nothing rose this week')}${slide('l', '▼', 'Losers', dn, 'Nothing fell this week')}</div>`;
     }).join('');
-    box.classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
+    box.classList.toggle('hidden', this.away);
     this.mvTick = 0;
     $$('#pmovers .mv').forEach((m) => (m.onclick = () => { m.dataset.s = m.dataset.s === '0' ? '1' : '0'; }));
     // pressing an item opens its whole price history (the chart set to the whole season); pressing it again closes it
@@ -576,7 +588,7 @@ const Prices = {
     if ($('#league').value !== league || !se) { this.paintStatus(); return; }
     const when = new Date(se.start).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
     this.seasonTxt = 'season day ' + se.day; this.season = se; this.seasonHtml = this.seasonBox(se, when);
-    $('#pseason').innerHTML = this.seasonHtml; this.paintStatus(); $('#pseason').classList.toggle('hidden', this.view === 'alerts' || this.view === 'saved');
+    $('#pseason').innerHTML = this.seasonHtml; this.paintStatus(); $('#pseason').classList.toggle('hidden', this.away);
   },
   seasonBox(se, when) {
     const d = se.day, stage = d <= 7 ? ['First week', 'Prices swing a lot while few players trade. Exalted and Chaos fall fastest, because they drop in the biggest numbers. Do not hold a pile of them: spend them, or convert them into Divines. One day\u2019s price means little.']
@@ -597,7 +609,7 @@ const Prices = {
   // the price series in the unit you chose (falls back to the currency it trades most against)
   seriesFor(h, wantId) { return pninja.seriesFor(h, wantId); },
   async drawDetail(box = $('#pdetail'), r = this.picks.length === 1 ? this.picks[0] : null, own = false) { // own: a chart for an item picked elsewhere (the Atlas tab), not the Market list's pick
-    if (!r || (!own && (this.view === 'alerts' || this.view === 'saved'))) { box.classList.add('hidden'); return; }
+    if (!r || (!own && this.away)) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
     if (!r.det || !r.ty) { box.innerHTML = '<div class="muted small">The full chart is for items on the currency exchange. For this one, the small line in the list is the last 7 days.</div>'; return; }
     const token = (box._tok = (box._tok || 0) + 1), live = () => token === box._tok && (own || this.picks[0] === r); box.innerHTML = '<div class="muted small">Loading ' + esc(r.name) + '\u2026</div>';
@@ -721,5 +733,6 @@ const Prices = {
     $('#pflip').innerHTML = h;
   }
 };
+Object.assign(Prices, createFolio({ api, clock })); // the portfolio's members, in folio.js (`this` is still the Prices)
 return { Prices, pretty };
 }

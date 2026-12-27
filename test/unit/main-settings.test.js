@@ -28,7 +28,7 @@ test('the defaults: where the log is is not set, the overlay is 480 x 760, and e
   assert.equal(DEFAULTS.ninjaBase, 'https://poe.ninja/poe2/api/economy');
   assert.deepEqual(DEFAULTS.bounds, { width: 480, height: 760 });
   assert.deepEqual(DEFAULTS.hotkeys, {
-    priceCheck: 'Control+D', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space',
+    priceCheck: 'Control+Shift+C', portfolio: 'Control+Shift+Z', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space',
     clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left',
   });
 });
@@ -99,9 +99,10 @@ test('load: hotkeys are filled in one by one: a key saved is kept, one that is m
     assert.equal(h.toggle, 'F5');
     assert.equal(h.timerFinish, 'F6');
     assert.equal(h.compact, ''); // switched off by the person
-    assert.equal(h.priceCheck, 'Control+D');
+    assert.equal(h.priceCheck, 'Control+Shift+C');
     assert.equal(h.mystery, 'X');
-    assert.equal(Object.keys(h).length, 12);
+    assert.equal(h.portfolio, 'Control+Shift+Z');
+    assert.equal(Object.keys(h).length, 13);
   });
   with_({ file: '{"hotkeys":null}' }, (t) => assert.deepEqual(t.s.load().hotkeys, DEFAULTS.hotkeys));
   with_({ file: '{"hotkeys":{}}' }, (t) => assert.deepEqual(t.s.load().hotkeys, DEFAULTS.hotkeys));
@@ -219,6 +220,6 @@ test('a settings file saved by one run is read by the next', () => {
     const r = second.load();
     assert.equal(r.league, 'Dawn');
     assert.equal(r.hotkeys.toggle, 'F7');
-    assert.equal(r.hotkeys.priceCheck, 'Control+D');
+    assert.equal(r.hotkeys.priceCheck, 'Control+Shift+C');
   } finally { first.restore(); }
 });

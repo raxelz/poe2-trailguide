@@ -123,58 +123,70 @@ test('import: the first place that has the game\'s folder is used', () => {
 });
 
 // ── reading the builds ───────────────────────────────────────────────────────────────────────────────────────────────────────
-test('read: no game folder at all', () => {
-  assert.deepEqual(world({ game: 'docs' }).b.read(), { dir: '', builds: [], active: [] });
+test('read: no game folder at all', async () => {
+  assert.deepEqual((await world({ game: 'docs' }).b.read()), { dir: '', builds: [], active: [] });
 });
 
-test('read: the folder is looked for in Documents, then OneDrive\'s Documents, then the home Documents', () => {
+test('read: the folder is looked for in Documents, then OneDrive\'s Documents, then the home Documents', async () => {
   for (const [place, expected] of [['docs', 'docs'], ['onedrive', 'onedrive'], ['documents', 'documents']]) {
     const w = world({ game: place }); w.put('a.build', BUILD);
-    assert.equal(w.b.read().dir, w.roots[expected]);
+    assert.equal((await w.b.read()).dir, w.roots[expected]);
   }
   const w = world({ game: 'onedrive' }); w.put('a.build', BUILD); w.put('b.build', BUILD, { which: 'documents' }); w.put('c.build', BUILD, { which: 'docs' });
-  assert.equal(w.b.read().dir, w.roots.docs); // the first that has one
+  assert.equal((await w.b.read()).dir, w.roots.docs); // the first that has one
   const only = world({ game: 'onedrive' }); fs.mkdirSync(only.roots.documents, { recursive: true }); fs.writeFileSync(path.join(only.roots.documents, 'poe2_production_Config.ini'), 'x'); // the config file counts as the game's folder too
   only.put('a.build', BUILD);
-  assert.equal(only.b.read().dir, only.roots.onedrive);
-  assert.equal(world({ game: 'docs' }).b.read().dir, '');
+  assert.equal((await only.b.read()).dir, only.roots.onedrive);
+  assert.equal((await world({ game: 'docs' }).b.read()).dir, '');
 });
 
-test('read: .build files only; files that are too big, not JSON or not a file are skipped', () => {
+test('read: .build files only; files that are too big, not JSON or not a file are skipped', async () => {
   const w = world(); w.put('good.build', BUILD); w.put('GOOD2.BUILD', BUILD); w.put('notes.txt', BUILD); w.put('broken.build', '{ nope'); w.put('big.build', ' '.repeat(2e6 + 10));
   fs.mkdirSync(path.join(w.planner(), 'folder.build'));
-  assert.deepEqual(w.b.read().builds.map((b) => b.file).sort(), ['GOOD2', 'good']);
+  assert.deepEqual((await w.b.read()).builds.map((b) => b.file).sort(), ['GOOD2', 'good']);
 });
 
-test('read: a build\'s details, trimmed to what the page shows', () => {
+test('read: a build\'s details, trimmed to what the page shows', async () => {
   const w = world();
   const mtime = 1_700_000_000_000;
   w.put('Lich.build', { name: '  ' + 'N'.repeat(130) + '  ', author: 'A'.repeat(70), link: 'https://maxroll.gg/x', ascendancy: 'S'.repeat(50), passives: [1, 2, 3, 4], skills: [], inventory_slots: [] }, { mtime });
-  const b = w.b.read().builds[0];
+  const b = (await w.b.read()).builds[0];
   assert.deepEqual({ ...b, name: b.name.length }, { file: 'Lich', name: 120, author: 'A'.repeat(60), link: 'https://maxroll.gg/x', asc: 'S'.repeat(40), passives: 4, gear: [], skills: [], time: mtime });
   assert.equal(b.name, 'N'.repeat(120)); // trimmed first, then cut to 120
 });
 
-test('read: names, links and counts when the file leaves things out', () => {
+test('read: names, links and counts when the file leaves things out', async () => {
   const w = world();
   w.put('Plain.build', { skills: [] });
   w.put('Http.build', { name: 'x', skills: [], link: 'http://insecure' });
   w.put('Script.build', { name: 'x', skills: [], link: 'javascript:alert(1)' });
   w.put('Weird.build', { name: 'x', skills: 'no', inventory_slots: 'no', passives: 'no' });
-  const by = Object.fromEntries(w.b.read().builds.map((b) => [b.file, b]));
+  const by = Object.fromEntries((await w.b.read()).builds.map((b) => [b.file, b]));
   assert.equal(by.Plain.name, 'Plain'); // no name: the file's
   assert.deepEqual([by.Plain.author, by.Plain.asc, by.Plain.link, by.Plain.passives], ['', '', '', 0]);
   assert.equal(by.Http.link, ''); assert.equal(by.Script.link, ''); // only https
   assert.deepEqual([by.Weird.passives, by.Weird.gear, by.Weird.skills], [0, [], []]);
 });
 
-test('read: newest first', () => {
+test('read: the rest of the main process gets a turn between one build file and the next', async () => {
   const w = world();
-  w.put('old.build', BUILD, { mtime: 1_600_000_000_000 }); w.put('new.build', BUILD, { mtime: 1_700_000_000_000 }); w.put('mid.build', BUILD, { mtime: 1_650_000_000_000 });
-  assert.deepEqual(w.b.read().builds.map((b) => b.file), ['new', 'mid', 'old']);
+  for (let i = 0; i < 20; i++) w.put('b' + i + '.build', { ...BUILD, name: 'Build ' + i });
+  let turns = 0, running = true;
+  const tick = () => { turns++; if (running) setImmediate(tick); };
+  setImmediate(tick);
+  const got = await w.b.read();
+  running = false;
+  assert.equal(got.builds.length, 20);
+  assert.ok(turns >= 20, 'only ' + turns + ' turns for the rest of the program while 20 builds were read');
 });
 
-test('read: gear: the item is the first line of its text (or its unique name), with its picture, level and what the author wants on it', () => {
+test('read: newest first', async () => {
+  const w = world();
+  w.put('old.build', BUILD, { mtime: 1_600_000_000_000 }); w.put('new.build', BUILD, { mtime: 1_700_000_000_000 }); w.put('mid.build', BUILD, { mtime: 1_650_000_000_000 });
+  assert.deepEqual((await w.b.read()).builds.map((b) => b.file), ['new', 'mid', 'old']);
+});
+
+test('read: gear: the item is the first line of its text (or its unique name), with its picture, level and what the author wants on it', async () => {
   const w = world();
   w.put('G.build', { name: 'g', inventory_slots: [
     { inventory_id: 'Weapon', additional_text: 'Ancient Greatsword\n1. +140 to maximum Life\n  2.  +10% Fire Resistance\n\n', level_interval: [5, 40] },
@@ -184,7 +196,7 @@ test('read: gear: the item is the first line of its text (or its unique name), w
     { inventory_id: 'Ring2', additional_text: 'Keen Ancient Greatsword of the Whale' }, // the base type inside a longer name
     { additional_text: 'L'.repeat(100) + '\n' + Array.from({ length: 15 }, (_, i) => 'mod ' + i).join('\n') },
   ] });
-  const gear = w.b.read().builds[0].gear;
+  const gear = (await w.b.read()).builds[0].gear;
   assert.deepEqual(gear[0], { slot: 'Weapon', item: 'Ancient Greatsword', art: 'https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandSwords/Ancient.webp', req: 33, mods: ['+140 to maximum Life', '+10% Fire Resistance'], from: 5, to: 40 });
   assert.deepEqual(gear[1], { slot: 'Belt', item: 'Headhunter', art: 'https://cdn.poe2db.tw/image/Art/2DItems/Belts/Headhunter.webp', req: 0, mods: [], from: 0, to: 100 });
   assert.equal(gear[2].item, 'Headhunter'); // empty text: the unique name
@@ -196,58 +208,58 @@ test('read: gear: the item is the first line of its text (or its unique name), w
   assert.equal(gear[5].slot, '');
 });
 
-test('read: a unique item takes its own picture over the base item of the same name; only when it is marked unique', () => {
+test('read: a unique item takes its own picture over the base item of the same name; only when it is marked unique', async () => {
   const w = world();
   w.put('U.build', { name: 'u', inventory_slots: [{ additional_text: 'Iron Ring', unique_name: 'Iron Ring' }, { additional_text: 'Iron Ring' }, { additional_text: 'Headhunter' }] });
-  const gear = w.b.read().builds[0].gear;
+  const gear = (await w.b.read()).builds[0].gear;
   assert.equal(gear[0].art.endsWith('/Rings/Unique%20Iron.webp'), true); // marked unique: the unique's picture (and spaces are encoded)
   assert.equal(gear[1].art.endsWith('/Rings/Iron%20Ring.webp'), true); // not marked: the base
   assert.equal(gear[2].art.endsWith('/Belts/Headhunter.webp'), true); // only a unique has that name
 });
 
-test('read: a base type must be at least 8 letters to be found inside a longer name', () => {
+test('read: a base type must be at least 8 letters to be found inside a longer name', async () => {
   const w = world({ art: { bases: { 'iron': 'Short/Iron', 'sapphire': 'Gems/Sapphire' }, uniques: {}, req: { 'iron': 5, 'sapphire': 9 } } });
   w.put('S.build', { name: 's', inventory_slots: [{ additional_text: 'Heavy Iron Thing' }, { additional_text: 'Big Sapphire Thing' }] });
-  const gear = w.b.read().builds[0].gear;
+  const gear = (await w.b.read()).builds[0].gear;
   assert.deepEqual([gear[0].art, gear[0].req], ['', 0]); // "iron" is 4 letters
   assert.deepEqual([gear[1].art.endsWith('Gems/Sapphire.webp'), gear[1].req], [true, 9]); // "sapphire" is 8
 });
 
-test('read: skills and their supports: gem names and pictures, levels, and the limits (40 skills, 12 supports)', () => {
+test('read: skills and their supports: gem names and pictures, levels, and the limits (40 skills, 12 supports)', async () => {
   const w = world();
   const skills = [{ id: 'Metadata/Items/Gems/SkillGemFireball', level_interval: [3, 20], support_skills: [{ id: 'Metadata/Items/Gems/SupportGemBrutalityTwo' }, { id: 'Metadata/Items/Gems/UnknownSupportGemThing' }] }];
   for (let i = 0; i < 50; i++) skills.push({ id: 'Metadata/Items/Gems/SkillGemFireball', support_skills: Array.from({ length: 15 }, () => ({ id: 'x' })) });
   w.put('K.build', { name: 'k', skills });
-  const got = w.b.read().builds[0].skills;
+  const got = (await w.b.read()).builds[0].skills;
   assert.equal(got.length, 40);
   assert.deepEqual(got[0], { name: 'Fireball', art: 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/Skill/Fireball.webp', from: 3, to: 20, supports: [
     { name: 'Brutality II', art: 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/Support/Brutality.webp' }, { name: 'Unknown Support Gem Thing', art: '' }] });
   assert.deepEqual([got[1].from, got[1].to, got[1].supports.length], [0, 100, 12]);
 });
 
-test('read: a gem the data does not know is named from its id', () => {
+test('read: a gem the data does not know is named from its id', async () => {
   const w = world();
   w.put('N.build', { name: 'n', skills: [{ id: 'Metadata/Items/Gems/SkillGemVaultingImpact' }, { id: 'Metadata/Items/Gems/UniqueSkillGemFlameWall' }, { id: 'Metadata/Items/Gems/SupportGemBrutalityThree' }, { id: 'Z'.repeat(80) }, {}, { id: null }] });
-  assert.deepEqual(w.b.read().builds[0].skills.map((s) => s.name), ['Vaulting Impact', 'Flame Wall', 'Brutality Three', 'Z'.repeat(60), '', '']);
+  assert.deepEqual((await w.b.read()).builds[0].skills.map((s) => s.name), ['Vaulting Impact', 'Flame Wall', 'Brutality Three', 'Z'.repeat(60), '', '']);
 });
 
-test('read: without item pictures on disk, names still come out and pictures are empty', () => {
+test('read: without item pictures on disk, names still come out and pictures are empty', async () => {
   const w = world({ art: null });
   w.put('A.build', { name: 'a', inventory_slots: [{ additional_text: 'Ancient Greatsword' }], skills: [{ id: 'Metadata/Items/Gems/SkillGemFireball' }] });
-  const b = w.b.read().builds[0];
+  const b = (await w.b.read()).builds[0];
   assert.deepEqual([b.gear[0].item, b.gear[0].art, b.gear[0].req, b.skills[0].name, b.skills[0].art], ['Ancient Greatsword', '', 0, 'Fireball', '']);
 });
 
-test('read: which build each character has picked (from the game\'s config file)', () => {
+test('read: which build each character has picked (from the game\'s config file)', async () => {
   const w = world();
   w.put('Lich.build', BUILD);
   const ini = (v) => fs.writeFileSync(path.join(w.roots.docs, 'poe2_production_Config.ini'), v);
   ini('x=1\nactive_builds=[{"character":"Aria","path":"file:///C:/Users/x/My%20Games/BuildPlanner/Lich.build"},{"character":"","path":"x.build"},{"character":"Borin","path":"BuildPlanner\\\\Other%20One.BUILD"},{"character":"Cass"}]\ny=2\n');
-  assert.deepEqual(w.b.read().active, [{ character: 'Aria', file: 'Lich' }, { character: 'Borin', file: 'Other One' }, { character: 'Cass', file: '' }]);
-  ini('active_builds=not json\n'); assert.deepEqual(w.b.read().active, []);
-  ini('nothing\n'); assert.deepEqual(w.b.read().active, []);
-  ini('active_builds=[]\r\n'); assert.deepEqual(w.b.read().active, []);
-  fs.rmSync(path.join(w.roots.docs, 'poe2_production_Config.ini')); assert.deepEqual(w.b.read().active, []);
+  assert.deepEqual((await w.b.read()).active, [{ character: 'Aria', file: 'Lich' }, { character: 'Borin', file: 'Other One' }, { character: 'Cass', file: '' }]);
+  ini('active_builds=not json\n'); assert.deepEqual((await w.b.read()).active, []);
+  ini('nothing\n'); assert.deepEqual((await w.b.read()).active, []);
+  ini('active_builds=[]\r\n'); assert.deepEqual((await w.b.read()).active, []);
+  fs.rmSync(path.join(w.roots.docs, 'poe2_production_Config.ini')); assert.deepEqual((await w.b.read()).active, []);
 });
 
 // ── importing, as the ipc handler asks for it ────────────────────────────────────────────────────────────────────────────────
@@ -388,25 +400,25 @@ test('with the real clock, "just arrived" means the last minute', withTimers(({ 
 // ── the edges the first tests did not reach ──────────────────────────────────────────────────────────────────────────────────
 const padded = (obj, size) => { const t = JSON.stringify(obj); return t + ' '.repeat(size - t.length); }; // valid JSON of exactly this many characters
 
-test('item pictures and levels: a bare slot name ("Ring") is not looked up, even when a base item has that name', () => {
+test('item pictures and levels: a bare slot name ("Ring") is not looked up, even when a base item has that name', async () => {
   const w = world();
   w.put('Gen.build', { name: 'g', inventory_slots: [{ additional_text: 'Ring' }, { additional_text: 'ring' }, { additional_text: 'RING ' }] });
-  for (const g of w.b.read().builds[0].gear) assert.deepEqual([g.art, g.req], ['', 0]);
+  for (const g of (await w.b.read()).builds[0].gear) assert.deepEqual([g.art, g.req], ['', 0]);
   const x = world();
   x.put('Gen2.build', { name: 'g', inventory_slots: [{ additional_text: 'Boots' }, { additional_text: 'Amulet' }, { additional_text: 'Body Armour' }] });
-  assert.deepEqual(x.b.read().builds[0].gear.map((g) => g.art), ['', '', '']);
+  assert.deepEqual((await x.b.read()).builds[0].gear.map((g) => g.art), ['', '', '']);
 });
 
-test('item levels: a base item is found by its whole name, however short', () => {
+test('item levels: a base item is found by its whole name, however short', async () => {
   const w = world();
   w.put('R.build', { name: 'r', inventory_slots: [{ additional_text: 'Sabre' }, { additional_text: 'Ancient Greatsword' }] });
-  assert.deepEqual(w.b.read().builds[0].gear.map((g) => g.req), [7, 33]);
+  assert.deepEqual((await w.b.read()).builds[0].gear.map((g) => g.req), [7, 33]);
 });
 
-test('item pictures: found inside a longer name from 8 letters up; the longest base inside the name wins; the first of equals', () => {
+test('item pictures: found inside a longer name from 8 letters up; the longest base inside the name wins; the first of equals', async () => {
   const w = world();
   w.put('P.build', { name: 'p', inventory_slots: [{ additional_text: 'Big sevench Thing' }, { additional_text: 'Big Sapphire Ring of Haste' }, { additional_text: 'xx abcdefgh and ijklmnop xx' }, { additional_text: 'Keen Ancient Greatsword of Haste' }] });
-  const gear = w.b.read().builds[0].gear;
+  const gear = (await w.b.read()).builds[0].gear;
   assert.deepEqual([gear[0].art, gear[0].req], ['', 0]); // "sevench" is 7 letters
   assert.equal(gear[1].art.endsWith('/Rings/Sapphire.webp'), true);
   assert.equal(gear[2].art.endsWith('/Eq/First.webp'), true); // two of the same length: the first in the data
@@ -415,31 +427,31 @@ test('item pictures: found inside a longer name from 8 letters up; the longest b
   assert.equal(gear[3].req, 33);
 });
 
-test('gems: a picture whose path has spaces is written with %20', () => {
+test('gems: a picture whose path has spaces is written with %20', async () => {
   const w = world();
   w.put('G.build', { name: 'g', skills: [{ id: 'Metadata/Items/Gems/SupportGemBrutalForce' }] });
-  assert.equal(w.b.read().builds[0].skills[0].art, 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/Support/Brutal%20Force.webp');
+  assert.equal((await w.b.read()).builds[0].skills[0].art, 'https://cdn.poe2db.tw/image/Art/2DItems/Gems/Support/Brutal%20Force.webp');
 });
 
-test('gear: the first line of the item\'s text is its name, before the unique name; mod lines are cut at 120 characters', () => {
+test('gear: the first line of the item\'s text is its name, before the unique name; mod lines are cut at 120 characters', async () => {
   const w = world();
   w.put('M.build', { name: 'm', inventory_slots: [{ additional_text: 'Ancient Greatsword\n1. ' + 'm'.repeat(150), unique_name: 'Headhunter' }] });
-  const g = w.b.read().builds[0].gear[0];
+  const g = (await w.b.read()).builds[0].gear[0];
   assert.equal(g.item, 'Ancient Greatsword');
   assert.deepEqual(g.mods, ['m'.repeat(120)]);
 });
 
-test('read: a folder with only the game\'s config file is the game\'s folder (no builds yet, but who has picked what)', () => {
+test('read: a folder with only the game\'s config file is the game\'s folder (no builds yet, but who has picked what)', async () => {
   const w = world();
   fs.mkdirSync(w.roots.docs, { recursive: true });
   fs.writeFileSync(path.join(w.roots.docs, 'poe2_production_Config.ini'), 'active_builds=[{"character":"Aria","path":"x/Lich.build"}]\n');
-  assert.deepEqual(w.b.read(), { dir: w.roots.docs, builds: [], active: [{ character: 'Aria', file: 'Lich' }] });
+  assert.deepEqual((await w.b.read()), { dir: w.roots.docs, builds: [], active: [{ character: 'Aria', file: 'Lich' }] });
 });
 
-test('read: a build file is read up to 2,000,000 bytes, not a byte more', () => {
+test('read: a build file is read up to 2,000,000 bytes, not a byte more', async () => {
   const w = world();
   w.put('exact.build', padded(BUILD, 2e6)); w.put('over.build', padded(BUILD, 2e6 + 1));
-  assert.deepEqual(w.b.read().builds.map((b) => b.file), ['exact']);
+  assert.deepEqual((await w.b.read()).builds.map((b) => b.file), ['exact']);
 });
 
 test('import: a build of exactly 2,000,000 characters is taken, one more is not', () => {

@@ -60,7 +60,8 @@ behaviour is right, only that it did not change. That is what makes them safe to
 `npx electron scripts/perf/startup.js --my-data` starts the real `main.js` and page for 10 seconds in a profile of its own (another single-instance lock, so a
 running copy is left alone; `--my-data` first copies your settings, saved progress, prices and pictures there, and changes nothing of yours) and prints a
 timeline: when the window appears (`READY-TO-SHOW`), each `PAGE long task` (a time the page could not react: over 50 ms is felt, over 200 ms is a stutter),
-and how long the main process was busy for each call of the page. Add `--profile` for CPU profiles of both, and read them with
+and how long the main process was busy for each call of the page. `MAIN process was stuck for N ms` lines are times the main process answered nobody (not the page,
+not a hotkey, not the tray); the last line gives the longest, which should stay under about 50 ms once the program itself is loaded. Add `--profile` for CPU profiles of both, and read them with
 `node scripts/perf/profile-top.js <file>`. Run it after a change that touches start-up, with `--my-data` (a long game log and saved progress are what make it slow).
 
 ## When a test fails

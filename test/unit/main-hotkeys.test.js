@@ -16,12 +16,22 @@ function hotkeyWorld({ hotkeys = HOTKEYS, taken = [], bad = [], held = {} } = {}
   };
   const settings = { hotkeys };
   const actions = {
-    priceCheck: () => log.push(['priceCheck']), toggle: () => log.push(['toggle']), economy: () => log.push(['economy']),
+    priceCheck: () => log.push(['priceCheck']), portfolio: () => log.push(['portfolio']), toggle: () => log.push(['toggle']), economy: () => log.push(['economy']),
     timer: (c) => log.push(['timer', c]), clickThrough: () => log.push(['clickThrough']), compact: () => log.push(['compact']), step: (n) => log.push(['step', n]),
   };
   const h = createHotkeys({ globalShortcut, settings: () => settings, actions });
   return { h, log, claimed, settings, press: (acc) => claimed.get(acc)() };
 }
+
+test('hotkeys: the portfolio key adds the item under the mouse (and is claimed right after the price check key)', () => {
+  const t = hotkeyWorld({ hotkeys: { ...HOTKEYS, portfolio: 'Control+Shift+Z' } });
+  assert.deepEqual(t.h.register(), []);
+  assert.deepEqual(t.log.filter((l) => l[0] === 'register').map((l) => l[1]).slice(0, 3), ['Control+D', 'Control+Shift+Z', 'Control+Shift+Space']);
+  t.press('Control+Shift+Z');
+  assert.deepEqual(t.log.at(-1), ['portfolio']);
+  assert.deepEqual(hotkeyWorld({ hotkeys: { ...HOTKEYS, portfolio: '' } }).h.register(), []); // switched off: nothing is claimed for it
+  assert.deepEqual(hotkeyWorld({ hotkeys: { ...HOTKEYS, portfolio: 'Control+Shift+Z' }, taken: ['Control+Shift+Z'] }).h.register(), ['Control+Shift+Z']); // another program has it
+});
 
 test('hotkeys: every key is claimed, in this order, after letting go of the old ones', () => {
   const t = hotkeyWorld();

@@ -22,8 +22,19 @@ export function registerTabs({ tabs, peers }) {
   }, 60 * 1000);
 }
 
-export async function boot({ api, peers }) {
-  const { Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, initSettings, showLog } = peers;
+// The game's events (api.onZone ...) wait while `held.busy` is true and are handed over, in the order they came, when it is false again.
+// Used while the look through the log runs in slices: the page is free to answer clicks meanwhile, but the Campaign must not be changed by two things at once.
+function holdWhileBusy(held, api) {
+  const hold = (cb) => (...a) => (held.busy ? held.queue.push(() => cb(...a)) : cb(...a));
+  // The proxy stands in front of an empty object, not of `api`: the real window.api comes from the preload frozen (read-only, not configurable),
+  // and a proxy may not answer differently from the object it wraps for such properties.
+  return new Proxy({}, { get: (_, key) => (typeof key === 'string' && /^on[A-Z]/.test(key) ? (cb) => api[key](hold(cb)) : api[key]) });
+}
+const nextTurn = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+export async function boot({ api: connection, peers }) {
+  const held = { busy: false, queue: [] }, api = holdWhileBusy(held, connection);
+  const { Prices, Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, initSettings, showLog } = peers;
   await initSettings();
   await Guide.init();
   await Campaign.init();
@@ -63,11 +74,20 @@ export async function boot({ api, peers }) {
     if (cu.zone) { if (Chars.live()) Campaign.onZone(cu.zone.zone, true); Xp.onZoneName(cu.zone.zone, true, cu.zone.time); Trial.onZone(cu.zone.zone); }
   }
   // in the background: look through the log of the current campaign run for steps that look done
-  api.logScan().then((ev) => { if (Chars.live()) Campaign.replay(ev); }).catch(() => {});
+  // It works a slice at a time (a 13,000-line log used to keep the page busy for two seconds); what the game says meanwhile waits and is handed over afterwards.
+  api.logScan().then(async (ev) => {
+    if (!Chars.live()) return;
+    held.busy = true;
+    try { await Campaign.replayInTurns(ev, nextTurn); } finally {
+      held.busy = false;
+      for (const later of held.queue.splice(0)) { try { later(); } catch (e) { console.error(e); } }
+    }
+  }).catch(() => {});
   api.onNamed((d) => { Chars.onLevel({ name: d.name }); MapRun.onDeath(); Campaign.onDeath(); if (Campaign.mapNow()) Campaign.showZone(Campaign.sel ?? Campaign.cur); }); // a death names the character as well
   api.onReward((d) => { if (d.who) Chars.onLevel({ name: d.who }); });
   api.onLevel((d) => { MapRun.onLevelUp(d); Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   api.onLogStatus(showLog);
+  api.onPortfolioAdd((text) => Prices.folioAdd(text));
   api.onRouteStep((d) => Campaign.step(d));
   api.onClickThrough(TitleBar.onClickThrough);
   api.onToast((m) => toast(m, 4000));

@@ -3,6 +3,8 @@
 import { toast } from '../../lib/dom.js';
 import * as match from './matching.js';
 
+const REPLAY_SLICE = 700; // log lines looked at between two pauses of the replay (about ten milliseconds)
+
 // eslint-disable-next-line max-lines-per-function -- one factory around the methods below; they are measured one by one
 export function createLogRules({ clock, peers }) {
 return {
@@ -104,24 +106,39 @@ return {
   },
   // Background scan at startup: the log lines since the campaign was last started (read by main.js, each with its zone).
   // Steps you have already ticked or dismissed are left alone; everything else only gets the pulsing suggestion.
-  replay(events) {
-    for (const e of events || []) { if (e.t === 'area') this.arriving = e.d; else if (e.t === 'zone') this.arrive(e.d.zone); }
+  // All at once (the tests, and anything that cannot wait).
+  replay(events) { const run = this.replaySteps(events); while (!run.next().done); },
+  // The same, a slice at a time: after each slice (about ten milliseconds of work) `turn()` answers when the page has had its turn (a click, a redraw).
+  // What the game says meanwhile is held back by boot.js and handed over when this is done, so the result is the one of the all-at-once way.
+  async replayInTurns(events, turn) {
+    const run = this.replaySteps(events);
+    try { while (!run.next().done) await turn(); } catch (e) { this.replaying = false; this.ctxMemo = null; this.arriving = null; throw e; }
+  },
+  // the replay itself; it pauses (yield) every REPLAY_SLICE log lines, and between its stages
+  *replaySteps(events) {
+    events = events || [];
+    let n = 0;
+    for (const e of events) { if (e.t === 'area') this.arriving = e.d; else if (e.t === 'zone') this.arrive(e.d.zone); if (++n % REPLAY_SLICE === 0) yield; }
     this.arriving = null;
     let ticked = 0, hinted = 0;
     // Nobody can arrive at The Riverbank (the very first zone) from a later act: if the log shows later-act zones and then the
     // Riverbank, those earlier zones belonged to another character that never got a name line, so they are ignored.
     let from = 0, maxAct = 0;
-    (events || []).forEach((e, i) => {
-      if (e.t !== 'zone') return;
+    for (let i = 0; i < events.length; i++) {
+      const e = events[i];
+      if (++n % REPLAY_SLICE === 0) yield;
+      if (e.t !== 'zone') continue;
       const en = this.norm(e.d.zone), z = this.flat.find((x) => this.norm(x.name) === en);
-      if (!z) return;
+      if (!z) continue;
       if (z.id === 'riverbank' && maxAct > 0) { from = i; maxAct = 0; }
       maxAct = Math.max(maxAct, z.act);
-    });
+    }
     // zones this character really visited raise the furthest-reached mark (the earliest route stop of that name, to stay on the safe side)
-    for (const e of this.movedOn((events || []).slice(from))) {
+    yield;
+    for (const e of this.movedOn(events.slice(from))) {
       const en = this.norm(e.d.zone), gi = this.flat.findIndex((z) => this.norm(z.name) === en);
       if (gi > this.reach) this.reach = gi;
+      if (++n % REPLAY_SLICE === 0) yield;
     }
     // ticks made from the log by an older version, in acts beyond where you have been (another character's log lines), are removed;
     // anything that really belongs to this character is ticked again by the replay below
@@ -130,7 +147,8 @@ return {
     let spot = -1; // the unlogged area you were last seen in, unless the log shows a zone change after that
     this.replaying = true;
     this.points = {}; // counted again from the log
-    for (const e of (events || []).slice(from)) {
+    for (const e of events.slice(from)) {
+      if (++n % REPLAY_SLICE === 0) yield;
       if (e.t === 'area' || e.t === 'passive') { for (const h of e.t === 'area' ? this.matchArea(e.d.id) : this.matchPassive(e.d)) { this.autoTick(h.id); ticked++; } continue; }
       if (e.t === 'key' || e.t === 'nokey') continue; // the trial card's business (Trial.fromLog)
       if (e.t === 'zone') { const en = this.norm(e.d.zone); if (this.flat.some((z) => this.norm(z.name) === en)) spot = -1; }
@@ -143,13 +161,16 @@ return {
       }
     }
     this.replaying = false; this.ctxMemo = null;
+    yield;
     if (spot >= 0) { this.visit(this.flat[spot].name); this.go(spot, true, true); }
     hinted += this.infer();
     this.dropOrphanTicks();
-    this.trimReach((events || []).slice(from));
-    this.rightVisit((events || []).slice(from));
-    this.backFromSideTrip((events || []).slice(from));
-    peers.Trial.fromLog((events || []).slice(from));
+    yield;
+    this.trimReach(events.slice(from));
+    this.rightVisit(events.slice(from));
+    this.backFromSideTrip(events.slice(from));
+    peers.Trial.fromLog(events.slice(from));
+    yield;
     this.save(); this.render(); // (the furthest-reached mark or the clean-up above may have changed things)
     if (!ticked && !hinted) return;
     const parts = [];

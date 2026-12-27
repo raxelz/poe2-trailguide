@@ -128,6 +128,7 @@ const PC = {
       gear && it.ilvl && it.rarity !== 'Unique' ? opt('useIlvl', 'Item level ≥ ' + it.ilvl, o.useIlvl) : '',
       it.rarity === 'Unique' ? opt('corrupted', it.corrupted ? 'Only corrupted' : 'Only not corrupted', o.corrupted != null) : '',
       // the rarity to search for; by default the item's own
+      `<label>Listings <select data-st="1">${[['', 'Instant buyout'], ['available', 'Instant buyout and in person']].map(([v, t]) => `<option value="${v}" ${(o.status || '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`,
       gear ? `<label>Rarity <select data-r="1">${[['', 'Same as item' + (it.rarity ? ' (' + it.rarity + ')' : '')], ['any', 'Any'], ['normal', 'Normal'], ['magic', 'Magic'], ['rare', 'Rare'], ['unique', 'Unique'], ['nonunique', 'Not unique']]
         .map(([v, t]) => `<option value="${v}" ${(o.rarity || '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : ''
     ].join('');
@@ -136,6 +137,7 @@ const PC = {
       if (k === 'corrupted') o.corrupted = c.checked ? it.corrupted : null; else o[k] = c.checked;
     }));
     $('#opts').querySelectorAll('select[data-r]').forEach((s) => (s.onchange = () => { o.rarity = s.value; }));
+    $('#opts').querySelectorAll('select[data-st]').forEach((s) => (s.onchange = () => { o.status = s.value; }));
     $('#mods').innerHTML = this.filters.length ? this.filters.map((f, i) => `
       <div class="mod ${f.on ? '' : 'off'}" data-i="${i}">
         <input type="checkbox" ${f.on ? 'checked' : ''}>
@@ -173,12 +175,20 @@ const PC = {
   },
   async search(force) {
     if (!this.item) return;
-    const seq = this.seq, q = ItemParse.query(this.item, this.filters, this.opts);
+    const seq = this.seq;
     this.looked = this.filters.filter((f) => f.on).map((f) => ({ text: f.text, tag: f.tag, equip: f.equip })); // what this search asked for, to mark in the hover cards
     $('#go').disabled = true; this.status('Asking the trade site…');
-    const key = JSON.stringify(q), hit = this.cache.get(key);
-    const r = !force && hit && Date.now() - hit.at < 180e3 ? hit.r : await window.api.priceSearch(q);
-    if (r.ok && r !== hit?.r) { this.cache.set(key, { r, at: Date.now() }); if (this.cache.size > 20) this.cache.delete(this.cache.keys().next().value); }
+    const ask = async (q) => {
+      const key = JSON.stringify(q), hit = this.cache.get(key);
+      const r = !force && hit && Date.now() - hit.at < 180e3 ? hit.r : await window.api.priceSearch(q);
+      if (r.ok && r !== hit?.r) { this.cache.set(key, { r, at: Date.now() }); if (this.cache.size > 20) this.cache.delete(this.cache.keys().next().value); }
+      return r;
+    };
+    let r = await ask(ItemParse.query(this.item, this.filters, this.opts)), inPerson = false;
+    if (r.ok && !r.total && !this.opts.status) { // nothing for sale with Instant Buyout: what is listed In Person, said so
+      const more = await ask(ItemParse.query(this.item, this.filters, { ...this.opts, status: 'available' }));
+      if (more.ok && more.total) { r = more; inPerson = true; }
+    }
     $('#go').disabled = false;
     if (seq !== this.seq) return;
     if (!r.ok) { this.status(r.error + (r.limited ? '' : ''), true); if (r.limited) this.retryIn(r.limited); return; }
@@ -186,7 +196,7 @@ const PC = {
     $('#total').textContent = `${r.total} listed · ${r.league}`;
     if (r.listings[0]?.icon && !$('#icon').innerHTML) $('#icon').innerHTML = `<img src="${esc(iconUrl(r.listings[0].icon))}" alt="">`;
     if (!r.total) { this.status('Nothing listed with these filters — untick a few mods or lower the minimums and search again.'); if (!$('#ninja').textContent) $('#worth').classList.add('hidden'); return; }
-    this.status('');
+    this.status(inPerson ? 'No Instant Buyout listings: these are In Person ones, which are often not real prices.' : '');
     await this.curReady;
     $('#list').innerHTML = r.listings.map((l, i) => `
       <div class="l" data-i="${i}">

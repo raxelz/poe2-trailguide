@@ -7,7 +7,7 @@ export const WS_TIERS = [16, 15, 14, 13, 12, 11, 10, 9];
 export const WS_TTL = 60 * 60000, WS_RETRY = 10 * 60000;
 
 // the search for the cheapest normal waystones of one tier
-export const tierQuery = (t) => ({ query: { status: { option: 'available' }, stats: [{ type: 'and', filters: [] }], filters: { type_filters: { filters: { category: { option: 'map.waystone' }, rarity: { option: 'normal' } } }, map_filters: { filters: { map_tier: { min: t, max: t } } } } }, sort: { price: 'asc' } });
+export const tierQuery = (t) => ({ query: { status: { option: 'securable' }, stats: [{ type: 'and', filters: [] }], filters: { type_filters: { filters: { category: { option: 'map.waystone' }, rarity: { option: 'normal' } } }, map_filters: { filters: { map_tier: { min: t, max: t } } } } }, sort: { price: 'asc' } });
 
 // api: the app's (priceLeague, priceSearch). store: what is saved. clock: { now() }. prices: the market object (rateOf).
 // onProgress is called as each tier is asked, onDone once at the end.

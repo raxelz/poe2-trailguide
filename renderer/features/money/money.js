@@ -181,10 +181,7 @@ export function createMoney({ api, store, clock, prices, atlas, regex, itemTip }
       const D = this.data; if (!D || !$('#moBody')) return;
       const th = D.theme || {}, v = D.video || {};
       // the currency picker, shared with the Market tab
-      const opts = prices.units().map((id) => '<option value="' + esc(id) + '">' + esc(this.nameOf(id)) + '</option>').join('');
-      if ($('#moUnit').dataset.o !== opts) { $('#moUnit').innerHTML = opts; $('#moUnit').dataset.o = opts; }
-      if (opts) $('#moUnit').value = prices.uid;
-      $('#moUnitBox').classList.toggle('hidden', !opts);
+      $('#moUnitBox').classList.toggle('hidden', !prices.fillUnit($('#moUnit')));
       const box = $('#modetail'); $('#moHold').append(box, $('#moUnitBox')); // (both out of the page before it is rebuilt)
       $('#moBody').style.cssText = Object.entries({ ac: th.ac, ac2: th.ac2, deep: th.deep, mid: th.mid, bone: th.bone, hi: th.hi, line: th.line }).filter(([, x]) => x).map(([k, x]) => `--at-${k}:${x}`).join(';');
       const typed = { amt: $('#moAmt')?.value, note: $('#moNote')?.value }; // do not lose what was being typed when the prices arrive

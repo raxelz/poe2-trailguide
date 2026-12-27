@@ -37,21 +37,21 @@ function make() {
 }
 const types = (sent) => sent.map((e) => e[0]);
 
-test('start: no path, a path that is not there, and a good one', () => {
+test('start: no path, a path that is not there, and a good one', async () => {
   const t = make();
-  assert.deepEqual(t.start(''), { ok: false, error: 'No Client.txt path set' });
+  assert.deepEqual(t.start(''), { ok: false, error: 'No Client.txt path set' }); await t.ready();
   const nope = path.join(dir, 'nope.txt');
-  assert.deepEqual(t.start(nope), { ok: false, error: 'File not found: ' + nope });
+  assert.deepEqual(t.start(nope), { ok: false, error: 'File not found: ' + nope }); await t.ready();
   assert.equal(t.path(), null);
   const p = file(zone(1, 'Riverbank'));
-  assert.deepEqual(t.start(p), { ok: true, path: p });
+  assert.deepEqual(t.start(p), { ok: true, path: p }); await t.ready();
   assert.equal(t.path(), p);
   assert.equal(t.watchers.length, 1);
 });
 
-test('start says what the page needs to know: the newest zone and area, who is playing and their level', () => {
+test('start says what the page needs to know: the newest zone and area, who is playing and their level', async () => {
   const p = file(area(0, 'G1_1') + zone(1, 'Riverbank') + levelUp(2, 'Aria', 2) + area(10, 'G1_2', 2) + zone(11, 'Clearfell') + levelUp(20, 'Aria', 3));
-  const t = make(); t.start(p);
+  const t = make(); t.start(p); await t.ready();
   assert.deepEqual(t.sent, [
     ['level', { name: 'Aria', cls: 'Ranger', level: 3 }],
     ['area', { level: 2, id: 'G1_2', seed: '77', time: at(10), deaths: 0, catchup: true }],
@@ -63,58 +63,58 @@ test('start says what the page needs to know: the newest zone and area, who is p
   });
 });
 
-test('start on a log with nothing in it', () => {
+test('start on a log with nothing in it', async () => {
   const t = make();
-  assert.deepEqual(t.start(file('')), { ok: true, path: t.path() });
+  assert.deepEqual(t.start(file('')), { ok: true, path: t.path() }); await t.ready();
   assert.deepEqual(t.sent, []);
   assert.deepEqual(t.catchup(), { level: null, name: null, fresh: false, area: null, zone: null });
 });
 
-test('catch-up: your deaths since you entered the area are counted', () => {
+test('catch-up: your deaths since you entered the area are counted', async () => {
   const p = file(area(0, 'G1_1') + levelUp(1, 'Aria', 2) + area(10, 'G1_2', 2) + slain(11, 'Aria') + slain(12, 'Aria'));
-  const t = make(); t.start(p);
+  const t = make(); t.start(p); await t.ready();
   assert.equal(t.catchup().area.deaths, 2);
   assert.deepEqual(t.catchup().level, { name: 'Aria', cls: 'Ranger', level: 2 });
   assert.equal(t.sent.find((e) => e[0] === 'area')[1].deaths, 2);
 });
 
-test('catch-up: a friend in your instance is not the character who is playing', () => {
+test('catch-up: a friend in your instance is not the character who is playing', async () => {
   const p = file(levelUp(1, 'Aria', 5) + join(2, 'Pal') + levelUp(3, 'Pal', 40, 'Witch') + slain(4, 'Pal'));
-  const t = make(); t.start(p);
+  const t = make(); t.start(p); await t.ready();
   assert.equal(t.catchup().name, 'Aria');
   assert.deepEqual(t.catchup().level, { name: 'Aria', cls: 'Ranger', level: 5 });
 });
 
-test('catch-up: only a death or reward names someone, so the name is known but the level is not', () => {
-  const t = make(); t.start(file(area(0, 'G1_2', 2) + slain(5, 'Aria')));
+test('catch-up: only a death or reward names someone, so the name is known but the level is not', async () => {
+  const t = make(); t.start(file(area(0, 'G1_2', 2) + slain(5, 'Aria'))); await t.ready();
   assert.equal(t.catchup().name, 'Aria'); assert.equal(t.catchup().level, null);
   assert.deepEqual(t.sent.find((e) => e[0] === 'named'), ['named', { name: 'Aria' }]);
-  const u = make(); u.start(file(area(0, 'G1_2', 2) + reward(5, 'Borin', '2 Gold')));
+  const u = make(); u.start(file(area(0, 'G1_2', 2) + reward(5, 'Borin', '2 Gold'))); await u.ready();
   assert.equal(u.catchup().name, 'Borin');
   assert.deepEqual(u.sent.find((e) => e[0] === 'named'), ['named', { name: 'Borin' }]);
-  const v = make(); v.start(file(area(0, 'G1_2', 2) + reward(5, null, '2 Gold'))); // "You have received": nobody named
+  const v = make(); v.start(file(area(0, 'G1_2', 2) + reward(5, null, '2 Gold'))); await v.ready(); // "You have received": nobody named
   assert.equal(v.catchup().name, null);
 });
 
-test('catch-up: a new character (the campaign start newer than every name) is "fresh"', () => {
-  const t = make(); t.start(file(levelUp(1, 'Aria', 30) + area(100, 'G1_1')));
+test('catch-up: a new character (the campaign start newer than every name) is "fresh"', async () => {
+  const t = make(); t.start(file(levelUp(1, 'Aria', 30) + area(100, 'G1_1'))); await t.ready();
   assert.deepEqual([t.catchup().fresh, t.catchup().name, t.catchup().level], [true, null, null]);
-  const u = make(); u.start(file(levelUp(1, 'Aria', 30) + area(100, 'G1_1') + levelUp(110, 'Borin', 2)));
+  const u = make(); u.start(file(levelUp(1, 'Aria', 30) + area(100, 'G1_1') + levelUp(110, 'Borin', 2))); await u.ready();
   assert.deepEqual([u.catchup().fresh, u.catchup().name], [false, 'Borin']); // somebody was named after it
 });
 
-test('catch-up: the respawn after dying in the Riverbank is not a new character (30 seconds)', () => {
+test('catch-up: the respawn after dying in the Riverbank is not a new character (30 seconds)', async () => {
   const log = (gap) => levelUp(1, 'Aria', 3) + slain(10, 'Aria') + area(10 + gap, 'G1_1');
-  const within = make(); within.start(file(log(30)));
+  const within = make(); within.start(file(log(30))); await within.ready();
   assert.deepEqual([within.catchup().fresh, within.catchup().name], [false, 'Aria']); // exactly 30 s still counts as the respawn
-  const later = make(); later.start(file(log(31)));
+  const later = make(); later.start(file(log(31))); await later.ready();
   assert.deepEqual([later.catchup().fresh, later.catchup().name], [true, null]);
 });
 
-test('catch-up reads back through a log of several steps (4 MB each) until it knows', () => {
+test('catch-up reads back through a log of several steps (4 MB each) until it knows', async () => {
   const noise = L(0, 'Some engine line that means nothing '.repeat(40)).repeat(Math.ceil(9 * 1024 * 1024 / 1500)); // ~9 MB, newest
   const p = file(area(0, 'G1_1') + zone(1, 'Riverbank') + levelUp(2, 'Aria', 7) + area(3, 'G1_2', 2) + noise);
-  const t = make(); t.start(p);
+  const t = make(); t.start(p); await t.ready();
   assert.equal(fs.statSync(p).size > 8.5 * 1024 * 1024, true);
   assert.deepEqual(t.catchup().level, { name: 'Aria', cls: 'Ranger', level: 7 });
   assert.equal(t.catchup().zone.zone, 'Riverbank'); // from the oldest step, with the newest ones holding no zone
@@ -122,9 +122,9 @@ test('catch-up reads back through a log of several steps (4 MB each) until it kn
   assert.equal(t.catchup().area.deaths, 0);
 });
 
-test('following the log: the lines added since the last look become events, once', () => {
+test('following the log: the lines added since the last look become events, once', async () => {
   const p = file(zone(0, 'Riverbank'));
-  const t = make(); t.start(p); t.sent.length = 0;
+  const t = make(); t.start(p); await t.ready(); t.sent.length = 0;
   fs.appendFileSync(p, zone(5, 'Clearfell') + say(6, 'Una', 'Hello.'));
   t.poke(p);
   assert.deepEqual(t.sent, [['zone', { zone: 'Clearfell', time: at(5) }], ['say', { who: 'Una', text: 'Hello.', time: at(6) }]]);
@@ -133,51 +133,51 @@ test('following the log: the lines added since the last look become events, once
   assert.deepEqual(types(t.sent), ['zone']);
 });
 
-test('following the log: lines already there when it started are not repeated', () => {
+test('following the log: lines already there when it started are not repeated', async () => {
   const p = file(zone(0, 'Riverbank') + zone(1, 'Clearfell'));
-  const t = make(); t.start(p); t.sent.length = 0;
+  const t = make(); t.start(p); await t.ready(); t.sent.length = 0;
   t.poke(p);
   assert.deepEqual(t.sent, []);
 });
 
-test('following the log: a log that starts over (a new session) is read from its beginning', () => {
+test('following the log: a log that starts over (a new session) is read from its beginning', async () => {
   const p = file(zone(0, 'Riverbank') + zone(1, 'Clearfell') + zone(2, 'Mud Burrow'));
-  const t = make(); t.start(p); t.sent.length = 0;
+  const t = make(); t.start(p); await t.ready(); t.sent.length = 0;
   fs.writeFileSync(p, zone(50, 'Grelwood'));
   t.poke(p);
   assert.deepEqual(t.sent, [['zone', { zone: 'Grelwood', time: at(50) }]]);
 });
 
-test('following the log: never more than the last megabyte of what was added', () => {
+test('following the log: never more than the last megabyte of what was added', async () => {
   const p = file('');
-  const t = make(); t.start(p); t.sent.length = 0;
+  const t = make(); t.start(p); await t.ready(); t.sent.length = 0;
   const junk = L(0, 'x'.repeat(100)).repeat(Math.ceil(1.5 * 1024 * 1024 / 140));
   fs.appendFileSync(p, zone(1, 'Lost Zone') + junk + zone(2, 'Kept Zone'));
   t.poke(p);
   assert.deepEqual(t.sent.map((e) => e[1].zone), ['Kept Zone']); // the first zone was before the last 1 MB
 });
 
-test('following the log: friends who join in the new lines are noticed from then on', () => {
+test('following the log: friends who join in the new lines are noticed from then on', async () => {
   const p = file(zone(0, 'Riverbank'));
-  const t = make(); t.start(p); t.sent.length = 0;
+  const t = make(); t.start(p); await t.ready(); t.sent.length = 0;
   fs.appendFileSync(p, join(1, 'Pal') + levelUp(2, 'Pal', 9) + levelUp(3, 'Aria', 4)); t.poke(p);
   assert.deepEqual(t.sent.map((e) => e[1].name), ['Aria']);
 });
 
-test('start again (or stop) lets go of the file that was watched', () => {
+test('start again (or stop) lets go of the file that was watched', async () => {
   const p = file(zone(0, 'A')), q = file(zone(0, 'B'));
-  const t = make(); t.start(p); assert.deepEqual(t.unwatched, []);
-  t.start(q); assert.deepEqual(t.unwatched, [p]); assert.equal(t.path(), q);
+  const t = make(); t.start(p); await t.ready(); assert.deepEqual(t.unwatched, []);
+  t.start(q); await t.ready(); assert.deepEqual(t.unwatched, [p]); assert.equal(t.path(), q);
   t.stop(); assert.deepEqual(t.unwatched, [p, q]); assert.equal(t.path(), null);
   t.stop(); assert.deepEqual(t.unwatched, [p, q]); // nothing more to let go of
   t.sent.length = 0; fs.appendFileSync(q, zone(5, 'C')); t.poke(q);
   assert.deepEqual(t.sent, []); // a late call of the old watcher does nothing
 });
 
-test('start of a missing file stops following the old one', () => {
+test('start of a missing file stops following the old one', async () => {
   const p = file(zone(0, 'A'));
-  const t = make(); t.start(p);
-  t.start(path.join(dir, 'gone.txt'));
+  const t = make(); t.start(p); await t.ready();
+  t.start(path.join(dir, 'gone.txt')); await t.ready();
   assert.equal(t.path(), null); assert.deepEqual(t.unwatched, [p]);
 });
 
@@ -221,34 +221,34 @@ test('scan reaches back over several 4 MB steps to where the character began', a
   assert.deepEqual(ev.map((e) => e.d.text), ['Start.', 'End.']);
 });
 
-test('areas: every area load since the campaign start, oldest first, and the level-ups between', () => {
+test('areas: every area load since the campaign start, oldest first, and the level-ups between', async () => {
   const p = file(area(0, 'G1_town') + area(5, 'G1_1') + levelUp(6, 'Aria', 2) + area(10, 'G1_2', 2) + zone(11, 'x') + area(20, 'G1_3', 3));
   const t = make();
-  assert.deepEqual(t.areas(p), [
+  assert.deepEqual((await t.areas(p)), [
     { time: at(5), id: 'G1_1', level: 1 }, { time: at(6), lvlName: 'Aria', level: 2 }, { time: at(10), id: 'G1_2', level: 2 }, { time: at(20), id: 'G1_3', level: 3 },
   ]);
 });
 
-test('areas: since a time, without needing a campaign start', () => {
+test('areas: since a time, without needing a campaign start', async () => {
   const p = file(area(0, 'G1_town') + area(5, 'G1_2', 2) + area(10, 'G1_3', 3));
   const t = make();
-  assert.deepEqual(t.areas(p, at(5)).map((e) => e.id), ['G1_2', 'G1_3']);
-  assert.deepEqual(t.areas(p, at(6)).map((e) => e.id), ['G1_3']);
-  assert.deepEqual(t.areas(p, at(99)), []);
-  assert.deepEqual(t.areas(p), []); // no campaign start in this log
+  assert.deepEqual((await t.areas(p, at(5))).map((e) => e.id), ['G1_2', 'G1_3']);
+  assert.deepEqual((await t.areas(p, at(6))).map((e) => e.id), ['G1_3']);
+  assert.deepEqual((await t.areas(p, at(99))), []);
+  assert.deepEqual((await t.areas(p)), []); // no campaign start in this log
 });
 
-test('areas: the same moment is listed once, and a missing file or path is an empty list', () => {
+test('areas: the same moment is listed once, and a missing file or path is an empty list', async () => {
   const p = file(area(5, 'G1_1') + area(5, 'G1_1') + area(6, 'G1_2'));
-  assert.deepEqual(make().areas(p).map((e) => e.id), ['G1_1', 'G1_2']);
-  assert.deepEqual(make().areas(path.join(dir, 'missing.txt')), []);
-  assert.deepEqual(make().areas(''), []);
+  assert.deepEqual((await make().areas(p)).map((e) => e.id), ['G1_1', 'G1_2']);
+  assert.deepEqual((await make().areas(path.join(dir, 'missing.txt'))), []);
+  assert.deepEqual((await make().areas('')), []);
 });
 
-test('areas: reads back over several steps to find the campaign start', () => {
+test('areas: reads back over several steps to find the campaign start', async () => {
   const noise = L(0, 'Some engine line that means nothing '.repeat(40)).repeat(Math.ceil(9 * 1024 * 1024 / 1500));
   const p = file(area(1, 'G1_1') + area(2, 'G1_2', 2) + noise + area(3, 'G1_3', 3));
-  assert.deepEqual(make().areas(p).map((e) => e.id), ['G1_1', 'G1_2', 'G1_3']);
+  assert.deepEqual((await make().areas(p)).map((e) => e.id), ['G1_1', 'G1_2', 'G1_3']);
 });
 
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -259,91 +259,142 @@ const junk = (len) => (len <= 0 ? '' : 'y'.repeat(len - 1) + '\n'); // lines tha
 const cut = (line, offset, after = '') => junk(CH - (line.length - offset) - after.length); // the text to put between `line` and `after` for the newest step to start `offset` characters into `line`
 const busy = (what, size) => L(0, 'Some engine line that means nothing '.repeat(40)).repeat(Math.ceil(size / 1500)) + what; // roughly `size` bytes of nothing, then `what`
 
-test('catch-up over several steps: the newest zone and area win, deaths add up across steps, nothing is carried from before the area', () => {
+test('catch-up over several steps: the newest zone and area win, deaths add up across steps, nothing is carried from before the area', async () => {
   // oldest → newest:  [G1_1, Riverbank, Aria level 7]  5 MB of nothing  [death, area G1_2, Clearfell, death]  5 MB of nothing with two deaths at the very end
   const p = file(area(0, 'G1_1') + zone(1, 'Riverbank') + levelUp(2, 'Aria', 7) + busy('', 5 * 1024 * 1024) + slain(3, 'Aria') + area(4, 'G1_2', 2) + zone(5, 'Clearfell') + slain(6, 'Aria') + busy('', 5 * 1024 * 1024) + slain(7, 'Aria') + slain(8, 'Aria'));
-  const t = make(); t.start(p);
+  const t = make(); t.start(p); await t.ready();
   assert.equal(t.catchup().zone.zone, 'Clearfell'); // not the Riverbank further back
   assert.equal(t.catchup().area.id, 'G1_2'); // not G1_1
   assert.equal(t.catchup().area.deaths, 3); // one after the area in its step + two newer; the death before the area does not count
   assert.deepEqual(t.catchup().level, { name: 'Aria', cls: 'Ranger', level: 7 });
 });
 
-test('catch-up: a character who was only named by a death is not replaced by an older one\'s level-up', () => {
-  const t = make(); t.start(file(levelUp(1, 'Borin', 30) + slain(5, 'Aria')));
+test('catch-up: a character who was only named by a death is not replaced by an older one\'s level-up', async () => {
+  const t = make(); t.start(file(levelUp(1, 'Borin', 30) + slain(5, 'Aria'))); await t.ready();
   assert.deepEqual([t.catchup().name, t.catchup().level], ['Aria', null]);
 });
 
-test('catch-up: a death after the campaign start means that character, not a fresh one', () => {
-  const t = make(); t.start(file(area(0, 'G1_1') + slain(5, 'Aria')));
+test('catch-up: a death after the campaign start means that character, not a fresh one', async () => {
+  const t = make(); t.start(file(area(0, 'G1_1') + slain(5, 'Aria'))); await t.ready();
   assert.deepEqual([t.catchup().fresh, t.catchup().name], [false, 'Aria']);
 });
 
-test('catch-up: a campaign start soon after a level-up (not a death) is a fresh character', () => {
-  const t = make(); t.start(file(levelUp(1, 'Aria', 30) + area(10, 'G1_1')));
+test('catch-up: a campaign start soon after a level-up (not a death) is a fresh character', async () => {
+  const t = make(); t.start(file(levelUp(1, 'Aria', 30) + area(10, 'G1_1'))); await t.ready();
   assert.deepEqual([t.catchup().fresh, t.catchup().name], [true, null]);
 });
 
-test('catch-up: "You have received" names nobody, so it changes nothing', () => {
-  const t = make(); t.start(file(area(0, 'G1_1') + reward(5, null, '2 Gold')));
+test('catch-up: "You have received" names nobody, so it changes nothing', async () => {
+  const t = make(); t.start(file(area(0, 'G1_1') + reward(5, null, '2 Gold'))); await t.ready();
   assert.deepEqual([t.catchup().fresh, t.catchup().name], [true, null]);
 });
 
-test('friends are forgotten when another log is started, and looked at again when the same one is started again', () => {
+test('friends are forgotten when another log is started, and looked at again when the same one is started again', async () => {
   const p = file(levelUp(1, 'Pal', 9, 'Witch')), q = file(levelUp(1, 'Aria', 4));
   const t = make();
-  t.start(p); assert.equal(t.catchup().name, 'Pal'); // nobody said Pal was a friend
+  t.start(p); await t.ready(); assert.equal(t.catchup().name, 'Pal'); // nobody said Pal was a friend
   fs.appendFileSync(p, join(2, 'Pal')); // now the log says so
-  t.start(p); assert.equal(t.catchup().name, null);
-  t.start(q); assert.equal(t.catchup().name, 'Aria');
+  t.start(p); await t.ready(); assert.equal(t.catchup().name, null);
+  t.start(q); await t.ready(); assert.equal(t.catchup().name, 'Aria');
   const r = file(levelUp(1, 'Pal', 9, 'Witch')); // Pal, in another log, where nobody said so
-  t.start(r); assert.equal(t.catchup().name, 'Pal');
+  t.start(r); await t.ready(); assert.equal(t.catchup().name, 'Pal');
 });
 
-test('a friend who joined long before (in an older step) is still a friend: starting reads the whole log for them', () => {
+test('a friend who joined long before (in an older step) is still a friend: starting reads the whole log for them', async () => {
   const log = join(0, 'Pal') + busy('', 5 * 1024 * 1024) + levelUp(5, 'Pal', 9, 'Witch');
   const p = file(levelUp(1, 'Pal', 9, 'Witch')); // at first nobody has said Pal is a friend
-  const t = make(); t.start(p);
+  const t = make(); t.start(p); await t.ready();
   assert.equal(t.catchup().name, 'Pal');
   fs.writeFileSync(p, log); // the log now holds the join, further back than the catch-up reads
-  t.start(p); // starting the same log again looks for friends again
+  t.start(p); await t.ready(); // starting the same log again looks for friends again
   assert.equal(t.catchup().name, null);
 });
 
-test('catch-up: a reward that names nobody does not stop the search for the character\'s level', () => {
-  const t = make(); t.start(file(levelUp(1, 'Aria', 5) + reward(2, null, '2 Gold') + slain(3, 'Aria')));
+test('start answers at once, the catch-up follows in turns with the rest of the program, and ready() says when it is done', async () => {
+  const p = file(levelUp(0, 'Aria', 7) + busy('', 9 * 1024 * 1024) + area(5, 'G1_3', 3) + zone(6, 'Clearfell'));
+  const t = make();
+  let turns = 0, running = true;
+  const tick = () => { turns++; if (running) setImmediate(tick); };
+  setImmediate(tick);
+  assert.deepEqual(t.start(p), { ok: true, path: p });
+  assert.deepEqual(t.sent, []); // nothing is read yet
+  assert.equal(t.path(), p);
+  assert.equal(t.watchers.length, 0);
+  await t.ready(); running = false;
+  assert.deepEqual(types(t.sent), ['level', 'area', 'zone']);
+  assert.equal(t.watchers.length, 1);
+  assert.ok(turns >= 5, 'only ' + turns + ' turns for the rest of the program while the log was read');
+});
+
+test('started again, or stopped, while the catch-up is being read: only the newest start carries on', async () => {
+  const p = file(levelUp(0, 'Aria', 7) + busy('', 5 * 1024 * 1024) + zone(6, 'Clearfell')), q = file(levelUp(0, 'Borin', 9) + zone(6, 'Vastiri Outskirts'));
+  const t = make();
+  t.start(p); t.start(q); await t.ready();
+  assert.deepEqual(t.sent.map((e) => e[1].zone || e[1].name), ['Borin', 'Vastiri Outskirts']); // nothing of p
+  assert.equal(t.watchers.length, 1);
+  assert.equal(t.watchers[0].p, q);
+  const u = make();
+  u.start(p); u.stop(); await u.ready();
+  assert.deepEqual(u.sent, []);
+  assert.equal(u.watchers.length, 0);
+  assert.equal(u.path(), null);
+});
+
+test('a scan asked for right after start still knows who the friends are', async () => {
+  const log = join(0, 'Pal') + busy('', 5 * 1024 * 1024) + levelUp(5, 'Pal', 9, 'Witch') + say(6, 'Una', 'Hello.') + levelUp(7, 'Aria', 3);
+  const p = file(log);
+  const a = make(); a.start(p); const early = await a.scan(p); // no waiting for ready()
+  const b = make(); b.start(p); await b.ready(); const late = await b.scan(p);
+  assert.deepEqual(early, late);
+  const c = make(); c.start(p); const during = c.scan(p); c.start(p); // started again while the scan waited for the friends
+  assert.deepEqual(await during, late);
+});
+
+test('catch-up: a reward that names nobody does not stop the search for the character\'s level', async () => {
+  const t = make(); t.start(file(levelUp(1, 'Aria', 5) + reward(2, null, '2 Gold') + slain(3, 'Aria'))); await t.ready();
   assert.deepEqual(t.catchup().level, { name: 'Aria', cls: 'Ranger', level: 5 });
 });
 
-test('the log is looked at every 300 milliseconds', () => {
-  const t = make(); t.start(file(zone(0, 'A')));
+test('the log is looked at every 300 milliseconds', async () => {
+  const t = make(); t.start(file(zone(0, 'A'))); await t.ready();
   assert.deepEqual(t.watchers[0].opts, { interval: 300 });
 });
 
-test('a line cut by the edge of a step is read whole from the step before (start)', () => {
+test('a line cut by the edge of a step is read whole from the step before (start)', async () => {
   const line = area(10, 'G1_2', 2);
   const p = file(levelUp(0, 'Aria', 3) + line + cut(line, 51)); // the newest step begins at "Generating level 2 area…"
-  const t = make(); t.start(p);
+  const t = make(); t.start(p); await t.ready();
   assert.deepEqual(t.catchup().area, { level: 2, id: 'G1_2', seed: '77', time: at(10), deaths: 0, catchup: true });
 });
 
-test('a line cut by the edge of a step is read whole from the step before (areas)', () => {
-  const line = area(10, 'G1_2', 2);
-  const p = file(area(0, 'G1_1') + line + cut(line, 51));
-  assert.deepEqual(make().areas(p), [{ time: at(0), id: 'G1_1', level: 1 }, { time: at(10), id: 'G1_2', level: 2 }]);
+test('areas: the rest of the main process gets turns while a long log is read (it is not one block of work)', async () => {
+  const p = file(area(1, 'G1_1') + area(2, 'G1_2', 2) + L(0, 'An engine line that means nothing at all').repeat(60000) + area(3, 'G1_3', 3));
+  let turns = 0, running = true;
+  const tick = () => { turns++; if (running) setImmediate(tick); };
+  setImmediate(tick);
+  const got = await make().areas(p);
+  running = false;
+  assert.deepEqual(got.map((e) => e.id), ['G1_1', 'G1_2', 'G1_3']);
+  assert.ok(turns >= 5,'only ' + turns + ' turns for the rest of the program while 60,000 lines were read');
 });
 
-test('a line in the overlap of two steps is listed once (areas)', () => {
+test('a line cut by the edge of a step is read whole from the step before (areas)', async () => {
+  const line = area(10, 'G1_2', 2);
+  const p = file(area(0, 'G1_1') + line + cut(line, 51));
+  assert.deepEqual((await make().areas(p)), [{ time: at(0), id: 'G1_1', level: 1 }, { time: at(10), id: 'G1_2', level: 2 }]);
+});
+
+test('a line in the overlap of two steps is listed once (areas)', async () => {
   const line = area(7, 'G1_2', 2);
   // the newest step is the last 4 MB: a line it throws away (it may be cut), then G1_2, which the step before also reads (its 4096-character overlap)
   const p = file(area(0, 'G1_1') + junk(100) + junk(200) + line + junk(CH - 200 - line.length));
-  const ids = make().areas(p).map((e) => e.id);
+  const ids = (await make().areas(p)).map((e) => e.id);
   assert.deepEqual(ids, ['G1_1', 'G1_2']);
 });
 
-test('two things at the same second are both listed (areas)', () => {
+test('two things at the same second are both listed (areas)', async () => {
   const p = file(area(5, 'G1_1') + levelUp(5, 'Aria', 2) + levelUp(5, 'Aria', 3));
-  assert.deepEqual(make().areas(p).map((e) => e.level), [1, 2, 3]);
+  assert.deepEqual((await make().areas(p)).map((e) => e.level), [1, 2, 3]);
 });
 
 test('scan: a line that names a character, cut by the edge of a step, is still seen whole', async () => {

@@ -19,6 +19,7 @@ const GENERATE = `(() => {
   };
 })()`;
 const REPLAY = (n, seed) => `(() => { const events = (${GENERATE})(${n}, ${seed}); const t0 = performance.now(); Campaign.replay(events); return { ms: performance.now() - t0, events: events.length }; })()`;
+const IN_TURNS = (n, seed) => `(async () => { const events = (${GENERATE})(${n}, ${seed}); let last = performance.now(), worst = 0; const turn = () => { worst = Math.max(worst, performance.now() - last); return new Promise((r) => setTimeout(() => { last = performance.now(); r(); }, 0)); }; await Campaign.replayInTurns(events, turn); worst = Math.max(worst, performance.now() - last); return { worst, events: events.length }; })()`;
 const LEFT = `({ cur: Campaign.cur, reach: Campaign.reach, points: Campaign.points, done: Object.keys(Campaign.done).sort(), auto: Object.keys(Campaign.auto).sort(), hint: Object.keys(Campaign.hint).sort(), visited: Object.keys(Campaign.visited).sort() })`;
 
 module.exports = {
@@ -30,6 +31,16 @@ module.exports = {
       await t.eval(REPLAY(n, seed));
       await t.state(`replay-${n}-lines`, LEFT);
     }
+    // the same look-through a slice at a time (what start-up does) leaves exactly the same behind, and no slice keeps the page busy for long
+    for (const [n, seed] of [[300, 1], [1200, 2], [3000, 3]]) {
+      await t.fresh();
+      await t.eval(IN_TURNS(n, seed));
+      await t.state(`replay-${n}-lines`, LEFT); // (the same snapshot as above)
+    }
+    await t.fresh();
+    const turns = await t.eval(IN_TURNS(50000, 4));
+    t.check(turns.events > 40000, `only ${turns.events} lines were made`);
+    t.check(turns.worst < 100, `one slice of the look through ${turns.events} log lines kept the page busy for ${Math.round(turns.worst)} ms`);
     await t.fresh();
     const { ms, events } = await t.eval(REPLAY(50000, 4));
     t.check(events > 40000, `only ${events} lines were made`);

@@ -260,3 +260,11 @@ test('parseOverview: when a line has both prices, the primary value is the one u
   const p = parseOverview('ex', 'Currency', { lines: [{ id: 'a', name: 'A', primaryValue: 2, divineValue: 9 }, { id: 'b', name: 'B', primaryValue: 0, divineValue: 9 }, { id: 'c', name: 'C' }] }, { img: (u) => u, label: (t) => t, adj: () => ({}) });
   assert.deepEqual(p.rows.map((r) => r.v), [2, 0, 0]); // a zero price is a price; nothing at all is 0
 });
+
+test('a Mirror of Kalandra is a unit too, worth what its own price in the currency list says (poe.ninja gives the rates of Exalted and Chaos only)', async () => {
+  const r = await load('rates.js'), s = market({ refRows: { mirror: { v: 800 } } });
+  assert.deepEqual(r.units(s), ['divine', 'exalted', 'chaos', 'mirror']);
+  assert.equal(r.rateOf(s, 'mirror'), 1 / 800);
+  assert.equal(r.val({ ...s, unitId: 'mirror' }, 800), 1); // a Mirror is one Mirror
+  assert.deepEqual(r.units(market()), ['divine', 'exalted', 'chaos']); // its price is not known (yet): no unit
+});

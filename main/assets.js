@@ -57,11 +57,16 @@ function createAssets({ fs, path, crypto, userDir, appDir, fetch, version, later
     return buf ? new Response(buf, { headers }) : new Response(null, { status: 404 });
   }
 
-  // keep the folder bounded (icons are a few KB each): the oldest go first
-  function pruneIconCache(max = 4000) {
+  // keep the folder bounded (icons are a few KB each): the oldest go first. Looking at 4,000 files takes over 100 ms, so the rest of the
+  // main process gets a turn after every 200 of them.
+  async function pruneIconCache(max = 4000) {
     try {
-      const dir = path.join(userDir(), 'icon-cache');
-      const files = fs.readdirSync(dir).map((f) => ({ f, t: fs.statSync(path.join(dir, f)).mtimeMs })).sort((a, b) => a.t - b.t);
+      const dir = path.join(userDir(), 'icon-cache'), files = [];
+      for (const f of fs.readdirSync(dir)) {
+        files.push({ f, t: fs.statSync(path.join(dir, f)).mtimeMs });
+        if (files.length % 200 === 0) await new Promise((r) => setImmediate(r));
+      }
+      files.sort((a, b) => a.t - b.t);
       for (const { f } of files.slice(0, Math.max(0, files.length - max))) fs.unlinkSync(path.join(dir, f));
     } catch {}
   }

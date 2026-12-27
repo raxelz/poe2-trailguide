@@ -1,5 +1,72 @@
 <section id="tab-prices" class="tab on">
-<div class="row">
+<div id="prates" class="prates">
+<span class="ptl">
+Rates
+</span>
+<span class="prt" title="1 Divine buys 207 Exalted">
+<b>
+1
+</b>
+<span class="ph ui">
+DO
+</span>
+<i>
+=
+</i>
+<b>
+207
+</b>
+<span class="ph ui">
+EO
+</span>
+<small>
+Exalted
+</small>
+</span>
+<span class="prt" title="1 Chaos buys 7.53 Exalted">
+<b>
+1
+</b>
+<span class="ph ui">
+CO
+</span>
+<i>
+=
+</i>
+<b>
+7.53
+</b>
+<span class="ph ui">
+EO
+</span>
+<small>
+Exalted
+</small>
+</span>
+<span class="prt" title="1 Divine buys 27.41 Chaos">
+<b>
+1
+</b>
+<span class="ph ui">
+DO
+</span>
+<i>
+=
+</i>
+<b>
+27.41
+</b>
+<span class="ph ui">
+CO
+</span>
+<small>
+Chaos
+</small>
+</span>
+</div>
+<div id="pmovers" class="hidden">
+</div>
+<div class="row" id="ptools">
 <select id="league">
 <option value="Test League">
 Test League
@@ -8,7 +75,7 @@ Test League
 <select id="ptype">
 <optgroup label="Currency exchange">
 <option value="ALL">
-All of these
+All item types
 </option>
 <option value="ex:Currency">
 Currency
@@ -86,95 +153,78 @@ Precursor Tablets
 </option>
 </optgroup>
 </select>
-<select id="punit" title="Show prices, changes and charts in this currency" data-o="&lt;option value=&quot;divine&quot;&gt;Divine&lt;/option&gt;&lt;option value=&quot;exalted&quot;&gt;Exalted&lt;/option&gt;&lt;option value=&quot;chaos&quot;&gt;Chaos&lt;/option&gt;">
-<option value="divine">
+<select id="punit" title="Show prices, changes and charts in this currency" data-o="&lt;option value=&quot;divine&quot; data-img=&quot;https://assets.poe.ninja/poe2/items/stackablecurrency/currencymodvalues.webp&quot;&gt;Divine&lt;/option&gt;&lt;option value=&quot;exalted&quot; data-img=&quot;https://assets.poe.ninja/poe2/items/stackablecurrency/currencyaddmodtorare.webp&quot;&gt;Exalted&lt;/option&gt;&lt;option value=&quot;chaos&quot; data-img=&quot;https://assets.poe.ninja/poe2/items/stackablecurrency/currencyrerollrare.webp&quot;&gt;Chaos&lt;/option&gt;&lt;option value=&quot;mirror&quot; data-img=&quot;https://assets.poe.ninja/poe2/items/stackablecurrency/currencyduplicate.webp&quot;&gt;Mirror&lt;/option&gt;" class="isn">
+<option value="divine" data-img="https://assets.poe.ninja/poe2/items/stackablecurrency/currencymodvalues.webp">
 Divine
 </option>
-<option value="exalted">
+<option value="exalted" data-img="https://assets.poe.ninja/poe2/items/stackablecurrency/currencyaddmodtorare.webp">
 Exalted
 </option>
-<option value="chaos">
+<option value="chaos" data-img="https://assets.poe.ninja/poe2/items/stackablecurrency/currencyrerollrare.webp">
 Chaos
 </option>
+<option value="mirror" data-img="https://assets.poe.ninja/poe2/items/stackablecurrency/currencyduplicate.webp">
+Mirror
+</option>
 </select>
+<div class="isel">
+<button type="button" class="isb">
+<span class="ph ui">
+D
+</span>
+<span>
+Divine
+</span>
+<i>
+▾
+</i>
+</button>
+<div class="ism hidden">
+<button type="button" data-v="divine" class="on">
+<span class="ph ui">
+D
+</span>
+<span>
+Divine
+</span>
+</button>
+<button type="button" data-v="exalted" class="">
+<span class="ph ui">
+E
+</span>
+<span>
+Exalted
+</span>
+</button>
+<button type="button" data-v="chaos" class="">
+<span class="ph ui">
+C
+</span>
+<span>
+Chaos
+</span>
+</button>
+<button type="button" data-v="mirror" class="">
+<span class="ph ui">
+M
+</span>
+<span>
+Mirror
+</span>
+</button>
+</div>
+</div>
 <button id="prefresh" title="Refresh now. Prices refresh by themselves once a day; this asks poe.ninja at most every 15 minutes.">
 ↻
 </button>
 <button id="pfull" title="Open the full tracker (Ctrl+Shift+E)">
-⤢ Full
+⤢
 </button>
 </div>
-<div id="prates" class="prates">
-<span class="ptl">
-Rates
-</span>
-<span class="prt" title="1 Divine buys 207 Exalted">
-<b>
-1
-</b>
-<span class="ph ui">
-DO
-</span>
-<i>
-=
-</i>
-<b>
-207
-</b>
-<span class="ph ui">
-EO
-</span>
-<small>
-Exalted
-</small>
-</span>
-<span class="prt" title="1 Chaos buys 7.53 Exalted">
-<b>
-1
-</b>
-<span class="ph ui">
-CO
-</span>
-<i>
-=
-</i>
-<b>
-7.53
-</b>
-<span class="ph ui">
-EO
-</span>
-<small>
-Exalted
-</small>
-</span>
-<span class="prt" title="1 Divine buys 27.41 Chaos">
-<b>
-1
-</b>
-<span class="ph ui">
-DO
-</span>
-<i>
-=
-</i>
-<b>
-27.41
-</b>
-<span class="ph ui">
-CO
-</span>
-<small>
-Chaos
-</small>
-</span>
-</div>
-<div id="pmovers" class="hidden">
-</div>
-<div class="row">
+<div class="row" id="pnav">
 <div class="seg" id="pview" style="margin:0;flex:1">
 <button data-v="list" class="on">
-List
+Market
 </button>
 <button data-v="heat">
 Heatmap
@@ -182,11 +232,14 @@ Heatmap
 <button data-v="flip">
 Flips
 </button>
-<button data-v="alerts">
-🔔 Alerts
+<button data-v="folio">
+💼 Portfolio
 </button>
 <button data-v="saved">
 ★ Favorites
+</button>
+<button data-v="alerts">
+🔔 Alerts
 </button>
 </div>
 </div>
@@ -258,7 +311,7 @@ Biggest move
 <div id="pfilters" class="pfilters">
 <div class="pftype">
 <button type="button" id="ptypeBtn" class="pfbtn" title="Choose which kinds of item to show">
-All types ▾
+All item types ▾
 </button>
 <div id="ptypeMenu" class="ptypemenu hidden">
 <button type="button" data-t="" class="all">
@@ -1370,5 +1423,7 @@ in 7 days
 <div id="palerts" class="hidden">
 </div>
 <div id="psaved" class="hidden">
+</div>
+<div id="pfolio" class="hidden">
 </div>
 </section>

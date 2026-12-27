@@ -1,109 +1,4 @@
 <section id="tab-prices" class="tab on">
-<div class="row">
-<select id="league">
-<option value="Test League">
-Test League
-</option>
-</select>
-<select id="ptype">
-<optgroup label="Currency exchange">
-<option value="ALL">
-All of these
-</option>
-<option value="ex:Currency">
-Currency
-</option>
-<option value="ex:Fragments">
-Fragments
-</option>
-<option value="ex:Abyss">
-Abyssal Bones
-</option>
-<option value="ex:UncutGems">
-Uncut Gems
-</option>
-<option value="ex:LineageSupportGems">
-Lineage Supports
-</option>
-<option value="ex:Essences">
-Essences
-</option>
-<option value="ex:SoulCores">
-Soul Cores
-</option>
-<option value="ex:Idols">
-Idols
-</option>
-<option value="ex:Runes">
-Runes
-</option>
-<option value="ex:Ritual">
-Omens
-</option>
-<option value="ex:Expedition">
-Expedition
-</option>
-<option value="ex:Delirium">
-Liquid Emotions
-</option>
-<option value="ex:Breach">
-Catalysts
-</option>
-<option value="ex:Verisium">
-Verisium
-</option>
-<option value="ex:Forgemarks">
-Forgemarks
-</option>
-</optgroup>
-<optgroup label="Items">
-<option value="st:UniqueWeapons">
-Unique Weapons
-</option>
-<option value="st:UniqueArmours">
-Unique Armours
-</option>
-<option value="st:UniqueAccessories">
-Unique Accessories
-</option>
-<option value="st:UniqueFlasks">
-Unique Flasks
-</option>
-<option value="st:UniqueCharms">
-Unique Charms
-</option>
-<option value="st:UniqueJewels">
-Unique Jewels
-</option>
-<option value="st:UniqueSanctumRelics">
-Unique Relics
-</option>
-<option value="st:UniqueTablets">
-Unique Tablets
-</option>
-<option value="st:PrecursorTablets">
-Precursor Tablets
-</option>
-</optgroup>
-</select>
-<select id="punit" title="Show prices, changes and charts in this currency" data-o="&lt;option value=&quot;divine&quot;&gt;Divine&lt;/option&gt;&lt;option value=&quot;exalted&quot;&gt;Exalted&lt;/option&gt;&lt;option value=&quot;chaos&quot;&gt;Chaos&lt;/option&gt;">
-<option value="divine">
-Divine
-</option>
-<option value="exalted">
-Exalted
-</option>
-<option value="chaos">
-Chaos
-</option>
-</select>
-<button id="prefresh" title="Refresh now. Prices refresh by themselves once a day; this asks poe.ninja at most every 15 minutes.">
-↻
-</button>
-<button id="pfull" title="Open the full tracker (Ctrl+Shift+E)">
-⤢ Full
-</button>
-</div>
 <div id="prates" class="prates">
 <span class="ptl">
 Rates
@@ -547,10 +442,165 @@ Nothing fell this week
 </div>
 </div>
 </div>
-<div class="row">
+<div class="row" id="ptools">
+<select id="league">
+<option value="Test League">
+Test League
+</option>
+</select>
+<select id="ptype">
+<optgroup label="Currency exchange">
+<option value="ALL">
+All item types
+</option>
+<option value="ex:Currency">
+Currency
+</option>
+<option value="ex:Fragments">
+Fragments
+</option>
+<option value="ex:Abyss">
+Abyssal Bones
+</option>
+<option value="ex:UncutGems">
+Uncut Gems
+</option>
+<option value="ex:LineageSupportGems">
+Lineage Supports
+</option>
+<option value="ex:Essences">
+Essences
+</option>
+<option value="ex:SoulCores">
+Soul Cores
+</option>
+<option value="ex:Idols">
+Idols
+</option>
+<option value="ex:Runes">
+Runes
+</option>
+<option value="ex:Ritual">
+Omens
+</option>
+<option value="ex:Expedition">
+Expedition
+</option>
+<option value="ex:Delirium">
+Liquid Emotions
+</option>
+<option value="ex:Breach">
+Catalysts
+</option>
+<option value="ex:Verisium">
+Verisium
+</option>
+<option value="ex:Forgemarks">
+Forgemarks
+</option>
+</optgroup>
+<optgroup label="Items">
+<option value="st:UniqueWeapons">
+Unique Weapons
+</option>
+<option value="st:UniqueArmours">
+Unique Armours
+</option>
+<option value="st:UniqueAccessories">
+Unique Accessories
+</option>
+<option value="st:UniqueFlasks">
+Unique Flasks
+</option>
+<option value="st:UniqueCharms">
+Unique Charms
+</option>
+<option value="st:UniqueJewels">
+Unique Jewels
+</option>
+<option value="st:UniqueSanctumRelics">
+Unique Relics
+</option>
+<option value="st:UniqueTablets">
+Unique Tablets
+</option>
+<option value="st:PrecursorTablets">
+Precursor Tablets
+</option>
+</optgroup>
+</select>
+<select id="punit" title="Show prices, changes and charts in this currency" data-o="&lt;option value=&quot;divine&quot; data-img=&quot;https://assets.poe.ninja/poe2/items/stackablecurrency/currencymodvalues.webp&quot;&gt;Divine&lt;/option&gt;&lt;option value=&quot;exalted&quot; data-img=&quot;https://assets.poe.ninja/poe2/items/stackablecurrency/currencyaddmodtorare.webp&quot;&gt;Exalted&lt;/option&gt;&lt;option value=&quot;chaos&quot; data-img=&quot;https://assets.poe.ninja/poe2/items/stackablecurrency/currencyrerollrare.webp&quot;&gt;Chaos&lt;/option&gt;&lt;option value=&quot;mirror&quot; data-img=&quot;https://assets.poe.ninja/poe2/items/stackablecurrency/currencyduplicate.webp&quot;&gt;Mirror&lt;/option&gt;" class="isn">
+<option value="divine" data-img="https://assets.poe.ninja/poe2/items/stackablecurrency/currencymodvalues.webp">
+Divine
+</option>
+<option value="exalted" data-img="https://assets.poe.ninja/poe2/items/stackablecurrency/currencyaddmodtorare.webp">
+Exalted
+</option>
+<option value="chaos" data-img="https://assets.poe.ninja/poe2/items/stackablecurrency/currencyrerollrare.webp">
+Chaos
+</option>
+<option value="mirror" data-img="https://assets.poe.ninja/poe2/items/stackablecurrency/currencyduplicate.webp">
+Mirror
+</option>
+</select>
+<div class="isel">
+<button type="button" class="isb">
+<span class="ph ui">
+E
+</span>
+<span>
+Exalted
+</span>
+<i>
+▾
+</i>
+</button>
+<div class="ism hidden">
+<button type="button" data-v="divine" class="">
+<span class="ph ui">
+D
+</span>
+<span>
+Divine
+</span>
+</button>
+<button type="button" data-v="exalted" class="on">
+<span class="ph ui">
+E
+</span>
+<span>
+Exalted
+</span>
+</button>
+<button type="button" data-v="chaos" class="">
+<span class="ph ui">
+C
+</span>
+<span>
+Chaos
+</span>
+</button>
+<button type="button" data-v="mirror" class="">
+<span class="ph ui">
+M
+</span>
+<span>
+Mirror
+</span>
+</button>
+</div>
+</div>
+<button id="prefresh" title="Refresh now. Prices refresh by themselves once a day; this asks poe.ninja at most every 15 minutes.">
+↻
+</button>
+<button id="pfull" title="Open the full tracker (Ctrl+Shift+E)">
+⤢
+</button>
+</div>
+<div class="row" id="pnav">
 <div class="seg" id="pview" style="margin:0;flex:1">
 <button data-v="list" class="on">
-List
+Market
 </button>
 <button data-v="heat">
 Heatmap
@@ -558,11 +608,14 @@ Heatmap
 <button data-v="flip">
 Flips
 </button>
-<button data-v="alerts">
-🔔 Alerts
+<button data-v="folio">
+💼 Portfolio
 </button>
 <button data-v="saved">
 ★ Favorites
+</button>
+<button data-v="alerts">
+🔔 Alerts
 </button>
 </div>
 </div>
@@ -634,7 +687,7 @@ Biggest move
 <div id="pfilters" class="pfilters">
 <div class="pftype">
 <button type="button" id="ptypeBtn" class="pfbtn" title="Choose which kinds of item to show">
-All types ▾
+All item types ▾
 </button>
 <div id="ptypeMenu" class="ptypemenu hidden">
 <button type="button" data-t="" class="all">
@@ -2721,5 +2774,7 @@ in 7 days
 <div id="palerts" class="hidden">
 </div>
 <div id="psaved" class="hidden">
+</div>
+<div id="pfolio" class="hidden">
 </div>
 </section>
