@@ -315,10 +315,12 @@ const snum = (h, x) => (x < 0 ? '−' : x > 0 ? '+' : '') + num(h, Math.abs(x));
 function headHtml(s, h, o, label, wait) {
   const st = s.stats, change = st ? snum(h, st.change) : wait ? '…' : '—', pct = st && st.pct != null ? pctText(st.pct) : '', cls = st ? signOf(st.change) : '';
   const note = `<span class="n">Net worth ${num(h, s.total)}</span><span class="n ${cls}">${label} ${change} <small>${pct}</small></span>`;
-  const sub = [s.unpriced ? `${s.unpriced} with no price` : '', o.loading ? 'loading prices…' : ''].filter(Boolean).join(' · ');
-  const stats = `<div class="pfstats"><div><span class="pfl">Net worth</span><div class="pfbig">${num(h, s.total)}</div>${sub ? `<div class="pfsub">${sub}</div>` : ''}</div>
+  const left = s.missing && !wait && s.points.length > 1 ? `<span title="${s.missing} of ${s.used + s.missing} priced items have no history for ${label.toLowerCase()} and are left out of the graph.">${s.missing} not in the graph</span>` : ''; // (said in the overview itself: a line under it would move the page)
+  const sub = [s.unpriced ? `${s.unpriced} with no price` : '', left, o.loading ? 'loading prices…' : ''].filter(Boolean).join(' · ');
+  const stats = `<div class="pfstats"><div><span class="pfl" data-fold="overview" title="Fold the graph away">${caret(false)}Net worth</span><div class="pfbig">${num(h, s.total)}</div>${sub ? `<div class="pfsub">${sub}</div>` : ''}</div>
       <div><span class="pfl">Change, ${label}</span><div class="pfday ${cls}">${change} <small>${pct}</small></div></div></div>`;
-  return section(o, 'overview', 'Overview', note, `<div class="pfov">${stats}<div class="pfmain">${pills('pfmode', 'data-pfm', o.mode, [['value', 'Value'], ['perf', 'Performance']])}${graphHtml(s, h, o, label, wait)}</div></div>${graphNote(s, label, wait)}`);
+  if (folded(o, 'overview')) return section(o, 'overview', 'Net worth', note, '').replace('Show the net worth', 'Show the graph'); // folded: one line
+  return `<div class="pfov">${stats}<div class="pfmain">${pills('pfmode', 'data-pfm', o.mode, [['value', 'Value'], ['perf', 'Performance']])}${graphHtml(s, h, o, label, wait)}</div></div>`;
 }
 
 // the graph of the whole (or what is in its place while the history is fetched or when there is none)
@@ -330,8 +332,6 @@ function graphHtml(s, h, o, label, wait) {
   const dayText = (p, prev) => { const d = prev && prev.v > 0 ? (p.v / prev.v - 1) * 100 : null; return h.date(p.t) + ' · ' + (perf ? pctText(p.v) : h.fmt(p.v)) + (d != null ? ` (${pctText(d)} on the point before)` : ''); };
   return `<div class="pfgraph">${chart(pts, { mode: o.mode, esc: h.esc, date: h.date, fmtY: (v) => (perf ? pctText(v) : h.fmt(v)), tip: dayText, unit: perf ? '' : h.u })}</div>`;
 }
-// what the graph leaves out, said under the overview (the overview itself has a fixed height)
-const graphNote = (s, label, wait) => (s.missing && !wait && s.points.length > 1 ? `<div class="muted small pfcap">${s.missing} of ${s.used + s.missing} priced items have no history for ${label.toLowerCase()} and are left out of the graph.</div>` : '');
 
 // the graph of one position over the range (its price now is the last point); a note when there is nothing to draw
 function itemGraph(l, h, o, from) {

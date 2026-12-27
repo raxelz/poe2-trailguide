@@ -265,10 +265,10 @@ async function foldingAndTyping(t) {
     const P = 'window.__peers.Prices';
     await t.click('#pfolio [data-pft="pos"]'); await t.wait(200);
     const has = (sel) => t.eval(`!!document.querySelector('#pfolio ${sel}')`);
-    await t.click('#pfolio .pfsec[data-fold="overview"]');
-    t.check(!(await has('.pfstats')) && await has('.pfsec[data-fold="overview"]'), 'pressing Overview should fold it away');
+    await t.click('#pfolio [data-fold="overview"]');
+    t.check(!(await has('.pfstats')) && await has('.pfsec[data-fold="overview"]'), 'pressing Net worth should fold the overview away');
     t.check(await t.eval(`${P}.folioPref.fold.overview === 1`), 'the fold should be remembered');
-    await t.click('#pfolio .pfsec[data-fold="overview"]');
+    await t.click('#pfolio [data-fold="overview"]');
     t.check(await has('.pfstats'), 'pressing it again should open the overview');
     if (await has('.pfsec[data-fold="cash"]')) {
         await t.click('#pfolio .pfsec[data-fold="cash"]');
@@ -301,14 +301,17 @@ async function placeAndHover(t) {
     const inside = (sel) => t.eval(`!!document.querySelector('#pfolio #pftools ${sel}')`);
     t.check(await inside('#league') && await inside('#punit') && await inside('#pview'), 'the pickers and the pages should sit in the portfolio, over the table');
     t.check(await t.eval(`document.querySelector('#pftools').nextElementSibling.classList.contains('pftabs')`), 'they should come right after the overview');
-    t.check(await t.eval(`document.querySelector('#pfolio').firstElementChild.dataset.fold === 'overview'`), 'the overview should be the first thing in the portfolio');
+    t.check(await t.eval(`document.querySelector('#pfolio').firstElementChild.classList.contains('pfov')`), 'the overview should be the first thing in the portfolio');
     t.check(await t.eval(`!document.querySelector('#prates').classList.contains('hidden') && !!document.querySelector('#prates').firstChild`), 'the rates should show on the portfolio page too, as on the list');
     t.check(await t.eval(`document.querySelector('#pmovers').classList.contains('hidden') && document.querySelector('.pchint').classList.contains('hidden')`), 'the season bands (and the price check line) belong to the list, the heatmap and the flips, not the portfolio');
     await t.eval(`document.querySelector('#pfolio tr[data-tip]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 60, clientY: 60 }))`);
     await t.wait(700);
     t.check(await t.eval(`!document.querySelector('#itip').classList.contains('hidden') && /<b>/.test(document.querySelector('#itip').innerHTML)`), 'a priced row should show the hover card of the list');
     await t.eval(`document.querySelector('#tab-prices').dispatchEvent(new MouseEvent('mouseleave'))`);
+    const spot = () => t.eval(`[...document.querySelectorAll('#prates, #ptools, #pnav')].map((e) => { const r = e.getBoundingClientRect(); return [e.id, Math.round(r.left), Math.round(r.width), Math.round(r.top)].join(':'); }).join(' ')`);
+    const inPortfolio = await spot();
     await t.click('#pview [data-v="list"]'); await t.wait(500);
+    t.check(await spot() === inPortfolio, 'the rates, the pickers and the page buttons should not move when going between the portfolio and the list: ' + inPortfolio + ' / ' + await spot());
     t.check(await t.eval(`document.querySelector('#pmovers').nextElementSibling.id === 'ptools' && document.querySelector('#ptools').nextElementSibling.id === 'pnav'`), 'leaving the portfolio should put the pickers and then the pages back under the bands');
     await t.click('#pview [data-v="folio"]'); await t.wait(500);
 }

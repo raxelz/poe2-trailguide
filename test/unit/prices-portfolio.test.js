@@ -491,9 +491,9 @@ test('rebase: in another unit than the Divine, what is worth the same stays leve
 
 test('folding: the overview shrinks to a line, the currency on hand to its header and a kind to its header; the rest stays', () => {
   const s = shown2(), open = P.view(s, helpers, OPT2);
-  assert.match(open, /class="pfstats"/); assert.match(open, /<div class="pfsec" data-fold="overview"[^>]*><b class="pfcar">▾<\/b>Overview<\/div>/); assert.match(open, /Currency on hand<\/div>\s*<div class="pfcr">/);
+  assert.match(open, /class="pfstats"/); assert.match(open, /<span class="pfl" data-fold="overview"[^>]*><b class="pfcar">▾<\/b>Net worth<\/span>/); assert.doesNotMatch(open, />Overview</); assert.match(open, /Currency on hand<\/div>\s*<div class="pfcr">/);
   const shut = P.view(s, helpers, { ...OPT2, fold: { overview: 1, cash: 1 } });
-  assert.doesNotMatch(shut, /class="pfstats"/); assert.match(shut, /<div class="pfsec" data-fold="overview"[^>]*><b class="pfcar">▸<\/b>Overview<span class="n">Net worth /);
+  assert.doesNotMatch(shut, /class="pfstats"/); assert.match(shut, /<div class="pfsec" data-fold="overview"[^>]*><b class="pfcar">▸<\/b>Net worth<span class="n">Net worth /);
   assert.match(shut, /<div class="pfsec" data-fold="cash"[^>]*><b class="pfcar">▸<\/b>Currency on hand<span class="n">/); assert.doesNotMatch(shut, /class="pfcr"/);
   assert.match(shut, /class="pfpills" id="pfrange"/); assert.match(shut, /<table class="pf">/); // the graph and the table are still there
   const grouped = P.view(s, helpers, { ...OPT2, group: 'kind', fold: { 'kind:Currency': 1 } });
