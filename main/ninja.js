@@ -8,7 +8,7 @@
 const nodeFs = require('fs');
 const path = require('path');
 
-const TTL = 24 * 60 * 60 * 1000, FORCE_MIN = 15 * 60 * 1000, KEEP = 7 * 24 * 60 * 60 * 1000, SAVE_AFTER = 3000, MAX_ENTRIES = 80;
+const TTL = 24 * 60 * 60 * 1000, FORCE_MIN = 15 * 60 * 1000, KEEP = 7 * 24 * 60 * 60 * 1000, SAVE_AFTER = 3000, MAX_ENTRIES = 500; // (500: the portfolio needs the history of every position it holds, about 4 KB each, next to the price lists; a cap of 80 pushed them out as fast as they came in, and every opening fetched them again)
 
 // keep a cache small: drop entries older than maxAge and cap the count (oldest first)
 function prune(map, max = 40, maxAge = 2 * 60 * 60 * 1000, now = Date.now()) {
@@ -66,4 +66,4 @@ function createNinjaCache({
   return { get };
 }
 
-module.exports = { createNinjaCache, prune, TTL, FORCE_MIN, KEEP };
+module.exports = { createNinjaCache, prune, TTL, FORCE_MIN, KEEP, MAX_ENTRIES };

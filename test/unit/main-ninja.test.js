@@ -1,7 +1,7 @@
 // main/ninja.js on its own: poe.ninja's answers kept for a day, asked politely, kept on disk. (The same behaviour through the ipc channel is in main-process.test.js.)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createNinjaCache, prune } = require('../../main/ninja.js');
+const { createNinjaCache, prune, MAX_ENTRIES } = require('../../main/ninja.js');
 
 const MIN = 60e3, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
@@ -170,20 +170,29 @@ test('prune drops what is too old, then the oldest until the cap', () => {
   assert.deepEqual([...exact.keys()], ['x']); // exactly maxAge old stays, one more goes
 });
 
-test('the cache holds at most 80 addresses, dropping the oldest', withEnv({}, async (env) => {
-  for (let i = 0; i < 82; i++) { await env.cache.get('/p' + i); env.t += 1000; }
+test('the cache holds at most MAX_ENTRIES addresses, dropping the oldest', withEnv({}, async (env) => {
+  const N = MAX_ENTRIES + 2;
+  for (let i = 0; i < N; i++) { await env.cache.get('/p' + i); env.t += 1000; }
   env.calls.length = 0;
-  await env.cache.get('/p1'); // the second oldest of 82 is pushed out (a cap of 81 would still hold it): asked again
+  await env.cache.get('/p1'); // the second oldest is pushed out (a cap one higher would still hold it): asked again
   assert.equal(env.calls.length, 1);
   env.calls.length = 0;
-  await env.cache.get('/p81'); // still there
+  await env.cache.get('/p' + (N - 1)); // still there
+  assert.equal(env.calls.length, 0);
+}));
+
+test('a portfolio of 150 positions (one history each) and the price lists all stay kept, so opening it again asks for nothing', withEnv({}, async (env) => {
+  const urls = []; for (let i = 0; i < 150; i++) urls.push('/exchange/current/details?id=' + i); for (let i = 0; i < 25; i++) urls.push('/list?type=' + i);
+  for (const u of urls) await env.cache.get(u);
+  env.calls.length = 0;
+  for (const u of urls) await env.cache.get(u);
   assert.equal(env.calls.length, 0);
 }));
 
 test('an answer that is asked again counts as new, not as the oldest', withEnv({}, async (env) => {
-  for (let i = 0; i < 80; i++) { await env.cache.get('/p' + i); env.t += 1000; }
+  for (let i = 0; i < MAX_ENTRIES; i++) { await env.cache.get('/p' + i); env.t += 1000; }
   env.t += 2 * DAY; await env.cache.get('/p0'); // asked again: now the newest
-  await env.cache.get('/new'); // 81 addresses: one has to go, the oldest
+  await env.cache.get('/new'); // one over the cap: one has to go, the oldest
   env.calls.length = 0;
   await env.cache.get('/p0');
   assert.equal(env.calls.length, 0);
