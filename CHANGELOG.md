@@ -3,7 +3,7 @@
 ## 0.16.76
 
 ### Fixed
-- **The Great White One (Shark Pit, Whakapanu Island) was marked "safe to skip", and the permanent buff it leads to was not in the route.** Its Shark Fin is taken to Kaimana on the ship in Kingsmarch for a Lesson: Kaom's (30% increased Global Armour, Evasion and Energy Shield) or Rakiata's (15% of Armour also applies to Elemental Damage, Deflection Rating from Evasion, faster Energy Shield recharge), one of the two, for good. The fight is now marked "worth it", and a step in Kingsmarch (after Singing Caverns) tells you to hand the fin in and pick, listed among the permanent buffs with the warning that it cannot be changed. It is ticked from the log when the game logs the Lesson (not confirmed that it does).
+- **The Great White One (Shark Pit, Whakapanu Island) was marked "safe to skip", and the permanent buff it leads to was not in the route.** Its Shark Fin is taken to Kaimana on the ship in Kingsmarch for a Lesson: Kaom's (30% increased Global Armour, Evasion and Energy Shield) or Rakiata's (15% of Armour also applies to Elemental Damage, Deflection Rating from Evasion, faster Energy Shield recharge), one of the two, for good. The fight is now marked "worth it", and a step in Kingsmarch (after Singing Caverns) tells you to hand the fin in and pick, listed among the permanent buffs with the warning that it cannot be changed. The game writes nothing to its log when you take a Lesson, so this step is ticked by hand.
 
 ## 0.16.75
 

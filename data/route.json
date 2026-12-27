@@ -3211,10 +3211,6 @@
      {
       "id": "act4-kingsmarch-hideout-kaimana-shark-fin",
       "needs": ["act4-whakapanu-shark-pit"],
-      "log": [
-       { "recv": "30% increased Global Armour, Evasion and Energy Shield", "zone": "Kingsmarch" },
-       { "recv": "Grants 15% of Armour also applies to Elemental Damage", "zone": "Kingsmarch" }
-      ],
       "worth": true,
       "why": "A permanent buff for the Shark Fin, if you killed the Great White One",
       "text": "Give the {item:Shark Fin} to {npc:Kaimana} on the ship and pick a Lesson",
