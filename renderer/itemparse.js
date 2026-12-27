@@ -97,7 +97,7 @@
   }
 
   // ── stat matching against /api/trade2/data/stats ──────────────────────────
-  const norm = (s) => s.toLowerCase().replace(/\+#/g, '#').replace(/\s+/g, ' ').trim();
+  const norm = (s) => s.toLowerCase().replace(/\+#/g, '#').replace(/\bcharm slots\b/g, 'charm slot').replace(/\s+/g, ' ').trim(); // (the game says "Has 2 Charm Slots", the trade site's list "Has # Charm Slot")
   function buildIndex(statsData) {
     const idx = new Map(); // "type|text" → [{id, local}]
     for (const g of statsData.result || []) {
@@ -148,8 +148,9 @@
     const gear = GEAR.test(item.category);
     if (!gear) return { filters: item.rarity === 'Unique' ? out : [], unmatched: [] }; // currency, gems… are searched by name
     for (const f of out) {
-      f.on = gear && item.rarity !== 'Unique' && (f.tag === 'explicit' || f.tag === 'fractured' || f.tag === 'desecrated' || f.tag === 'crafted') && !FILLER.test(f.text);
-      f.min = f.value == null ? null : f.value >= 0 ? floorMin(f.value) : null;
+      const plain = item.rarity === 'Normal' && f.tag === 'implicit'; // a Normal item has nothing but its implicit lines to tell it from another of its base (so none of them is filler)
+      f.on = gear && item.rarity !== 'Unique' && (f.tag === 'explicit' || f.tag === 'fractured' || f.tag === 'desecrated' || f.tag === 'crafted' || plain) && (plain || !FILLER.test(f.text));
+      f.min = f.value == null ? null : f.value >= 0 ? (plain && Number.isInteger(f.value) && f.value <= 5 ? f.value : floorMin(f.value)) : null; // (2 charm slots are not 1)
     }
     // smart pseudo: total elemental resistance instead of single resistances
     const pseudo = (statsData.result || []).find((g) => g.id === 'pseudo');
@@ -187,7 +188,7 @@
     if (item.rarity === 'Unique' && item.name && !item.unidentified) { q.query.name = item.name; q.query.type = item.base; type.rarity = { option: 'unique' }; }
     else if (opts.useBase || !item.category || !GEAR.test(item.category)) { if (item.base) q.query.type = opts.baseType || item.base; }
     if (item.category && !item.catBad) type.category = { option: item.category }; // catBad: a category the trade site does not list
-    if (GEAR.test(item.category || '') && item.rarity !== 'Unique') type.rarity = { option: 'nonunique' };
+    if (GEAR.test(item.category || '') && item.rarity !== 'Unique') type.rarity = { option: item.rarity === 'Normal' ? 'normal' : 'nonunique' }; // (a Normal belt is not priced by the Magic ones: "Same as item (Normal)" says so)
     // a rarity picked by hand replaces the item's own: "any" searches every rarity, and a unique item searched as another
     // rarity is searched by its base, not its name
     if (opts.rarity) {
