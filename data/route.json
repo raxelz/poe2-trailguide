@@ -3068,8 +3068,8 @@
      },
      {
       "id": "act4-whakapanu-shark-pit",
-      "worth": false,
-      "why": "An extra boss, not needed to progress",
+      "worth": true,
+      "why": "Drops a Shark Fin: Kaimana turns it into a permanent buff (a Lesson of Kaom or Rakiata). Not needed to progress",
       "text": "Shark Pit: {boss:Great White One}",
       "optional": true,
       "boss": true,
@@ -3207,6 +3207,31 @@
       "text": "If you found a {item:Torn Map Piece}, talk to {npc:Dannig}",
       "near": "He has something to say about it. There are 4 pieces, one on each of Isle of Kin, Kedge Bay, Whakapanu Island and Shrike Island. All four together unlock the optional Plunderer's Point (Expedition)",
       "img": { "file": "local-kingsmarch-dannig.webp", "cap": "Dannig, by the Salvage Bench", "credit": "in-game screenshot" }
+     },
+     {
+      "id": "act4-kingsmarch-hideout-kaimana-shark-fin",
+      "needs": ["act4-whakapanu-shark-pit"],
+      "log": [
+       { "recv": "30% increased Global Armour, Evasion and Energy Shield", "zone": "Kingsmarch" },
+       { "recv": "Grants 15% of Armour also applies to Elemental Damage", "zone": "Kingsmarch" }
+      ],
+      "worth": true,
+      "why": "A permanent buff for the Shark Fin, if you killed the Great White One",
+      "text": "Give the {item:Shark Fin} to {npc:Kaimana} on the ship and pick a Lesson",
+      "optional": true,
+      "rewards": [
+       {
+        "text": "Permanent buff (pick 1)",
+        "kind": "perm"
+       }
+      ],
+      "near": "Kaimana is on the ship, next to Matiki. Right-click the Lesson you choose in the reward window to receive it",
+      "notesAfter": [
+       {
+        "type": "warning",
+        "text": "PERMANENT — you get one Lesson only!\n• Kaom's Lesson: 30% increased Global Armour, Evasion and Energy Shield (the simple pick)\n• Rakiata's Lesson: 15% of Armour also applies to Elemental Damage, Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield recharge"
+       }
+      ]
      },
      {
       "id": "act4-kingsmarch-hideout-sail-shrike",
