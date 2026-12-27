@@ -33,10 +33,12 @@ return {
     const item = pfolio.readItem(text);
     if (!item) { toast('That is not an item copied from the game', 4000); return false; }
     const price = pfolio.priceFor(pfolio.priceIndex(this.pool()), item.name); // what one costs now, for the activity
-    const r = pfolio.add(this.folio, item, { now: clock.now(), text: byName ? '' : String(text).replace(/\r/g, '').trim() });
-    if (r.repeat) { toast(`💼 Already in your portfolio: ${r.entry.name} (${r.entry.qty}). The same item pressed twice is counted once; change the count in the list if you need to.`, 4000); return true; }
-    this.folio = r.list; this.folioSave(); this.folioLog('add', r.entry.name, r.added, r.entry.qty, price);
-    toast(`💼 Added to your portfolio: ${r.entry.name}${r.added > 1 ? ' ×' + r.added : ''}${r.merged ? ` (now ${r.entry.qty})` : ''}`, 4000);
+    const r = pfolio.add(this.folio, item, { now: clock.now(), text: byName ? '' : String(text).replace(/\r/g, '').trim(), replace: !byName });
+    this.folio = r.list; this.folioSave();
+    const unsized = !byName && !item.stackable; // the game's text has no stack size (a Cryptic Key's does not): it cannot say how many there are
+    if (r.merged && !r.added) { toast(`💼 ${r.entry.name}: ${unsized ? `the game does not say the stack size, the count stays ${r.entry.qty}` : `already ${r.entry.qty} in your portfolio`}`, 4000); if (this.view === 'folio') this.drawFolio(); return true; }
+    this.folioLog(r.merged ? 'count' : 'add', r.entry.name, r.added, r.entry.qty, price);
+    toast(`💼 ${r.merged ? `${r.entry.name} is now ${r.entry.qty} (was ${r.entry.qty - r.added})` : `Added to your portfolio: ${r.entry.name}${r.added > 1 ? ' ×' + r.added : ''}${unsized ? ' (the game does not say the stack size: set the count in the table)' : ''}`}`, 4000);
     if (this.view === 'folio') this.drawFolio();
     return true;
   },
@@ -73,7 +75,7 @@ return {
     this._fwarm.add(key); await this.folioLoadOne(row);
     if (this.view === 'folio') this.drawFolio();
   },
-  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), lsort: store.get('portfolio.lsort', { key: 'lost', dir: 'desc' }), sel: null },
+  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), lsort: store.get('portfolio.lsort', { key: 'lost', dir: 'desc' }), q: '', sel: null },
   // a choice of the portfolio. Opening a position only puts its details under its row, and sorting only redraws the table: the rest stays as it is (drawing it all again is what is slow)
   folioSet(k, v) {
     this.folioPref[k] = v;
@@ -117,11 +119,18 @@ return {
       when: (ms) => new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) };
   },
   // puts the portfolio's page in; what is being typed in the add-by-name box survives it
+  // a new count for a position (a number, or text typed in a box): at zero or less the row goes, and the activity says what happened
+  folioCount(id, qty) {
+    const e = this.folio.find((x) => x.id === id); if (!e) return;
+    this.folio = pfolio.setQty(this.folio, id, qty);
+    const now = this.folio.find((x) => x.id === id), price = pfolio.priceFor(this._fview.index, e.name);
+    if (!now) { this.folioLog('remove', e.name, -e.qty, 0, price); this.folioPref.sel = null; } else if (now.qty !== e.qty) this.folioLog('count', e.name, now.qty - e.qty, now.qty, price);
+    this.folioSave(); this.drawFolio();
+  },
   folioPaint(box, html) {
-    const typed = box.querySelector('#pfname'), keep = typed && { name: typed.value, num: box.querySelector('#pfnum').value, focus: document.activeElement === typed };
+    const ids = ['#pfname', '#pfnum', '#pfq'], keep = ids.map((id) => { const e = box.querySelector(id); return e && { id, value: e.value, focus: document.activeElement === e, at: e.selectionStart }; }).filter(Boolean);
     box.innerHTML = html; this.folioNames();
-    const again = box.querySelector('#pfname');
-    if (keep && again) { again.value = keep.name; box.querySelector('#pfnum').value = keep.num; if (keep.focus) again.focus(); }
+    for (const k of keep) { const e = box.querySelector(k.id); if (!e) continue; e.value = k.value; if (k.focus) { e.focus(); try { e.setSelectionRange(k.at, k.at); } catch { /* a number box has no caret */ } } }
   },
   drawFolio(only) {
     const box = $('#pfolio'), league = $('#league').value, P = this.folioPref, now = clock.now();
@@ -133,7 +142,7 @@ return {
     const fetching = S7.missing.length > 0 && !!this.fload && this.fload.range === P.range;
     const shown = pfolio.annotate(summary, S7.series, { from: pfolio.rangeStart(P.range, now), now, spark: S7.spark, full: S7.full });
     const h = this.folioHelpers(), o =
-      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, sort: P.sort, lsort: P.lsort, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
+      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, sort: P.sort, lsort: P.lsort, q: P.q, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
         cashIds: [this.primaryId, 'exalted', 'chaos'], history: fetching ? 'loading' : '', done: this.fload?.done, total: this.fload?.total };
     this._fview = { shown, h, o, index };
     const table = only === 'table' && box.querySelector('table.pf:not(.act)');
@@ -154,17 +163,20 @@ return {
     box.addEventListener('click', (ev) => {
       const el = ev.target.closest('button, th[data-sort], th[data-lsort], tr[data-id]');
       if (!el || !box.contains(el)) return;
-      const d = el.dataset, row = el.closest('tr[data-id]');
+      const d = el.dataset, row = el.closest('tr[data-id], tr[data-lid]'), rid = row && (row.dataset.id || row.dataset.lid);
       if (el.id === 'pfclip') clip();
       else if (d.pfr) this.folioSet('range', d.pfr);
       else if (d.pfm) this.folioSet('mode', d.pfm);
       else if (d.pft) this.folioSet('tab', d.pft);
       else if (d.sort) sortBy(d.sort);
       else if (d.lsort) { const cur = this.folioPref.lsort; this.folioSet('lsort', { key: d.lsort, dir: cur.key === d.lsort ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.lossDir(d.lsort) }); }
+      else if (d.step) { const e = byId(rid); this.folioCount(rid, e.qty + (+d.step) * (ev.shiftKey ? 10 : 1)); }
+      else if (d.rm) drop(byId(rid));
       else if (el.classList.contains('pfx')) drop(byId(el.closest('.pfdet').dataset.id));
       else if (el.classList.contains('pfcheck')) api.priceText(byId(row.dataset.id).text);
       else if (el === row) this.folioSet('sel', this.folioPref.sel === row.dataset.id ? null : row.dataset.id);
     });
+    box.addEventListener('input', (ev) => { if (ev.target.id === 'pfq') { this.folioPref.q = ev.target.value; this.drawFolio(); } });
     box.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const name = box.querySelector('#pfname'), num = box.querySelector('#pfnum'), was = [name.value, num.value];
@@ -176,13 +188,8 @@ return {
     box.addEventListener('change', (ev) => {
       const input = ev.target, det = input.closest('.pfdet');
       if (!det) return;
-      const id = det.dataset.id, e = byId(id);
-      if (input.classList.contains('pfq')) {
-        this.folio = pfolio.setQty(this.folio, id, input.value);
-        const now = byId(id);
-        if (!now) { this.folioLog('remove', e.name, -e.qty, 0, price(e)); this.folioPref.sel = null; } else if (now.qty !== e.qty) this.folioLog('count', e.name, now.qty - e.qty, now.qty, price(e));
-      } else return;
-      this.folioSave(); this.drawFolio();
+      const id = det.dataset.id;
+      if (input.classList.contains('pfq')) this.folioCount(id, input.value);
     });
   },
 };

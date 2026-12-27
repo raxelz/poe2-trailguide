@@ -28,18 +28,17 @@ export function readItem(text) {
 // the id of a new entry: one more than the highest there is (ids only have to differ inside the list)
 const nextId = (list) => 'p' + (1 + list.reduce((m, e) => Math.max(m, parseInt(String(e.id).slice(1), 10) || 0), 0));
 
-// Put an item into the list. The same thing again (same name and base) adds to the count of the one that is there; anything new goes on top.
-// But the very same copy (the same text) as the one added last is the same stack pressed twice: nothing is added, `repeat` says so.
-// (A second stack of the same currency: add something else in between, or change the count in the list.)
-// → { list (a new one), entry, added (how many this time), merged (it was there already), repeat }
-export function add(list, item, { now, text }) {
+// Put an item into the list. The same thing again (same name and base) is the one that is there: with `replace` its count becomes the count of the item (what the game
+// copied is what you have, so pressing the key on a stack says how many there are; text that does not give a stack size, as the game's for a Cryptic Key, leaves the count
+// you set as it is), otherwise the count is added to it. Anything new goes on top.
+// → { list (a new one), entry, added (how much the count went up, or down), merged (it was there already) }
+export function add(list, item, { now, text, replace = false }) {
   const newest = list.reduce((a, e) => (!a || e.at > a.at ? e : a), null);
-  if (text && newest && newest.text === text) return { list, entry: newest, added: 0, merged: true, repeat: true };
-  const at = Math.max(now, newest ? newest.at + 1 : 0); // every add is later than the one before, even within the same millisecond: that is how "the one added last" is known
+  const at = Math.max(now, newest ? newest.at + 1 : 0); // every add is later than the one before, even within the same millisecond
   const key = keyOf(item.name, item.base), i = list.findIndex((e) => keyOf(e.name, e.base) === key);
   if (i >= 0) {
-    const had = list[i], entry = { ...had, qty: Math.min(MAX_QTY, had.qty + item.qty), at, text: text || had.text };
-    return { list: list.map((e, k) => (k === i ? entry : e)), entry, added: item.qty, merged: true };
+    const had = list[i], entry = { ...had, qty: Math.min(MAX_QTY, replace ? (item.stackable ? item.qty : had.qty) : had.qty + item.qty), at, text: text || had.text };
+    return { list: list.map((e, k) => (k === i ? entry : e)), entry, added: entry.qty - had.qty, merged: true };
   }
   const entry = { id: nextId(list), name: item.name, base: item.base, rarity: item.rarity, cls: item.cls, qty: Math.min(MAX_QTY, item.qty), text: text || '', at };
   return { list: [entry, ...list].slice(0, MAX_ENTRIES), entry, added: item.qty, merged: false };
@@ -321,7 +320,7 @@ function detailHtml(l, h, o, label, from) {
 }
 
 // the row of the table that holds the details of an open position (it sits right under its position)
-export const detailRowHtml = (l, h, o) => `<tr class="pfdetrow"><td colspan="5">${detailHtml(l, h, o, rangeLabel(o.range), rangeStart(o.range, o.now))}</td></tr>`;
+export const detailRowHtml = (l, h, o) => `<tr class="pfdetrow"><td colspan="6">${detailHtml(l, h, o, rangeLabel(o.range), rangeStart(o.range, o.now))}</td></tr>`;
 
 // the base currencies you hold (the "cash" of the game), with what they are worth together
 function cashHtml(s, h, o) {
@@ -338,17 +337,17 @@ function rowHtml(l, h, o, label, wait, from) {
       <td class="nm"><div class="nmw">${row ? h.icon(row, e.name) : '<span class="ph"></span>'}<span><b>${h.esc(e.name)}</b><i>${h.esc((row && row.cat) || e.base || '')}</i></span></div></td>
       <td>${row ? num(h, row.v) : '<button class="pfb pfcheck" title="Look this one up with the price check">💲 look up</button>'}</td>
       <td class="ch ${c ? signOf(c.pct) : ''}" title="${c ? h.esc(`${label}: ${snum(h, c.gain)} ${h.uname} for the ${e.qty} you hold`) : ''}">${sparkline(l.pts, from, o.now, row && row.v)}${c ? pctText(c.pct) : row ? (wait ? '…' : '—') : ''}</td>
-      <td>${e.qty.toLocaleString()}</td>
-      <td>${value != null ? num(h, value) : ''}</td></tr>`;
+      <td class="ct">${stepper(e.qty)}</td>
+      <td>${value != null ? num(h, value) : ''}</td>${removeCell}</tr>`;
 }
 
 // the table of the positions (what is redrawn alone when it is sorted): its head and its rows, the open one with its details right under it
 export function tableHtml(s, h, o) {
-  const label = rangeLabel(o.range), wait = o.history === 'loading', lines = sortLines(s.lines, o.sort.key, o.sort.dir), from = rangeStart(o.range, o.now);
+  const label = rangeLabel(o.range), wait = o.history === 'loading', lines = sortLines(matching(s.lines, o.q), o.sort.key, o.sort.dir), from = rangeStart(o.range, o.now);
   const th = (k, text, cls = '') => `<th class="srt ${cls} ${o.sort.key === k ? 'on' : ''}" data-sort="${k}" title="Sort by ${text.toLowerCase()}">${text}${o.sort.key === k ? (o.sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`;
   const open = o.sel ? s.lines.find((l) => l.entry.id === o.sel) : null;
-  return `<thead><tr>${th('name', 'Item', 'l')}${th('each', 'Last')}${th('change', label)}${th('qty', 'Count')}${th('value', 'Worth')}</tr></thead>
-    <tbody>${lines.map((l) => rowHtml(l, h, o, label, wait, from) + (open === l ? detailRowHtml(l, h, o) : '')).join('')}</tbody>`;
+  return `<thead><tr>${th('name', 'Item', 'l')}${th('each', 'Last')}${th('change', label)}${th('qty', 'Count')}${th('value', 'Worth')}<th></th></tr></thead>
+    <tbody>${lines.map((l) => rowHtml(l, h, o, label, wait, from) + (open === l ? detailRowHtml(l, h, o) : '')).join('') || `<tr><td colspan="6" class="l muted">No position matches “${h.esc(o.q || '')}”.</td></tr>`}</tbody>`;
 }
 
 const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.map(([v, text, short]) => `<button class="pfb${v === cur ? ' on' : ''}" ${attr}="${v}"${short ? ` title="${text}"` : ''}>${short || text}</button>`).join('')}</div>`;
@@ -356,9 +355,19 @@ const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.m
 function positionsHtml(s, h, o, label, wait) {
   return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}${pills('pfmode', 'data-pfm', o.mode, [['value', 'Value'], ['perf', 'Performance']])}</div>
     ${graphHtml(s, h, o, label, wait)}
-    <table class="pf">${tableHtml(s, h, o)}</table>
+    ${addBar(h)}${searchBox(h, o)}<table class="pf">${tableHtml(s, h, o)}</table>
     ${cashHtml(s, h, o)}`;
 }
+
+// the positions whose name, base or kind has what was typed in the filter (all of them when it is empty)
+export const matching = (lines, q) => {
+  const want = String(q || '').trim().toLowerCase();
+  return want ? lines.filter((l) => [l.entry.name, l.entry.base, l.row && l.row.cat].join(' ').toLowerCase().includes(want)) : lines;
+};
+// the count of a position with an arrow up and an arrow down (one more, one fewer; Shift: ten; to zero takes the row out), and the cross that takes it out at once
+const stepper = (qty) => `<span class="pfn">${qty.toLocaleString()}</span><span class="pfst"><button data-step="1" title="One more (Shift: ten more)">▲</button><button data-step="-1" title="One fewer (Shift: ten fewer). At zero it is taken out of the portfolio.">▼</button></span>`;
+const removeCell = '<td class="rm"><button class="pfb pfrm" data-rm="1" title="Take it out of the portfolio">✕</button></td>';
+const searchBox = (h, o) => `<div class="pfsearch"><input id="pfq" type="search" placeholder="Filter by name or kind…" value="${h.esc(o.q || '')}" title="Shows only the positions with this in their name or kind"></div>`;
 
 // What of yours lost value over the range (the loss is what the count you hold lost): the things that are not worth keeping. What has no price history for the range cannot be judged, and is counted.
 export function losers(s) {
@@ -367,18 +376,18 @@ export function losers(s) {
 }
 
 function losersHtml(s, h, o, label, wait) {
-  const found = losers(s), judged = found.judged, unjudged = found.unjudged, from = rangeStart(o.range, o.now), ls = o.lsort || { key: 'lost', dir: 'desc' };
+  const found = losers({ ...s, lines: matching(s.lines, o.q) }), judged = found.judged, unjudged = found.unjudged, from = rangeStart(o.range, o.now), ls = o.lsort || { key: 'lost', dir: 'desc' };
   const lost = sortLines(found.lost, ls.key, ls.dir);
-  const sum = wait ? 'Loading the price history…' : lost.length ? `${lost.length} of your ${judged} priced positions lost value over ${label.toLowerCase()}. Press a column to sort them.` : judged ? `None of your positions lost value over ${label.toLowerCase()}.` : 'No price history for this range yet.';
+  const sum = wait ? 'Loading the price history…' : lost.length ? `${lost.length} of ${judged} positions lost value over ${label.toLowerCase()}. Press a column to sort them.` : judged ? `None of your ${o.q ? 'matching ' : ''}positions lost value over ${label.toLowerCase()}.` : 'No price history for this range yet.';
   const th = (k, text, cls = '') => `<th class="srt ${cls} ${ls.key === k ? 'on' : ''}" data-lsort="${k}" title="Sort by ${text.toLowerCase()}">${text}${ls.key === k ? (ls.dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`;
-  const note = unjudged ? `<div class="muted small pfcap">${unjudged} priced ${unjudged === 1 ? 'item has' : 'items have'} no history for ${label.toLowerCase()} and ${unjudged === 1 ? 'is' : 'are'} not judged (only the currency exchange has more than 7 days).</div>` : '';
-  const row = (l) => `<tr><td class="nm"><div class="nmw">${h.icon(l.row, l.entry.name)}<span><b>${h.esc(l.entry.name)}</b><i>${h.esc(l.row.cat || '')}</i></span></div></td>
-      <td class="ch down">${sparkline(l.pts, from, o.now, l.row.v)}${pctText(l.change.pct)}</td><td>${l.entry.qty.toLocaleString()}</td><td class="down">${snum(h, l.change.gain)}</td><td>${num(h, l.value)}</td></tr>`;
-  return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}</div><div class="pfsum">${sum}</div>
-    ${lost.length ? `<table class="pf"><thead><tr>${th('name', 'Item', 'l')}${th('change', label)}${th('qty', 'Count')}${th('lost', 'Lost')}${th('value', 'Worth now')}</tr></thead><tbody>${lost.map(row).join('')}</tbody></table>` : ''}${note}`;
+  const note = unjudged ? `<div class="muted small pfcap">${unjudged} more ${unjudged === 1 ? 'has' : 'have'} no price history for ${label.toLowerCase()}, so ${unjudged === 1 ? 'it cannot' : 'they cannot'} be judged (only the currency exchange has more than 7 days).</div>` : '';
+  const row = (l) => `<tr data-lid="${h.esc(l.entry.id)}"><td class="nm"><div class="nmw">${h.icon(l.row, l.entry.name)}<span><b>${h.esc(l.entry.name)}</b><i>${h.esc(l.row.cat || '')}</i></span></div></td>
+      <td class="ch down">${sparkline(l.pts, from, o.now, l.row.v)}${pctText(l.change.pct)}</td><td class="ct">${stepper(l.entry.qty)}</td><td class="down">${snum(h, l.change.gain)}</td><td>${num(h, l.value)}</td>${removeCell}</tr>`;
+  return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}</div>${addBar(h)}${searchBox(h, o)}<div class="pfsum">${sum}</div>
+    ${lost.length ? `<table class="pf"><thead><tr>${th('name', 'Item', 'l')}${th('change', label)}${th('qty', 'Count')}${th('lost', 'Lost')}${th('value', 'Worth now')}<th></th></tr></thead><tbody>${lost.map(row).join('')}</tbody></table>` : ''}${note}`;
 }
 
-// the bar under the tabs for putting things in: by name (with how many), or what you last copied in the game
+// the bar for putting things in (under the graph, above the filter): by name (with how many), or what you last copied in the game
 const addBar = (h) => `<div class="pfaddbar"><form id="pfaddf" autocomplete="off"><input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja"><input id="pfnum" type="number" min="1" step="1" value="1" title="How many"><button class="pfb add" type="submit">＋ Add</button></form><button id="pfclip" class="pfb add" title="Add the item you last copied in the game">＋ Copied item</button></div>`;
 
 function allocationHtml(s, h) {
@@ -408,9 +417,9 @@ function infoHtml(h, o) {
 export function view(s, h, o) {
   const label = rangeLabel(o.range), wait = o.history === 'loading';
   if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${addBar(h)}${infoHtml(h, o)}`;
-  const tab = (id, text) => `<button class="pfb${o.tab === id ? ' on' : ''}" data-pft="${id}">${text}</button>`;
-  const body = o.tab === 'alloc' ? allocationHtml(s, h) : o.tab === 'act' ? activityHtml(h, o) : o.tab === 'loss' ? losersHtml(s, h, o, label, wait) : positionsHtml(s, h, o, label, wait);
+  const tab = (id, text) => `<button class="pfb${o.tab === id ? ' on' : ''}" data-pft="${id}">${text}</button>`, lossCount = wait ? 0 : losers(s).lost.length; // how many of the positions lost value over the range, on the tab itself
+  const body = o.tab === 'alloc' ? addBar(h) + allocationHtml(s, h) : o.tab === 'act' ? addBar(h) + activityHtml(h, o) : o.tab === 'loss' ? losersHtml(s, h, o, label, wait) : positionsHtml(s, h, o, label, wait);
   return `${headHtml(s, h, o, label, wait)}
-    <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}${tab('loss', 'Losers')}</div>
-    ${addBar(h)}${body}${infoHtml(h, o)}`;
+    <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}${tab('loss', `Losers${lossCount ? ` <small>${lossCount}</small>` : ''}`)}</div>
+    ${body}${infoHtml(h, o)}`;
 }

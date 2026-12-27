@@ -5,7 +5,7 @@
 Net worth
 </span>
 <div class="pfbig">
-4,692
+4,691
 <i class="pfu">
 </i>
 </div>
@@ -93,18 +93,9 @@ Activity
 </button>
 <button class="pfb on" data-pft="loss">
 Losers
-</button>
-</div>
-<div class="pfaddbar">
-<form id="pfaddf" autocomplete="off">
-<input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja">
-<input id="pfnum" type="number" min="1" step="1" value="1" title="How many">
-<button class="pfb add" type="submit">
-＋ Add
-</button>
-</form>
-<button id="pfclip" class="pfb add" title="Add the item you last copied in the game">
-＋ Copied item
+<small>
+2
+</small>
 </button>
 </div>
 <div class="pfctl">
@@ -141,8 +132,23 @@ Season
 </button>
 </div>
 </div>
+<div class="pfaddbar">
+<form id="pfaddf" autocomplete="off">
+<input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja">
+<input id="pfnum" type="number" min="1" step="1" value="1" title="How many">
+<button class="pfb add" type="submit">
+＋ Add
+</button>
+</form>
+<button id="pfclip" class="pfb add" title="Add the item you last copied in the game">
+＋ Copied item
+</button>
+</div>
+<div class="pfsearch">
+<input id="pfq" type="search" placeholder="Filter by name or kind…" value="" title="Shows only the positions with this in their name or kind">
+</div>
 <div class="pfsum">
-2 of your 2 priced positions lost value over 7 days. Press a column to sort them.
+2 of 2 positions lost value over 7 days. Press a column to sort them.
 </div>
 <table class="pf">
 <thead>
@@ -162,10 +168,12 @@ Lost
 <th class="srt  " data-lsort="value" title="Sort by worth now">
 Worth now
 </th>
+<th>
+</th>
 </tr>
 </thead>
 <tbody>
-<tr>
+<tr data-lid="p2">
 <td class="nm">
 <div class="nmw">
 <span class="ph ">
@@ -188,21 +196,36 @@ Currency
 </svg>
 −12%
 </td>
-<td>
-20
+<td class="ct">
+<span class="pfn">
+6
+</span>
+<span class="pfst">
+<button data-step="1" title="One more (Shift: ten more)">
+▲
+</button>
+<button data-step="-1" title="One fewer (Shift: ten fewer). At zero it is taken out of the portfolio.">
+▼
+</button>
+</span>
 </td>
 <td class="down">
-−0.099
+−0.03
 <i class="pfu">
 </i>
 </td>
 <td>
-0.73
+0.219
 <i class="pfu">
 </i>
 </td>
+<td class="rm">
+<button class="pfb pfrm" data-rm="1" title="Take it out of the portfolio">
+✕
+</button>
+</td>
 </tr>
-<tr>
+<tr data-lid="p4">
 <td class="nm">
 <div class="nmw">
 <span class="ph ">
@@ -225,8 +248,18 @@ Currency
 </svg>
 −12%
 </td>
-<td>
+<td class="ct">
+<span class="pfn">
 5
+</span>
+<span class="pfst">
+<button data-step="1" title="One more (Shift: ten more)">
+▲
+</button>
+<button data-step="-1" title="One fewer (Shift: ten fewer). At zero it is taken out of the portfolio.">
+▼
+</button>
+</span>
 </td>
 <td class="down">
 −640
@@ -237,6 +270,11 @@ Currency
 4,691
 <i class="pfu">
 </i>
+</td>
+<td class="rm">
+<button class="pfb pfrm" data-rm="1" title="Take it out of the portfolio">
+✕
+</button>
 </td>
 </tr>
 </tbody>

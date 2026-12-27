@@ -2,12 +2,12 @@
 // same thing is added twice, and edited from the list.
 const stack = (name, n) => `Item Class: Stackable Currency\nRarity: Currency\n${name}\n--------\nStack Size: ${n}/20\n--------\nRight click this item then left click a modifiable item to apply it.`;
 const RARE = 'Item Class: Rings\nRarity: Rare\nDoom Coil\nIron Ring\n--------\nItem Level: 75\n--------\n+40 to maximum Life';
-const counts = `[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[3].textContent.trim()).join(',')`; // the Count column
+const counts = `[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[3].querySelector('.pfn').textContent.trim()).join(',')`; // the Count column
 const fire = (sel, ev, set) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return 0; ${set} e.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return 1; })()`;
 
-module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); } };
+module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); } };
 
-// the key adds items; the same thing again is counted together; a count is edited
+// the key puts items in, and the same thing again sets its count to what was copied (it does not add, and pressing the same stack again changes nothing); a count is edited
 async function adding(t) {
     await t.click('#tabs [data-tab="prices"]');
     await t.wait(1500);
@@ -21,21 +21,21 @@ async function adding(t) {
     await t.wait(500);
     await t.snapshot('three-things', '#pfolio');
 
-    await t.emit('portfolio-add', stack('Chaos Orb', 6)); // the same thing again: 14 + 6
+    await t.emit('portfolio-add', stack('Chaos Orb', 6)); // the same thing again: the count becomes 6, not 14 + 6
     await t.wait(300);
-    t.check(await t.eval(counts) === '3,20,1', 'the same thing added twice should be counted together');
+    t.check(await t.eval(counts) === '3,6,1', 'the same thing again should set the count to what was copied: ' + await t.eval(counts));
     await t.snapshot('counted-together', '#pfolio');
 
-    await t.emit('portfolio-add', stack('Chaos Orb', 6)); // the very same stack pressed again: counted once
+    await t.emit('portfolio-add', stack('Chaos Orb', 6)); // the very same stack pressed again: still 6
     await t.wait(300);
-    t.check(await t.eval(counts) === '3,20,1', 'the same stack pressed twice was added twice');
-    t.check(/Already in your portfolio/.test(await t.eval(`document.querySelector('#toast').textContent`)), 'pressing the same stack twice should say it is already there');
+    t.check(await t.eval(counts) === '3,6,1', 'the same stack pressed twice should leave the count as it is');
+    t.check(/already 6/.test(await t.eval(`document.querySelector('#toast').textContent`)), 'pressing the same stack twice should say it is already 6');
 
     await t.click('#pfolio tr[data-id]'); // the count is edited in the position's details
     await t.wait(200);
     await t.eval(fire('#pfolio .pfdet .pfq', 'change', "e.value = '5';"));
     await t.wait(300);
-    t.check(await t.eval(counts) === '5,20,1', 'the new count should show in the table: ' + await t.eval(counts));
+    t.check(await t.eval(counts) === '5,6,1', 'the new count should show in the table: ' + await t.eval(counts));
     await t.snapshot('count-changed', '#pfolio');
     await t.click('#pfolio tr[data-id]');
     await t.wait(200);
@@ -132,7 +132,7 @@ async function graphing(t) {
     t.check(JSON.stringify(desc) === JSON.stringify([...asc].reverse()), 'a second press should sort Z to A: ' + desc);
     await t.snapshot('sorted-by-name-down', '#pfolio');
     await t.click('#pfolio th[data-sort="qty"]');
-    const qty = (await t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => +r.children[3].textContent.replace(/,/g, ''))`));
+    const qty = (await t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => +r.children[3].querySelector('.pfn').textContent.replace(/,/g, ''))`));
     t.check(qty.every((x, i) => i === 0 || qty[i - 1] >= x), 'Count should start with the most: ' + qty);
     t.check(await t.eval(`window.__peers.Prices.folioPref.sort.key`) === 'qty', 'the sort should be remembered');
 
@@ -182,4 +182,47 @@ async function byNameAndLosers(t) {
     await t.wait(200);
     t.check(await t.eval(`window.__peers.Prices.folioPref.lsort.key + document.querySelector('#pfolio th[data-lsort=name]').textContent`) === 'nameItem ▲', 'pressing a column should sort by it: ' + await t.eval(`window.__peers.Prices.folioPref.lsort.key + document.querySelector('#pfolio th[data-lsort=name]').textContent`));
     await t.snapshot('losers', '#pfolio');
+}
+
+// the filter: typing narrows the positions, keeps the caret in the box, and clearing it brings everything back
+async function filtering(t) {
+    await t.click('#pfolio [data-pft="pos"]');
+    const rows = () => t.eval(`document.querySelectorAll('#pfolio tr[data-id]').length`);
+    const all = await rows();
+    const type = (text) => t.eval(`(() => { const q = document.querySelector('#pfq'); q.focus(); q.value = ${JSON.stringify(text)}; q.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+    const first = (await t.eval(`document.querySelector('#pfolio tr[data-id] b').textContent`)).toLowerCase();
+    await type(first);
+    t.check(await rows() >= 1 && await rows() < all && await t.eval(`document.activeElement.id === 'pfq' && document.querySelector('#pfq').value === ${JSON.stringify(first)}`), 'typing in the filter should narrow the positions and keep the box focused: ' + await rows() + ' ' + await t.eval(`document.activeElement.id + '/' + (document.querySelector('#pfq') && document.querySelector('#pfq').value) + '/' + [...document.querySelectorAll('#pfolio tr[data-id] b')].map((b) => b.textContent)`));
+    await type('no such thing');
+    t.check(await rows() === 0 && /No position matches/.test(await t.eval(`document.querySelector('#pfolio table.pf').textContent`)), 'a filter that matches nothing should say so');
+    await t.click('#pfolio [data-pft="loss"]');
+    t.check(await t.eval(`document.querySelector('#pfq').value`) === 'no such thing', 'the filter should stay when the tab changes');
+    await type('');
+    await t.click('#pfolio [data-pft="pos"]');
+    t.check(await rows() === all, 'clearing the filter should bring every position back');
+}
+
+// the arrows in the Count column and the cross: one more, one fewer, ten with Shift, zero takes the row out
+async function stepping(t) {
+    await t.click('#pfolio [data-pft="pos"]');
+    await t.eval(`window.__peers.Prices.folioPref.q = ''; window.__peers.Prices.drawFolio(); 0`);
+    const press = (n, step, shift) => t.eval(`(() => { const b = document.querySelectorAll('#pfolio tr[data-id]')[${n}].querySelector('[data-step="${step}"]'); b.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: ${!!shift} })); return 1; })()`);
+    const qty = (n) => t.eval(`+document.querySelectorAll('#pfolio tr[data-id]')[${n}].querySelector('.pfn').textContent.replace(/,/g, '')`);
+    const rows = () => t.eval(`document.querySelectorAll('#pfolio tr[data-id]').length`);
+    const before = await qty(0), n0 = await rows();
+    await press(0, 1);
+    t.check(await qty(0) === before + 1, 'the arrow up should add one to the count');
+    await press(0, 1, true);
+    t.check(await qty(0) === before + 11, 'Shift and the arrow up should add ten');
+    await press(0, -1);
+    t.check(await qty(0) === before + 10, 'the arrow down should take one off');
+    // down to zero takes the row out
+    const target = n0 - 1, name = await t.eval(`document.querySelectorAll('#pfolio tr[data-id]')[${target}].querySelector('b').textContent`), q = await qty(target);
+    for (let i = 0; i < q; i++) await press(target, -1);
+    t.check(await rows() === n0 - 1 && !(await t.eval(`[...document.querySelectorAll('#pfolio tr[data-id] b')].some((b) => b.textContent === ${JSON.stringify(name)})`)), 'counting down to zero should take the row out: ' + name);
+    // the cross takes a row out at once, and says so in the activity
+    const second = await t.eval(`document.querySelectorAll('#pfolio tr[data-id]')[0].querySelector('b').textContent`);
+    await t.eval(`document.querySelectorAll('#pfolio tr[data-id]')[0].querySelector('[data-rm]').click()`);
+    t.check(await rows() === n0 - 2, 'the cross should take the row out');
+    t.check(await t.eval(`window.__peers.Prices.flog.filter((e) => e.kind === 'remove').map((e) => e.name).includes(${JSON.stringify(second)})`), 'a removal should be in the activity');
 }

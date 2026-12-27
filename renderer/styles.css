@@ -1925,7 +1925,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 
 /* Market: the portfolio */
 /* The portfolio: flat and dense like a brokerage app: plain numbers, thin lines, text tabs, colour only for a gain or a loss */
-#pfolio { padding: 6px 8px 8px; border-radius: 8px; background: color-mix(in srgb, #0e0b08 clamp(80%, var(--solid), 100%), transparent); font-size: 13px; color: #f2e9d2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); font-variant-numeric: tabular-nums; }
+#pfolio { padding: 6px 8px 8px; border-radius: 8px; background: color-mix(in srgb, #0e0b08 var(--solid), transparent); font-size: 13px; color: #f2e9d2; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); font-variant-numeric: tabular-nums; }
 #pfolio .up { color: var(--green); } #pfolio .down { color: var(--red); }
 #pfolio .pfl { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
 #pfolio .pfhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin: 2px 0 6px; } #pfolio .pfhead .r { text-align: right; }
@@ -1973,3 +1973,8 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfaddbar #pfname { flex: 1; min-width: 0; padding: 2px 7px; font-size: 12.5px; } #pfolio .pfaddbar #pfnum { width: 56px; padding: 2px 4px; font-size: 12.5px; text-align: right; }
 #pfolio .pfaddbar .pfb.add { border: 1px solid var(--gold); border-radius: 5px; color: var(--gold2); padding: 2px 9px; white-space: nowrap; }
 #pfolio .pfsum { margin: 4px 0 6px; font-size: 12.5px; color: #cdbf9a; }
+#pfolio .pfsearch { margin: 3px 0 2px; } #pfolio .pfsearch input { width: 100%; padding: 2px 8px; font-size: 12.5px; }
+#pfolio .pftabs .pfb small { margin-left: 3px; padding: 0 5px; border-radius: 8px; background: rgba(210, 85, 63, 0.3); color: #ffb4a6; font-size: 11px; font-weight: 700; }
+#pfolio td.ct { white-space: nowrap; } #pfolio .pfn { display: inline-block; vertical-align: middle; }
+#pfolio .pfst { display: inline-flex; flex-direction: column; margin-left: 3px; vertical-align: middle; } #pfolio .pfst button { width: 14px; height: 11px; padding: 0; border: 0; border-radius: 3px; background: none; box-shadow: none; color: #9d8f6c; font-size: 8px; line-height: 11px; text-shadow: none; cursor: pointer; } #pfolio .pfst button:hover { background: rgba(200, 170, 110, 0.25); color: var(--gold2); }
+#pfolio td.rm, #pfolio th:last-child:empty { width: 22px; padding: 0 2px; } #pfolio .pfrm { padding: 0 4px; font-size: 11px; color: #8c7d5a; } #pfolio .pfrm:hover { color: var(--red); background: rgba(210, 85, 63, 0.15); border-radius: 4px; }

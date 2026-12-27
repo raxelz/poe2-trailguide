@@ -30,7 +30,7 @@ test('readItem: windows line endings and the trade markup are cleaned; what is n
   for (const bad of ['', null, undefined, 'hello', 'Divine Orb', 'Item Class: Rings', 'Rarity: Rare\n--------\nItem Level: 5']) assert.equal(P.readItem(bad), null, JSON.stringify(bad));
 });
 
-const item = (name, qty = 1, base = '') => ({ name, base, rarity: 'Currency', cls: 'Stackable Currency', qty });
+const item = (name, qty = 1, base = '') => ({ name, base, rarity: 'Currency', cls: 'Stackable Currency', qty, stackable: true });
 const opts = (n) => ({ now: 1000 + n, text: 'text' + n });
 
 test('add: a new thing goes on top; the same thing again adds to its count', () => {
@@ -54,16 +54,26 @@ test('add: the same name on another base is another thing; at most 300 things ar
   assert.equal(list[0].name, 'Thing 304'); assert.equal(list.at(-1).name, 'Thing 5');
 });
 
-test('add: the very same copy as the one added last (the same stack pressed twice) is counted once; after something else it adds again', () => {
-  const a = P.add([], item('Chaos Orb', 14), { now: 1, text: 'chaos 14' });
-  const again = P.add(a.list, item('Chaos Orb', 14), { now: 1, text: 'chaos 14' });
-  assert.equal(again.repeat, true);
-  assert.equal(again.added, 0);
-  assert.equal(again.list, a.list); // nothing changed
-  assert.equal(again.entry.qty, 14);
-  const b = P.add(a.list, item('Divine Orb', 2), { now: 1, text: 'divine 2' });
-  const other = P.add(b.list, item('Chaos Orb', 14), { now: 1, text: 'chaos 14' }); // something else came in between: a second stack
-  assert.deepEqual([other.repeat || false, other.entry.qty], [false, 28]);
+test('add with replace: text without a stack size (a Cryptic Key in the game) leaves the count you set, and is one when new', () => {
+  const key = P.readItem('Item Class: Stackable Currency\nRarity: Currency\nCryptic Key\n--------\nOpens an unopened Strongbox\n--------\nRight click this item then left click a Strongbox to open it.');
+  assert.deepEqual([key.qty, key.stackable], [1, false]);
+  const first = P.add([], key, { now: 1, text: 'key', replace: true });
+  assert.equal(first.entry.qty, 1);
+  const typed = P.setQty(first.list, first.entry.id, 17);
+  const again = P.add(typed, key, { now: 2, text: 'key', replace: true });
+  assert.deepEqual([again.entry.qty, again.added, again.merged], [17, 0, true]); // the hotkey on it again does not undo the 17
+  assert.equal(P.add(typed, key, { now: 3, text: 'key' }).entry.qty, 18); // (adding still adds)
+});
+
+test('add with replace: the count becomes what was copied (not added to it), even for the very same stack pressed again', () => {
+  const a = P.add([], item('Chaos Orb', 14), { now: 1, text: 'chaos 14', replace: true });
+  assert.deepEqual([a.entry.qty, a.added, a.merged], [14, 14, false]); // new: the same as adding
+  const again = P.add(a.list, item('Chaos Orb', 14), { now: 2, text: 'chaos 14', replace: true });
+  assert.deepEqual([again.entry.qty, again.added, again.merged, again.repeat], [14, 0, true, undefined]); // no "same stack" check: the count is 14, it was 14
+  const fewer = P.add(again.list, item('Chaos Orb', 6), { now: 3, text: 'chaos 6', replace: true });
+  assert.deepEqual([fewer.entry.qty, fewer.added, fewer.list.length], [6, -8, 1]); // a smaller stack replaces it too
+  assert.equal(P.add(fewer.list, item('Chaos Orb', 5), { now: 4, text: 'x' }).entry.qty, 11); // without replace it still adds
+  assert.equal(P.add(fewer.list, item('Chaos Orb', 2e9), { now: 4, text: 'x', replace: true }).entry.qty, 1e9);
 });
 
 test('add: the count cannot grow past a billion', () => {
@@ -124,7 +134,7 @@ test('view: the key, the total, a line for each, a button to look an unpriced on
   assert.match(html, /1 priced · 1 with no price/);
   assert.doesNotMatch(html, /loading prices/);
   assert.equal((html.match(/<tr data-id=/g) || []).length, 2);
-  assert.match(html, /data-id="p1"[\s\S]*<td>12<\/td>/);
+  assert.match(html, /data-id="p1"[\s\S]*<span class="pfn">12<\/span>/);
   assert.match(html, /no price/); assert.match(html, /class="pfb pfcheck"/);
   assert.equal((html.match(/class="pfb pfcheck"/g) || []).length, 1); // only the one without a price
   assert.match(P.view(annotated(list), helpers, { ...OPT, loading: true }), /loading prices/);
@@ -267,10 +277,10 @@ function book() {
 const sum2 = (list) => P.summarize(list, P.priceIndex(rows2));
 const idIn = (list, name) => list.find((e) => e.name === name).id;
 
-test('add: more of the same adds to its count, the newest is on top, and the very same copy twice is counted once', () => {
+test('add: more of the same adds to its count and the newest is on top', () => {
   const a = P.add([], item('Chaos Orb', 10), { now: 1, text: 'a' }), b = P.add(a.list, item('Chaos Orb', 30), { now: 2, text: 'b' });
   assert.deepEqual([b.entry.qty, b.added, b.merged, b.list.length], [40, 30, true, 1]);
-  assert.equal(P.add(b.list, item('Chaos Orb', 30), { now: 3, text: 'b' }).repeat, true);
+  assert.equal(P.add(b.list, item('Chaos Orb', 30), { now: 3, text: 'b' }).entry.qty, 70); // a plain add adds, even the same text
 });
 
 test('priceFor and note', () => {
@@ -324,7 +334,8 @@ test('view: the headline, the figures, the three tabs, the columns, and the curr
   assert.match(html, /Currency on hand/); assert.match(html, /Divine Orb<\/span><span class="n">12<\/span><span class="n">12<i class="pfu"><\/i><\/span>/);
   assert.doesNotMatch(html, /Exalted Orb/); // not held
   assert.equal((html.match(/class="pfsp"/g) || []).length, 3); // every priced position has its own small graph
-  assert.doesNotMatch(html, /pfdetrow/); assert.doesNotMatch(html, /class="pfq"/); // the count is edited in a position's details, not in every row
+  assert.doesNotMatch(html, /pfdetrow/); assert.doesNotMatch(html, /class="pfq"/); // the count is typed in a position's details
+  assert.equal((html.match(/data-step="1"/g) || []).length, 4); assert.equal((html.match(/data-step="-1"/g) || []).length, 4); assert.equal((html.match(/data-rm="1"/g) || []).length, 4); // every row: an arrow up, an arrow down, a cross
   assert.match(html, /Values in <b>Divine<\/b>/); assert.ok((html.match(/class="pfu"/g) || []).length > 10); // the unit is said at the top and after every amount
   assert.equal((html.match(/<tr data-id=/g) || []).length, 4);
 });
@@ -340,7 +351,7 @@ test('view: an open position shows its figures, a remove button and its own grap
   assert.match(html, /Season low – high<\/td><td class="">0.04 – 0.2<i class="pfu"><\/i><\/td>/);
   assert.match(html, /<tr data-id="[^"]+" class=" sel"/);
   assert.equal((html.match(/class="pfchart"/g) || []).length, 2); // the whole one and this one's
-  assert.match(html, /class=" sel">(?:(?!<tr )[\s\S])*<\/tr><tr class="pfdetrow"><td colspan="5"><div class="pfdet"/); // the details are the row right under their position
+  assert.match(html, /class=" sel">(?:(?!<tr )[\s\S])*<\/tr><tr class="pfdetrow"><td colspan="6"><div class="pfdet"/); // the details are the row right under their position
   assert.equal((html.match(/class="pfdetrow"/g) || []).length, 1);
   const noPrice = P.view(shown2(), helpers, { ...OPT2, sel: doom });
   assert.match(noPrice, /poe.ninja has no price for this one/); assert.match(noPrice, /class="pfb pfx"/);
@@ -396,11 +407,12 @@ test('losers: only what lost value over the range, the biggest loss in worth fir
   const none = P.annotate(sum2(book()), new Map(), { from: 43 * DAY, now: 50 * DAY }); // no series at all: nothing can be judged
   assert.deepEqual([P.losers(none).lost.length, P.losers(none).judged, P.losers(none).unjudged], [0, 0, 3]);
   const html = P.view(s, helpers, { ...OPT2, tab: 'loss' });
-  assert.match(html, /<button class="pfb on" data-pft="loss">Losers<\/button>/);
-  assert.match(html, /1 of your 3 priced positions lost value over 7 days/); assert.doesNotMatch(html, /in all/);
+  assert.match(html, /<button class="pfb on" data-pft="loss">Losers <small>1<\/small><\/button>/);
+  assert.match(html, /1 of 3 positions lost value over 7 days/);
+  assert.match(html, /<button class="pfb on" data-pft="loss">Losers <small>1<\/small><\/button>/); assert.match(P.view(s, helpers, OPT2), /data-pft="loss">Losers <small>1<\/small>/); // the count is on the tab, whatever tab is open assert.doesNotMatch(html, /in all/);
   assert.match(html, /data-lsort="lost" title="Sort by lost">Lost ▼<\/th>/); assert.match(html, /data-lsort="qty"/);
   assert.match(html, /<b>Chaos Orb<\/b>/); assert.doesNotMatch(html, /<b>Headhunter<\/b>/); assert.match(html, /class="pfsp"/);
-  assert.doesNotMatch(html, /<tr data-id=/); assert.match(html, /id="pfrange"/); assert.doesNotMatch(html, /id="pfmode"/);
+  assert.doesNotMatch(html, /<tr data-id=/); assert.match(html, /<tr data-lid="p1">/); assert.match(html, /data-step="-1"/); assert.match(html, /data-rm="1"/); assert.match(html, /id="pfrange"/); assert.doesNotMatch(html, /id="pfmode"/);
   assert.match(P.view(none, helpers, { ...OPT2, tab: 'loss' }), /No price history for this range yet/);
   assert.equal(P.view(s, helpers, { ...OPT2, tab: 'loss', lsort: { key: 'change', dir: 'asc' } }).includes('data-lsort="change" title="Sort by 7 days">7 days ▲</th>'), true);
   // two losers: sorted by the loss in worth (50 Chaos fell more than 1 Headhunter), or by the change in % the other way round
@@ -413,4 +425,20 @@ test('losers: only what lost value over the range, the biggest loss in worth fir
 test('view: a bar to add by name (with how many) or what was copied, in every state', () => {
   const html = P.view(shown2(), helpers, OPT2), empty = P.view(P.annotate(P.summarize([], new Map()), new Map(), { from: 0, now: NOW }), helpers, OPT);
   for (const h of [html, empty]) { assert.match(h, /<form id="pfaddf"[^>]*><input id="pfname" list="pfnames"/); assert.match(h, /<input id="pfnum" type="number" min="1"/); assert.match(h, /id="pfclip"/); }
+});
+
+test('filter: by name, base or kind, in Positions and in Losers; the tab count and the totals stay about everything', () => {
+  const s = shown2(), names = (q) => P.matching(s.lines, q).map((l) => l.entry.name);
+  assert.deepEqual(names('chaos'), ['Chaos Orb']); assert.deepEqual(names('  HEAD '), ['Headhunter']);
+  assert.deepEqual(names('leather'), ['Headhunter']); // its base
+  assert.deepEqual(names('uniques'), ['Headhunter']); // its kind
+  assert.equal(names('').length, 4); assert.equal(names(undefined).length, 4); assert.deepEqual(names('zzz'), []);
+  const rows = (html) => (html.match(/<tr data-id=/g) || []).length;
+  assert.equal(rows(P.view(s, helpers, { ...OPT2, q: 'orb' })), 2); // Chaos Orb and Divine Orb
+  assert.match(P.view(s, helpers, { ...OPT2, q: 'zzz' }), /No position matches “zzz”/);
+  assert.match(P.view(s, helpers, { ...OPT2, q: '<b>' }), /No position matches “&lt;b&gt;”/); // typed text cannot put markup in the page
+  assert.match(P.view(s, helpers, { ...OPT2, q: 'chaos' }), /<input id="pfq" type="search"[^>]*value="chaos"/);
+  const loss = (q) => P.view(s, helpers, { ...OPT2, tab: 'loss', q });
+  assert.match(loss('chaos'), /1 of 1 positions lost value/); assert.match(loss('head'), /None of your matching positions lost value over 7 days/);
+  assert.match(loss('head'), /id="pfq"/); assert.match(P.view(s, helpers, { ...OPT2, q: 'head' }), /data-pft="loss">Losers <small>1<\/small>/);
 });
