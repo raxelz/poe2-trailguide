@@ -40,7 +40,7 @@ const Prices = {
       const r = await api.priceClip();
       if (!r || !r.ok) toast(r && r.seen ? `Not an item on the clipboard: "${r.seen}…" — hover an item in the game, press Ctrl+C, then try again` : 'The clipboard is empty — hover an item in the game, press Ctrl+C, then try again', 6000);
     };
-    $('#ptype').innerHTML = `<optgroup label="Currency exchange"><option value="ALL">All types</option>${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
+    $('#ptype').innerHTML = `<optgroup label="Currency exchange"><option value="ALL">All item types</option>${EXCHANGE_TYPES.map((t) => `<option value="ex:${t}">${pretty(t)}</option>`).join('')}</optgroup>
       <optgroup label="Items">${STASH_TYPES.map((t) => `<option value="st:${t}">${pretty(t)}</option>`).join('')}</optgroup>`;
     $('#ptype').value = store.get('ptype', 'ALL');
     $('#ptype').onchange = () => { store.set('ptype', $('#ptype').value); this.picks = []; this.load(); };
@@ -178,14 +178,14 @@ const Prices = {
     return rows;
   },
   priceBound(id) { if (this.view !== 'list') return null; const v = parseFloat($('#' + id)?.value); return Number.isFinite(v) && v >= 0 ? v : null; },
-  // the kinds picked with the type buttons (none picked = every kind); they only count while "All types" is the category
+  // the kinds picked with the type buttons (none picked = every kind); they only count while "All item types" is the category
   typeSel() { return $('#ptype')?.value === 'ALL' ? store.get('ptypes', []).filter((t) => EXCHANGE_TYPES.some((x) => pretty(x) === t)) : []; },
   // the filter bar under the search: which kinds (a menu of tick boxes), the price range, and a button that clears them
   drawTypes() {
     const bar = $('#pfilters'); if (!bar) return;
     const list = this.view === 'list', all = $('#ptype').value === 'ALL', sel = this.typeSel(), lo = this.priceBound('pmin'), hi = this.priceBound('pmax');
     bar.classList.toggle('hidden', !list); $('.pftype', bar).classList.toggle('hidden', !all); $('#pplu').textContent = (this.uname || '').replace(/ Orb$/, '');
-    $('#ptypeBtn').textContent = (!sel.length ? 'All types' : sel.length <= 2 ? sel.join(', ') : sel.length + ' types') + ' ▾'; $('#ptypeBtn').classList.toggle('on', sel.length > 0);
+    $('#ptypeBtn').textContent = (!sel.length ? 'All item types' : sel.length <= 2 ? sel.join(', ') : sel.length + ' types') + ' ▾'; $('#ptypeBtn').classList.toggle('on', sel.length > 0);
     $('#ptypeMenu').innerHTML = '<button type="button" data-t="" class="all">' + (sel.length ? 'Show every type' : '✓ Every type') + '</button>' + EXCHANGE_TYPES.map((t) => `<button type="button" data-t="${esc(pretty(t))}" class="${sel.includes(pretty(t)) ? 'on' : ''}"><i>${sel.includes(pretty(t)) ? '✓' : ''}</i>${esc(pretty(t))}</button>`).join('');
     $('#pclear').classList.toggle('hidden', !(sel.length || lo != null || hi != null));
   },

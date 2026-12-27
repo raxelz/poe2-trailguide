@@ -257,7 +257,7 @@ test('view: the range and the view you are on are marked, the column you sort by
   const series = new Map([[list[0].id, [{ t: NOW - 7 * DAY, v: 0.5 }, { t: NOW - 3 * DAY, v: 0.9 }, { t: NOW, v: 1 }]]]); // only Divine has a history
   const shown = annotated(list, series, '7');
   const html = P.view(shown, helpers, { ...OPT, range: '14', mode: 'perf', sort: { key: 'name', dir: 'asc' } });
-  assert.match(html, /<button class="pfb on" data-pfr="14" title="14 days">14d<\/button>/); assert.match(html, /<button class="pfb" data-pfr="3" title="3 days">3d<\/button>/); assert.match(html, /data-pfr="all">Season<\/button>/);
+  assert.match(html, /<select id="pfrange"[^>]*>.*<option value="3">3 days<\/option>.*<option value="14" selected>14 days<\/option>.*<option value="all">Season<\/option><\/select>/);
   assert.match(html, /<button class="pfb on" data-pfm="perf">Performance<\/button>/);
   assert.match(html, /data-sort="name" title="Sort by item">Item ▲<\/th>/); assert.match(html, /data-sort="value" title="Sort by worth">Worth<\/th>/);
   assert.match(html, /data-sort="change" title="Sort by 14 days">14 days<\/th>/);
@@ -443,21 +443,21 @@ test('filter: by name, base or kind, in Positions and in Losers; the tab count a
   assert.equal(rows(P.view(s, helpers, { ...OPT2, q: 'orb' })), 2); // Chaos Orb and Divine Orb
   assert.match(P.view(s, helpers, { ...OPT2, q: 'zzz' }), /No position matches “zzz”/);
   assert.match(P.view(s, helpers, { ...OPT2, q: '<b>' }), /No position matches “&lt;b&gt;”/); // typed text cannot put markup in the page
-  assert.match(P.view(s, helpers, { ...OPT2, q: 'chaos' }), /<input id="pfq" type="search"[^>]*value="chaos"/);
+  assert.match(P.view(s, helpers, { ...OPT2, q: 'chaos' }), /<input id="pfname" list="pfnames" type="search" data-filter="1" value="chaos"/);
   const loss = (q) => P.view(s, helpers, { ...OPT2, tab: 'loss', q });
   assert.match(loss('chaos'), /1 of 1 positions lost value/); assert.match(loss('head'), /None of your matching positions lost value over 7 days/);
-  assert.match(loss('head'), /id="pfq"/); assert.match(P.view(s, helpers, { ...OPT2, q: 'head' }), /data-pft="loss">Losers <small>1<\/small>/);
+  assert.match(loss('head'), /id="pfname"[^>]*data-filter/); assert.match(P.view(s, helpers, { ...OPT2, q: 'head' }), /data-pft="loss">Losers <small>1<\/small>/);
 });
 
 test('grouped by kind: a header for each kind with what it holds, in the Positions and the Losers tables; flat, none; the kind is a coloured tag under the name', () => {
   const s = shown2();
   const flat = P.view(s, helpers, OPT2);
-  assert.doesNotMatch(flat, /pfgh/); assert.match(flat, /<i class="kd" style="--k:48">Currency<\/i>/); assert.match(flat, /data-pfg="none"/);
+  assert.doesNotMatch(flat, /pfgh/); assert.match(flat, /<i class="kd" style="--k:48">Currency<\/i>/); assert.match(flat, /id="pfgroup" class="pfb grp" data-pfg="kind"/); // (the button sets what it is not now)
   const grouped = P.view(s, helpers, { ...OPT2, group: 'kind' });
   const heads = [...grouped.matchAll(/<tr class="pfgh" data-fold="[^"]*" title="[^"]*"><td colspan="7"><b class="pfcar">▾<\/b><span class="kd" style="[^"]*">([^<]*)<\/span><small>(.*?)<\/small>/g)].map((m) => [m[1], m[2].replace(/<[^>]*>/g, '')]);
   assert.deepEqual(heads.map((x) => x[0]), ['Currency', 'Uniques', 'No price']);
   assert.match(heads[0][1], /^2 positions · worth /); assert.match(heads[2][1], /^1 position · worth 0/);
-  assert.match(grouped, /data-pfg="kind"/); assert.doesNotMatch(grouped, /<i class="kd"/); assert.equal((grouped.match(/<tr data-id=/g) || []).length, 4);
+  assert.match(grouped, /id="pfgroup" class="pfb grp on" data-pfg="none"/); assert.doesNotMatch(grouped, /<i class="kd"/); assert.equal((grouped.match(/<tr data-id=/g) || []).length, 4);
   assert.match(P.view(s, helpers, { ...OPT2, tab: 'alloc' }), /class="bar" style="--k:48"/);
 });
 
@@ -495,8 +495,20 @@ test('folding: the overview shrinks to a line, the currency on hand to its heade
   const shut = P.view(s, helpers, { ...OPT2, fold: { overview: 1, cash: 1 } });
   assert.doesNotMatch(shut, /class="pfstats"/); assert.match(shut, /<div class="pfsec" data-fold="overview"[^>]*><b class="pfcar">▸<\/b>Net worth<span class="n">Net worth /);
   assert.match(shut, /<div class="pfsec" data-fold="cash"[^>]*><b class="pfcar">▸<\/b>Currency on hand<span class="n">/); assert.doesNotMatch(shut, /class="pfcr"/);
-  assert.match(shut, /class="pfpills" id="pfrange"/); assert.match(shut, /<table class="pf">/); // the graph and the table are still there
+  assert.match(shut, /<select id="pfrange"/); assert.match(shut, /<table class="pf">/); // the graph and the table are still there
   const grouped = P.view(s, helpers, { ...OPT2, group: 'kind', fold: { 'kind:Currency': 1 } });
   assert.match(grouped, /<tr class="pfgh" data-fold="kind:Currency"[^>]*><td colspan="7"><b class="pfcar">▸<\/b>/); assert.match(grouped, /<tr class="pfgh" data-fold="kind:Uniques"[^>]*><td colspan="7"><b class="pfcar">▾<\/b>/);
   assert.equal((grouped.match(/<tr data-id=/g) || []).length, 2); // the 2 currencies are out of sight: Headhunter and the one with no price remain
+});
+
+test('everything over a table is one line: the range, the box (filter and add), the count, ＋, the copied item and the grouping', () => {
+  const html = P.view(shown2(), helpers, OPT2);
+  const bars = html.match(/<div class="pfbar">/g) || [];
+  assert.equal(bars.length, 1);
+  const bar = html.slice(html.indexOf('<div class="pfbar">'), html.indexOf('</form>') + 200);
+  for (const id of ['pfrange', 'pfname', 'pfnum', 'pfclip', 'pfgroup']) assert.match(bar, new RegExp('id="' + id + '"'), id + ' is in the line');
+  assert.doesNotMatch(html, /class="pfsearch"|class="pfaddbar"|class="pfctl"/); // the old three rows are gone
+  const alloc = P.view(shown2(), helpers, { ...OPT2, tab: 'alloc' }); // a page with no table: only the add controls, and the box is no filter
+  assert.match(alloc, /<input id="pfname" list="pfnames" placeholder="Add by name…"/);
+  assert.doesNotMatch(alloc, /id="pfrange"|id="pfgroup"|data-filter/);
 });

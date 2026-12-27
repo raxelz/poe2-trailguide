@@ -9,7 +9,7 @@
    "height": 760
   },
   "hotkeys": {
-   "priceCheck": "Control+Shift+Q",
+   "priceCheck": "Control+Shift+C",
    "portfolio": "Control+Shift+Z",
    "timerPause": "Control+Shift+P",
    "timerFinish": "",
@@ -24,7 +24,7 @@
   },
   "version": "<version>",
   "defaultHotkeys": {
-   "priceCheck": "Control+Shift+Q",
+   "priceCheck": "Control+Shift+C",
    "portfolio": "Control+Shift+Z",
    "timerPause": "Control+Shift+P",
    "timerFinish": "",
@@ -49,7 +49,7 @@
    "height": 760
   },
   "hotkeys": {
-   "priceCheck": "Control+Shift+Q",
+   "priceCheck": "Control+Shift+C",
    "portfolio": "Control+Shift+Z",
    "timerPause": "Control+Shift+P",
    "timerFinish": "",
@@ -64,7 +64,7 @@
   },
   "version": "<version>",
   "defaultHotkeys": {
-   "priceCheck": "Control+Shift+Q",
+   "priceCheck": "Control+Shift+C",
    "portfolio": "Control+Shift+Z",
    "timerPause": "Control+Shift+P",
    "timerFinish": "",

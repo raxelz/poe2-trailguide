@@ -400,19 +400,24 @@ export function tableHtml(s, h, o) {
     <tbody>${groupRows(lines, o, h, (l) => rowHtml(l, h, o, label, wait, from) + (open === l ? detailRowHtml(l, h, o) : ''), cols, meta) || `<tr><td colspan="${cols}" class="l muted">No position matches “${h.esc(o.q || '')}”.</td></tr>`}</tbody>`;
 }
 
-const groupPills = (o) => pills('pfgroup', 'data-pfg', o.group === 'kind' ? 'kind' : 'none', [['none', 'Ungrouped'], ['kind', 'By kind']]);
 const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.map(([v, text, short]) => `<button class="pfb${v === cur ? ' on' : ''}" ${attr}="${v}"${short ? ` title="${text}"` : ''}>${short || text}</button>`).join('')}</div>`;
 
-// the range buttons, with what goes at the other end of the row (the grouping)
-const rangeBar = (o, ...rest) => `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}<span class="pfctr">${rest.join('')}</span></div>`;
 // where the page puts the league, type and unit pickers and the page buttons while the portfolio is on show: right under the overview
 const toolHost = '<div id="pftools"></div>';
-// what sits right over a table: the bar for putting things in, then the filter
-const aboveTable = (h, o) => addBar(h) + searchBox(h, o);
+// The one line over a table: the range (a box), what is typed (it filters the table, and the ＋ adds the item with exactly that name, as many as the number says), the item last copied in the game, and the grouping (a button).
+// range: the range and the grouping are shown (the pages that are a table of positions); filter: what is typed also filters the table
+const toolbar = (h, o, { range = false, filter = false } = {}) => {
+  const grouped = o.group === 'kind';
+  const rangeBox = range ? `<select id="pfrange" class="pfsel" title="The range the changes are measured over">${RANGES.map(([v, text]) => `<option value="${v}"${v === o.range ? ' selected' : ''}>${text}</option>`).join('')}</select>` : '';
+  const groupBtn = range ? `<button id="pfgroup" class="pfb grp${grouped ? ' on' : ''}" data-pfg="${grouped ? 'none' : 'kind'}" title="${grouped ? 'Show the positions in one list' : 'Group the positions by kind'}">▤</button>` : '';
+  const box = filter ? `<input id="pfname" list="pfnames" type="search" data-filter="1" value="${h.esc(o.q || '')}" placeholder="Filter, or add by name…" title="Shows only the positions with this in their name or kind. The ＋ adds the item that has exactly this name.">`
+    : '<input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja">';
+  return `<div class="pfbar">${rangeBox}<form id="pfaddf" autocomplete="off">${box}<input id="pfnum" type="number" min="1" step="1" value="1" title="How many"><button class="pfb add" type="submit" title="Add the item with the name in the box">＋</button></form><button id="pfclip" class="pfb add" title="Add the item you last copied in the game">📋</button>${groupBtn}</div>`;
+};
 
 function positionsHtml(s, h, o) {
-  return `${rangeBar(o, groupPills(o))}
-    ${aboveTable(h, o)}<table class="pf">${tableHtml(s, h, o)}</table>
+  return `${toolbar(h, o, { range: true, filter: true })}
+    <table class="pf">${tableHtml(s, h, o)}</table>
     ${cashHtml(s, h, o)}`;
 }
 
@@ -424,7 +429,6 @@ export const matching = (lines, q) => {
 // the count of a position with an arrow up and an arrow down (one more, one fewer; Shift: ten; to zero takes the row out), and the cross that takes it out at once
 const stepper = (qty) => `<span class="pfn" title="Press to type a count">${qty.toLocaleString()}</span><span class="pfst"><button data-step="1" title="One more (Shift: ten more)">▲</button><button data-step="-1" title="One fewer (Shift: ten fewer). At zero it is taken out of the portfolio.">▼</button></span>`;
 const removeCell = '<td class="rm"><button class="pfb pfrm" data-rm="1" title="Take it out of the portfolio">✕</button></td>';
-const searchBox = (h, o) => `<div class="pfsearch"><input id="pfq" type="search" placeholder="Filter by name or kind…" value="${h.esc(o.q || '')}" title="Shows only the positions with this in their name or kind"></div>`;
 
 // What of yours moved over the range (a loss is what the count you hold lost): the things that are not worth keeping, or the ones that are. What has no price history for the range cannot be judged, and is counted.
 function movers(s, sign) {
@@ -438,12 +442,10 @@ function moversHtml(s, h, o, label, wait) {
   const mv = MOVERS[o.tab], word = o.tab === 'loss' ? 'lost' : 'gained', found = mv.find({ ...s, lines: matching(s.lines, o.q) }), { judged, unjudged } = movers({ ...s, lines: matching(s.lines, o.q) }, 1);
   const sum = wait ? 'Loading the price history…' : found.length ? `${found.length} of ${judged} positions ${word} value over ${label.toLowerCase()}. Press a column to sort them, or a position to open it.` : judged ? `None of your ${o.q ? 'matching ' : ''}positions ${word} value over ${label.toLowerCase()}.` : 'No price history for this range yet.';
   const note = unjudged ? `<div class="muted small pfcap">${unjudged} more ${unjudged === 1 ? 'has' : 'have'} no price history for ${label.toLowerCase()}, so ${unjudged === 1 ? 'it cannot' : 'they cannot'} be judged (only the currency exchange has more than 7 days).</div>` : '';
-  return `${rangeBar(o, groupPills(o))}${aboveTable(h, o)}<div class="pfsum">${sum}</div>
+  return `${toolbar(h, o, { range: true, filter: true })}<div class="pfsum">${sum}</div>
     ${found.length ? `<table class="pf">${tableHtml(s, h, o)}</table>` : ''}${note}`;
 }
 
-// the bar for putting things in (under the graph, above the filter): by name (with how many), or what you last copied in the game
-const addBar = (h) => `<div class="pfaddbar"><form id="pfaddf" autocomplete="off"><input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja"><input id="pfnum" type="number" min="1" step="1" value="1" title="How many"><button class="pfb add" type="submit">＋ Add</button></form><button id="pfclip" class="pfb add" title="Add the item you last copied in the game">＋ Copied item</button></div>`;
 
 function allocationHtml(s, h) {
   const bar = (name, share, right, sub = '', kind = '') => `<div class="pfar"><span class="nm">${name}${sub}</span><span class="bar"${kind ? ` style="${kindStyle(kind)}"` : ''}><i style="width:${Math.min(100, share).toFixed(1)}%"></i></span><span class="sh">${share.toFixed(share < 10 ? 1 : 0)}%</span><span class="n">${right}</span></div>`;
@@ -471,9 +473,9 @@ function infoHtml(h, o) {
 
 export function view(s, h, o) {
   const label = rangeLabel(o.range), wait = o.history === 'loading';
-  if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${addBar(h)}${infoHtml(h, o)}`;
+  if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${toolbar(h, o)}${infoHtml(h, o)}`;
   const tab = (id, text) => `<button class="pfb${o.tab === id ? ' on' : ''}" data-pft="${id}">${text}</button>`, lossCount = wait ? 0 : losers(s).lost.length, gainCount = wait ? 0 : gainers(s).gained.length; // how many of the positions lost (or gained) value over the range, on the tab itself
-  const body = o.tab === 'alloc' ? addBar(h) + allocationHtml(s, h) : o.tab === 'act' ? addBar(h) + activityHtml(h, o) : MOVERS[o.tab] ? moversHtml(s, h, o, label, wait) : positionsHtml(s, h, o);
+  const body = o.tab === 'alloc' ? toolbar(h, o) + allocationHtml(s, h) : o.tab === 'act' ? toolbar(h, o) + activityHtml(h, o) : MOVERS[o.tab] ? moversHtml(s, h, o, label, wait) : positionsHtml(s, h, o);
   return `${headHtml(s, h, o, label, wait)}${toolHost}
     <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}${tab('loss', `Losers${lossCount ? ` <small>${lossCount}</small>` : ''}`)}${tab('gain', `Gainers${gainCount ? ` <small class="g">${gainCount}</small>` : ''}`)}</div>
     ${body}${infoHtml(h, o)}`;

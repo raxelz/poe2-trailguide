@@ -17,7 +17,7 @@ PoE2 Trailguide - how to install
    "Auto-detect" or "Browse" (Path of Exile 2\logs\Client.txt).
 
 Useful hotkeys (change them in the gear tab > Hotkeys):
-  Ctrl+Shift+Q      Price check the item under your mouse
+  Ctrl+Shift+C      Price check the item under your mouse
   Ctrl+Shift+Space  Show / hide the overlay
   Ctrl+Shift+X      Click-through on/off
   Ctrl+Shift+P      Speedrun timer: start / pause / resume

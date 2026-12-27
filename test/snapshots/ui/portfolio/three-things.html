@@ -154,7 +154,7 @@ Test League
 <select id="ptype">
 <optgroup label="Currency exchange">
 <option value="ALL">
-All types
+All item types
 </option>
 <option value="ex:Currency">
 Currency
@@ -297,7 +297,7 @@ Mirror
 ↻
 </button>
 <button id="pfull" title="Open the full tracker (Ctrl+Shift+E)">
-⤢ Full
+⤢
 </button>
 </div>
 <div class="row" id="pnav">
@@ -343,64 +343,52 @@ Losers
 Gainers
 </button>
 </div>
-<div class="pfctl">
-<div class="pfpills" id="pfrange">
-<button class="pfb" data-pfr="1" title="1 day">
-1d
-</button>
-<button class="pfb" data-pfr="2" title="2 days">
-2d
-</button>
-<button class="pfb" data-pfr="3" title="3 days">
-3d
-</button>
-<button class="pfb" data-pfr="4" title="4 days">
-4d
-</button>
-<button class="pfb" data-pfr="5" title="5 days">
-5d
-</button>
-<button class="pfb" data-pfr="6" title="6 days">
-6d
-</button>
-<button class="pfb on" data-pfr="7" title="7 days">
-7d
-</button>
-<button class="pfb" data-pfr="14" title="14 days">
-14d
-</button>
-<button class="pfb" data-pfr="30" title="30 days">
-30d
-</button>
-<button class="pfb" data-pfr="all">
+<div class="pfbar">
+<select id="pfrange" class="pfsel" title="The range the changes are measured over">
+<option value="1">
+1 day
+</option>
+<option value="2">
+2 days
+</option>
+<option value="3">
+3 days
+</option>
+<option value="4">
+4 days
+</option>
+<option value="5">
+5 days
+</option>
+<option value="6">
+6 days
+</option>
+<option value="7" selected="">
+7 days
+</option>
+<option value="14">
+14 days
+</option>
+<option value="30">
+30 days
+</option>
+<option value="all">
 Season
-</button>
-</div>
-<span class="pfctr">
-<div class="pfpills" id="pfgroup">
-<button class="pfb on" data-pfg="none">
-Ungrouped
-</button>
-<button class="pfb" data-pfg="kind">
-By kind
-</button>
-</div>
-</span>
-</div>
-<div class="pfaddbar">
+</option>
+</select>
 <form id="pfaddf" autocomplete="off">
-<input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja">
+<input id="pfname" list="pfnames" type="search" data-filter="1" value="" placeholder="Filter, or add by name…" title="Shows only the positions with this in their name or kind. The ＋ adds the item that has exactly this name.">
 <input id="pfnum" type="number" min="1" step="1" value="1" title="How many">
-<button class="pfb add" type="submit">
-＋ Add
+<button class="pfb add" type="submit" title="Add the item with the name in the box">
+＋
 </button>
 </form>
 <button id="pfclip" class="pfb add" title="Add the item you last copied in the game">
-＋ Copied item
+📋
 </button>
-</div>
-<div class="pfsearch">
-<input id="pfq" type="search" placeholder="Filter by name or kind…" value="" title="Shows only the positions with this in their name or kind">
+<button id="pfgroup" class="pfb grp" data-pfg="kind" title="Group the positions by kind">
+▤
+</button>
 </div>
 <table class="pf">
 <thead>

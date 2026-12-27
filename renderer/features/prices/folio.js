@@ -164,7 +164,7 @@ return {
     if (pages.parentNode !== page) page.insertBefore(pages, $('.pchint', page));
   },
   folioPaint(box, html) {
-    const ids = ['#pfname', '#pfnum', '#pfq'], keep = ids.map((id) => { const e = box.querySelector(id); return e && { id, value: e.value, focus: document.activeElement === e, at: e.selectionStart }; }).filter(Boolean);
+    const ids = ['#pfname', '#pfnum'], keep = ids.map((id) => { const e = box.querySelector(id); return e && { id, value: e.value, focus: document.activeElement === e, at: e.selectionStart }; }).filter(Boolean);
     this.folioTools(false); box.innerHTML = html; this.folioTools(true); this.folioNames();
     for (const k of keep) { const e = box.querySelector(k.id); if (!e) continue; e.value = k.value; if (k.focus) { e.focus(); try { e.setSelectionRange(k.at, k.at); } catch { /* a number box has no caret */ } } }
   },
@@ -252,16 +252,17 @@ return {
       else if (el.classList.contains('pfcheck')) api.priceText(byId(row.dataset.id).text);
       else if (el === row) this.folioSet('sel', this.folioPref.sel === row.dataset.id ? null : row.dataset.id);
     });
-    box.addEventListener('input', (ev) => { if (ev.target.id === 'pfq') { this.folioPref.q = ev.target.value; this.drawFolio(); } });
+    box.addEventListener('input', (ev) => { if (ev.target.id === 'pfname' && ev.target.dataset.filter) { this.folioPref.q = ev.target.value; this.drawFolio(); } }); // (the box over a table is also its filter)
     box.addEventListener('submit', (ev) => {
       ev.preventDefault();
-      const name = box.querySelector('#pfname'), num = box.querySelector('#pfnum'), was = [name.value, num.value];
-      name.value = ''; num.value = '1'; // cleared first: a redraw after the add keeps what is in the boxes
-      if (!this.folioByName(was[0], was[1])) { name.value = was[0]; num.value = was[1]; }
+      const name = box.querySelector('#pfname'), num = box.querySelector('#pfnum'), was = [name.value, num.value, this.folioPref.q];
+      name.value = ''; num.value = '1'; if (name.dataset.filter) this.folioPref.q = ''; // cleared first: a redraw after the add keeps what is in the boxes
+      if (!this.folioByName(was[0], was[1])) { name.value = was[0]; num.value = was[1]; this.folioPref.q = was[2]; }
     });
     box.addEventListener('mouseover', (ev) => { const g = ev.target.closest('.pfh'); if (g) pfolio.pointTip(g, g.dataset.tip); });
     box.addEventListener('mouseout', (ev) => { const g = ev.target.closest('.pfh'); if (g && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.pfh'))) pfolio.pointTip(g, null); });
     box.addEventListener('change', (ev) => {
+      if (ev.target.id === 'pfrange') { this.folioSet('range', ev.target.value); return; }
       const input = ev.target, det = input.closest('.pfdet');
       if (!det) return;
       const id = det.dataset.id;

@@ -24,14 +24,14 @@ Starts on an overview with cards for the in-app tools (the **Regex** builder and
 Settings → Overlay → **Look**: **Fantasy** (the default; engraved slabs, a metal frame with filigree corners, stone waypoint nodes on the campaign map) or **Minimalist** (the plain dark look). Both fade with the **Background opacity** slider.
 
 ## Price check
-Hover an item in Path of Exile 2 and press **Ctrl+Shift+Q** (change it under ⚙ → Hotkeys). The app presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
+Hover an item in Path of Exile 2 and press **Ctrl+Shift+C** (change it under ⚙ → Hotkeys). The app presses Ctrl+C for you, reads the item text the game copies, and searches the official trade site (pathofexile.com/trade2). A popup shows:
 - **Worth about**: a fair price from the cheapest listings (poe.ninja's exchange price for currency-like items)
 - the cheapest listings with seller online status and how long they've been listed. It searches **Instant Buyout and In Person**, like the trade site's default, and for a long list it looks at listings spread down the first hundred, so a few price-fixers at the bottom don't set the price; listings far below the poe.ninja price are dimmed. Every price shows ex, chaos or div after its icon; hover one to see it next to your own item (icon, name, stats and mods, like in the game) and its seller
 - for martial weapons, the weapon's **total DPS** (plus physical / elemental DPS) as a filter, like the trade site
 - the item's mods as search filters: tick, untick or change the minimums, then press Search again
 - **Open on trade site** to see the full search in your normal browser (where you're logged in, so you can whisper sellers)
 
-**Skill gems:** Ctrl+Shift+Q on a skill or support gem shows the same price popup as any item, with a **🔗 button** that opens poe.ninja’s builds for it in an in-app window, scrolled to the support gems players link with it most.
+**Skill gems:** Ctrl+Shift+C on a skill or support gem shows the same price popup as any item, with a **🔗 button** that opens poe.ninja’s builds for it in an in-app window, scrolled to the support gems players link with it most.
 
 The popup closes when you click elsewhere; press its **📌** to keep it open until you unpin it, press Esc or close it.
 

@@ -96,13 +96,13 @@ async function graphing(t) {
     // the graph: the value of what you hold through the last 7 days (every row carries them), or how it performed
     const col = (cell) => t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[${cell}].querySelector('b').textContent.trim())`);
     t.check(await t.eval(`[...document.querySelectorAll('#pfolio tr[data-id]')].filter((r) => !r.querySelector('.pfcheck')).every((r) => r.querySelector('.pfsp')) && document.querySelectorAll('#pfolio .pfsp').length > 0`), 'every priced row should have its own small graph');
-    t.check(await t.eval(`!!document.querySelector('#pfolio .pfchart') && document.querySelector('#pfrange .on').dataset.pfr + document.querySelector('#pfmode .on').dataset.pfm`) === '7value', 'the 7 day graph of the value should be the first thing shown');
+    t.check(await t.eval(`!!document.querySelector('#pfolio .pfchart') && document.querySelector('#pfrange').value + document.querySelector('#pfmode .on').dataset.pfm`) === '7value', 'the 7 day graph of the value should be the first thing shown');
     await t.snapshot('graph-value-7d', '#pfolio');
     // a short range comes out of the 7 days every row has: no fetching, and it names itself in the column
-    await t.click('#pfrange [data-pfr="3"]');
+    await t.eval(fire('#pfrange', 'change', "e.value = '3';"));
     await t.wait(300);
     t.check(await t.eval(`document.querySelector('#pfolio th[data-sort="change"]').textContent.trim() + !!document.querySelector('#pfolio .pfchart') + !document.querySelector('#pfolio .pfwait')`) === '3 daystruetrue', 'the 3 day range should draw its graph from the 7 days and name itself in the column');
-    await t.click('#pfrange [data-pfr="7"]');
+    await t.eval(fire('#pfrange', 'change', "e.value = '7';"));
     await t.wait(200);
     // the point under the pointer is told above the graph, and the line goes back to the last point when the pointer leaves
     const told = () => t.eval(`document.querySelector('#pfolio .pfrd span').textContent`);
@@ -145,9 +145,9 @@ async function graphing(t) {
     })()`);
     await t.click('#pfolio th[data-sort="value"]');
     await t.click('#pfmode [data-pfm="value"]');
-    await t.click('#pfrange [data-pfr="14"]');
+    await t.eval(fire('#pfrange', 'change', "e.value = '14';"));
     await t.wait(1200);
-    const long = await t.eval(`({ graph: !!document.querySelector('#pfolio .pfchart'), waiting: !!document.querySelector('#pfolio .pfwait'), range: document.querySelector('#pfrange .on').dataset.pfr, head: document.querySelector('#pfolio th[data-sort="change"]').textContent.trim(), saved: localStorage.getItem(Object.keys(localStorage).find((k) => /portfolio.range/.test(k))) })`);
+    const long = await t.eval(`({ graph: !!document.querySelector('#pfolio .pfchart'), waiting: !!document.querySelector('#pfolio .pfwait'), range: document.querySelector('#pfrange').value, head: document.querySelector('#pfolio th[data-sort="change"]').textContent.trim(), saved: localStorage.getItem(Object.keys(localStorage).find((k) => /portfolio.range/.test(k))) })`);
     t.check(long.graph && !long.waiting && long.range === '14' && long.head === '14 days' && long.saved === '"14"', 'the 14 day range should show its graph, name itself in the column and be kept: ' + JSON.stringify(long));
     await t.snapshot('range-14-days', '#pfolio');
 }
@@ -172,7 +172,7 @@ async function byNameAndLosers(t) {
     t.check(await t.eval(`document.querySelectorAll('#pfnames option').length`) > 0, 'the names that can be typed should be offered');
 
     await t.eval(`window.__peers.Prices.pool().forEach((r) => { r.sparkRaw = [0, -2, -4, -6, -8, -10, -12]; r.spark = r.sparkRaw; r.chRaw = r.ch = -12; })`); // everything fell this week
-    await t.click('#pfrange [data-pfr="7"]');
+    await t.eval(fire('#pfrange', 'change', "e.value = '7';"));
     await t.click('#pfolio [data-pft="loss"]');
     await t.wait(300);
     const loss = await t.eval(`({ sum: !!document.querySelector('#pfolio .pfsum'), rows: document.querySelectorAll('#pfolio table.pf tbody tr').length, pos: document.querySelectorAll('#pfolio tr[data-id]').length, lid: document.querySelectorAll('#pfolio tr[data-lid]').length, on: document.querySelector('#pfolio .pftabs .on').dataset.pft })`);
@@ -199,14 +199,14 @@ async function filtering(t) {
     await t.click('#pfolio [data-pft="pos"]');
     const rows = () => t.eval(`document.querySelectorAll('#pfolio tr[data-id]').length`);
     const all = await rows();
-    const type = (text) => t.eval(`(() => { const q = document.querySelector('#pfq'); q.focus(); q.value = ${JSON.stringify(text)}; q.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
+    const type = (text) => t.eval(`(() => { const q = document.querySelector('#pfname'); q.focus(); q.value = ${JSON.stringify(text)}; q.dispatchEvent(new Event('input', { bubbles: true })); return 1; })()`);
     const first = (await t.eval(`document.querySelector('#pfolio tr[data-id] b').textContent`)).toLowerCase();
     await type(first);
-    t.check(await rows() >= 1 && await rows() < all && await t.eval(`document.activeElement.id === 'pfq' && document.querySelector('#pfq').value === ${JSON.stringify(first)}`), 'typing in the filter should narrow the positions and keep the box focused: ' + await rows() + ' ' + await t.eval(`document.activeElement.id + '/' + (document.querySelector('#pfq') && document.querySelector('#pfq').value) + '/' + [...document.querySelectorAll('#pfolio tr[data-id] b')].map((b) => b.textContent)`));
+    t.check(await rows() >= 1 && await rows() < all && await t.eval(`document.activeElement.id === 'pfname' && document.querySelector('#pfname').value === ${JSON.stringify(first)}`), 'typing in the filter should narrow the positions and keep the box focused: ' + await rows() + ' ' + await t.eval(`document.activeElement.id + '/' + (document.querySelector('#pfname') && document.querySelector('#pfname').value) + '/' + [...document.querySelectorAll('#pfolio tr[data-id] b')].map((b) => b.textContent)`));
     await type('no such thing');
     t.check(await rows() === 0 && /No position matches/.test(await t.eval(`document.querySelector('#pfolio table.pf').textContent`)), 'a filter that matches nothing should say so');
     await t.click('#pfolio [data-pft="loss"]');
-    t.check(await t.eval(`document.querySelector('#pfq').value`) === 'no such thing', 'the filter should stay when the tab changes');
+    t.check(await t.eval(`document.querySelector('#pfname').value`) === 'no such thing', 'the filter should stay when the tab changes');
     await type('');
     await t.click('#pfolio [data-pft="pos"]');
     t.check(await rows() === all, 'clearing the filter should bring every position back');
@@ -242,7 +242,7 @@ async function grouping(t) {
     await t.click('#pfolio [data-pft="pos"]');
     t.check(await t.eval(`document.querySelectorAll('#pfolio tr[data-id] i.kd').length > 0 && !document.querySelector('#pfolio tr.pfgh')`), 'each position should have its kind as a tag, and there should be no headers when it is not grouped');
     await t.click('#pfolio [data-pfg="kind"]');
-    t.check(await t.eval(`document.querySelectorAll('#pfolio tr.pfgh').length > 0 && document.querySelector('#pfolio [data-pfg="kind"]').classList.contains('on')`), 'By kind should put a header over each kind');
+    t.check(await t.eval(`document.querySelectorAll('#pfolio tr.pfgh').length > 0 && document.querySelector('#pfgroup').classList.contains('on')`), 'By kind should put a header over each kind');
     await t.snapshot('grouped-by-kind', '#pfolio');
     await t.click('#pfolio [data-pfg="none"]');
     t.check(await t.eval(`!document.querySelector('#pfolio tr.pfgh')`), 'Ungrouped should take the headers away');

@@ -1500,8 +1500,9 @@ body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child 
 #itip .ithint { margin-top: 6px; font-size: 11px; color: var(--muted); font-style: italic; }
 /* the currency picker beside the league and category: as wide as its word, so the other boxes and the buttons keep their room */
 #punit { width: auto; flex: 0 0 auto; min-width: 0; }
-#tab-prices > .row:first-child { flex-wrap: wrap; row-gap: 4px; }
-#tab-prices > .row:first-child #league, #tab-prices > .row:first-child #ptype { flex: 1 1 70px; min-width: 70px; }
+#ptools { flex-wrap: wrap; row-gap: 4px; }
+#ptools #league { flex: 1 1 0; min-width: 90px; }
+#ptools #ptype { flex: 1.1 1 0; min-width: 108px; } /* (its longest word, "All item types", must fit; the full-tracker button is only its picture so the league keeps room) */
 #pmovers .mvc { max-width: 20%; } #pmovers .mvr { justify-content: flex-start; }
 /* eight to a row: the picture on top, the change under it */
 #pmovers .mvc { flex-direction: column; gap: 0; max-width: 12.5%; padding: 2px 0 1px; }
@@ -1950,7 +1951,6 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfb { background: none; border: 0; border-radius: 0; box-shadow: none; text-shadow: none; color: #cdbf9a; padding: 3px 9px; min-height: 0; font-size: 13px; cursor: pointer; } #pfolio .pfb:hover { color: var(--gold2); }
 #pfolio .pftabs .pfb.on, #pfolio .pfpills .pfb.on { background: none; border: 0; border-radius: 0; box-shadow: none; text-shadow: none; color: var(--gold2); } /* (the theme paints every button that is "on" with the ember, and with an id in its selector) */
 #pfolio .pftabs .pfb.on { font-weight: 600; box-shadow: inset 0 -2px 0 var(--gold); } #pfolio .pftabs .pfb.add { color: var(--gold); }
-#pfolio .pfctl { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 8px; margin: 2px 0; }
 #pfolio .pfpills { display: flex; gap: 2px; } #pfolio .pfpills .pfb { padding: 1px 6px; border-radius: 10px; font-size: 12.5px; } #pfolio .pfpills .pfb.on { background: rgba(200, 170, 110, 0.22); border-radius: 10px; }
 #pfolio .pfgraph { margin: 0; } #pfolio .pfchart { display: block; width: 100%; height: auto; } #pfolio .pfchart text { fill: #cdbf9a; font-size: 10.5px; text-shadow: none; }
 #pfolio .pfrd { display: flex; align-items: center; min-height: 20px; margin: 2px 0 0; font-size: 12.5px; font-weight: 600; color: var(--gold2); }
@@ -1978,18 +1978,19 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfinfo { margin-top: 8px; font-size: 12px; } #pfolio .pfinfo summary { cursor: pointer; color: #cdbf9a; } #pfolio .pfinfo .muted { color: #cdbf9a; } #pfolio .pfinfo p { margin: 4px 0; }
 #pfolio .pfempty { padding: 16px 0; text-align: center; }
 #pfolio .pfgraph { position: relative; } #pfolio .pftip { position: absolute; z-index: 5; pointer-events: none; white-space: nowrap; padding: 2px 8px; border: 1px solid var(--gold); border-radius: 5px; background: #0b0906; font-size: 12.5px; font-weight: 600; color: #fff4d6; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6); }
-#pfolio .pfaddbar { display: flex; align-items: center; gap: 6px; margin: 4px 0 2px; } #pfolio .pfaddbar form { display: flex; flex: 1; min-width: 0; gap: 4px; }
-#pfolio .pfaddbar #pfname { flex: 1; min-width: 0; padding: 2px 7px; font-size: 12.5px; } #pfolio .pfaddbar #pfnum { width: 56px; padding: 2px 4px; font-size: 12.5px; text-align: right; }
-#pfolio .pfaddbar .pfb.add { border: 1px solid var(--gold); border-radius: 5px; color: var(--gold2); padding: 2px 9px; white-space: nowrap; }
+/* the one line over a table: the range, the box (filter and add by name), how many, ＋, the copied item, the grouping */
+#pfolio .pfbar { display: flex; align-items: center; gap: 5px; margin: 4px 0 4px; } #pfolio .pfbar form { display: flex; flex: 1; min-width: 0; gap: 4px; }
+#pfolio .pfbar #pfname { flex: 1; min-width: 0; padding: 2px 7px; font-size: 12.5px; } #pfolio .pfbar #pfnum { flex: none; width: 44px; padding: 2px 4px; font-size: 12.5px; text-align: right; }
+#pfolio .pfbar .pfsel { flex: none; width: auto; padding: 2px 4px; font-size: 12.5px; }
+#pfolio .pfbar .pfb { flex: none; border: 1px solid var(--line, #5a4a2c); border-radius: 5px; padding: 2px 7px; white-space: nowrap; line-height: 1.3; }
+#pfolio .pfbar .pfb.add { border-color: var(--gold); color: var(--gold2); } #pfolio .pfbar .pfb.grp.on { background: rgba(200, 170, 110, 0.22); color: var(--gold2); border-color: var(--gold); }
 #pfolio .pfsum { margin: 4px 0 6px; font-size: 12.5px; color: #cdbf9a; }
-#pfolio .pfsearch { margin: 3px 0 2px; } #pfolio .pfsearch input { width: 100%; padding: 2px 8px; font-size: 12.5px; }
 #pfolio .pftabs .pfb small { margin-left: 3px; padding: 0 5px; border-radius: 8px; background: rgba(210, 85, 63, 0.3); color: #ffb4a6; font-size: 11px; font-weight: 700; }
 #pfolio td.ct { white-space: nowrap; } #pfolio .pfn { display: inline-block; vertical-align: middle; }
 #pfolio .pfst { display: inline-flex; flex-direction: column; margin-left: 3px; vertical-align: middle; } #pfolio .pfst button { width: 14px; height: 11px; padding: 0; border: 0; border-radius: 3px; background: none; box-shadow: none; color: #9d8f6c; font-size: 8px; line-height: 11px; text-shadow: none; cursor: pointer; } #pfolio .pfst button:hover { background: rgba(200, 170, 110, 0.25); color: var(--gold2); }
 #pfolio td.rm, #pfolio th:last-child:empty { width: 22px; padding: 0 2px; } #pfolio .pfrm { padding: 0 4px; font-size: 11px; color: #8c7d5a; } #pfolio .pfrm:hover { color: var(--red); background: rgba(210, 85, 63, 0.15); border-radius: 4px; }
 /* The kind of a position: a tag in its own colour (the hue is --k, set from the kind's name), a header over the rows of a kind when they are grouped, and the allocation bars in the colour of the kind */
 #pfolio .kd { --ks: 60%; } #pfolio i.kd, #pfolio .nmw i.kd, #pfolio span.kd { display: inline-block; padding: 0 6px; border-radius: 8px; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; line-height: 15px; color: hsl(var(--k) var(--ks) 76%); background: hsl(var(--k) var(--ks) 55% / 0.16); border: 1px solid hsl(var(--k) var(--ks) 62% / 0.5); }
-#pfolio .pfctr { display: flex; align-items: center; gap: 10px; }
 #pfolio table.pf tr.pfgh td { text-align: left; padding: 9px 4px 3px; background: none; border-bottom: 1px solid rgba(200, 170, 110, 0.35); cursor: pointer; } #pfolio table.pf tr.pfgh:hover .pfcar { color: var(--gold2); } #pfolio table.pf tr.pfgh small { margin-left: 8px; font-size: 11.5px; color: #b9aa86; }
 #pfolio .pfar .bar[style] i { background: hsl(var(--k) var(--ks, 60%) 58%); }
 #pfolio table.pf:not(.act) td, #pfolio table.pf:not(.act) th { padding-left: 2px; padding-right: 2px; } #pfolio table.pf:not(.act) .pfsp { width: 44px; }
@@ -2000,3 +2001,4 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfov { display: flex; align-items: stretch; gap: 10px; height: var(--top-h); margin: 0 0 4px; } #pfolio .pfstats { flex: none; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; min-width: 112px; } #pfolio .pfmain { flex: 1; min-width: 0; display: flex; flex-direction: column; } #pfolio .pfmain .pfgraph { flex: 1; min-height: 0; display: flex; flex-direction: column; } #pfolio .pfmain .pfchart { flex: 1; min-height: 0; } #pfolio .pfmain .pfpills .pfb { padding-top: 0; padding-bottom: 0; } #pfolio .pfl[data-fold]:hover .pfcar { color: var(--gold2); } #pfolio .pfmain .pfpills { justify-content: flex-end; } #pfolio .pfmain .pfwait { margin: 14px 0; } #pfolio .pfstats .pfsub { max-width: 124px; line-height: 1.25; }
 /* the pickers and the page buttons (and the overview) run as wide as on the List page: they cancel the box's side padding, so nothing moves sideways when the page changes */
 #pfolio .pfov, #pfolio #pftools, #pfolio > .pfsec[data-fold="overview"] { margin-left: -8px; margin-right: -8px; } #pfolio .pfov { padding: 0 8px; }
+/* the pickers and the page buttons (and the overview) run as wide as on the List page: they cancel the box's side padding, so nothing moves sideways when the page changes */
