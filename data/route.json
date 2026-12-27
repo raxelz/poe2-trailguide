@@ -4292,6 +4292,7 @@
    {
     "id": "the-hallowed-tombs",
     "name": "The Hallowed Tombs",
+    "also": ["Blighted Crypt"],
     "level": "56",
     "tasks": [
      {
@@ -4322,11 +4323,10 @@
      {
       "id": "act5-tombs-blighted-crypt",
       "worth": true,
-      "why": "+40 Spirit, the biggest of the three Spirit skulls",
       "text": "{loc:Blighted Crypt}: kill {boss:Blighted Revulsion} and use the {item:Gemcrust Skull}",
       "optional": true,
       "boss": true,
-      "log": [{ "recv": "+40 Spirit", "zone": "Blighted Crypt" }],
+      "log": [{ "recv": "+40 Spirit", "zone": "Blighted Crypt" }, { "who": "Elwynian", "say": "Let's not tell Cedrus about this little excursion", "maybe": true }],
       "rewards": [
        {
         "text": "+40 Spirit",
@@ -4361,6 +4361,7 @@
    {
     "id": "fallen-estates",
     "name": "Fallen Estates",
+    "also": ["Den of Pleasure"],
     "level": "57",
     "tasks": [
      {
@@ -4380,14 +4381,14 @@
      {
       "id": "act5-estates-den-of-pleasure",
       "optional": true,
-      "text": "Locate the {loc:Den of Pleasure}"
+      "text": "Find and enter {loc:Den of Pleasure}",
+      "img": { "file": "local-den-of-pleasure-entrance.webp", "cap": "The entrance to the Den of Pleasure, in the Fallen Estates", "credit": "in-game screenshot" }
      },
      {
       "id": "act5-estates-kill-armando",
       "needs": ["act5-estates-den-of-pleasure"],
       "worth": true,
-      "why": "A Book of Specialisation: 2 Weapon Set Passive Skill Points",
-      "text": "{loc:Den of Pleasure}: kill {boss:Armando, the Showman} and use the {item:Book of Specialisation}",
+      "text": "Defeat {boss:Armando, the Showman} and use the {item:Book of Specialisation}",
       "optional": true,
       "boss": true,
       "log": [{ "recv": "2 Weapon Set Passive Skill Points", "zone": "Den of Pleasure" }],
@@ -4396,6 +4397,10 @@
         "text": "+2 Weapon Set Passive Points (Book of Specialisation)",
         "kind": "perm"
        }
+      ],
+      "img": [
+       { "file": "local-den-armando-the-showman.webp", "cap": "Armando, the Showman, in the Den of Pleasure", "credit": "in-game screenshot" },
+       { "file": "local-den-armando-book.webp", "cap": "The Book of Specialisation he drops: right-click it for 2 Weapon Set Passive Skill Points", "credit": "in-game screenshot" }
       ]
      },
      {

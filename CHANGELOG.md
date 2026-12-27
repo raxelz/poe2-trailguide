@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.77
+
+### Fixed
+- **Inside the Blighted Crypt or the Den of Pleasure the next step used to vanish** (the tracker went back to the EndGame, because the game names those areas and the route had no stop for them). They now count as part of The Hallowed Tombs and the Fallen Estates, so the card of the Blighted Crypt step stays, and "Find and enter Den of Pleasure" ticks itself when you go in, followed by "Defeat Armando" (with pictures of him and of his Book of Specialisation). The Blighted Crypt step is suggested when Elwynian says "Let's not tell Cedrus about this little excursion" on the way out (the game writes nothing else when the Gemcrust Skull is used).
+- **Compact mode, the card of an optional step:** "Optional" is a tag beside the reward and "Worth it", not in the label; Snooze is under Mark ✓ and looks the same; the light bulb is gone (pointing at the card shows its tips, as before); the label no longer leaves a wide gap before the step.
+
 ## 0.16.76
 
 ### Fixed

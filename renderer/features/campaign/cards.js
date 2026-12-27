@@ -233,7 +233,7 @@ return {
     el.innerHTML = this.nxHtml(t, z, label, text, peek && gi === this.cur) + (opt ? this.nxHtml(opt, z, optLabel, opt.text, false, 'opt') : '');
     for (const card of el.querySelectorAll('.nx[data-id]')) {
       const id = card.dataset.id, st = this.stepMap[id];
-      const zz = card.querySelector('.snz'); if (zz) zz.onclick = (e) => { e.stopPropagation(); this.snooze(id); };
+      for (const zz of card.querySelectorAll('.snz')) zz.onclick = (e) => { e.stopPropagation(); this.snooze(id); };
       card.onclick = (e) => {
         if (e.target.closest('.snz')) return; // anywhere else on the card ticks it: text, tips, background and picture
         const scrolled = peers.Compact.on && this.peek?.id === id ? this.peek : null, was = !!this.done[id]; // only the card of the step you scrolled to
@@ -256,13 +256,17 @@ return {
     const how = { tick: 'Ticks itself from the game log', suggest: 'Click when done. The game log may suggest it', manual: "Can't be detected automatically: click once you have done it" }[this.detection(t.id)];
     const box = done ? `<span class="nxc mdone" title="Done: click to untick">✓ Done</span>` : `<button class="nxc mhbtn mdonebtn${hinted ? ' maybe' : ''}" title="${how}">Mark ✓</button>`;
     const more = this.moreHtml(t, z);
+    // an optional step: the full window says so in the label, with Snooze beside it; compact mode (little room) puts "Optional" among the rewards and Snooze under Mark ✓
+    const snoozeTip = 'Not now: hide this optional step. It stays in the list of steps, and you can wake it there.', canSnooze = t.optional && !done;
+    const optTag = t.optional && !cls ? '<span class="opttag co" title="You can skip this one">Optional</span>' : '';
+    const rewards = (t.rewards || []).map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('');
     return `<div class="nx${cls ? ' ' + cls : ''}${hinted ? ' hint' : ''}${done ? ' ticked' : ''}${t.finale ? ' finale' : ''}" data-id="${esc(t.id)}" title="${done ? 'Click to untick' : 'Click to tick'}">
-      ${t.finale ? finaleArt(t) : ''}<span class="nxl">${label}${t.optional && !cls ? ' · optional' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${t.optional && !done ? '<button class="snz" title="Not now: hide this optional step. It stays in the list of steps, and you can wake it there.">💤 Snooze</button>' : ''}</span>
+      ${t.finale ? finaleArt(t) : ''}<span class="nxl">${label}${t.optional && !cls ? '<span class="fo"> · optional</span>' : ''}${back ? ' · <a href="#" class="nxback">↩ next step</a>' : ''}${canSnooze ? `<button class="snz fo" title="${snoozeTip}">💤 Snooze</button>` : ''}</span>
       <span class="nxt">${this.pillHtml(t)}${this.markup(text, z.act)}</span>
       ${t.deathsIn && this.lost[t.id] ? `<span class="tries" title="Counted from your first death here, while the app is running">💀 ${this.lost[t.id]} death${this.lost[t.id] === 1 ? '' : 's'} here</span>` : ''}
-      ${t.rewards?.length ? `<span class="rw">${t.rewards.map((r) => `<span class="${esc(r.kind || '')}">${this.markup(r.text, z.act)}</span>`).join('')}</span>` : ''}
+      <span class="nxbr co"></span>${rewards || optTag ? `<span class="rw">${optTag}${rewards}</span>` : ''}
       ${done ? '' : this.worthHtml(t)}
-      ${more ? `<span class="nxi" title="${more.hint.slice(more.hint.indexOf(' ') + 1)}">${more.hint.slice(0, more.hint.indexOf(' '))}</span>` : ''}${box}${hinted ? '<span class="nxh">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
+      ${more ? `<span class="nxi" title="${more.hint.slice(more.hint.indexOf(' ') + 1)}">${more.hint.slice(0, more.hint.indexOf(' '))}</span>` : ''}<span class="nxact">${box}${canSnooze ? `<button class="snz co nxc mhbtn" title="${snoozeTip}">Snooze</button>` : ''}</span>${hinted ? '<span class="nxh">✔ Detected as potentially done: click to tick, right-click to dismiss</span>' : ''}
       ${more ? more.html : ''}
     </div>`;
   },

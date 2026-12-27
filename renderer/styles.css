@@ -167,7 +167,7 @@ body.compact #actEmpty { display: none; }
 .snz { font: inherit; font-size: 10.5px; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 0 8px; border-radius: 999px; background: none; border: 1px solid var(--line); color: var(--muted); cursor: pointer; line-height: 1.5; }
 .snz:hover { color: var(--text); border-color: var(--gold2); }
 #nextStep .nxl .snz { margin-left: 8px; vertical-align: 1px; }
-body.compact #nextStep .nxl .snz { padding: 1px 10px; font-size: 11px; color: var(--text); border-color: var(--gold2); }
+body.compact #nextStep :is(.nxl, .nxact) .snz { padding: 1px 10px; font-size: 11px; color: var(--text); border-color: var(--gold2); }
 #route li .rw .snz { margin-left: 2px; }
 #route li.snoozed:not(.done) { opacity: .5; } #route li.snoozed .snz.wake { color: var(--gold2); border-color: var(--gold2); }
 /* the next optional step in the area, under the next required one: quieter, so the required one still leads */
@@ -307,7 +307,7 @@ body.compact #trialCard ul { display: none; }
 body.compact #trialCard:hover ul { display: block; }
 /* compact mode: hovering the step opens its picture and tips underneath (the window grows to fit) */
 #nextStep .more, #nextStep .nxi { display: none; }
-body.compact #nextStep .nxi { display: inline; }
+/* (the light bulb of the card's tips is not shown in compact mode: pointing at the card opens them) */
 body.compact #nextStep .nx:hover .more { display: block; align-self: stretch; cursor: pointer; }
 #nextStep .more .tn { display: block; margin-top: 5px; font-size: 12px; line-height: 1.35; white-space: pre-line; }
 #nextStep .more .pic { margin-top: 6px; cursor: pointer; }
@@ -477,7 +477,11 @@ body:not(.compact) #compactTimer { display: none; }
 body.compact #nextStep .nx { margin: 4px 0 0; }
 body.compact #nextStep .nx:hover .more { flex-basis: 100%; order: 4; }
 /* the optional card: the label and how it gets ticked on the first line, then the step, then its rewards and why it is worth it side by side */
-body.compact #nextStep .nx.opt :is(.rw, .worth) { order: 3; flex-basis: auto; }
+/* (written out, so it wins over the same rule for the full window higher up) */
+body.compact #nextStep .nx:not(.alldone):not(.finale) > .rw, body.compact #nextStep .nx:not(.alldone):not(.finale) > .worth { order: 4; flex: 0 1 auto; align-self: center; }
+/* (a line break before them: the rewards, the tag and Worth it share the line under the step) */
+body.compact #nextStep .nx > .nxbr { order: 3; flex: 0 0 100%; height: 0; margin: 0; padding: 0; }
+#nextStep .nxact > :is(.snz, .nxc) { box-sizing: border-box; height: 22px; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1; }
 /* the zone's level advice shares the zone's line */
 body.compact #nowTitle .here { margin-right: 8px; }
 body.compact #nowTitle .zlv { display: inline-block; margin-left: 0; font-size: 11.5px; white-space: nowrap; }
@@ -1451,7 +1455,15 @@ body.compact .nowbar :is(a, button, .setcur) { -webkit-app-region: no-drag; }
 body.compact #nowTitle .here { margin-right: 0; }
 
 /* the next-step card ends with the same Mark ✓ button as the map line; a step that is done shows a green Done chip like the map's Success one */
-#nextStep .nx:not(.alldone):not(.finale) > :is(.nxc, .nxi) { order: 2; }
+#nextStep .nx:not(.alldone):not(.finale) > :is(.nxact, .nxi) { order: 2; }
+#nextStep .nxact { display: flex; flex-direction: column; align-items: stretch; gap: 3px; flex: none; align-self: center; }
+#nextStep .nxact > * { margin: 0; text-align: center; }
+#nextStep .co { display: none; }
+body.compact #nextStep .co { display: inline-block; }
+body.compact #nextStep .fo { display: none; }
+/* compact: the label is only as wide as its words (the zone line above keeps its own column) */
+body.compact #nextStep .nx:not(.alldone):not(.finale) > .nxl { min-width: 0; margin-right: 8px; }
+#nextStep .rw span.opttag { padding: 0 7px; background: none; border: 1px dashed var(--gold); color: var(--gold2); }
 #nextStep .nxi { white-space: nowrap; font-size: 11px; color: var(--muted); }
 #nextStep .nxc { flex: none; align-self: center; white-space: nowrap; }
 #nextStep .nxc.mdone { padding: 1px 8px; border: 1px solid var(--gold); border-radius: 6px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, #3a2c16 var(--solid), transparent); }
