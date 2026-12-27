@@ -156,7 +156,7 @@ return {
     if (!now) { this.folioLog('remove', e.name, -e.qty, 0, price); this.folioPref.sel = null; } else if (now.qty !== e.qty) this.folioLog('count', e.name, now.qty - e.qty, now.qty, price);
     this.folioSave(); this.drawFolio();
   },
-  // the league, type and unit pickers and the row of pages (List … Portfolio) sit right under the overview while the portfolio is on show (in `#pftools`), where they are under the bands on the other pages
+  // the league, type and unit pickers and the row of pages (Market … Alerts) sit right under the overview while the portfolio is on show (in `#pftools`), where they are under the bands on the other pages
   folioTools(onShow) {
     const pickers = $('#ptools'), pages = $('#pnav'), host = onShow && $('#pftools'), page = $('#tab-prices');
     if (host) { host.appendChild(pickers); host.appendChild(pages); return; }

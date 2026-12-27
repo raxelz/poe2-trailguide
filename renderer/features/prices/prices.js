@@ -12,6 +12,7 @@ import * as pfmt from './format.js';
 import * as pninja from './ninja.js';
 import { createFolio } from './folio.js';
 import * as prates from './rates.js';
+import { iconSelect } from '../../lib/iconselect.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
 export function createPrices({ api, clock, peers }) {
@@ -128,6 +129,14 @@ const Prices = {
   get uid() { return prates.uid(this); },
   get uname() { return prates.uname(this); },
   units() { return prates.units(this); },
+  // fill a currency picker (the Market's, the Atlas's, the Money tab's: the same choice) with the units, each with its picture, and show the one in use → whether there are any
+  fillUnit(sel) {
+    const opts = this.units().map((id) => `<option value="${esc(id)}" data-img="${esc(this.icons.get(id) || '')}">${esc((this.nm[id] || (id === this.primaryId ? this.unit : id) || '').replace(/ Orb$/, '').replace(/ of Kalandra$/, ''))}</option>`).join('');
+    if (sel.dataset.o !== opts) { sel.innerHTML = opts; sel.dataset.o = opts; }
+    if (opts) sel.value = this.uid;
+    iconSelect(sel).sync();
+    return !!opts;
+  },
   // price + small currency picture (falls back to the unit's name)
   money(v) { const ic = this.icons.get(this.uid); return `${this.fmt(this.val(v))}${ic ? iconHtml(ic, this.uname, 'ui') : ` <span class="muted">${esc(this.uname || '')}</span>`}`; },
   spark(data) { return pcharts.spark(data); },
@@ -189,9 +198,7 @@ const Prices = {
     return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
   },
   draw() {
-    const opts = this.units().map((id) => '<option value="' + esc(id) + '">' + esc((this.nm[id] || id).replace(/ Orb$/, '')) + '</option>').join('');
-    if ($('#punit').dataset.o !== opts) { $('#punit').innerHTML = opts; $('#punit').dataset.o = opts; }
-    $('#punit').value = this.uid; $('#punit').title = 'Show prices, changes and charts in this currency';
+    this.fillUnit($('#punit')); $('#punit').title = 'Show prices, changes and charts in this currency';
     $('#ptable').classList.toggle('hidden', this.view !== 'list');
     $('#pheat').classList.toggle('hidden', this.view !== 'heat');
     $('#pflip').classList.toggle('hidden', this.view !== 'flip');
