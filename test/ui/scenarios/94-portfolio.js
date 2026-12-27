@@ -265,11 +265,11 @@ async function foldingAndTyping(t) {
     const P = 'window.__peers.Prices';
     await t.click('#pfolio [data-pft="pos"]'); await t.wait(200);
     const has = (sel) => t.eval(`!!document.querySelector('#pfolio ${sel}')`);
-    await t.click('#pfolio .pfunit [data-fold="overview"]');
-    t.check(!(await has('.pfgrid')) && await has('.pffold[data-fold="overview"]'), 'Hide should fold the overview into a line');
+    await t.click('#pfolio .pfsec[data-fold="overview"]');
+    t.check(!(await has('.pfgrid')) && await has('.pfsec[data-fold="overview"]'), 'pressing Overview should fold it away');
     t.check(await t.eval(`${P}.folioPref.fold.overview === 1`), 'the fold should be remembered');
-    await t.click('#pfolio .pffold');
-    t.check(await has('.pfgrid') && !(await has('.pffold')), 'pressing the line should open the overview again');
+    await t.click('#pfolio .pfsec[data-fold="overview"]');
+    t.check(await has('.pfgrid'), 'pressing it again should open the overview');
     if (await has('.pfsec[data-fold="cash"]')) {
         await t.click('#pfolio .pfsec[data-fold="cash"]');
         t.check(!(await has('.pfcr')), 'the currency on hand should fold to its header');

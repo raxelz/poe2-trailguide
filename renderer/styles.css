@@ -1936,7 +1936,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; border-top: 1px solid rgba(200, 170, 110, 0.3); }
 #pfolio .pfs { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; min-width: 0; padding: 3px 0; border-bottom: 1px solid rgba(200, 170, 110, 0.18); font-size: 13px; }
 #pfolio .pfs b { font-weight: 600; text-align: right; } #pfolio .pfs small { font-size: 11px; font-weight: 600; }
-#pfolio .pfunit { margin: 3px 0 0; font-size: 11px; color: #b9aa86; text-align: right; } #pfolio .pfunit img { width: 14px; height: 14px; vertical-align: -3px; }
+#pfolio .pfunit { display: flex; justify-content: space-between; align-items: center; margin: 3px 0 2px; font-size: 11px; color: #b9aa86; } #pfolio .pfunit img { width: 14px; height: 14px; vertical-align: -3px; }
 #pfolio .pftabs { display: flex; align-items: center; margin: 6px 0 4px; border-bottom: 1px solid rgba(200, 170, 110, 0.3); } #pfolio .pftabs .gap { flex: 1; }
 #pfolio .pfb { background: none; border: 0; border-radius: 0; box-shadow: none; text-shadow: none; color: #cdbf9a; padding: 3px 9px; min-height: 0; font-size: 13px; cursor: pointer; } #pfolio .pfb:hover { color: var(--gold2); }
 #pfolio .pftabs .pfb.on, #pfolio .pfpills .pfb.on { background: none; border: 0; border-radius: 0; box-shadow: none; text-shadow: none; color: var(--gold2); } /* (the theme paints every button that is "on" with the ember, and with an id in its selector) */
@@ -1983,9 +1983,8 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfctr { display: flex; align-items: center; gap: 10px; }
 #pfolio table.pf tr.pfgh td { text-align: left; padding: 9px 4px 3px; background: none; border-bottom: 1px solid rgba(200, 170, 110, 0.35); cursor: pointer; } #pfolio table.pf tr.pfgh:hover .pfcar { color: var(--gold2); } #pfolio table.pf tr.pfgh small { margin-left: 8px; font-size: 11.5px; color: #b9aa86; }
 #pfolio .pfar .bar[style] i { background: hsl(var(--k) var(--ks, 60%) 58%); }
-#pfolio table.pf.mv .nmw b { max-width: 84px; } #pfolio table.pf.mv td, #pfolio table.pf.mv th { padding-left: 2px; padding-right: 2px; } #pfolio table.pf.mv .pfsp { width: 44px; }
+#pfolio table.pf:not(.act) .nmw b { max-width: 84px; } #pfolio table.pf:not(.act) td, #pfolio table.pf:not(.act) th { padding-left: 2px; padding-right: 2px; } #pfolio table.pf:not(.act) .pfsp { width: 44px; }
 /* What can be folded away (the overview, the currency on hand, a kind when grouped) and the count that is typed in its row */
 #pfolio [data-fold] { cursor: pointer; user-select: none; } #pfolio .pfcar { display: inline-block; width: 13px; color: #b9aa86; font-size: 10px; }
-#pfolio .pffold { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 2px 0 6px; padding: 4px 2px; border-bottom: 1px solid rgba(200, 170, 110, 0.3); font-size: 13px; } #pfolio .pffold b { color: #fff4d6; } #pfolio .pffold:hover .pfcar { color: var(--gold2); }
-#pfolio .pfunit .pfcol { margin-left: 8px; padding: 0 6px; font-size: 11px; } #pfolio .pfsec .n { margin-left: 8px; color: #f2e9d2; text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+#pfolio .pfsec:hover .pfcar { color: var(--gold2); } #pfolio .pfsec .n { margin-left: 10px; color: #f2e9d2; text-transform: none; letter-spacing: 0; font-size: 12.5px; } #pfolio .pfsec .n.up { color: var(--green); } #pfolio .pfsec .n.down { color: var(--red); }
 #pfolio .pfn { cursor: text; border-bottom: 1px dotted transparent; } #pfolio .pfn:hover { color: var(--gold2); border-bottom-color: currentColor; } #pfolio input.pfqi { width: 62px; padding: 0 3px; font-size: 13px; text-align: right; }
