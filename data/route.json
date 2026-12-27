@@ -1468,6 +1468,10 @@
       "required": true,
       "rewards": [
        {
+        "text": "+1 Charm Slot",
+        "kind": "perm"
+       },
+       {
         "text": "+30% Charm Charges",
         "kind": "perm"
        },
@@ -3068,8 +3072,8 @@
      },
      {
       "id": "act4-whakapanu-shark-pit",
-      "worth": false,
-      "why": "An extra boss, not needed to progress",
+      "worth": true,
+      "why": "Drops a Shark Fin: Kaimana turns it into a permanent buff (a Lesson of Kaom or Rakiata). Not needed to progress",
       "text": "Shark Pit: {boss:Great White One}",
       "optional": true,
       "boss": true,
@@ -3077,6 +3081,11 @@
        {
         "text": "Shark Fin",
         "kind": "item"
+       },
+       {
+        "text": "Permanent buff: hand the Shark Fin to Kaimana in Kingsmarch",
+        "kind": "perm",
+        "link": true
        }
       ]
      },
@@ -3209,6 +3218,27 @@
       "img": { "file": "local-kingsmarch-dannig.webp", "cap": "Dannig, by the Salvage Bench", "credit": "in-game screenshot" }
      },
      {
+      "id": "act4-kingsmarch-hideout-kaimana-shark-fin",
+      "needs": ["act4-whakapanu-shark-pit"],
+      "worth": true,
+      "why": "A permanent buff for the Shark Fin, if you killed the Great White One",
+      "text": "Give the {item:Shark Fin} to {npc:Kaimana} on the ship and pick a Lesson",
+      "optional": true,
+      "rewards": [
+       {
+        "text": "Permanent buff (pick 1)",
+        "kind": "perm"
+       }
+      ],
+      "near": "Kaimana is on the ship, next to Matiki. Right-click the Lesson you choose in the reward window to receive it",
+      "notesAfter": [
+       {
+        "type": "warning",
+        "text": "PERMANENT — you get one Lesson only!\n• Kaom's Lesson: 30% increased Global Armour, Evasion and Energy Shield (the simple pick)\n• Rakiata's Lesson: 15% of Armour also applies to Elemental Damage, Deflection Rating equal to 12% of Evasion Rating, 12% faster start of Energy Shield recharge"
+       }
+      ]
+     },
+     {
       "id": "act4-kingsmarch-hideout-sail-shrike",
       "log": [{ "reached": "shrike-island" }],
       "text": "Talk to {npc:Makoru} on the ship and sail to {loc:Shrike Island}"
@@ -3304,7 +3334,7 @@
       "rewards": [
        {
         "text": "+30% Life or Mana Recovery from Flasks (pick one)",
-        "kind": "currency"
+        "kind": "perm"
        }
       ]
      },
@@ -3611,11 +3641,15 @@
         "kind": "perm"
        },
        {
-        "text": "+5% Fire/Cold/Lightning Res (recommended)",
+        "text": "Tawhoa's Test: +5% Lightning Res (recommended) or +5 Dex",
         "kind": "perm"
        },
        {
-        "text": "+5 Str/Dex/Int (alt)",
+        "text": "Tasalio's Test: +5% Cold Res (recommended) or +5 Int",
+        "kind": "perm"
+       },
+       {
+        "text": "Ngamahu's Test: +5% Fire Res (recommended) or +5 Str",
         "kind": "perm"
        }
       ],
@@ -4286,6 +4320,22 @@
       "boss": true
      },
      {
+      "id": "act5-tombs-blighted-crypt",
+      "worth": true,
+      "why": "+40 Spirit, the biggest of the three Spirit skulls",
+      "text": "{loc:Blighted Crypt}: kill {boss:Blighted Revulsion} and use the {item:Gemcrust Skull}",
+      "optional": true,
+      "boss": true,
+      "log": [{ "recv": "+40 Spirit", "zone": "Blighted Crypt" }],
+      "rewards": [
+       {
+        "text": "+40 Spirit",
+        "kind": "perm"
+       }
+      ],
+      "near": "A side area of The Hallowed Tombs (level 58). Destroy the Heart of the Blight first, then right-click the skull in your inventory"
+     },
+     {
       "id": "act5-tombs-gardens",
       "log": [{ "reached": "gardens-of-cecilia" }],
       "text": "Find and enter the {loc:Gardens of Cecilia}",
@@ -4331,6 +4381,22 @@
       "id": "act5-estates-den-of-pleasure",
       "optional": true,
       "text": "Locate the {loc:Den of Pleasure}"
+     },
+     {
+      "id": "act5-estates-kill-armando",
+      "needs": ["act5-estates-den-of-pleasure"],
+      "worth": true,
+      "why": "A Book of Specialisation: 2 Weapon Set Passive Skill Points",
+      "text": "{loc:Den of Pleasure}: kill {boss:Armando, the Showman} and use the {item:Book of Specialisation}",
+      "optional": true,
+      "boss": true,
+      "log": [{ "recv": "2 Weapon Set Passive Skill Points", "zone": "Den of Pleasure" }],
+      "rewards": [
+       {
+        "text": "+2 Weapon Set Passive Points (Book of Specialisation)",
+        "kind": "perm"
+       }
+      ]
      },
      {
       "id": "act5-estates-gate",

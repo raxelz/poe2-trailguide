@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.76
+
+### Fixed
+- **The Great White One (Shark Pit, Whakapanu Island) was marked "safe to skip", and the permanent buff it leads to was not in the route.** Its Shark Fin is taken to Kaimana on the ship in Kingsmarch for a Lesson: Kaom's (30% increased Global Armour, Evasion and Energy Shield) or Rakiata's (15% of Armour also applies to Elemental Damage, Deflection Rating from Evasion, faster Energy Shield recharge), one of the two, for good. The fight is now marked "worth it", and a step in Kingsmarch (after Singing Caverns) tells you to hand the fin in and pick, listed among the permanent buffs with the warning that it cannot be changed. The game writes nothing to its log when you take a Lesson, so this step is ticked by hand. Whakapanu Island is marked on the route map as a zone with a permanent buff (a "link" reward on the fight points to Kaimana's step; it is not counted twice).
+- **Permanent buffs the route did not have (checked against Mobalytics and Outputlag, both for 1.0).** New optional steps, each listed among the permanent buffs and ticked from the log when the game logs the reward: **Blighted Crypt** (Act 5, off The Hallowed Tombs; kill Blighted Revulsion and use the Gemcrust Skull: +40 Spirit, which makes the 100 Spirit of a finished campaign) and **Den of Pleasure** (Act 5, off the Fallen Estates; kill Armando and use his Book of Specialisation: +2 Weapon Set Passive Skill Points).
+- **The Goddess of Justice (Abandoned Prison) is a permanent buff, not a "currency" reward**, so the zone gets the permanent-buff mark and the Buffs tab lists it (+30% Life or Mana Recovery from Flasks, pick one).
+- **The Valley of the Titans relic altar also gives +1 Charm Slot**, and **the Trials of the Ancestors list one pick per trial** (Tawhoa: Lightning Resistance or Dexterity, Tasalio: Cold or Intelligence, Ngamahu: Fire or Strength) instead of one pick for all three.
+
 ## 0.16.75
 
 ### Fixed

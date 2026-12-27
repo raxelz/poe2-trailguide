@@ -7,8 +7,8 @@ export function zonePower(z) {
   return kinds.has('perm') ? 'perm' : kinds.size ? 'loot' : '';
 }
 
-// permanent-buff rewards of a step, without the "(alt)" alternatives
-export function mainPerms(t) { return (t.rewards || []).filter((r) => r.kind === 'perm' && !/\(alt\)/.test(r.text)); }
+// permanent-buff rewards of a step, without the "(alt)" alternatives and without "link" ones (a pointer to the step that really gives the buff, there only so the zone is marked)
+export function mainPerms(t) { return (t.rewards || []).filter((r) => r.kind === 'perm' && !r.link && !/\(alt\)/.test(r.text)); }
 
 // the same, with progress: rewards may carry done:true; a chip is 'done' when all of it is obtained, 'part' when some is ("+10/20% Cold Res")
 export function permChips(rewards) {
