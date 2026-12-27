@@ -70,6 +70,8 @@ return {
   },
   // in a scrolling map, bring the current zone into view when you move or resize the window
   // (not on every redraw, so your own scrolling stays)
+  // Does the pulse on the map say where you are? In the EndGame the position is only the first stop, kept while you play maps and sit in the hideout: there it says nothing
+  atStop() { return !(this.campaignDone() && this.cur > this.campaignEnd()) || this.inZone === this.norm(this.flat[this.cur].name); },
   mapKeyNow() { return `${this.view}:${this.cur}:${this.mapCols}:${$('#map').parentElement?.clientHeight}`; },
   centerMap(i, pos, W, H) {
     const svg = $('#map'), box = svg.parentElement, key = this.mapKeyNow();
@@ -128,7 +130,7 @@ return {
       const label = z.name.replace(/\s*\((.*?)\)/, ' ·$1').replace(/\s*—.*$/, '').replace(/^The /, '');
       const lines = this.wrapName(label).map((l, n) => `<tspan x="${x}" dy="${n ? 11 : 0}">${esc(l)}</tspan>`).join('');
       out += `<g class="${cls}" data-gi="${z.gi}">
-        ${z.gi === this.cur ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
+        ${z.gi === this.cur && this.atStop() ? `<circle class="pulse" cx="${x}" cy="${y}" r="15"/>` : ''}
         <circle class="ring" cx="${x}" cy="${y}" r="20"/>
         ${town ? `<g class="rim"><path d="M${x - 19},${y + 17} V${y - 4} L${x},${y - 22} L${x + 19},${y - 4} V${y + 17} Z"/><rect x="${x - 2.4}" y="${y - 24.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 22})"/></g>` : `<g class="rim"><circle cx="${x}" cy="${y}" r="17"/><circle cx="${x - 12}" cy="${y - 12}" r="5.4"/><circle cx="${x + 12}" cy="${y - 12}" r="5.4"/><circle cx="${x - 12}" cy="${y + 12}" r="5.4"/><circle cx="${x + 12}" cy="${y + 12}" r="5.4"/><rect x="${x - 2.4}" y="${y - 19.4}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y - 17})"/><rect x="${x - 2.4}" y="${y + 14.6}" width="4.8" height="4.8" transform="rotate(45 ${x} ${y + 17})"/></g>`}
         ${orn}

@@ -53,3 +53,11 @@ test('a Normal item: the lines the game does not tag are its implicits too; the 
   assert.equal(q.query.status.option, 'securable');
   assert.equal(ItemParse.query(ItemParse.parse(text), [], { status: 'available' }).query.status.option, 'available');
 });
+
+test('a Magic item is searched as Magic ("Same as item"), not among the Rare ones too', () => {
+  const text = ['Item Class: Gloves', 'Rarity: Magic', 'Robust Doubled Gauntlets of Combat', '--------', 'Item Level: 44', '--------', '+80 to maximum Life'].join(String.fromCharCode(10));
+  const q = ItemParse.query(ItemParse.parse(text), [], { useBase: true });
+  assert.equal(q.query.filters.type_filters.filters.rarity.option, 'magic');
+  const picked = ItemParse.query(ItemParse.parse(text), [], { useBase: true, rarity: 'any' });
+  assert.equal(picked.query.filters.type_filters.filters.rarity, undefined); // (a rarity picked by hand still replaces it)
+});

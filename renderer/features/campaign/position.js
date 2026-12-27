@@ -64,6 +64,8 @@ return {
   // (hideout, maps and the old towns are where you are while you play the endgame; they say nothing about the campaign)
   settle(atEnd) { const e = this.campaignEnd(); if (this.campaignDone() && (this.cur < e || (atEnd && this.cur === e))) this.cur = Math.min(Math.max(this.reach, e + 1), this.flat.length - 1); },
   home() { if (!this.campaignDone() || this.cur > this.campaignEnd()) return false; this.settle(true); this.real = this.cur; this.view = this.flat[this.cur].act; this.sel = null; this.peek = null; this.save(); this.render(); return true; },
+  // the stops a zone has are the old towns of a finished campaign, and you are in the EndGame: a visit, which says nothing about where you are
+  onlyVisit(idx) { const end = this.campaignEnd(); return this.campaignDone() && this.cur > end && idx.every((i) => i <= end && (this.flat[i].tags || []).includes('town')); },
   // Called for each "You have entered X." line. Picks the next matching route stop.
   onZone(name, catchup) {
     this.arrive(name);
@@ -71,9 +73,9 @@ return {
     if (!/^act \d/.test(n)) this.inZone = n; // "Act 3" is only the map being open
     const idx = this.flat.map((z, i) => (this.norm(z.name) === n ? i : -1)).filter((i) => i >= 0);
     // the campaign is finished (you got to the end of Act VI): the old towns are only visits now (Kingsmarch to sell, the Refuge for the Map Device)
-    // and must not pull you back into an earlier act
-    if (this.campaignDone() && idx.every((i) => i <= this.campaignEnd())) { this.home(); return; }
-    if (!idx.length) { this.home(); return; } // hideout, maps, unknown zone → keep position (an endgame character: in the EndGame)
+    // and must not pull you back into an earlier act. The other zones of the campaign are not visits: a character that goes back to do an act
+    // again (Aggorat, for its passive points) is followed there, and the position goes back to the EndGame at the next hideout or map.
+    if (this.onlyVisit(idx) || !idx.length) { if (!this.home()) this.drawMap(); return; } // hideout, maps, unknown zone → keep position (an endgame character: in the EndGame); the map is drawn again, for where it pulses
     // back where you were, or gone on a side trip from here: the position stays, the next step may change
     if (idx.includes(this.cur) || this.sideTrip(this.cur)) {
       // back from a side trip: you very likely took the waypoint

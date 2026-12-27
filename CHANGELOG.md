@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.75
+
+### Fixed
+- **The tracker stayed in the EndGame (Precursor Tower) while a character that had finished the campaign went back to do Act 3.** Once the campaign is done, its old zones counted as visits, so Aggorat (and the rest of an act you do again, for its passive points, say) was never followed. Only the old towns are visits now, and only when you come to them from the EndGame: the other zones of the campaign are followed, and so is that act's town while you are in the act. The next hideout or map takes the tracker back to the EndGame. In a map or the hideout, the route map no longer pulses on the first EndGame stop (Precursor Tower) as if you were there: it only pulses in the zone of that stop.
+- **A Magic item was priced by Rare ones too.** With "Rarity: Same as item (Magic)" the search used "any rarity but unique", so a Magic pair of gloves showed Rare gloves among the listings. A Magic item is now searched as Magic (a Rare one is still searched with the Magic ones, as before).
+- **The card of a hovered listing is beside the price check window, not on top of its listings.** It was drawn inside the window over the list; it is now a small window on the right of the price check window, or on the left when the screen has no room on the right, level with the row you point at.
+
 ## 0.16.74
 
 ### New
