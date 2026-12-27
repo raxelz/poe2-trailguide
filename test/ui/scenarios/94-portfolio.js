@@ -300,13 +300,14 @@ async function placeAndHover(t) {
     await t.click('#pfolio [data-pft="pos"]'); await t.wait(300);
     const inside = (sel) => t.eval(`!!document.querySelector('#pfolio #pftools ${sel}')`);
     t.check(await inside('#league') && await inside('#punit') && await inside('#pview'), 'the pickers and the pages should sit in the portfolio, over the table');
-    t.check(await t.eval(`document.querySelector('#pftools').nextElementSibling.localName === 'table' || !!document.querySelector('#pftools').nextElementSibling`), 'they should be right over the table');
-    t.check(await t.eval(`document.querySelector('#pfolio').firstElementChild.dataset.fold === 'overview'`), 'the overview should be the first thing on the page');
+    t.check(await t.eval(`document.querySelector('#pftools').nextElementSibling.classList.contains('pftabs')`), 'they should come right after the overview');
+    t.check(await t.eval(`document.querySelector('#pfolio').firstElementChild.dataset.fold === 'overview'`), 'the overview should be the first thing in the portfolio');
+    t.check(await t.eval(`!document.querySelector('#prates').classList.contains('hidden') && !!document.querySelector('#prates').firstChild`), 'the rates should show on the portfolio page too, as on the list');
     await t.eval(`document.querySelector('#pfolio tr[data-tip]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 60, clientY: 60 }))`);
     await t.wait(700);
     t.check(await t.eval(`!document.querySelector('#itip').classList.contains('hidden') && /<b>/.test(document.querySelector('#itip').innerHTML)`), 'a priced row should show the hover card of the list');
     await t.eval(`document.querySelector('#tab-prices').dispatchEvent(new MouseEvent('mouseleave'))`);
     await t.click('#pview [data-v="list"]'); await t.wait(500);
-    t.check(await t.eval(`document.querySelector('#tab-prices').firstElementChild.id === 'ptools' && !!document.querySelector('#tab-prices > #pnav')`), 'leaving the portfolio should put the pickers and the pages back at the top');
+    t.check(await t.eval(`document.querySelector('#pmovers').nextElementSibling.id === 'ptools' && document.querySelector('#ptools').nextElementSibling.id === 'pnav'`), 'leaving the portfolio should put the pickers and then the pages back under the bands');
     await t.click('#pview [data-v="folio"]'); await t.wait(500);
 }

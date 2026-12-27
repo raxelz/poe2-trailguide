@@ -405,10 +405,10 @@ const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.m
 
 // the range buttons, with what goes at the other end of the row (the grouping)
 const rangeBar = (o, ...rest) => `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}<span class="pfctr">${rest.join('')}</span></div>`;
-// where the page puts the league, type and unit pickers while the portfolio is on show: right over the table
+// where the page puts the league, type and unit pickers and the page buttons while the portfolio is on show: right under the overview
 const toolHost = '<div id="pftools"></div>';
-// what sits right over a table: the bar for putting things in, then the filter, then the pickers
-const aboveTable = (h, o) => addBar(h) + searchBox(h, o) + toolHost;
+// what sits right over a table: the bar for putting things in, then the filter
+const aboveTable = (h, o) => addBar(h) + searchBox(h, o);
 
 function positionsHtml(s, h, o) {
   return `${rangeBar(o, groupPills(o))}
@@ -471,10 +471,10 @@ function infoHtml(h, o) {
 
 export function view(s, h, o) {
   const label = rangeLabel(o.range), wait = o.history === 'loading';
-  if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${addBar(h)}${toolHost}${infoHtml(h, o)}`;
+  if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${addBar(h)}${infoHtml(h, o)}`;
   const tab = (id, text) => `<button class="pfb${o.tab === id ? ' on' : ''}" data-pft="${id}">${text}</button>`, lossCount = wait ? 0 : losers(s).lost.length, gainCount = wait ? 0 : gainers(s).gained.length; // how many of the positions lost (or gained) value over the range, on the tab itself
-  const body = o.tab === 'alloc' ? addBar(h) + toolHost + allocationHtml(s, h) : o.tab === 'act' ? addBar(h) + toolHost + activityHtml(h, o) : MOVERS[o.tab] ? moversHtml(s, h, o, label, wait) : positionsHtml(s, h, o);
-  return `${headHtml(s, h, o, label, wait)}
+  const body = o.tab === 'alloc' ? addBar(h) + allocationHtml(s, h) : o.tab === 'act' ? addBar(h) + activityHtml(h, o) : MOVERS[o.tab] ? moversHtml(s, h, o, label, wait) : positionsHtml(s, h, o);
+  return `${headHtml(s, h, o, label, wait)}${toolHost}
     <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}${tab('loss', `Losers${lossCount ? ` <small>${lossCount}</small>` : ''}`)}${tab('gain', `Gainers${gainCount ? ` <small class="g">${gainCount}</small>` : ''}`)}</div>
     ${body}${infoHtml(h, o)}`;
 }
