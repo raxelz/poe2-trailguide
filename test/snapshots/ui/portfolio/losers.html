@@ -97,6 +97,9 @@ Losers
 2
 </small>
 </button>
+<button class="pfb" data-pft="gain">
+Gainers
+</button>
 </div>
 <div class="pfctl">
 <div class="pfpills" id="pfrange">
@@ -131,6 +134,16 @@ Losers
 Season
 </button>
 </div>
+<span class="pfctr">
+<div class="pfpills" id="pfgroup">
+<button class="pfb on" data-pfg="none">
+Ungrouped
+</button>
+<button class="pfb" data-pfg="kind">
+By kind
+</button>
+</div>
+</span>
 </div>
 <div class="pfaddbar">
 <form id="pfaddf" autocomplete="off">
@@ -148,13 +161,16 @@ Season
 <input id="pfq" type="search" placeholder="Filter by name or kind…" value="" title="Shows only the positions with this in their name or kind">
 </div>
 <div class="pfsum">
-2 of 2 positions lost value over 7 days. Press a column to sort them.
+2 of 2 positions lost value over 7 days. Press a column to sort them, or a position to open it.
 </div>
-<table class="pf">
+<table class="pf mv" data-s="0">
 <thead>
 <tr>
 <th class="srt l on" data-lsort="name" title="Sort by item">
 Item ▲
+</th>
+<th class="srt  " data-lsort="each" title="Sort by last">
+Last
 </th>
 <th class="srt  " data-lsort="change" title="Sort by 7 days">
 7 days
@@ -165,15 +181,15 @@ Count
 <th class="srt  " data-lsort="lost" title="Sort by lost">
 Lost
 </th>
-<th class="srt  " data-lsort="value" title="Sort by worth now">
-Worth now
+<th class="srt  " data-lsort="value" title="Sort by worth">
+Worth
 </th>
 <th>
 </th>
 </tr>
 </thead>
 <tbody>
-<tr data-lid="p2">
+<tr data-id="p2" class="sel">
 <td class="nm">
 <div class="nmw">
 <span class="ph ">
@@ -183,13 +199,18 @@ CO
 <b>
 Chaos Orb
 </b>
-<i>
+<i class="kd" style="--k:48">
 Currency
 </i>
 </span>
 </div>
 </td>
-<td class="ch down">
+<td>
+0.036
+<i class="pfu">
+</i>
+</td>
+<td class="ch down" title="7 days: −0.03&lt;i class=&quot;pfu&quot;&gt;&lt;/i&gt; Divine Orb for the 6 you hold">
 <svg class="pfsp" width="52" height="14" viewBox="0 0 52 14">
 <polyline points="0.0,1.5 8.7,3.3 17.3,5.2 26.0,7.0 34.7,8.8 43.3,10.7 52.0,12.5" fill="none" stroke="#d2553f" stroke-width="1.5" stroke-linejoin="round">
 </polyline>
@@ -225,7 +246,211 @@ Currency
 </button>
 </td>
 </tr>
-<tr data-lid="p4">
+<tr class="pfdetrow">
+<td colspan="7">
+<div class="pfdet" data-id="p2">
+<div class="pfdh">
+<span class="ph ">
+CO
+</span>
+<b>
+Chaos Orb
+</b>
+<span class="muted small">
+Currency
+</span>
+<button class="pfb pfx" title="Take it out of the portfolio">
+Remove
+</button>
+</div>
+<div class="pfdb">
+<div class="pfdg">
+<div class="pfgraph">
+<div class="pfrd" data-def="Dec 24 · 0.036">
+<span>
+Dec 24 · 0.036
+</span>
+<i class="pfu">
+</i>
+</div>
+<svg class="pfchart" viewBox="0 0 300 150">
+<line x1="40" x2="260" y1="132.0" y2="132.0" class="pg">
+</line>
+<text x="35" y="135.0" text-anchor="end">
+0.036
+</text>
+<text x="265" y="135.0">
+0.036
+</text>
+<line x1="40" x2="260" y1="69.0" y2="69.0" class="pg">
+</line>
+<text x="35" y="72.0" text-anchor="end">
+0.039
+</text>
+<text x="265" y="72.0">
+0.039
+</text>
+<line x1="40" x2="260" y1="6.0" y2="6.0" class="pg">
+</line>
+<text x="35" y="9.0" text-anchor="end">
+0.042
+</text>
+<text x="265" y="9.0">
+0.042
+</text>
+<path d="M40.0,132.0 L40.0,16.5 L76.7,34.0 L113.3,51.5 L150.0,69.0 L186.7,86.5 L223.3,104.0 L260.0,121.5 L260.0,132.0 Z" fill="#d2553f" opacity=".14">
+</path>
+<polyline points="40.0,16.5 76.7,34.0 113.3,51.5 150.0,69.0 186.7,86.5 223.3,104.0 260.0,121.5" fill="none" stroke="#d2553f" stroke-width="2" stroke-linejoin="round">
+</polyline>
+<text x="40.0" y="145" text-anchor="start">
+Dec 18
+</text>
+<text x="150.0" y="145" text-anchor="middle">
+Dec 21
+</text>
+<text x="260.0" y="145" text-anchor="end">
+Dec 24
+</text>
+<g class="pfh" data-tip="Dec 18 · 0.041">
+<rect x="40.0" y="6" width="18.3" height="126">
+</rect>
+<line class="pfcx" x1="40.0" x2="40.0" y1="6" y2="132">
+</line>
+<circle cx="40.0" cy="16.5" r="3" fill="#d2553f">
+</circle>
+</g>
+<g class="pfh" data-tip="Dec 19 · 0.041">
+<rect x="58.3" y="6" width="36.7" height="126">
+</rect>
+<line class="pfcx" x1="76.7" x2="76.7" y1="6" y2="132">
+</line>
+<circle cx="76.7" cy="34.0" r="3" fill="#d2553f">
+</circle>
+</g>
+<g class="pfh" data-tip="Dec 20 · 0.04">
+<rect x="95.0" y="6" width="36.7" height="126">
+</rect>
+<line class="pfcx" x1="113.3" x2="113.3" y1="6" y2="132">
+</line>
+<circle cx="113.3" cy="51.5" r="3" fill="#d2553f">
+</circle>
+</g>
+<g class="pfh" data-tip="Dec 21 · 0.039">
+<rect x="131.7" y="6" width="36.7" height="126">
+</rect>
+<line class="pfcx" x1="150.0" x2="150.0" y1="6" y2="132">
+</line>
+<circle cx="150.0" cy="69.0" r="3" fill="#d2553f">
+</circle>
+</g>
+<g class="pfh" data-tip="Dec 22 · 0.038">
+<rect x="168.3" y="6" width="36.7" height="126">
+</rect>
+<line class="pfcx" x1="186.7" x2="186.7" y1="6" y2="132">
+</line>
+<circle cx="186.7" cy="86.5" r="3" fill="#d2553f">
+</circle>
+</g>
+<g class="pfh" data-tip="Dec 23 · 0.037">
+<rect x="205.0" y="6" width="36.7" height="126">
+</rect>
+<line class="pfcx" x1="223.3" x2="223.3" y1="6" y2="132">
+</line>
+<circle cx="223.3" cy="104.0" r="3" fill="#d2553f">
+</circle>
+</g>
+<g class="pfh" data-tip="Dec 24 · 0.036">
+<rect x="241.7" y="6" width="18.3" height="126">
+</rect>
+<line class="pfcx" x1="260.0" x2="260.0" y1="6" y2="132">
+</line>
+<circle cx="260.0" cy="121.5" r="3" fill="#d2553f">
+</circle>
+</g>
+</svg>
+</div>
+</div>
+<table class="pfkv">
+<tbody>
+<tr>
+<td>
+Last
+</td>
+<td class="">
+0.036
+<i class="pfu">
+</i>
+</td>
+</tr>
+<tr>
+<td>
+Count
+</td>
+<td class="">
+<input class="pfq" type="number" min="0" step="1" value="6" title="How many. 0 takes it out of the portfolio.">
+</td>
+</tr>
+<tr>
+<td>
+Worth
+</td>
+<td class="">
+0.219
+<i class="pfu">
+</i>
+</td>
+</tr>
+<tr>
+<td>
+Today
+</td>
+<td class="down">
+−2.2%
+</td>
+</tr>
+<tr>
+<td>
+7 days
+</td>
+<td class="down">
+−12%
+</td>
+</tr>
+<tr>
+<td>
+Share
+</td>
+<td class="">
+0.0%
+</td>
+</tr>
+<tr>
+<td>
+7 days low – high
+</td>
+<td class="">
+0.036 – 0.041
+<i class="pfu">
+</i>
+</td>
+</tr>
+<tr>
+<td>
+Season low – high
+</td>
+<td class="">
+0.029 – 0.036
+<i class="pfu">
+</i>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</td>
+</tr>
+<tr data-id="p4" class="">
 <td class="nm">
 <div class="nmw">
 <span class="ph ">
@@ -235,13 +460,18 @@ MO
 <b>
 Mirror of Kalandra
 </b>
-<i>
+<i class="kd" style="--k:48">
 Currency
 </i>
 </span>
 </div>
 </td>
-<td class="ch down">
+<td>
+938
+<i class="pfu">
+</i>
+</td>
+<td class="ch down" title="7 days: −640&lt;i class=&quot;pfu&quot;&gt;&lt;/i&gt; Divine Orb for the 5 you hold">
 <svg class="pfsp" width="52" height="14" viewBox="0 0 52 14">
 <polyline points="0.0,1.5 8.7,3.3 17.3,5.2 26.0,7.0 34.7,8.8 43.3,10.7 52.0,12.5" fill="none" stroke="#d2553f" stroke-width="1.5" stroke-linejoin="round">
 </polyline>

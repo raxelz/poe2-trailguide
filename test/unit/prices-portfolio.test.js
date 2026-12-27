@@ -121,6 +121,12 @@ test('summarize: what each is worth in Divine, the total, the most valuable firs
   assert.deepEqual(P.summarize([], P.priceIndex(rows)), { lines: [], total: 0, priced: 0, unpriced: 0 });
 });
 
+test('kinds: a colour for each, the same one every time; grouped, a header for each kind, the one with the most worth first and what has no price last', () => {
+  assert.equal(P.kindHue('Currency'), P.kindHue(' currency ')); assert.notEqual(P.kindHue('Currency'), P.kindHue('Omens'));
+  assert.equal(P.kindHue('Some Odd Kind'), P.kindHue('some odd kind')); assert.ok(P.kindHue('Some Odd Kind') >= 0 && P.kindHue('Some Odd Kind') < 360);
+  assert.match(P.kindStyle('No price'), /--ks:0%/); assert.doesNotMatch(P.kindStyle('Currency'), /--ks/);
+});
+
 const helpers = { when: (t) => 'at ' + t, esc: (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), icon: (r, n) => `<img alt="${n}">`, money: (v) => Math.round(v * 1000) / 1000 + ' div', pct: (c) => Math.round(c * 10) / 10 + '%', val: (v) => v, fmt: (n) => String(Math.round(n * 100) / 100), date: (t) => 'day ' + Math.round(t / 864e5), uname: 'Divine', unit: () => '<b>Divine</b>', u: '<i class="pfu"></i>' };
 const DAY = 864e5, NOW = 100 * DAY;
 const annotated = (list, series = new Map(), range = '7') => P.annotate(P.summarize(list, P.priceIndex(rows)), series, { from: P.rangeStart(range, NOW), now: NOW });
@@ -412,7 +418,7 @@ test('losers: only what lost value over the range, the biggest loss in worth fir
   assert.match(html, /<button class="pfb on" data-pft="loss">Losers <small>1<\/small><\/button>/); assert.match(P.view(s, helpers, OPT2), /data-pft="loss">Losers <small>1<\/small>/); // the count is on the tab, whatever tab is open assert.doesNotMatch(html, /in all/);
   assert.match(html, /data-lsort="lost" title="Sort by lost">Lost ▼<\/th>/); assert.match(html, /data-lsort="qty"/);
   assert.match(html, /<b>Chaos Orb<\/b>/); assert.doesNotMatch(html, /<b>Headhunter<\/b>/); assert.match(html, /class="pfsp"/);
-  assert.doesNotMatch(html, /<tr data-id=/); assert.match(html, /<tr data-lid="p1">/); assert.match(html, /data-step="-1"/); assert.match(html, /data-rm="1"/); assert.match(html, /id="pfrange"/); assert.doesNotMatch(html, /id="pfmode"/);
+  assert.match(html, /<tr data-id="p1"/); assert.doesNotMatch(html, /data-lid/); assert.doesNotMatch(html, /<b>Headhunter<\/b>/); assert.match(html, /data-step="-1"/); assert.match(html, /data-rm="1"/); assert.match(html, /id="pfrange"/); assert.doesNotMatch(html, /id="pfmode"/);
   assert.match(P.view(none, helpers, { ...OPT2, tab: 'loss' }), /No price history for this range yet/);
   assert.equal(P.view(s, helpers, { ...OPT2, tab: 'loss', lsort: { key: 'change', dir: 'asc' } }).includes('data-lsort="change" title="Sort by 7 days">7 days ▲</th>'), true);
   // two losers: sorted by the loss in worth (50 Chaos fell more than 1 Headhunter), or by the change in % the other way round
@@ -441,4 +447,33 @@ test('filter: by name, base or kind, in Positions and in Losers; the tab count a
   const loss = (q) => P.view(s, helpers, { ...OPT2, tab: 'loss', q });
   assert.match(loss('chaos'), /1 of 1 positions lost value/); assert.match(loss('head'), /None of your matching positions lost value over 7 days/);
   assert.match(loss('head'), /id="pfq"/); assert.match(P.view(s, helpers, { ...OPT2, q: 'head' }), /data-pft="loss">Losers <small>1<\/small>/);
+});
+
+test('grouped by kind: a header for each kind with what it holds, in the Positions and the Losers tables; flat, none; the kind is a coloured tag under the name', () => {
+  const s = shown2();
+  const flat = P.view(s, helpers, OPT2);
+  assert.doesNotMatch(flat, /pfgh/); assert.match(flat, /<i class="kd" style="--k:48">Currency<\/i>/); assert.match(flat, /data-pfg="none"/);
+  const grouped = P.view(s, helpers, { ...OPT2, group: 'kind' });
+  const heads = [...grouped.matchAll(/<tr class="pfgh"><td colspan="6"><span class="kd" style="[^"]*">([^<]*)<\/span><small>(.*?)<\/small>/g)].map((m) => [m[1], m[2].replace(/<[^>]*>/g, '')]);
+  assert.deepEqual(heads.map((x) => x[0]), ['Currency', 'Uniques', 'No price']);
+  assert.match(heads[0][1], /^2 positions · worth /); assert.match(heads[2][1], /^1 position · worth 0/);
+  assert.match(grouped, /data-pfg="kind"/); assert.doesNotMatch(grouped, /<i class="kd"/); assert.equal((grouped.match(/<tr data-id=/g) || []).length, 4);
+  assert.match(P.view(s, helpers, { ...OPT2, tab: 'alloc' }), /class="bar" style="--k:48"/);
+});
+
+test('gainers: the same table as the Positions, of what rose, the biggest gain first; its own sort, its count on the tab, and a position can be opened', () => {
+  const s = shown2(), g = P.gainers(s);
+  assert.deepEqual(g.gained.map((x) => x.entry.name), ['Headhunter']); // in this book the others held or fell
+  const up = shown2({ spark: new Map() }); up.lines.find((x) => x.entry.name === 'Headhunter').change = { start: 1, pct: 100, gain: 1 }; up.lines.find((x) => x.entry.name === 'Divine Orb').change = { start: 10, pct: 20, gain: 2 };
+  assert.deepEqual(P.gainers(up).gained.map((x) => x.entry.name), ['Divine Orb', 'Headhunter']);
+  assert.deepEqual(P.sortLines(P.gainers(up).gained, 'gained', 'asc').map((x) => x.entry.name), ['Headhunter', 'Divine Orb']);
+  const html = P.view(up, helpers, { ...OPT2, tab: 'gain', sel: idIn(book(), 'Headhunter') });
+  assert.match(html, /<button class="pfb on" data-pft="gain">Gainers <small class="g">2<\/small><\/button>/);
+  assert.match(html, /2 of 3 positions gained value over 7 days/);
+  assert.match(html, /data-lsort="gained" title="Sort by gained">Gained ▼<\/th>/); assert.doesNotMatch(html, /Sort by lost/);
+  assert.match(html, /<tr data-id="[^"]*"/); assert.match(html, /<tr class="pfdetrow"><td colspan="7">/); assert.doesNotMatch(html, /<b>Chaos Orb<\/b>/);
+  assert.match(P.view(s, helpers, { ...OPT2, tab: 'gain', q: 'chaos' }), /None of your matching positions gained value over 7 days/);
+  assert.equal(P.moverDir('gain', 'change'), 'desc'); assert.equal(P.moverDir('loss', 'change'), 'asc');
+  const grouped = P.view(up, helpers, { ...OPT2, tab: 'gain', group: 'kind' });
+  assert.match(grouped, /<small>1 position · gained \+?1<i class="pfu"><\/i><\/small>/);
 });

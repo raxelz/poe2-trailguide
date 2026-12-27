@@ -10,6 +10,30 @@ const clean = (s) => String(s).replace(/\[([^\]|]*\|)?([^\]]*)\]/g, '$2').trim()
 const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 export const keyOf = (name, base) => norm(name) + '|' + norm(base);
 
+// The kind of a position (poe.ninja's category) and a colour for it, the same everywhere so that the eye finds a kind: the ones everybody has get a hue of their own, any other gets one from its name.
+const KIND_HUES = { currency: 48, omens: 285, forgemarks: 14, fragments: 200, runes: 168, essences: 322, waystones: 96, uniques: 28, abyss: 132, ritual: 350, expedition: 70, delirium: 245, breach: 262 };
+export function kindHue(name) {
+  const k = norm(name);
+  if (Object.hasOwn(KIND_HUES, k)) return KIND_HUES[k];
+  let x = 7;
+  for (const c of k) x = (x * 31 + c.charCodeAt(0)) % 360;
+  return x;
+}
+export const kindStyle = (name) => `--k:${kindHue(name)}${norm(name) === 'no price' ? ';--ks:0%' : ''}`;
+export const kindOf = (l) => (l.value == null ? 'No price' : (l.row && l.row.cat) || 'Other');
+// what is written under a position's name: its kind as a coloured tag (what has no price shows its base type, plain)
+const kindTag = (l, h) => `<i${l.row ? ` class="kd" style="${kindStyle(l.row.cat || 'Other')}"` : ''}>${h.esc((l.row && l.row.cat) || l.entry.base || '')}</i>`;
+
+// the rows of a table, or with `o.group` set to "kind" the rows under a header for each kind (the kind with the most worth first, what has no price last)
+function groupRows(lines, o, h, rowFn, cols, meta) {
+  if (o.group !== 'kind') return lines.map(rowFn).join('');
+  const groups = new Map(), worth = (g) => g.reduce((a, l) => a + (l.value || 0), 0);
+  for (const l of lines) { const k = kindOf(l); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); }
+  return [...groups].sort((a, b) => (a[0] === 'No price') - (b[0] === 'No price') || worth(b[1]) - worth(a[1]))
+    .map(([k, g]) => `<tr class="pfgh"><td colspan="${cols}"><span class="kd" style="${kindStyle(k)}">${h.esc(k)}</span><small>${meta(g)}</small></td></tr>${g.map(rowFn).join('')}`).join('');
+}
+const countOf = (g) => `${g.length} ${g.length === 1 ? 'position' : 'positions'}`;
+
 // The text PoE2 copies (Ctrl+C over an item) -> what it is and how many, or null when the text is not an item.
 // A stack of currency says "Stack Size: 12/20"; anything else counts as one.
 export function readItem(text) {
@@ -183,11 +207,13 @@ function totals(lines) {
 }
 
 // ── sorting ──
-export const SORTS = { name: (l) => l.entry.name.toLowerCase(), qty: (l) => l.entry.qty, each: (l) => (l.row ? l.row.v : null), value: (l) => l.value, share: (l) => l.share, change: (l) => (l.change ? l.change.pct : null), lost: (l) => (l.change ? -l.change.gain : null) };
+export const SORTS = { name: (l) => l.entry.name.toLowerCase(), qty: (l) => l.entry.qty, each: (l) => (l.row ? l.row.v : null), value: (l) => l.value, share: (l) => l.share, change: (l) => (l.change ? l.change.pct : null), lost: (l) => (l.change ? -l.change.gain : null), gained: (l) => (l.change ? l.change.gain : null) };
 // the first press on a column sorts the way that is most useful for it: names from A, numbers from the biggest
 export const firstDir = (key) => (key === 'name' ? 'asc' : 'desc');
 // in the Losers tab the worst change is the first press of the change column
 export const lossDir = (key) => (key === 'name' || key === 'change' ? 'asc' : 'desc');
+// the first press of a column in the Losers tab (the worst first) or in the Gainers tab (the best first, as everywhere)
+export const moverDir = (tab, key) => (tab === 'gain' ? firstDir(key) : lossDir(key));
 // A new list, by the column `key` (name, qty, each, value, share, change, lost: what the count you hold lost over the range), "asc" or "desc". What has no value in that column (no price, no change) is always last. Equal ones: the more valuable first.
 export function sortLines(lines, key, dir) {
   const get = SORTS[key] || SORTS.value, sign = dir === 'asc' ? 1 : -1, none = (x) => x == null || Number.isNaN(x);
@@ -320,7 +346,7 @@ function detailHtml(l, h, o, label, from) {
 }
 
 // the row of the table that holds the details of an open position (it sits right under its position)
-export const detailRowHtml = (l, h, o) => `<tr class="pfdetrow"><td colspan="6">${detailHtml(l, h, o, rangeLabel(o.range), rangeStart(o.range, o.now))}</td></tr>`;
+export const detailRowHtml = (l, h, o) => `<tr class="pfdetrow"><td colspan="${MOVERS[o.tab] ? 7 : 6}">${detailHtml(l, h, o, rangeLabel(o.range), rangeStart(o.range, o.now))}</td></tr>`;
 
 // the base currencies you hold (the "cash" of the game), with what they are worth together
 function cashHtml(s, h, o) {
@@ -334,26 +360,36 @@ function cashHtml(s, h, o) {
 function rowHtml(l, h, o, label, wait, from) {
   const { entry: e, row, value } = l, c = l.change;
   return `<tr data-id="${h.esc(e.id)}" class="${row ? '' : 'nop'}${o.sel === e.id ? ' sel' : ''}">
-      <td class="nm"><div class="nmw">${row ? h.icon(row, e.name) : '<span class="ph"></span>'}<span><b>${h.esc(e.name)}</b><i>${h.esc((row && row.cat) || e.base || '')}</i></span></div></td>
+      <td class="nm"><div class="nmw">${row ? h.icon(row, e.name) : '<span class="ph"></span>'}<span><b>${h.esc(e.name)}</b>${o.group === 'kind' ? '' : kindTag(l, h)}</span></div></td>
       <td>${row ? num(h, row.v) : '<button class="pfb pfcheck" title="Look this one up with the price check">💲 look up</button>'}</td>
       <td class="ch ${c ? signOf(c.pct) : ''}" title="${c ? h.esc(`${label}: ${snum(h, c.gain)} ${h.uname} for the ${e.qty} you hold`) : ''}">${sparkline(l.pts, from, o.now, row && row.v)}${c ? pctText(c.pct) : row ? (wait ? '…' : '—') : ''}</td>
-      <td class="ct">${stepper(e.qty)}</td>
+      <td class="ct">${stepper(e.qty)}</td>${MOVERS[o.tab] && c ? `<td class="${signOf(c.gain)}">${snum(h, c.gain)}</td>` : ''}
       <td>${value != null ? num(h, value) : ''}</td>${removeCell}</tr>`;
 }
 
+// What the Losers and the Gainers tabs show: the same table as the Positions, of the positions that lost (or gained) value over the range, with one more column for how much.
+const MOVERS = {
+  loss: { pref: 'lsort', first: { key: 'lost', dir: 'desc' }, col: ['lost', 'Lost'], find: (s) => losers(s).lost },
+  gain: { pref: 'gsort', first: { key: 'gained', dir: 'desc' }, col: ['gained', 'Gained'], find: (s) => gainers(s).gained },
+};
+
 // the table of the positions (what is redrawn alone when it is sorted): its head and its rows, the open one with its details right under it
 export function tableHtml(s, h, o) {
-  const label = rangeLabel(o.range), wait = o.history === 'loading', lines = sortLines(matching(s.lines, o.q), o.sort.key, o.sort.dir), from = rangeStart(o.range, o.now);
-  const th = (k, text, cls = '') => `<th class="srt ${cls} ${o.sort.key === k ? 'on' : ''}" data-sort="${k}" title="Sort by ${text.toLowerCase()}">${text}${o.sort.key === k ? (o.sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`;
+  const mv = MOVERS[o.tab], cols = mv ? 7 : 6, sorting = (mv ? o[mv.pref] || mv.first : o.sort);
+  const label = rangeLabel(o.range), wait = o.history === 'loading', shown = matching(s.lines, o.q), from = rangeStart(o.range, o.now);
+  const lines = sortLines(mv ? mv.find({ ...s, lines: shown }) : shown, sorting.key, sorting.dir);
+  const th = (k, text, cls = '') => `<th class="srt ${cls} ${sorting.key === k ? 'on' : ''}" ${mv ? 'data-lsort' : 'data-sort'}="${k}" title="Sort by ${text.toLowerCase()}">${text}${sorting.key === k ? (sorting.dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`;
   const open = o.sel ? s.lines.find((l) => l.entry.id === o.sel) : null;
-  return `<thead><tr>${th('name', 'Item', 'l')}${th('each', 'Last')}${th('change', label)}${th('qty', 'Count')}${th('value', 'Worth')}<th></th></tr></thead>
-    <tbody>${lines.map((l) => rowHtml(l, h, o, label, wait, from) + (open === l ? detailRowHtml(l, h, o) : '')).join('') || `<tr><td colspan="6" class="l muted">No position matches “${h.esc(o.q || '')}”.</td></tr>`}</tbody>`;
+  const meta = (g) => `${countOf(g)} · ${mv ? `${mv.col[1].toLowerCase()} ${snum(h, g.reduce((a, l) => a + l.change.gain, 0))}` : `worth ${num(h, g.reduce((a, l) => a + (l.value || 0), 0))} · ${g.reduce((a, l) => a + (l.share || 0), 0).toFixed(1)}%`}`;
+  return `<thead><tr>${th('name', 'Item', 'l')}${th('each', 'Last')}${th('change', label)}${th('qty', 'Count')}${mv ? th(...mv.col) : ''}${th('value', 'Worth')}<th></th></tr></thead>
+    <tbody>${groupRows(lines, o, h, (l) => rowHtml(l, h, o, label, wait, from) + (open === l ? detailRowHtml(l, h, o) : ''), cols, meta) || `<tr><td colspan="${cols}" class="l muted">No position matches “${h.esc(o.q || '')}”.</td></tr>`}</tbody>`;
 }
 
+const groupPills = (o) => pills('pfgroup', 'data-pfg', o.group === 'kind' ? 'kind' : 'none', [['none', 'Ungrouped'], ['kind', 'By kind']]);
 const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.map(([v, text, short]) => `<button class="pfb${v === cur ? ' on' : ''}" ${attr}="${v}"${short ? ` title="${text}"` : ''}>${short || text}</button>`).join('')}</div>`;
 
 function positionsHtml(s, h, o, label, wait) {
-  return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}${pills('pfmode', 'data-pfm', o.mode, [['value', 'Value'], ['perf', 'Performance']])}</div>
+  return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}<span class="pfctr">${groupPills(o)}${pills('pfmode', 'data-pfm', o.mode, [['value', 'Value'], ['perf', 'Performance']])}</span></div>
     ${graphHtml(s, h, o, label, wait)}
     ${addBar(h)}${searchBox(h, o)}<table class="pf">${tableHtml(s, h, o)}</table>
     ${cashHtml(s, h, o)}`;
@@ -369,32 +405,30 @@ const stepper = (qty) => `<span class="pfn">${qty.toLocaleString()}</span><span 
 const removeCell = '<td class="rm"><button class="pfb pfrm" data-rm="1" title="Take it out of the portfolio">✕</button></td>';
 const searchBox = (h, o) => `<div class="pfsearch"><input id="pfq" type="search" placeholder="Filter by name or kind…" value="${h.esc(o.q || '')}" title="Shows only the positions with this in their name or kind"></div>`;
 
-// What of yours lost value over the range (the loss is what the count you hold lost): the things that are not worth keeping. What has no price history for the range cannot be judged, and is counted.
-export function losers(s) {
-  const lost = s.lines.filter((l) => l.change && l.change.gain < 0).sort((a, b) => a.change.gain - b.change.gain);
-  return { lost, total: lost.reduce((a, l) => a + l.change.gain, 0), was: lost.reduce((a, l) => a + l.entry.qty * l.change.start, 0), judged: s.lines.filter((l) => l.change).length, unjudged: s.lines.filter((l) => l.row && !l.change).length };
+// What of yours moved over the range (a loss is what the count you hold lost): the things that are not worth keeping, or the ones that are. What has no price history for the range cannot be judged, and is counted.
+function movers(s, sign) {
+  const list = s.lines.filter((l) => l.change && l.change.gain * sign > 0).sort((a, b) => (a.change.gain - b.change.gain) * -sign); // the biggest move first
+  return { list, total: list.reduce((a, l) => a + l.change.gain, 0), was: list.reduce((a, l) => a + l.entry.qty * l.change.start, 0), judged: s.lines.filter((l) => l.change).length, unjudged: s.lines.filter((l) => l.row && !l.change).length };
 }
+export function losers(s) { const { list, ...rest } = movers(s, -1); return { lost: list, ...rest }; }
+export function gainers(s) { const { list, ...rest } = movers(s, 1); return { gained: list, ...rest }; }
 
-function losersHtml(s, h, o, label, wait) {
-  const found = losers({ ...s, lines: matching(s.lines, o.q) }), judged = found.judged, unjudged = found.unjudged, from = rangeStart(o.range, o.now), ls = o.lsort || { key: 'lost', dir: 'desc' };
-  const lost = sortLines(found.lost, ls.key, ls.dir);
-  const sum = wait ? 'Loading the price history…' : lost.length ? `${lost.length} of ${judged} positions lost value over ${label.toLowerCase()}. Press a column to sort them.` : judged ? `None of your ${o.q ? 'matching ' : ''}positions lost value over ${label.toLowerCase()}.` : 'No price history for this range yet.';
-  const th = (k, text, cls = '') => `<th class="srt ${cls} ${ls.key === k ? 'on' : ''}" data-lsort="${k}" title="Sort by ${text.toLowerCase()}">${text}${ls.key === k ? (ls.dir === 'asc' ? ' ▲' : ' ▼') : ''}</th>`;
+function moversHtml(s, h, o, label, wait) {
+  const mv = MOVERS[o.tab], word = o.tab === 'loss' ? 'lost' : 'gained', found = mv.find({ ...s, lines: matching(s.lines, o.q) }), { judged, unjudged } = movers({ ...s, lines: matching(s.lines, o.q) }, 1);
+  const sum = wait ? 'Loading the price history…' : found.length ? `${found.length} of ${judged} positions ${word} value over ${label.toLowerCase()}. Press a column to sort them, or a position to open it.` : judged ? `None of your ${o.q ? 'matching ' : ''}positions ${word} value over ${label.toLowerCase()}.` : 'No price history for this range yet.';
   const note = unjudged ? `<div class="muted small pfcap">${unjudged} more ${unjudged === 1 ? 'has' : 'have'} no price history for ${label.toLowerCase()}, so ${unjudged === 1 ? 'it cannot' : 'they cannot'} be judged (only the currency exchange has more than 7 days).</div>` : '';
-  const row = (l) => `<tr data-lid="${h.esc(l.entry.id)}"><td class="nm"><div class="nmw">${h.icon(l.row, l.entry.name)}<span><b>${h.esc(l.entry.name)}</b><i>${h.esc(l.row.cat || '')}</i></span></div></td>
-      <td class="ch down">${sparkline(l.pts, from, o.now, l.row.v)}${pctText(l.change.pct)}</td><td class="ct">${stepper(l.entry.qty)}</td><td class="down">${snum(h, l.change.gain)}</td><td>${num(h, l.value)}</td>${removeCell}</tr>`;
-  return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}</div>${addBar(h)}${searchBox(h, o)}<div class="pfsum">${sum}</div>
-    ${lost.length ? `<table class="pf"><thead><tr>${th('name', 'Item', 'l')}${th('change', label)}${th('qty', 'Count')}${th('lost', 'Lost')}${th('value', 'Worth now')}<th></th></tr></thead><tbody>${lost.map(row).join('')}</tbody></table>` : ''}${note}`;
+  return `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}<span class="pfctr">${groupPills(o)}</span></div>${addBar(h)}${searchBox(h, o)}<div class="pfsum">${sum}</div>
+    ${found.length ? `<table class="pf mv">${tableHtml(s, h, o)}</table>` : ''}${note}`;
 }
 
 // the bar for putting things in (under the graph, above the filter): by name (with how many), or what you last copied in the game
 const addBar = (h) => `<div class="pfaddbar"><form id="pfaddf" autocomplete="off"><input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja"><input id="pfnum" type="number" min="1" step="1" value="1" title="How many"><button class="pfb add" type="submit">＋ Add</button></form><button id="pfclip" class="pfb add" title="Add the item you last copied in the game">＋ Copied item</button></div>`;
 
 function allocationHtml(s, h) {
-  const bar = (name, share, right, sub = '') => `<div class="pfar"><span class="nm">${name}${sub}</span><span class="bar"><i style="width:${Math.min(100, share).toFixed(1)}%"></i></span><span class="sh">${share.toFixed(share < 10 ? 1 : 0)}%</span><span class="n">${right}</span></div>`;
+  const bar = (name, share, right, sub = '', kind = '') => `<div class="pfar"><span class="nm">${name}${sub}</span><span class="bar"${kind ? ` style="${kindStyle(kind)}"` : ''}><i style="width:${Math.min(100, share).toFixed(1)}%"></i></span><span class="sh">${share.toFixed(share < 10 ? 1 : 0)}%</span><span class="n">${right}</span></div>`;
   const groups = allocation(s.lines, s.total), top = sortLines(s.lines, 'value', 'desc').filter((l) => l.value != null).slice(0, 10);
-  return `<div class="pfsec">By kind</div>${groups.map((g) => (g.value > 0 ? bar(h.esc(g.name), g.share, num(h, g.value), ` <small class="muted">${g.count}</small>`) : `<div class="pfar"><span class="nm">${h.esc(g.name)} <small class="muted">${g.count}</small></span><span class="muted small">no price, not counted</span></div>`)).join('')}
-    <div class="pfsec">Biggest positions</div>${top.map((l) => bar(h.esc(l.entry.name), l.share || 0, num(h, l.value))).join('') || '<div class="muted small">Nothing with a price yet.</div>'}`;
+  return `<div class="pfsec">By kind</div>${groups.map((g) => (g.value > 0 ? bar(h.esc(g.name), g.share, num(h, g.value), ` <small class="muted">${g.count}</small>`, g.name) : `<div class="pfar"><span class="nm">${h.esc(g.name)} <small class="muted">${g.count}</small></span><span class="muted small">no price, not counted</span></div>`)).join('')}
+    <div class="pfsec">Biggest positions</div>${top.map((l) => bar(h.esc(l.entry.name), l.share || 0, num(h, l.value), '', kindOf(l))).join('') || '<div class="muted small">Nothing with a price yet.</div>'}`;
 }
 
 function activityHtml(h, o) {
@@ -417,9 +451,9 @@ function infoHtml(h, o) {
 export function view(s, h, o) {
   const label = rangeLabel(o.range), wait = o.history === 'loading';
   if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${addBar(h)}${infoHtml(h, o)}`;
-  const tab = (id, text) => `<button class="pfb${o.tab === id ? ' on' : ''}" data-pft="${id}">${text}</button>`, lossCount = wait ? 0 : losers(s).lost.length; // how many of the positions lost value over the range, on the tab itself
-  const body = o.tab === 'alloc' ? addBar(h) + allocationHtml(s, h) : o.tab === 'act' ? addBar(h) + activityHtml(h, o) : o.tab === 'loss' ? losersHtml(s, h, o, label, wait) : positionsHtml(s, h, o, label, wait);
+  const tab = (id, text) => `<button class="pfb${o.tab === id ? ' on' : ''}" data-pft="${id}">${text}</button>`, lossCount = wait ? 0 : losers(s).lost.length, gainCount = wait ? 0 : gainers(s).gained.length; // how many of the positions lost (or gained) value over the range, on the tab itself
+  const body = o.tab === 'alloc' ? addBar(h) + allocationHtml(s, h) : o.tab === 'act' ? addBar(h) + activityHtml(h, o) : MOVERS[o.tab] ? moversHtml(s, h, o, label, wait) : positionsHtml(s, h, o, label, wait);
   return `${headHtml(s, h, o, label, wait)}
-    <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}${tab('loss', `Losers${lossCount ? ` <small>${lossCount}</small>` : ''}`)}</div>
+    <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}${tab('loss', `Losers${lossCount ? ` <small>${lossCount}</small>` : ''}`)}${tab('gain', `Gainers${gainCount ? ` <small class="g">${gainCount}</small>` : ''}`)}</div>
     ${body}${infoHtml(h, o)}`;
 }

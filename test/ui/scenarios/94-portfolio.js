@@ -5,7 +5,7 @@ const RARE = 'Item Class: Rings\nRarity: Rare\nDoom Coil\nIron Ring\n--------\nI
 const counts = `[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[3].querySelector('.pfn').textContent.trim()).join(',')`; // the Count column
 const fire = (sel, ev, set) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return 0; ${set} e.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return 1; })()`;
 
-module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); } };
+module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); await grouping(t); } };
 
 // the key puts items in, and the same thing again sets its count to what was copied (it does not add, and pressing the same stack again changes nothing); a count is edited
 async function adding(t) {
@@ -175,13 +175,23 @@ async function byNameAndLosers(t) {
     await t.click('#pfrange [data-pfr="7"]');
     await t.click('#pfolio [data-pft="loss"]');
     await t.wait(300);
-    const loss = await t.eval(`({ sum: !!document.querySelector('#pfolio .pfsum'), rows: document.querySelectorAll('#pfolio table.pf tbody tr').length, pos: document.querySelectorAll('#pfolio tr[data-id]').length, on: document.querySelector('#pfolio .pftabs .on').dataset.pft })`);
-    t.check(loss.sum && loss.on === 'loss' && loss.pos === 0, 'the Losers tab should say what lost value and have no position rows: ' + JSON.stringify(loss));
-    t.check(await t.eval(`document.querySelectorAll('#pfolio th[data-lsort]').length`) === 5, 'the columns of the Losers tab should be sortable');
+    const loss = await t.eval(`({ sum: !!document.querySelector('#pfolio .pfsum'), rows: document.querySelectorAll('#pfolio table.pf tbody tr').length, pos: document.querySelectorAll('#pfolio tr[data-id]').length, lid: document.querySelectorAll('#pfolio tr[data-lid]').length, on: document.querySelector('#pfolio .pftabs .on').dataset.pft })`);
+    t.check(loss.sum && loss.on === 'loss' && loss.pos > 0 && loss.lid === 0, 'the Losers tab should say what lost value and have the rows of the Positions table: ' + JSON.stringify(loss));
+    t.check(await t.eval(`document.querySelectorAll('#pfolio th[data-lsort]').length`) === 6, 'the columns of the Losers tab should be sortable');
     await t.click('#pfolio th[data-lsort="name"]');
     await t.wait(200);
     t.check(await t.eval(`window.__peers.Prices.folioPref.lsort.key + document.querySelector('#pfolio th[data-lsort=name]').textContent`) === 'nameItem ▲', 'pressing a column should sort by it: ' + await t.eval(`window.__peers.Prices.folioPref.lsort.key + document.querySelector('#pfolio th[data-lsort=name]').textContent`));
+    // a row opens its details, as in the Positions
+    await t.click('#pfolio tr[data-id]'); await t.wait(200);
+    t.check(await t.eval(`!!document.querySelector('#pfolio tr.pfdetrow td[colspan="7"] .pfdet')`), 'a position of the Losers tab should open its details when pressed');
     await t.snapshot('losers', '#pfolio');
+    // the Gainers: the same table, of what rose
+    await t.eval(`window.__peers.Prices.pool().forEach((r) => { r.sparkRaw = [0, 2, 4, 6, 8, 10, 12]; r.spark = r.sparkRaw; r.chRaw = r.ch = 12; })`);
+    await t.click('#pfolio [data-pft="gain"]'); await t.wait(300);
+    t.check(await t.eval(`document.querySelectorAll('#pfolio tr[data-id]').length > 0 && !!document.querySelector('#pfolio th[data-lsort="gained"]') && /gained value/.test(document.querySelector('#pfolio .pfsum').textContent)`), 'the Gainers tab should show what rose, in the same table');
+    await t.click('#pfolio th[data-lsort="name"]'); await t.wait(200);
+    t.check(await t.eval(`window.__peers.Prices.folioPref.gsort.key`) === 'name', 'the Gainers tab sorts on its own');
+    await t.snapshot('gainers', '#pfolio');
 }
 
 // the filter: typing narrows the positions, keeps the caret in the box, and clearing it brings everything back
@@ -225,4 +235,15 @@ async function stepping(t) {
     await t.eval(`document.querySelectorAll('#pfolio tr[data-id]')[0].querySelector('[data-rm]').click()`);
     t.check(await rows() === n0 - 2, 'the cross should take the row out');
     t.check(await t.eval(`window.__peers.Prices.flog.filter((e) => e.kind === 'remove').map((e) => e.name).includes(${JSON.stringify(second)})`), 'a removal should be in the activity');
+}
+
+// the kinds: a coloured tag under every name, and By kind puts the rows under a header for each kind (and back)
+async function grouping(t) {
+    await t.click('#pfolio [data-pft="pos"]');
+    t.check(await t.eval(`document.querySelectorAll('#pfolio tr[data-id] i.kd').length > 0 && !document.querySelector('#pfolio tr.pfgh')`), 'each position should have its kind as a tag, and there should be no headers when it is not grouped');
+    await t.click('#pfolio [data-pfg="kind"]');
+    t.check(await t.eval(`document.querySelectorAll('#pfolio tr.pfgh').length > 0 && document.querySelector('#pfolio [data-pfg="kind"]').classList.contains('on')`), 'By kind should put a header over each kind');
+    await t.snapshot('grouped-by-kind', '#pfolio');
+    await t.click('#pfolio [data-pfg="none"]');
+    t.check(await t.eval(`!document.querySelector('#pfolio tr.pfgh')`), 'Ungrouped should take the headers away');
 }

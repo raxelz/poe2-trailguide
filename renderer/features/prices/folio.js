@@ -7,6 +7,9 @@ import { S } from '../../lib/state.js';
 import { store } from '../../lib/store.js';
 import * as pfolio from './portfolio.js';
 
+// the pills of the page: what the data attribute of a button sets (data-pfr is the range, and so on)
+const CHOICES = { pfr: 'range', pfm: 'mode', pfg: 'group', pft: 'tab' };
+
 // eslint-disable-next-line max-lines-per-function -- one factory around the methods below; they are measured one by one
 export function createFolio({ api, clock }) {
 return {
@@ -75,11 +78,11 @@ return {
     this._fwarm.add(key); await this.folioLoadOne(row);
     if (this.view === 'folio') this.drawFolio();
   },
-  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), lsort: store.get('portfolio.lsort', { key: 'lost', dir: 'desc' }), q: '', sel: null },
+  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), group: store.get('portfolio.group', 'none'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), lsort: store.get('portfolio.lsort', { key: 'lost', dir: 'desc' }), gsort: store.get('portfolio.gsort', { key: 'gained', dir: 'desc' }), q: '', sel: null },
   // a choice of the portfolio. Opening a position only puts its details under its row, and sorting only redraws the table: the rest stays as it is (drawing it all again is what is slow)
   folioSet(k, v) {
     this.folioPref[k] = v;
-    if (k === 'sel') this.folioSelect(); else { store.set('portfolio.' + k, v); this.drawFolio(k === 'sort' ? 'table' : ''); }
+    if (k === 'sel') this.folioSelect(); else { store.set('portfolio.' + k, v); this.drawFolio(k === 'sort' || k === 'lsort' || k === 'gsort' ? 'table' : ''); }
   },
   folioSelect() {
     const box = $('#pfolio'), V = this._fview, id = this.folioPref.sel;
@@ -142,7 +145,7 @@ return {
     const fetching = S7.missing.length > 0 && !!this.fload && this.fload.range === P.range;
     const shown = pfolio.annotate(summary, S7.series, { from: pfolio.rangeStart(P.range, now), now, spark: S7.spark, full: S7.full });
     const h = this.folioHelpers(), o =
-      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, sort: P.sort, lsort: P.lsort, q: P.q, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
+      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, group: P.group, sort: P.sort, lsort: P.lsort, gsort: P.gsort, q: P.q, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
         cashIds: [this.primaryId, 'exalted', 'chaos'], history: fetching ? 'loading' : '', done: this.fload?.done, total: this.fload?.total };
     this._fview = { shown, h, o, index };
     const table = only === 'table' && box.querySelector('table.pf:not(.act)');
@@ -163,13 +166,11 @@ return {
     box.addEventListener('click', (ev) => {
       const el = ev.target.closest('button, th[data-sort], th[data-lsort], tr[data-id]');
       if (!el || !box.contains(el)) return;
-      const d = el.dataset, row = el.closest('tr[data-id], tr[data-lid]'), rid = row && (row.dataset.id || row.dataset.lid);
+      const d = el.dataset, choice = Object.keys(CHOICES).find((k) => d[k]), row = el.closest('tr[data-id]'), rid = row && row.dataset.id;
       if (el.id === 'pfclip') clip();
-      else if (d.pfr) this.folioSet('range', d.pfr);
-      else if (d.pfm) this.folioSet('mode', d.pfm);
-      else if (d.pft) this.folioSet('tab', d.pft);
+      else if (choice) this.folioSet(CHOICES[choice], d[choice]);
       else if (d.sort) sortBy(d.sort);
-      else if (d.lsort) { const cur = this.folioPref.lsort; this.folioSet('lsort', { key: d.lsort, dir: cur.key === d.lsort ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.lossDir(d.lsort) }); }
+      else if (d.lsort) { const tab = this.folioPref.tab, pref = tab === 'gain' ? 'gsort' : 'lsort', cur = this.folioPref[pref]; this.folioSet(pref, { key: d.lsort, dir: cur.key === d.lsort ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.moverDir(tab, d.lsort) }); }
       else if (d.step) { const e = byId(rid); this.folioCount(rid, e.qty + (+d.step) * (ev.shiftKey ? 10 : 1)); }
       else if (d.rm) drop(byId(rid));
       else if (el.classList.contains('pfx')) drop(byId(el.closest('.pfdet').dataset.id));
