@@ -3077,6 +3077,11 @@
        {
         "text": "Shark Fin",
         "kind": "item"
+       },
+       {
+        "text": "Permanent buff: hand the Shark Fin to Kaimana in Kingsmarch",
+        "kind": "perm",
+        "link": true
        }
       ]
      },

@@ -29,6 +29,14 @@ test('mainPerms: the permanent rewards of a step, without the "(alt)" alternativ
   assert.deepEqual(p.mainPerms({}), []);
 });
 
+test('a "link" reward marks the zone as one with a permanent buff, but is not counted as a buff itself', async () => {
+  const p = await load();
+  const t = { id: 'a', rewards: [{ kind: 'item', text: 'Shark Fin' }, { kind: 'perm', link: true, text: 'Hand it in elsewhere' }] };
+  assert.equal(p.zonePower({ tasks: [t] }), 'perm');
+  assert.deepEqual(p.mainPerms(t), []);
+  assert.deepEqual(p.permList([{ tasks: [t] }]), []);
+});
+
 test('permChips adds "+N% Something" rewards together, and lists anything else as it is', async () => {
   const p = await load();
   const chips = p.permChips([perm('+10% Cold Resistance'), perm('+10% Cold Resistance'), perm('+30 Spirit'), perm('2 Passive Skill Points'), perm('A strange reward')]);
