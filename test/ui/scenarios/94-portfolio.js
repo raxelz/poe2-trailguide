@@ -5,7 +5,7 @@ const RARE = 'Item Class: Rings\nRarity: Rare\nDoom Coil\nIron Ring\n--------\nI
 const counts = `[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[3].querySelector('.pfn').textContent.trim()).join(',')`; // the Count column
 const fire = (sel, ev, set) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return 0; ${set} e.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return 1; })()`;
 
-module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); await grouping(t); await inAnotherUnit(t); await foldingAndTyping(t); } };
+module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); await grouping(t); await inAnotherUnit(t); await foldingAndTyping(t); await placeAndHover(t); } };
 
 // the key puts items in, and the same thing again sets its count to what was copied (it does not add, and pressing the same stack again changes nothing); a count is edited
 async function adding(t) {
@@ -266,10 +266,10 @@ async function foldingAndTyping(t) {
     await t.click('#pfolio [data-pft="pos"]'); await t.wait(200);
     const has = (sel) => t.eval(`!!document.querySelector('#pfolio ${sel}')`);
     await t.click('#pfolio .pfsec[data-fold="overview"]');
-    t.check(!(await has('.pfgrid')) && await has('.pfsec[data-fold="overview"]'), 'pressing Overview should fold it away');
+    t.check(!(await has('.pfstats')) && await has('.pfsec[data-fold="overview"]'), 'pressing Overview should fold it away');
     t.check(await t.eval(`${P}.folioPref.fold.overview === 1`), 'the fold should be remembered');
     await t.click('#pfolio .pfsec[data-fold="overview"]');
-    t.check(await has('.pfgrid'), 'pressing it again should open the overview');
+    t.check(await has('.pfstats'), 'pressing it again should open the overview');
     if (await has('.pfsec[data-fold="cash"]')) {
         await t.click('#pfolio .pfsec[data-fold="cash"]');
         t.check(!(await has('.pfcr')), 'the currency on hand should fold to its header');
@@ -293,4 +293,20 @@ async function foldingAndTyping(t) {
     await t.click('#pfolio tr[data-id] .pfn');
     await t.eval(`document.querySelector('#pfolio input.pfqi').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
     t.check(!(await has('input.pfqi')) && await t.eval(`${P}.folio.find((e) => e.id === ${JSON.stringify(first)}).qty`) === before + 7, 'Escape should leave the count as it was');
+}
+
+// the pickers and the row of pages sit over the table while the portfolio is on show and go back to the top when it is left; a priced row shows the Market's hover card
+async function placeAndHover(t) {
+    await t.click('#pfolio [data-pft="pos"]'); await t.wait(300);
+    const inside = (sel) => t.eval(`!!document.querySelector('#pfolio #pftools ${sel}')`);
+    t.check(await inside('#league') && await inside('#punit') && await inside('#pview'), 'the pickers and the pages should sit in the portfolio, over the table');
+    t.check(await t.eval(`document.querySelector('#pftools').nextElementSibling.localName === 'table' || !!document.querySelector('#pftools').nextElementSibling`), 'they should be right over the table');
+    t.check(await t.eval(`document.querySelector('#pfolio').firstElementChild.dataset.fold === 'overview'`), 'the overview should be the first thing on the page');
+    await t.eval(`document.querySelector('#pfolio tr[data-tip]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 60, clientY: 60 }))`);
+    await t.wait(700);
+    t.check(await t.eval(`!document.querySelector('#itip').classList.contains('hidden') && /<b>/.test(document.querySelector('#itip').innerHTML)`), 'a priced row should show the hover card of the list');
+    await t.eval(`document.querySelector('#tab-prices').dispatchEvent(new MouseEvent('mouseleave'))`);
+    await t.click('#pview [data-v="list"]'); await t.wait(500);
+    t.check(await t.eval(`document.querySelector('#tab-prices').firstElementChild.id === 'ptools' && !!document.querySelector('#tab-prices > #pnav')`), 'leaving the portfolio should put the pickers and the pages back at the top');
+    await t.click('#pview [data-v="folio"]'); await t.wait(500);
 }

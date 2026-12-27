@@ -265,7 +265,7 @@ export function sparkline(pts, from, now, price, w = 52, hh = 14) {
 //      small (the size for a position's own details) }
 // The point under the pointer is told in the line above the graph (the page fills it from a point's data-tip, and puts back data-def when the pointer leaves).
 export function chart(points, o) {
-  const W = o.small ? 300 : 560, H = o.small ? 150 : 110, L = o.small ? 40 : 50, R = L, T = 6, B = 18, w = W - L - R, h = H - T - B, perf = o.mode === 'perf';
+  const W = o.small ? 300 : 360, H = o.small ? 150 : 76, L = 40, R = L, T = 6, B = 18, w = W - L - R, h = H - T - B, perf = o.mode === 'perf';
   const vs = points.map((p) => p.v);
   let mn = Math.min(...vs), mx = Math.max(...vs);
   if (perf) { mn = Math.min(mn, 0); mx = Math.max(mx, 0); }
@@ -311,24 +311,14 @@ export function pointTip(g, text) {
 const signOf = (x) => (x > 0 ? 'up' : x < 0 ? 'down' : '');
 const num = (h, v) => h.fmt(h.val(v)) + h.u; // a price as a number in the shown unit, with the unit's picture after it
 const snum = (h, x) => (x < 0 ? '−' : x > 0 ? '+' : '') + num(h, Math.abs(x)); // with its sign
-const stat = (h, name, value, cls = '', tip = '') => `<div class="pfs"${tip ? ` title="${h.esc(tip)}"` : ''}><span class="pfl">${name}</span><b class="${cls}">${value}</b></div>`;
-const mover = (h, name, l, cls) => stat(h, name, l ? `${h.esc(l.entry.name)} <small>${pctText(l.change.pct)}</small>` : '—', l ? cls : '');
-
+// The overview: what it is worth and what that changed over the range, at the left of the graph (with the value / performance switch over it).
 function headHtml(s, h, o, label, wait) {
-  const day = s.day, st = s.stats, today = day ? `${snum(h, day.gain)} <small>${pctText(day.pct)}</small>` : '—';
-  const note = `<span class="n">Net worth ${num(h, s.total)}</span><span class="n ${day ? signOf(day.gain) : ''}">Today ${today}</span>`;
-  return section(o, 'overview', 'Overview', note, `<div class="pfhead">
-      <div><span class="pfl">Net worth</span><div class="pfbig">${num(h, s.total)}</div><div class="pfsub">${s.priced} priced${s.unpriced ? ` · ${s.unpriced} with no price` : ''}${o.loading ? ' · loading prices…' : ''}</div></div>
-      <div class="r"><span class="pfl">Today</span><div class="pfday ${day ? signOf(day.gain) : ''}">${today}</div></div>
-    </div>
-    <div class="pfgrid">
-      ${stat(h, `Change, ${label}`, st ? `${snum(h, st.change)} <small>${st.pct != null ? pctText(st.pct) : ''}</small>` : wait ? '…' : '—', st ? signOf(st.change) : '')}
-      ${stat(h, 'Biggest holding', s.biggest ? `${h.esc(s.biggest.entry.name)} <small>${s.biggest.share.toFixed(0)}%</small>` : '—')}
-      ${mover(h, 'Best mover', s.best, 'up')}
-      ${mover(h, 'Worst mover', s.worst, 'down')}
-    </div>
-    <div class="pfunit"><span>Values in ${h.unit()}</span>${pills('pfmode', 'data-pfm', o.mode, [['value', 'Value'], ['perf', 'Performance']])}</div>
-    ${graphHtml(s, h, o, label, wait)}`);
+  const st = s.stats, change = st ? snum(h, st.change) : wait ? '…' : '—', pct = st && st.pct != null ? pctText(st.pct) : '', cls = st ? signOf(st.change) : '';
+  const note = `<span class="n">Net worth ${num(h, s.total)}</span><span class="n ${cls}">${label} ${change} <small>${pct}</small></span>`;
+  const sub = [s.unpriced ? `${s.unpriced} with no price` : '', o.loading ? 'loading prices…' : ''].filter(Boolean).join(' · ');
+  const stats = `<div class="pfstats"><div><span class="pfl">Net worth</span><div class="pfbig">${num(h, s.total)}</div>${sub ? `<div class="pfsub">${sub}</div>` : ''}</div>
+      <div><span class="pfl">Change, ${label}</span><div class="pfday ${cls}">${change} <small>${pct}</small></div></div></div>`;
+  return section(o, 'overview', 'Overview', note, `<div class="pfov">${stats}<div class="pfmain">${pills('pfmode', 'data-pfm', o.mode, [['value', 'Value'], ['perf', 'Performance']])}${graphHtml(s, h, o, label, wait)}</div></div>${graphNote(s, label, wait)}`);
 }
 
 // the graph of the whole (or what is in its place while the history is fetched or when there is none)
@@ -338,9 +328,10 @@ function graphHtml(s, h, o, label, wait) {
   if (s.points.length < 2) return '<div class="muted small pfwait">No price history yet for what is in your portfolio (rares, and what poe.ninja does not list, have none).</div>';
   const first = s.points[0].v, pts = perf ? s.points.map((p) => ({ t: p.t, v: first > 0 ? (p.v / first - 1) * 100 : 0 })) : s.points.map((p) => ({ t: p.t, v: h.val(p.v) }));
   const dayText = (p, prev) => { const d = prev && prev.v > 0 ? (p.v / prev.v - 1) * 100 : null; return h.date(p.t) + ' · ' + (perf ? pctText(p.v) : h.fmt(p.v)) + (d != null ? ` (${pctText(d)} on the point before)` : ''); };
-  const note = s.missing ? `<div class="muted small pfcap">${s.missing} of ${s.used + s.missing} priced items have no history for ${label.toLowerCase()} and are left out of the graph.</div>` : '';
-  return `<div class="pfgraph">${chart(pts, { mode: o.mode, esc: h.esc, date: h.date, fmtY: (v) => (perf ? pctText(v) : h.fmt(v)), tip: dayText, unit: perf ? '' : h.u })}</div>${note}`;
+  return `<div class="pfgraph">${chart(pts, { mode: o.mode, esc: h.esc, date: h.date, fmtY: (v) => (perf ? pctText(v) : h.fmt(v)), tip: dayText, unit: perf ? '' : h.u })}</div>`;
 }
+// what the graph leaves out, said under the overview (the overview itself has a fixed height)
+const graphNote = (s, label, wait) => (s.missing && !wait && s.points.length > 1 ? `<div class="muted small pfcap">${s.missing} of ${s.used + s.missing} priced items have no history for ${label.toLowerCase()} and are left out of the graph.</div>` : '');
 
 // the graph of one position over the range (its price now is the last point); a note when there is nothing to draw
 function itemGraph(l, h, o, from) {
@@ -383,7 +374,7 @@ function cashHtml(s, h, o) {
 
 function rowHtml(l, h, o, label, wait, from) {
   const { entry: e, row, value } = l, c = l.change;
-  return `<tr data-id="${h.esc(e.id)}" class="${row ? '' : 'nop'}${o.sel === e.id ? ' sel' : ''}">
+  return `<tr data-id="${h.esc(e.id)}"${row ? ` data-tip="${h.esc(row.id + '|' + row.name)}"` : ''} class="${row ? '' : 'nop'}${o.sel === e.id ? ' sel' : ''}">
       <td class="nm"><div class="nmw">${row ? h.icon(row, e.name) : '<span class="ph"></span>'}<span><b>${h.esc(e.name)}</b>${o.group === 'kind' ? '' : kindTag(l, h)}</span></div></td>
       <td>${row ? num(h, row.v) : '<button class="pfb pfcheck" title="Look this one up with the price check">💲 look up</button>'}</td>
       <td class="ch ${c ? signOf(c.pct) : ''}" title="${c ? h.esc(`${label}: ${snum(h, c.gain)} ${h.uname} for the ${e.qty} you hold`) : ''}">${sparkline(l.pts, from, o.now, row && row.v)}${c ? pctText(c.pct) : row ? (wait ? '…' : '—') : ''}</td>
@@ -414,8 +405,10 @@ const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.m
 
 // the range buttons, with what goes at the other end of the row (the grouping)
 const rangeBar = (o, ...rest) => `<div class="pfctl">${pills('pfrange', 'data-pfr', o.range, RANGES)}<span class="pfctr">${rest.join('')}</span></div>`;
-// what sits right over a table: the bar for putting things in, then the filter
-const aboveTable = (h, o) => addBar(h) + searchBox(h, o);
+// where the page puts the league, type and unit pickers while the portfolio is on show: right over the table
+const toolHost = '<div id="pftools"></div>';
+// what sits right over a table: the bar for putting things in, then the filter, then the pickers
+const aboveTable = (h, o) => addBar(h) + searchBox(h, o) + toolHost;
 
 function positionsHtml(s, h, o) {
   return `${rangeBar(o, groupPills(o))}
@@ -478,9 +471,9 @@ function infoHtml(h, o) {
 
 export function view(s, h, o) {
   const label = rangeLabel(o.range), wait = o.history === 'loading';
-  if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${addBar(h)}${infoHtml(h, o)}`;
+  if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${addBar(h)}${toolHost}${infoHtml(h, o)}`;
   const tab = (id, text) => `<button class="pfb${o.tab === id ? ' on' : ''}" data-pft="${id}">${text}</button>`, lossCount = wait ? 0 : losers(s).lost.length, gainCount = wait ? 0 : gainers(s).gained.length; // how many of the positions lost (or gained) value over the range, on the tab itself
-  const body = o.tab === 'alloc' ? addBar(h) + allocationHtml(s, h) : o.tab === 'act' ? addBar(h) + activityHtml(h, o) : MOVERS[o.tab] ? moversHtml(s, h, o, label, wait) : positionsHtml(s, h, o);
+  const body = o.tab === 'alloc' ? addBar(h) + toolHost + allocationHtml(s, h) : o.tab === 'act' ? addBar(h) + toolHost + activityHtml(h, o) : MOVERS[o.tab] ? moversHtml(s, h, o, label, wait) : positionsHtml(s, h, o);
   return `${headHtml(s, h, o, label, wait)}
     <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}${tab('loss', `Losers${lossCount ? ` <small>${lossCount}</small>` : ''}`)}${tab('gain', `Gainers${gainCount ? ` <small class="g">${gainCount}</small>` : ''}`)}</div>
     ${body}${infoHtml(h, o)}`;

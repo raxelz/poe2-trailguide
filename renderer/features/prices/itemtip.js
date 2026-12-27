@@ -8,6 +8,8 @@ export function createItemTip({ api, peers }) {
 // ── the hover card on the Market tab: what an item does ──
 // The text comes from data/item-info.json (shipped with the app, so nothing is fetched when you hover). If an item turns up that the list does not know (a new league),
 // the app downloads the game data once, keeps it, and asks again at most once a month (main.js, itemInfo:refresh).
+// the key of the price a row stands for: its own id, or (a position of the portfolio) the `data-tip` that names its price
+const keyOf = (t) => t.dataset.tip || t.dataset.id;
 const ItemTip = {
   info: null, asked: false, el: null, timer: 0, over: null, x: 0, y: 0,
   async lookup(r) {
@@ -22,7 +24,7 @@ const ItemTip = {
     // The row under the pointer is known by its key (id|name), not by the element: a search or a category change draws the list again (many times while the other
     // categories load), and a card tied to the element would be shut and restarted by each redraw and never get to show.
     this.track = (e) => {
-      const t = e.target.closest('#ptable tr[data-id], .mvc[data-id], .atd[data-id]'), key = t ? t.dataset.id + (t.localName === 'tr' ? '' : '#' + t.classList[0]) : null;
+      const t = e.target.closest('#ptable tr[data-id], #pfolio tr[data-tip], .mvc[data-id], .atd[data-id]'), key = t ? keyOf(t) + (t.localName === 'tr' ? '' : '#' + t.classList[0]) : null;
       this.x = e.clientX; this.y = e.clientY; this.cht = !!e.target.closest('.cht');
       if (key && key === this.over) { // same item: after a redraw, hold on to the new row; after a scroll closed the card, open it again
         if (t !== this.row) { this.row = t; if (!this.el.classList.contains('hidden')) this.strip(t); }
@@ -54,7 +56,7 @@ const ItemTip = {
   unstrip() { for (const [e, v] of this.held || []) { if (e.localName === 'title') e.textContent = v; else e.setAttribute('title', v); } this.held = []; },
   async open(t, key) {
     this.timer = 0;
-    const r = peers.Prices.rowByKey(t.dataset.id); if (!r) return;
+    const r = peers.Prices.rowByKey(keyOf(t)); if (!r) return;
     this.busy = true; let info; try { info = await this.lookup(r); } finally { this.busy = false; }
     if (this.over !== key) return; // moved away meanwhile
     t = this.row || t; // the row as it is now, if the list was drawn again

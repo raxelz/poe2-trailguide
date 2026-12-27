@@ -156,9 +156,16 @@ return {
     if (!now) { this.folioLog('remove', e.name, -e.qty, 0, price); this.folioPref.sel = null; } else if (now.qty !== e.qty) this.folioLog('count', e.name, now.qty - e.qty, now.qty, price);
     this.folioSave(); this.drawFolio();
   },
+  // the league, type and unit pickers and the row of pages (List … Portfolio) sit right over the portfolio's table while it is on show (in `#pftools`), so the overview is the first thing; at the top of the page otherwise
+  folioTools(onShow) {
+    const pickers = $('#ptools'), pages = $('#pnav'), host = onShow && $('#pftools'), page = $('#tab-prices');
+    if (host) { host.appendChild(pickers); host.appendChild(pages); return; }
+    if (pickers.parentNode !== page) page.insertBefore(pickers, page.firstChild);
+    if (pages.parentNode !== page) page.insertBefore(pages, $('.pchint', page));
+  },
   folioPaint(box, html) {
     const ids = ['#pfname', '#pfnum', '#pfq'], keep = ids.map((id) => { const e = box.querySelector(id); return e && { id, value: e.value, focus: document.activeElement === e, at: e.selectionStart }; }).filter(Boolean);
-    box.innerHTML = html; this.folioNames();
+    this.folioTools(false); box.innerHTML = html; this.folioTools(true); this.folioNames();
     for (const k of keep) { const e = box.querySelector(k.id); if (!e) continue; e.value = k.value; if (k.focus) { e.focus(); try { e.setSelectionRange(k.at, k.at); } catch { /* a number box has no caret */ } } }
   },
   drawFolio(only) {

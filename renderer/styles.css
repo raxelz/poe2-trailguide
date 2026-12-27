@@ -14,6 +14,7 @@
   --red: #d2553f;
   --blue: #5aa9e6;
   --green: #6cbf6a;
+  --top-h: 120px; /* the height of what sits at the top of the Market: the three bands of the List page and the Overview of the Portfolio page */
   --npc: #8fc7ff;
   --boss: #ff8a73;
   --loc: #f3cf7a;
@@ -1463,7 +1464,7 @@ body.compact:not(.mapjoin) #mapStats:not(.hidden) { margin-top: -1px; border-top
 body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 
 /* Market tab: three carousels of the week's biggest currency gainers and losers (early / mid / late season), and the hover card that says what an item does */
-#pmovers { display: grid; gap: 3px; margin: 0 0 6px; }
+#pmovers { display: grid; grid-auto-rows: 1fr; gap: 3px; height: var(--top-h); margin: 0 0 6px; }
 #pmovers .mv { display: grid; border: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px; background: color-mix(in srgb, #14110d var(--solid), transparent); cursor: pointer; overflow: hidden; }
 #pmovers .sl { grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; padding: 3px 6px; min-width: 0; opacity: 0; pointer-events: none; transition: opacity .35s; }
 #pmovers .mv[data-s="0"] .sl.g, #pmovers .mv[data-s="1"] .sl.l { opacity: 1; pointer-events: auto; }
@@ -1929,8 +1930,8 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .up { color: var(--green); } #pfolio .down { color: var(--red); }
 #pfolio .pfl { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); white-space: nowrap; }
 #pfolio .pfhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin: 2px 0 6px; } #pfolio .pfhead .r { text-align: right; }
-#pfolio .pfbig { font-size: 28px; font-weight: 700; line-height: 1.1; color: var(--gold2); } #pfolio .pfbig .pfu { width: 20px; height: 20px; margin-left: 5px; vertical-align: -3px; }
-#pfolio .pfday { font-size: 19px; font-weight: 700; line-height: 1.2; } #pfolio .pfday small { font-size: 12.5px; font-weight: 600; } #pfolio .pfday .pfu { width: 15px; height: 15px; }
+#pfolio .pfbig { font-size: 24px; font-weight: 700; line-height: 1.1; color: var(--gold2); } #pfolio .pfbig .pfu { width: 20px; height: 20px; margin-left: 5px; vertical-align: -3px; }
+#pfolio .pfday { font-size: 16px; font-weight: 700; line-height: 1.2; } #pfolio .pfday small { font-size: 12.5px; font-weight: 600; } #pfolio .pfday .pfu { width: 15px; height: 15px; }
 #pfolio .pfsub { font-size: 11.5px; color: #b9aa86; }
 #pfolio .pfu { display: inline-block; width: 12px; height: 12px; margin-left: 3px; vertical-align: -2px; background: var(--pfu) center / contain no-repeat; } #pfolio .pfu.txt { width: auto; height: auto; background: none; font-size: 10px; font-style: normal; color: var(--muted); vertical-align: baseline; }
 #pfolio .pfgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; border-top: 1px solid rgba(200, 170, 110, 0.3); }
@@ -1954,7 +1955,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio table.pf td { padding: 2px 3px; text-align: right; white-space: nowrap; line-height: 1.25; border-bottom: 1px solid rgba(200, 170, 110, 0.18); }
 #pfolio table.pf tr[data-id] { cursor: pointer; } #pfolio table.pf tr[data-id]:hover td { background: rgba(200, 170, 110, 0.07); } #pfolio table.pf tr.sel td { background: rgba(200, 170, 110, 0.13); }
 #pfolio table.pf td.nm { text-align: left; } #pfolio .nmw { display: flex; align-items: center; gap: 5px; min-width: 0; } #pfolio .nmw img, #pfolio .nmw .ph { width: 18px; height: 18px; object-fit: contain; flex: none; }
-#pfolio .nmw b { display: block; font-weight: 700; color: #fff4d6; overflow: hidden; text-overflow: ellipsis; max-width: 118px; } #pfolio .nmw i { display: block; font-style: normal; font-size: 10.5px; color: #b9aa86; } #pfolio .pfsp { display: block; margin: 0 0 1px auto; }
+#pfolio .nmw b { display: block; font-weight: 700; color: #fff4d6; overflow-wrap: anywhere; } #pfolio .nmw i { display: block; font-style: normal; font-size: 10.5px; color: #b9aa86; } #pfolio .pfsp { display: block; margin: 0 0 1px auto; }
 #pfolio table.pf tr.nop td { opacity: .85; } #pfolio .pfcheck { padding: 0 6px; font-size: 11px; color: var(--gold); }
 #pfolio table.pf.act td.l { white-space: normal; }
 #pfolio table.pf tr.pfdetrow > td { padding: 0; text-align: left; white-space: normal; background: rgba(0, 0, 0, 0.18); }
@@ -1983,8 +1984,9 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfctr { display: flex; align-items: center; gap: 10px; }
 #pfolio table.pf tr.pfgh td { text-align: left; padding: 9px 4px 3px; background: none; border-bottom: 1px solid rgba(200, 170, 110, 0.35); cursor: pointer; } #pfolio table.pf tr.pfgh:hover .pfcar { color: var(--gold2); } #pfolio table.pf tr.pfgh small { margin-left: 8px; font-size: 11.5px; color: #b9aa86; }
 #pfolio .pfar .bar[style] i { background: hsl(var(--k) var(--ks, 60%) 58%); }
-#pfolio table.pf:not(.act) .nmw b { max-width: 84px; } #pfolio table.pf:not(.act) td, #pfolio table.pf:not(.act) th { padding-left: 2px; padding-right: 2px; } #pfolio table.pf:not(.act) .pfsp { width: 44px; }
+#pfolio table.pf:not(.act) td, #pfolio table.pf:not(.act) th { padding-left: 2px; padding-right: 2px; } #pfolio table.pf:not(.act) .pfsp { width: 44px; }
 /* What can be folded away (the overview, the currency on hand, a kind when grouped) and the count that is typed in its row */
 #pfolio [data-fold] { cursor: pointer; user-select: none; } #pfolio .pfcar { display: inline-block; width: 13px; color: #b9aa86; font-size: 10px; }
 #pfolio .pfsec:hover .pfcar { color: var(--gold2); } #pfolio .pfsec .n { margin-left: 10px; color: #f2e9d2; text-transform: none; letter-spacing: 0; font-size: 12.5px; } #pfolio .pfsec .n.up { color: var(--green); } #pfolio .pfsec .n.down { color: var(--red); }
 #pfolio .pfn { cursor: text; border-bottom: 1px dotted transparent; } #pfolio .pfn:hover { color: var(--gold2); border-bottom-color: currentColor; } #pfolio input.pfqi { width: 62px; padding: 0 3px; font-size: 13px; text-align: right; }
+#pfolio .pfov { display: flex; align-items: stretch; gap: 10px; height: var(--top-h); margin: 2px 0 4px; } #pfolio .pfstats { flex: none; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; min-width: 112px; } #pfolio .pfmain { flex: 1; min-width: 0; } #pfolio .pfmain .pfpills { justify-content: flex-end; } #pfolio .pfmain .pfwait { margin: 14px 0; }

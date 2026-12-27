@@ -137,7 +137,7 @@ test('view: the key, the total, a line for each, a button to look an unpriced on
   const html = P.view(annotated(list), helpers, OPT);
   assert.match(html, /<b>Ctrl\+Shift\+Z<\/b>/);
   assert.match(html, /Net worth<\/span><div class="pfbig">12<i class="pfu"><\/i><\/div>/);
-  assert.match(html, /1 priced · 1 with no price/);
+  assert.match(html, /<div class="pfsub">1 with no price<\/div>/);
   assert.doesNotMatch(html, /loading prices/);
   assert.equal((html.match(/<tr data-id=/g) || []).length, 2);
   assert.match(html, /data-id="p1"[\s\S]*<span class="pfn"[^>]*>12<\/span>/);
@@ -332,9 +332,9 @@ test('view: the headline, the figures, the three tabs, the columns, and the curr
   const list = book(), spark = new Map([[idOf(list, 'Chaos Orb'), [{ t: 49 * DAY, v: 0.05 }, { t: 50 * DAY, v: 0.04 }]]]);
   const html = P.view(shown2({ spark }), helpers, OPT2);
   assert.match(html, /Net worth<\/span><div class="pfbig">17.5<i class="pfu"><\/i><\/div>/);
-  assert.match(html, /Today<\/span><div class="pfday down">−0.5<i class="pfu"><\/i> <small>−20%<\/small>/);
+  assert.match(html, /Change, 7 days<\/span><div class="pfday down">−45.5<i class="pfu"><\/i> <small>−72%<\/small>/);
   assert.doesNotMatch(html, /P&amp;L|Cost basis|Unrealized/); // there is no way to know what anything cost, so there is no profit or loss
-  assert.match(html, /Biggest holding<\/span><b class="">Divine Orb <small>69%<\/small><\/b>/);
+  assert.doesNotMatch(html, /Biggest holding|Best mover|Worst mover|Values in/); // the overview is the worth and its change, nothing else
   assert.match(html, /<button class="pfb on" data-pft="pos">Positions<\/button><button class="pfb" data-pft="alloc">Allocation<\/button><button class="pfb" data-pft="act">Activity<\/button>/);
   for (const col of ['Item', 'Last', '7 days', 'Count', 'Worth']) assert.match(html, new RegExp('<th class="srt [^"]*" data-sort="[a-z]+" title="Sort by [^"]*">' + col));
   assert.match(html, /Currency on hand/); assert.match(html, /Divine Orb<\/span><span class="n">12<\/span><span class="n">12<i class="pfu"><\/i><\/span>/);
@@ -342,7 +342,7 @@ test('view: the headline, the figures, the three tabs, the columns, and the curr
   assert.equal((html.match(/class="pfsp"/g) || []).length, 3); // every priced position has its own small graph
   assert.doesNotMatch(html, /pfdetrow/); assert.doesNotMatch(html, /class="pfq"/); // the count is typed in a position's details
   assert.equal((html.match(/data-step="1"/g) || []).length, 4); assert.equal((html.match(/data-step="-1"/g) || []).length, 4); assert.equal((html.match(/data-rm="1"/g) || []).length, 4); // every row: an arrow up, an arrow down, a cross
-  assert.match(html, /Values in <b>Divine<\/b>/); assert.ok((html.match(/class="pfu"/g) || []).length > 10); // the unit is said at the top and after every amount
+  assert.ok((html.match(/class="pfu"/g) || []).length > 10); // the unit's picture is after every amount
   assert.equal((html.match(/<tr data-id=/g) || []).length, 4);
 });
 function idOf(list, name) { return list.find((e) => e.name === name).id; }
@@ -355,7 +355,7 @@ test('view: an open position shows its figures, a remove button and its own grap
   assert.match(html, /class="pfb pfx"[^>]*>Remove<\/button>/);
   assert.doesNotMatch(html, /pfcost|Cost each/);
   assert.match(html, /Season low – high<\/td><td class="">0.04 – 0.2<i class="pfu"><\/i><\/td>/);
-  assert.match(html, /<tr data-id="[^"]+" class=" sel"/);
+  assert.match(html, /<tr data-id="[^"]+"(?: data-tip="[^"]*")? class=" sel"/);
   assert.equal((html.match(/class="pfchart"/g) || []).length, 2); // the whole one and this one's
   assert.match(html, /class=" sel">(?:(?!<tr )[\s\S])*<\/tr><tr class="pfdetrow"><td colspan="7"><div class="pfdet"/); // the details are the row right under their position
   assert.equal((html.match(/class="pfdetrow"/g) || []).length, 1);
@@ -386,7 +386,7 @@ test('sparkline: green when it ended higher, red when lower, nothing without a p
   assert.equal(P.sparkline(null, 0, 4 * DAY, 3), ''); assert.equal(P.sparkline(pts, 0, 4 * DAY, 0), ''); assert.equal(P.sparkline([], 0, 4 * DAY, 1), '');
   assert.equal(P.sparkline(pts, 3.5 * DAY, 4 * DAY, 1), ''); // only today's price is left: nothing to draw
   const o = { esc: helpers.esc, date: helpers.date, fmtY: (v) => v.toFixed(0), tip: () => '', mode: 'value' };
-  assert.match(P.chart(pts, o), /viewBox="0 0 560 110"/); assert.match(P.chart(pts, { ...o, small: true }), /viewBox="0 0 300 150"/);
+  assert.match(P.chart(pts, o), /viewBox="0 0 360 76"/); assert.match(P.chart(pts, { ...o, small: true }), /viewBox="0 0 300 150"/);
 });
 
 test('tableHtml: the head and the rows alone, the open position with its details right under it', () => {
@@ -400,7 +400,7 @@ test('chart: the scale is on both sides, every point carries what it says, and t
   const pts = [{ t: 0, v: 10 }, { t: DAY, v: 12 }, { t: 2 * DAY, v: 15 }];
   const html = P.chart(pts, { esc: helpers.esc, date: helpers.date, fmtY: (v) => v.toFixed(0), tip: (p, prev) => 'day ' + p.t / DAY + ' · ' + p.v + (prev ? ' after ' + prev.v : ''), mode: 'value', unit: '<i class="pfu"></i>' });
   assert.equal((html.match(/<text x="[\d.]+" y="[\d.]+"( text-anchor="end")?>\d+<\/text>/g) || []).length, 6); // three values at the left, the same three at the right
-  assert.match(html, /<text x="45" y="[\d.]+" text-anchor="end">\d+<\/text>/); assert.match(html, /<text x="515" y="[\d.]+">\d+<\/text>/); // the right side starts where the graph ends
+  assert.match(html, /<text x="35" y="[\d.]+" text-anchor="end">\d+<\/text>/); assert.match(html, /<text x="325" y="[\d.]+">\d+<\/text>/); // the right side starts where the graph ends
   assert.match(html, /<g class="pfh" data-tip="day 1 · 12 after 10">/);
   assert.match(html, /^<div class="pfrd" data-def="day 2 · 15 after 12"><span>day 2 · 15 after 12<\/span><i class="pfu"><\/i><\/div><svg/);
   assert.doesNotMatch(html, /<title>/);
@@ -491,9 +491,9 @@ test('rebase: in another unit than the Divine, what is worth the same stays leve
 
 test('folding: the overview shrinks to a line, the currency on hand to its header and a kind to its header; the rest stays', () => {
   const s = shown2(), open = P.view(s, helpers, OPT2);
-  assert.match(open, /class="pfgrid"/); assert.match(open, /<div class="pfsec" data-fold="overview"[^>]*><b class="pfcar">▾<\/b>Overview<\/div>/); assert.match(open, /Currency on hand<\/div>\s*<div class="pfcr">/);
+  assert.match(open, /class="pfstats"/); assert.match(open, /<div class="pfsec" data-fold="overview"[^>]*><b class="pfcar">▾<\/b>Overview<\/div>/); assert.match(open, /Currency on hand<\/div>\s*<div class="pfcr">/);
   const shut = P.view(s, helpers, { ...OPT2, fold: { overview: 1, cash: 1 } });
-  assert.doesNotMatch(shut, /class="pfgrid"/); assert.match(shut, /<div class="pfsec" data-fold="overview"[^>]*><b class="pfcar">▸<\/b>Overview<span class="n">Net worth /);
+  assert.doesNotMatch(shut, /class="pfstats"/); assert.match(shut, /<div class="pfsec" data-fold="overview"[^>]*><b class="pfcar">▸<\/b>Overview<span class="n">Net worth /);
   assert.match(shut, /<div class="pfsec" data-fold="cash"[^>]*><b class="pfcar">▸<\/b>Currency on hand<span class="n">/); assert.doesNotMatch(shut, /class="pfcr"/);
   assert.match(shut, /class="pfpills" id="pfrange"/); assert.match(shut, /<table class="pf">/); // the graph and the table are still there
   const grouped = P.view(s, helpers, { ...OPT2, group: 'kind', fold: { 'kind:Currency': 1 } });
