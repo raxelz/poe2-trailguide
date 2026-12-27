@@ -5,7 +5,7 @@ const RARE = 'Item Class: Rings\nRarity: Rare\nDoom Coil\nIron Ring\n--------\nI
 const counts = `[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[3].querySelector('.pfn').textContent.trim()).join(',')`; // the Count column
 const fire = (sel, ev, set) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return 0; ${set} e.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return 1; })()`;
 
-module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); await grouping(t); await inAnotherUnit(t); } };
+module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); await grouping(t); await inAnotherUnit(t); await foldingAndTyping(t); } };
 
 // the key puts items in, and the same thing again sets its count to what was copied (it does not add, and pressing the same stack again changes nothing); a count is edited
 async function adding(t) {
@@ -258,4 +258,39 @@ async function inAnotherUnit(t) {
     const ex = await t.eval(`(() => { const l = ${P}._fview.shown.lines.find((x) => x.entry.name === 'Exalted Orb'); return { each: ${P}.val(l.row.v), pct: l.change ? Math.abs(l.change.pct) : null }; })()`);
     t.check(Math.abs(ex.each - 1) < 1e-9 && ex.pct !== null && ex.pct < 1e-9, 'the unit itself should be worth exactly 1 and flat: ' + JSON.stringify(ex));
     await t.eval(`${P}.unitId = ''; ${P}.drawFolio(); 0`);
+}
+
+// fold the overview, the currency on hand and a kind away and open them again; press a count and type a new one in its row
+async function foldingAndTyping(t) {
+    const P = 'window.__peers.Prices';
+    await t.click('#pfolio [data-pft="pos"]'); await t.wait(200);
+    const has = (sel) => t.eval(`!!document.querySelector('#pfolio ${sel}')`);
+    await t.click('#pfolio .pfunit [data-fold="overview"]');
+    t.check(!(await has('.pfgrid')) && await has('.pffold[data-fold="overview"]'), 'Hide should fold the overview into a line');
+    t.check(await t.eval(`${P}.folioPref.fold.overview === 1`), 'the fold should be remembered');
+    await t.click('#pfolio .pffold');
+    t.check(await has('.pfgrid') && !(await has('.pffold')), 'pressing the line should open the overview again');
+    if (await has('.pfsec[data-fold="cash"]')) {
+        await t.click('#pfolio .pfsec[data-fold="cash"]');
+        t.check(!(await has('.pfcr')), 'the currency on hand should fold to its header');
+        await t.click('#pfolio .pfsec[data-fold="cash"]');
+    }
+    await t.click('#pfolio [data-pfg="kind"]');
+    const rows = () => t.eval(`document.querySelectorAll('#pfolio tr[data-id]').length`);
+    const all = await rows();
+    await t.click('#pfolio tr.pfgh');
+    t.check(await rows() < all && await has('tr.pfgh'), 'pressing a kind header should fold its rows away: ' + all + ' -> ' + await rows());
+    await t.click('#pfolio tr.pfgh');
+    t.check(await rows() === all, 'and open them again');
+    await t.click('#pfolio [data-pfg="none"]');
+    // a count typed in its row
+    const first = await t.eval(`document.querySelector('#pfolio tr[data-id]').dataset.id`), before = await t.eval(`${P}.folio.find((e) => e.id === ${JSON.stringify(first)}).qty`);
+    await t.click('#pfolio tr[data-id] .pfn');
+    t.check(await t.eval(`document.activeElement && document.activeElement.classList.contains('pfqi')`) && !(await has('.pfdetrow')), 'pressing the count should put an input there (and not open the row)');
+    const type = (v) => t.eval(`(() => { const i = document.querySelector('#pfolio input.pfqi'); i.value = ${JSON.stringify(String(v))}; i.dispatchEvent(new Event('change', { bubbles: true })); return 1; })()`);
+    await type(before + 7);
+    t.check(await t.eval(`${P}.folio.find((e) => e.id === ${JSON.stringify(first)}).qty`) === before + 7 && !(await has('input.pfqi')), 'typing a count should set it and go back to the number');
+    await t.click('#pfolio tr[data-id] .pfn');
+    await t.eval(`document.querySelector('#pfolio input.pfqi').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+    t.check(!(await has('input.pfqi')) && await t.eval(`${P}.folio.find((e) => e.id === ${JSON.stringify(first)}).qty`) === before + 7, 'Escape should leave the count as it was');
 }

@@ -92,11 +92,17 @@ return {
     this._fwarm.add(key); await this.folioLoadOne(row);
     if (this.view === 'folio') this.drawFolio();
   },
-  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), group: store.get('portfolio.group', 'none'), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), lsort: store.get('portfolio.lsort', { key: 'lost', dir: 'desc' }), gsort: store.get('portfolio.gsort', { key: 'gained', dir: 'desc' }), q: '', sel: null },
+  folioPref: { range: store.get('portfolio.range', '7'), mode: store.get('portfolio.mode', 'value'), tab: store.get('portfolio.tab', 'pos'), group: store.get('portfolio.group', 'none'), fold: store.get('portfolio.fold', {}), sort: store.get('portfolio.sort', { key: 'value', dir: 'desc' }), lsort: store.get('portfolio.lsort', { key: 'lost', dir: 'desc' }), gsort: store.get('portfolio.gsort', { key: 'gained', dir: 'desc' }), q: '', sel: null },
   // a choice of the portfolio. Opening a position only puts its details under its row, and sorting only redraws the table: the rest stays as it is (drawing it all again is what is slow)
   folioSet(k, v) {
     this.folioPref[k] = v;
     if (k === 'sel') this.folioSelect(); else { store.set('portfolio.' + k, v); this.drawFolio(k === 'sort' || k === 'lsort' || k === 'gsort' ? 'table' : ''); }
+  },
+  // fold something away or open it again (the overview, the currency on hand, a kind of the grouped table); it is remembered
+  folioToggle(key) {
+    const fold = { ...this.folioPref.fold };
+    if (fold[key]) delete fold[key]; else fold[key] = 1;
+    this.folioSet('fold', fold);
   },
   folioSelect() {
     const box = $('#pfolio'), V = this._fview, id = this.folioPref.sel;
@@ -165,7 +171,7 @@ return {
     const fetching = S7.missing.length > 0 && !!this.fload && this.fload.range === P.range;
     const shown = pfolio.annotate(summary, S7.series, { from: pfolio.rangeStart(P.range, now), now, spark: S7.spark, full: S7.full });
     const h = this.folioHelpers(), o =
-      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, group: P.group, sort: P.sort, lsort: P.lsort, gsort: P.gsort, q: P.q, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
+      { key: (S.hotkeys?.portfolio || 'its key (not set in Settings)').replace(/Control/g, 'Ctrl'), loading, range: P.range, mode: P.mode, group: P.group, fold: P.fold, sort: P.sort, lsort: P.lsort, gsort: P.gsort, q: P.q, tab: P.tab, sel: open ? P.sel : null, now, log: this.flog,
         cashIds: [this.primaryId, 'exalted', 'chaos'], history: fetching ? 'loading' : '', done: this.fload?.done, total: this.fload?.total };
     this._fview = { shown, h, o, index };
     const table = only === 'table' && box.querySelector('table.pf:not(.act)');
@@ -174,7 +180,26 @@ return {
     if (!box._bound) { box._bound = true; this.bindFolio(box); }
   },
   // the clicks of the portfolio: bound once on the whole of it (what is inside is drawn again and again)
+  // what is pressed inside a table row or a header that is not a button of its own: the folds, and a count that is typed (an input in place of the number)
+  bindFolioMore(box) {
+    box.addEventListener('click', (ev) => {
+      const fold = ev.target.closest('[data-fold]'), num = ev.target.closest('.pfn'), row = ev.target.closest('tr[data-id]');
+      if (ev.target.closest('input.pfqi')) { ev.stopImmediatePropagation(); return; }
+      if (num && row) {
+        const e = this.folio.find((x) => x.id === row.dataset.id);
+        num.innerHTML = '<input class="pfqi" type="number" min="0" step="1" value="' + (e ? e.qty : 0) + '" title="Enter keeps it, Esc leaves it as it was, 0 takes it out">';
+        num.firstChild.focus(); num.firstChild.select(); ev.stopImmediatePropagation();
+      } else if (fold) { this.folioToggle(fold.dataset.fold); ev.stopImmediatePropagation(); }
+    });
+    box.addEventListener('change', (ev) => { const row = ev.target.closest('input.pfqi') && ev.target.closest('tr[data-id]'); if (row) this.folioCount(row.dataset.id, ev.target.value); });
+    box.addEventListener('keydown', (ev) => {
+      if (!ev.target.classList || !ev.target.classList.contains('pfqi')) return;
+      if (ev.key === 'Enter') ev.target.blur(); else if (ev.key === 'Escape') this.drawFolio();
+    });
+    box.addEventListener('focusout', (ev) => { if (ev.target.classList && ev.target.classList.contains('pfqi') && ev.target.isConnected) this.drawFolio(); }); // left without a change: back to the number
+  },
   bindFolio(box) {
+    this.bindFolioMore(box);
     const byId = (id) => this.folio.find((x) => x.id === id), price = (e) => pfolio.priceFor(this._fview.index, e.name);
     const sortBy = (k) => { const cur = this.folioPref.sort; this.folioSet('sort', { key: k, dir: cur.key === k ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.firstDir(k) }); };
     const drop = (e) => { this.folio = pfolio.remove(this.folio, e.id); this.folioLog('remove', e.name, -e.qty, 0, price(e)); this.folioPref.sel = null; this.folioSave(); this.drawFolio(); };

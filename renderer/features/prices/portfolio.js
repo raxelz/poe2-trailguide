@@ -30,8 +30,11 @@ function groupRows(lines, o, h, rowFn, cols, meta) {
   const groups = new Map(), worth = (g) => g.reduce((a, l) => a + (l.value || 0), 0);
   for (const l of lines) { const k = kindOf(l); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); }
   return [...groups].sort((a, b) => (a[0] === 'No price') - (b[0] === 'No price') || worth(b[1]) - worth(a[1]))
-    .map(([k, g]) => `<tr class="pfgh"><td colspan="${cols}"><span class="kd" style="${kindStyle(k)}">${h.esc(k)}</span><small>${meta(g)}</small></td></tr>${g.map(rowFn).join('')}`).join('');
+    .map(([k, g]) => { const shut = folded(o, 'kind:' + k); return `<tr class="pfgh" data-fold="kind:${h.esc(k)}" title="${shut ? 'Show' : 'Hide'} these positions"><td colspan="${cols}">${caret(shut)}<span class="kd" style="${kindStyle(k)}">${h.esc(k)}</span><small>${meta(g)}</small></td></tr>${shut ? '' : g.map(rowFn).join('')}`; }).join('');
 }
+// what is folded away (the overview, the currency on hand, a kind of the grouped table): a map of what was pressed, kept with the other choices
+const folded = (o, key) => !!(o.fold && o.fold[key]);
+const caret = (shut) => `<b class="pfcar">${shut ? '▸' : '▾'}</b>`;
 const countOf = (g) => `${g.length} ${g.length === 1 ? 'position' : 'positions'}`;
 
 // The text PoE2 copies (Ctrl+C over an item) -> what it is and how many, or null when the text is not an item.
@@ -308,6 +311,7 @@ const mover = (h, name, l, cls) => stat(h, name, l ? `${h.esc(l.entry.name)} <sm
 
 function headHtml(s, h, o, label, wait) {
   const day = s.day, st = s.stats;
+  if (folded(o, 'overview')) return `<div class="pffold" data-fold="overview" title="Show the overview"><span>${caret(true)}Net worth <b>${num(h, s.total)}</b></span><span class="${day ? signOf(day.gain) : ''}">Today ${day ? `${snum(h, day.gain)} <small>${pctText(day.pct)}</small>` : '—'}</span></div>`;
   return `<div class="pfhead">
       <div><span class="pfl">Net worth</span><div class="pfbig">${num(h, s.total)}</div><div class="pfsub">${s.priced} priced${s.unpriced ? ` · ${s.unpriced} with no price` : ''}${o.loading ? ' · loading prices…' : ''}</div></div>
       <div class="r"><span class="pfl">Today</span><div class="pfday ${day ? signOf(day.gain) : ''}">${day ? `${snum(h, day.gain)} <small>${pctText(day.pct)}</small>` : '—'}</div></div>
@@ -318,7 +322,7 @@ function headHtml(s, h, o, label, wait) {
       ${mover(h, 'Best mover', s.best, 'up')}
       ${mover(h, 'Worst mover', s.worst, 'down')}
     </div>
-    <div class="pfunit">Values in ${h.unit()}</div>`;
+    <div class="pfunit">Values in ${h.unit()} <button class="pfb pfcol" data-fold="overview" title="Fold the overview away">▴ Hide</button></div>`;
 }
 
 // the graph of the whole (or what is in its place while the history is fetched or when there is none)
@@ -367,7 +371,9 @@ function cashHtml(s, h, o) {
   const ids = new Set(o.cashIds || []), cash = s.lines.filter((l) => l.row && ids.has(l.row.id));
   if (!cash.length) return '';
   const total = cash.reduce((a, l) => a + l.value, 0);
-  return `<div class="pfsec">Currency on hand</div>${cash.map((l) => `<div class="pfcr"><span>${h.esc(l.entry.name)}</span><span class="n">${l.entry.qty.toLocaleString()}</span><span class="n">${num(h, l.value)}</span></div>`).join('')}
+  const shut = folded(o, 'cash');
+  if (shut) return `<div class="pfsec" data-fold="cash" title="Show the currency on hand">${caret(true)}Currency on hand <span class="n">${num(h, cash.reduce((a, l) => a + l.value, 0))}</span></div>`;
+  return `<div class="pfsec" data-fold="cash" title="Fold the currency on hand away">${caret(false)}Currency on hand</div>${cash.map((l) => `<div class="pfcr"><span>${h.esc(l.entry.name)}</span><span class="n">${l.entry.qty.toLocaleString()}</span><span class="n">${num(h, l.value)}</span></div>`).join('')}
     <div class="pfcr tot"><span>Total <small class="muted">${s.total > 0 ? ((total / s.total) * 100).toFixed(0) + '% of your net worth' : ''}</small></span><span></span><span class="n">${num(h, total)}</span></div>`;
 }
 
@@ -415,7 +421,7 @@ export const matching = (lines, q) => {
   return want ? lines.filter((l) => [l.entry.name, l.entry.base, l.row && l.row.cat].join(' ').toLowerCase().includes(want)) : lines;
 };
 // the count of a position with an arrow up and an arrow down (one more, one fewer; Shift: ten; to zero takes the row out), and the cross that takes it out at once
-const stepper = (qty) => `<span class="pfn">${qty.toLocaleString()}</span><span class="pfst"><button data-step="1" title="One more (Shift: ten more)">▲</button><button data-step="-1" title="One fewer (Shift: ten fewer). At zero it is taken out of the portfolio.">▼</button></span>`;
+const stepper = (qty) => `<span class="pfn" title="Press to type a count">${qty.toLocaleString()}</span><span class="pfst"><button data-step="1" title="One more (Shift: ten more)">▲</button><button data-step="-1" title="One fewer (Shift: ten fewer). At zero it is taken out of the portfolio.">▼</button></span>`;
 const removeCell = '<td class="rm"><button class="pfb pfrm" data-rm="1" title="Take it out of the portfolio">✕</button></td>';
 const searchBox = (h, o) => `<div class="pfsearch"><input id="pfq" type="search" placeholder="Filter by name or kind…" value="${h.esc(o.q || '')}" title="Shows only the positions with this in their name or kind"></div>`;
 

@@ -140,7 +140,7 @@ test('view: the key, the total, a line for each, a button to look an unpriced on
   assert.match(html, /1 priced · 1 with no price/);
   assert.doesNotMatch(html, /loading prices/);
   assert.equal((html.match(/<tr data-id=/g) || []).length, 2);
-  assert.match(html, /data-id="p1"[\s\S]*<span class="pfn">12<\/span>/);
+  assert.match(html, /data-id="p1"[\s\S]*<span class="pfn"[^>]*>12<\/span>/);
   assert.match(html, /no price/); assert.match(html, /class="pfb pfcheck"/);
   assert.equal((html.match(/class="pfb pfcheck"/g) || []).length, 1); // only the one without a price
   assert.match(P.view(annotated(list), helpers, { ...OPT, loading: true }), /loading prices/);
@@ -454,7 +454,7 @@ test('grouped by kind: a header for each kind with what it holds, in the Positio
   const flat = P.view(s, helpers, OPT2);
   assert.doesNotMatch(flat, /pfgh/); assert.match(flat, /<i class="kd" style="--k:48">Currency<\/i>/); assert.match(flat, /data-pfg="none"/);
   const grouped = P.view(s, helpers, { ...OPT2, group: 'kind' });
-  const heads = [...grouped.matchAll(/<tr class="pfgh"><td colspan="6"><span class="kd" style="[^"]*">([^<]*)<\/span><small>(.*?)<\/small>/g)].map((m) => [m[1], m[2].replace(/<[^>]*>/g, '')]);
+  const heads = [...grouped.matchAll(/<tr class="pfgh" data-fold="[^"]*" title="[^"]*"><td colspan="6"><b class="pfcar">▾<\/b><span class="kd" style="[^"]*">([^<]*)<\/span><small>(.*?)<\/small>/g)].map((m) => [m[1], m[2].replace(/<[^>]*>/g, '')]);
   assert.deepEqual(heads.map((x) => x[0]), ['Currency', 'Uniques', 'No price']);
   assert.match(heads[0][1], /^2 positions · worth /); assert.match(heads[2][1], /^1 position · worth 0/);
   assert.match(grouped, /data-pfg="kind"/); assert.doesNotMatch(grouped, /<i class="kd"/); assert.equal((grouped.match(/<tr data-id=/g) || []).length, 4);
@@ -487,4 +487,16 @@ test('rebase: in another unit than the Divine, what is worth the same stays leve
   const mid = P.rebase([{ t: 3 * D, v: 0.15 }], unit, 0.1); // between two points of the unit's: its price is read between them
   assert.equal(Math.round(mid[0].v * 1000) / 1000, 0.1);
   assert.equal(P.rebase(null, unit, 0.1), null); assert.deepEqual(P.rebase([{ t: 0, v: 1 }], [], 0.1), [{ t: 0, v: 1 }]); assert.deepEqual(P.rebase([{ t: 0, v: 1 }], unit, 0), [{ t: 0, v: 1 }]);
+});
+
+test('folding: the overview shrinks to a line, the currency on hand to its header and a kind to its header; the rest stays', () => {
+  const s = shown2(), open = P.view(s, helpers, OPT2);
+  assert.match(open, /class="pfgrid"/); assert.match(open, /data-fold="overview"/); assert.match(open, /Currency on hand<\/div>\s*<div class="pfcr">/);
+  const shut = P.view(s, helpers, { ...OPT2, fold: { overview: 1, cash: 1 } });
+  assert.doesNotMatch(shut, /class="pfgrid"/); assert.match(shut, /<div class="pffold" data-fold="overview"[^>]*><span><b class="pfcar">▸<\/b>Net worth <b>/);
+  assert.match(shut, /<div class="pfsec" data-fold="cash"[^>]*><b class="pfcar">▸<\/b>Currency on hand <span class="n">/); assert.doesNotMatch(shut, /class="pfcr"/);
+  assert.match(shut, /class="pfpills" id="pfrange"/); assert.match(shut, /<table class="pf">/); // the graph and the table are still there
+  const grouped = P.view(s, helpers, { ...OPT2, group: 'kind', fold: { 'kind:Currency': 1 } });
+  assert.match(grouped, /<tr class="pfgh" data-fold="kind:Currency"[^>]*><td colspan="6"><b class="pfcar">▸<\/b>/); assert.match(grouped, /<tr class="pfgh" data-fold="kind:Uniques"[^>]*><td colspan="6"><b class="pfcar">▾<\/b>/);
+  assert.equal((grouped.match(/<tr data-id=/g) || []).length, 2); // the 2 currencies are out of sight: Headhunter and the one with no price remain
 });
