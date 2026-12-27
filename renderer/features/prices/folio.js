@@ -80,7 +80,7 @@ return {
     this.fload = { range, done: 0, total };
     const one = async (r) => {
       await this.folioLoadOne(r); this.fload.done++;
-      if (token === this._ftok && this.view === 'folio' && this.fload.done % 4 === 0) this.drawFolio();
+      if (token === this._ftok && this.view === 'folio' && this.fload.done % 4 === 0) this.folioSoon();
     };
     const queue = todo.slice(); await Promise.all(Array.from({ length: Math.min(4, queue.length) }, async () => { while (queue.length && token === this._ftok) await one(queue.shift()); }));
     if (token === this._ftok) { this.fload = null; if (this.view === 'folio') this.drawFolio(); }
@@ -168,10 +168,32 @@ return {
     this.folioTools(false); box.innerHTML = html; this.folioTools(true); this.folioNames();
     for (const k of keep) { const e = box.querySelector(k.id); if (!e) continue; e.value = k.value; if (k.focus) { e.focus(); try { e.setSelectionRange(k.at, k.at); } catch { /* a number box has no caret */ } } }
   },
+  // everything the page is drawn from, in one short text: when it is the same as at the last draw, drawing again would give the same page
+  folioStamp(pool, unit, loading, now) {
+    const P = this.folioPref, A = this.all, rows = this.rows || [];
+    let sum = 0; for (const r of pool) sum += r.v || 0; // (a price that changed in place is seen too)
+    return JSON.stringify([this.folio, P.range, P.mode, P.tab, P.group, P.fold, P.sort, P.lsort, P.gsort, P.q, pool.length, rows.length, A.rows.length, A.done, A.total, sum, loading,
+      unit && [unit.id, unit.now], this.uid, this.fload && [this.fload.range, this.fload.done, this.fload.total], this.fcache.size, this.flog && [this.flog.length, this.flog[0] && this.flog[0].t], S.hotkeys?.portfolio, $('#league').value, Math.floor(now / 60000)]);
+  },
+  // the prices by name (one pass over every price): kept while the prices and the unit are the same
+  folioIndex(pool, unit) {
+    let sum = 0; for (const r of pool) sum += r.v || 0;
+    const k = [pool.length, sum, unit && unit.id, unit && unit.now].join(':');
+    if (this._pidx && this._pidx.k === k) return this._pidx.index;
+    const index = pfolio.priceIndex(unit ? pool.map((r) => (r.id === unit.id ? { ...r, v: unit.now } : r)) : pool); // (the unit is worth exactly 1 of itself: its own price and the rate differ a little)
+    this._pidx = { k, index }; return index;
+  },
+  // a draw that can wait: the prices and histories arrive in bursts, and each burst is drawn once
+  folioSoon() {
+    if (this._fsoon) return;
+    this._fsoon = setTimeout(() => { this._fsoon = 0; if (this.view === 'folio') this.drawFolio(); }, 300);
+  },
   drawFolio(only) {
     const box = $('#pfolio'), league = $('#league').value, P = this.folioPref, now = clock.now();
     if (this.all.league !== league) this.loadAll(league); // the prices of every list, not only the one on show
-    const A = this.all, loading = A.league === league && A.done < A.total, unit = this.folioUnit(), index = pfolio.priceIndex(unit ? this.pool().map((r) => (r.id === unit.id ? { ...r, v: unit.now } : r)) : this.pool()); // (the unit is worth exactly 1 of itself: its own price and the rate differ a little)
+    const A = this.all, loading = A.league === league && A.done < A.total, unit = this.folioUnit(), pool = this.pool(), stamp = this.folioStamp(pool, unit, loading, now);
+    if (only === undefined && box._stamp === stamp && box.querySelector('#pftools')) { this.folioTools(true); return; } // nothing changed since it was drawn: it is still there
+    const index = this.folioIndex(pool, unit);
     const summary = pfolio.summarize(this.folio, index), S7 = this.folioSeries(summary.lines, P.range);
     if (S7.missing.length && !(this.fload && this.fload.range === P.range)) this.folioFetch(S7.missing, P.range);
     const open = this.folioOpen(summary.lines, P);
@@ -182,6 +204,7 @@ return {
         cashIds: [this.primaryId, 'exalted', 'chaos'], history: fetching ? 'loading' : '', done: this.fload?.done, total: this.fload?.total };
     this._fview = { shown, h, o, index };
     const table = only === 'table' && box.querySelector('table.pf:not(.act)');
+    box._stamp = stamp; // (the stamp has the sort too: after a sort of the table alone the rest is as it was)
     if (table) { table.innerHTML = pfolio.tableHtml(shown, h, o); return; }
     this.folioPaint(box, pfolio.view(shown, h, o));
     if (!box._bound) { box._bound = true; this.bindFolio(box); }
@@ -201,9 +224,9 @@ return {
     box.addEventListener('change', (ev) => { const row = ev.target.closest('input.pfqi') && ev.target.closest('tr[data-id]'); if (row) this.folioCount(row.dataset.id, ev.target.value); });
     box.addEventListener('keydown', (ev) => {
       if (!ev.target.classList || !ev.target.classList.contains('pfqi')) return;
-      if (ev.key === 'Enter') ev.target.blur(); else if (ev.key === 'Escape') this.drawFolio();
+      if (ev.key === 'Enter') ev.target.blur(); else if (ev.key === 'Escape') this.drawFolio('force');
     });
-    box.addEventListener('focusout', (ev) => { if (ev.target.classList && ev.target.classList.contains('pfqi') && ev.target.isConnected) this.drawFolio(); }); // left without a change: back to the number
+    box.addEventListener('focusout', (ev) => { if (ev.target.classList && ev.target.classList.contains('pfqi') && ev.target.isConnected) this.drawFolio('force'); }); // left without a change: back to the number
   },
   bindFolio(box) {
     this.bindFolioMore(box);

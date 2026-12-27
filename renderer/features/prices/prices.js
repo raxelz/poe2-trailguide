@@ -146,7 +146,7 @@ const Prices = {
       const have = this.rows.filter((r) => r.cat === pretty(t));
       try { mine.rows.push(...(have.length ? have : (await this.fetchType(k, t, league, false)).rows)); } catch {}
       mine.done++;
-      if (this.all === mine && this.view === 'folio') this.drawFolio();
+      if (this.all === mine && this.view === 'folio') this.folioSoon();
       else if (this.all === mine && $('#psearch').value.trim() && !this.away) { this.drawMovers(); this.draw(); }
     }
   },

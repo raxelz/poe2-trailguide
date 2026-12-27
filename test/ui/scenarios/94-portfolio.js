@@ -310,8 +310,11 @@ async function placeAndHover(t) {
     await t.eval(`document.querySelector('#tab-prices').dispatchEvent(new MouseEvent('mouseleave'))`);
     const spot = () => t.eval(`[...document.querySelectorAll('#prates, #ptools, #pnav')].map((e) => { const r = e.getBoundingClientRect(); return [e.id, Math.round(r.left), Math.round(r.width), Math.round(r.top)].join(':'); }).join(' ')`);
     const inPortfolio = await spot();
+    await t.eval(`window.__pfrow = document.querySelector('#pfolio tr[data-id]')`);
     await t.click('#pview [data-v="list"]'); await t.wait(500);
     t.check(await spot() === inPortfolio, 'the rates, the pickers and the page buttons should not move when going between the portfolio and the list: ' + inPortfolio + ' / ' + await spot());
     t.check(await t.eval(`document.querySelector('#pmovers').nextElementSibling.id === 'ptools' && document.querySelector('#ptools').nextElementSibling.id === 'pnav'`), 'leaving the portfolio should put the pickers and then the pages back under the bands');
     await t.click('#pview [data-v="folio"]'); await t.wait(500);
+    t.check(await t.eval(`document.querySelector('#pfolio tr[data-id]') === window.__pfrow`), 'opening the portfolio again, with nothing changed, should not draw it again');
+    t.check(await t.eval(`!!document.querySelector('#pfolio #pftools #league')`), 'and the pickers should be back in it');
 }
