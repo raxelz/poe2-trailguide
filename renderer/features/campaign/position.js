@@ -38,7 +38,7 @@ return {
     if (!area || /^act \d+$|^\(/i.test(name)) return; // the map screen, a loading screen
     this.arriving = null;
     const ai = this.acts.findIndex((a) => a.learn && String(area.id).startsWith(a.learn));
-    if (ai < 0 || this.acts[ai].zones.some((z) => this.norm(z.name) === this.norm(name))) return;
+    if (ai < 0 || this.acts[ai].zones.some((z) => this.norm(z.name) === this.norm(name) || (z.also || []).some((o) => this.norm(o) === this.norm(name)))) return; // (nor an area that belongs to a zone: "also")
     const f = { act: this.acts[ai].id, id: 'found-' + area.id, name, level: String(area.level), town: /_town$/i.test(area.id) };
     store.set('foundZones', store.get('foundZones', []).concat(f));
     const z = this.foundZone(f), at = this.flat.filter((x) => x.act <= ai).length;

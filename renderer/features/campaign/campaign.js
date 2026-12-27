@@ -22,7 +22,7 @@ const Campaign = {
     // (an area the route has since got its own steps for is not added again)
     for (const f of store.get('foundZones', [])) {
       const act = this.acts.find((a) => a.id === f.act);
-      if (act && !act.zones.some((z) => this.rawNorm(z.name) === this.rawNorm(f.name))) act.zones.push(this.foundZone(f));
+      if (act && !act.zones.some((z) => this.rawNorm(z.name) === this.rawNorm(f.name) || (z.also || []).some((o) => this.rawNorm(o) === this.rawNorm(f.name)))) act.zones.push(this.foundZone(f)); // (nor one that is part of a zone, "also": saved before the route knew it)
     }
     // "also" in route.json: other areas that are part of a zone (the tombs inside the Cemetery of the Eternals). The game logs them
     // as zones of their own; here they count as the zone they belong to, so being in one is being in the other.

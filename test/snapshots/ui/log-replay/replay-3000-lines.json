@@ -27,6 +27,7 @@
   "act3-black-chambers-travel-kingsmarch",
   "act3-chimeral-enter-temple",
   "act3-chimeral-kill-xyclucian",
+  "act3-infested-barrens-field-vendor",
   "act3-infested-barrens-tp-venom-crypts",
   "act3-jungle-ruins-kill-silverfist",
   "act3-sanctum-medium-cores",
@@ -44,6 +45,7 @@
   "act4-whakapanu-enter-singing-caverns",
   "act5-arena-tp-plaza",
   "act5-cisterns-exit-plaza",
+  "act5-estates-den-of-pleasure",
   "act5-hideaway-enter-slums",
   "act5-plaza-enter-grand-arena",
   "act5-plaza-tp-back",
@@ -117,6 +119,7 @@
   "act3-black-chambers-travel-kingsmarch",
   "act3-chimeral-enter-temple",
   "act3-chimeral-kill-xyclucian",
+  "act3-infested-barrens-field-vendor",
   "act3-infested-barrens-tp-venom-crypts",
   "act3-jungle-ruins-kill-silverfist",
   "act3-sanctum-medium-cores",
@@ -134,6 +137,7 @@
   "act4-whakapanu-enter-singing-caverns",
   "act5-arena-tp-plaza",
   "act5-cisterns-exit-plaza",
+  "act5-estates-den-of-pleasure",
   "act5-hideaway-enter-slums",
   "act5-plaza-enter-grand-arena",
   "act5-plaza-tp-back",
@@ -204,7 +208,8 @@
   "act3-utzaal-farm-heart",
   "act3-utzaal-kill-viper-napuatzi",
   "act4-kingsmarch-talk-doryani",
-  "act5-estate-siro"
+  "act5-estate-siro",
+  "act6-refuge-talk-doryani"
  ],
  "visited": [
   "z:abandoned-prison",
