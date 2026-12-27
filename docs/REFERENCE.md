@@ -45,7 +45,7 @@ The trade site allows about 5 searches per 10 seconds; the popup shows a countdo
 | Ctrl+Shift+← / → | Look at the previous / next campaign stop (without a game log: move there) |
 | Ctrl+Shift+↓ | Compact mode on/off (also the ⊟ button): just the zone, its level and your next step. Scroll the mouse wheel there to go through the other steps, and hover a step for its picture and tips |
 | Ctrl+Shift+P | Speedrun timer: pause / resume |
-| Ctrl+Shift+Z | Add the item under the mouse to your portfolio (Market → 💼 Portfolio) |
+| Ctrl+Shift+Z | Add the item under the mouse to your portfolio (Market → 💼 Portfolio). Keep Ctrl and Shift held and tap Z for the next item (a press while the last copy is still under way is ignored) |
 
 All hotkeys can be changed under ⚙ → Hotkeys: click a box and press the key; it saves straight away and shows ✓ (active) or ✗ (taken by another program).
 
