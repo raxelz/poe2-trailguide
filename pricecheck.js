@@ -9,6 +9,15 @@ const fs = require('fs');
 
 const ORIGIN = 'https://www.pathofexile.com';
 const PARTITION = 'persist:poetrade';
+const TIP_W = 440; // the card of a hovered listing
+
+// the card window's place: to the right of the price check window (b, its bounds) if the screen (wa, its work area) has room, else to the left, else squeezed in on the right; level with the row (top, from the window's top), inside the screen
+function tipBounds(b, wa, top, h) {
+  const gap = 6, right = b.x + b.width + gap, left = b.x - gap - TIP_W, H = Math.min(h, wa.height - 16);
+  const x = right + TIP_W <= wa.x + wa.width ? right : left >= wa.x ? left : Math.max(wa.x, wa.x + wa.width - TIP_W);
+  const y = Math.min(Math.max(wa.y + 8, b.y + top - 6), wa.y + wa.height - H - 8);
+  return { x, y, width: TIP_W, height: H };
+}
 
 module.exports = function setupPriceCheck({ app, getSettings, saveSettings, preload, rendererDir, toast }) {
   // ── 1. press Ctrl+C in the game (Windows): one long-lived PowerShell, so each press is instant ──
@@ -245,8 +254,37 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     const remember = () => { if (!getSettings().pcRemember) return; clearTimeout(saveT); saveT = setTimeout(() => { if (pcWin && !pcWin.isDestroyed()) { getSettings().pcBounds = pcWin.getBounds(); saveSettings(); } }, 400); };
     pcWin.on('moved', remember); pcWin.on('resized', remember);
     pcWin.on('blur', () => { if (!pcPinned && getSettings().pcCloseOnBlur !== false && pcWin && !pcWin.isDestroyed() && !pcWin.webContents.isDevToolsOpened()) pcWin.hide(); });
-    pcWin.on('closed', () => { pcWin = null; });
+    pcWin.on('closed', () => { pcWin = null; tipHide(); });
+    pcWin.on('hide', () => tipHide());
   }
+
+  // The card of a hovered listing: a small window beside the price check window (on the side with room), level with the row.
+  let tipWin = null, tipTop = 0, tipOn = false;
+  function tipWindow() {
+    if (tipWin && !tipWin.isDestroyed()) return tipWin;
+    tipWin = new BrowserWindow({
+      width: TIP_W, height: 120, show: false, frame: false, resizable: false, focusable: false, skipTaskbar: true, alwaysOnTop: true, backgroundColor: '#120f0b', title: 'Price check card',
+      webPreferences: { preload, contextIsolation: true, nodeIntegration: false, sandbox: true },
+    });
+    tipWin.setIgnoreMouseEvents(true);
+    tipWin.loadFile(path.join(rendererDir, 'pctip.html'));
+    tipWin.on('closed', () => { tipWin = null; });
+    return tipWin;
+  }
+  function tipHide() { tipOn = false; if (tipWin && !tipWin.isDestroyed()) tipWin.hide(); }
+  ipcMain.on('pctip:show', (_e, html, top) => {
+    if (!pcWin || pcWin.isDestroyed() || !pcWin.isVisible()) return;
+    tipOn = true; tipTop = Number(top) || 0;
+    const w = tipWindow(), send = () => { if (!w.isDestroyed()) w.webContents.send('pctip:html', { html: String(html) }); };
+    if (w.webContents.isLoading()) w.webContents.once('did-finish-load', send); else send();
+  });
+  ipcMain.on('pctip:hide', () => tipHide());
+  ipcMain.on('pctip:size', (_e, h) => {
+    if (!tipOn || !tipWin || tipWin.isDestroyed() || !pcWin || pcWin.isDestroyed()) return;
+    const b = pcWin.getBounds();
+    tipWin.setBounds(tipBounds(b, screen.getDisplayMatching(b).workArea, tipTop, Math.max(60, Number(h) || 0) + 2));
+    tipWin.showInactive(); tipWin.setAlwaysOnTop(true, 'screen-saver');
+  });
 
   // in-app trade site window (same session as the requests → log in once, whisper from there)
   let siteWin = null;
@@ -371,3 +409,4 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   setTimeout(startKeys, 3000); // warm up so the first check is instant
   return { trigger, showPopup, copyForPortfolio };
 };
+module.exports.tipBounds = tipBounds;

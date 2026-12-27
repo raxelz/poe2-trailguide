@@ -56,6 +56,9 @@
   "drag:end",
   "drag:start",
   "orb:menu",
+  "pctip:hide",
+  "pctip:show",
+  "pctip:size",
   "win:compact-height",
   "win:hot-rect"
  ]

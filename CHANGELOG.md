@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.75
+
+### Fixed
+- **A Magic item was priced by Rare ones too.** With "Rarity: Same as item (Magic)" the search used "any rarity but unique", so a Magic pair of gloves showed Rare gloves among the listings. A Magic item is now searched as Magic (a Rare one is still searched with the Magic ones, as before).
+- **The card of a hovered listing is beside the price check window, not on top of its listings.** It was drawn inside the window over the list; it is now a small window on the right of the price check window, or on the left when the screen has no room on the right, level with the row you point at.
+
 ## 0.16.74
 
 ### New

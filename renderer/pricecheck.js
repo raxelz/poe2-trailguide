@@ -212,7 +212,7 @@ const PC = {
   // Hovering a listing shows the item as the game would (icon, name, stats and mods, the seller and the price), with yours
   // next to it to compare
   hoverCards(listings) {
-    const tip = $('#tip'), list = $('#list'), me = this.item;
+    const list = $('#list'), me = this.item;
     // the mods this search asked for: same wording with the numbers left out (also "reduced" for "increased"), or any
     // single resistance when the search was for total elemental resistance
     const looked = this.looked || [], tpl = (m) => m.toLowerCase().replace(/[+-]?\d+(?:\.\d+)?/g, '#').replace(/\s+/g, ' ').trim();
@@ -260,7 +260,7 @@ const PC = {
         enchant: by('enchant'), implicit: by('implicit'), rune: by('rune'), fractured: by('fractured'), explicit: by('explicit'), desecrated: by('desecrated'),
         extra: [me.ilvl ? 'Item level ' + me.ilvl : '', D ? D.total + ' total DPS' : ''].filter(Boolean).join(' · '), corrupted: me.corrupted, unidentified: me.unidentified };
     };
-    const hide = () => tip.classList.add('hidden');
+    const hide = () => window.api.pcTipHide(); // (the card is a window of its own, beside this one)
     list.querySelectorAll('.l').forEach((row) => {
       row.onmouseenter = () => {
         const l = listings[+row.dataset.i]; if (!l) return;
@@ -269,10 +269,8 @@ const PC = {
         // how the listing's mods compare with yours (only the mods both have)
         let up = 0, dn = 0; if (mm) for (const [t, v] of lm) { const o = mm.get(t); if (o == null || o === v) continue; v > o ? up++ : dn++; }
         if (up || dn) lc.foot = `<div class="cmpn">${up ? `<span class="n up">${up} better</span>` : ''}${up && dn ? ' · ' : ''}${dn ? `<span class="n dn">${dn} worse</span>` : ''} than yours</div>` + lc.foot;
-        tip.innerHTML = (mc ? card(mc, lm) : '') + card(lc, mm) + (this.looked?.length ? '<div class="tk"><i></i> marked = what you searched for</div>' : '') + (up || dn ? '<div class="tk"><span class="n up">green</span> higher than the other item · <span class="n dn">red</span> lower</div>' : ''); tip.classList.remove('hidden');
-        // below the row if there is room, else above it; always inside the window
-        const r = row.getBoundingClientRect(), h = tip.offsetHeight, below = r.bottom + 4 + h <= innerHeight - 4;
-        tip.style.top = Math.max(4, below ? r.bottom + 4 : r.top - 4 - h) + 'px';
+        const html = (mc ? card(mc, lm) : '') + card(lc, mm) + (this.looked?.length ? '<div class="tk"><i></i> marked = what you searched for</div>' : '') + (up || dn ? '<div class="tk"><span class="n up">green</span> higher than the other item · <span class="n dn">red</span> lower</div>' : '');
+        window.api.pcTipShow(html, Math.round(row.getBoundingClientRect().top)); // the main process puts it to the right or left of this window, level with the row
       };
       row.onmouseleave = hide;
     });

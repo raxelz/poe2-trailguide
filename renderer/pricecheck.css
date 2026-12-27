@@ -53,6 +53,8 @@ footer { padding: 4px 10px 6px; border-top: 1px solid var(--line); }
 #alMax { width: 90px; }
 
 /* hovering a listing: the item as the game shows it */
+html:has(body.tipwin), body.tipwin { height: auto; } body.tipwin { display: block; margin: 0; border: 0; background: #120f0b; overflow: hidden; } /* (a flex column of the window's height would shrink the card) */
+#tip.solo { position: static; border-radius: 0; box-shadow: none; } /* in its own window (pctip.html): the window is the card */
 #tip { position: fixed; left: 8px; right: 8px; z-index: 10; pointer-events: none; background: #120f0b; border: 1px solid var(--gold); border-radius: 6px; box-shadow: 0 6px 20px #000c; font-size: 12.5px; overflow: hidden; }
 #tip .th { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: linear-gradient(#2e2415, #1c1710); border-bottom: 1px solid var(--line); }
 #tip .th img { max-width: 44px; max-height: 44px; flex: none; }
