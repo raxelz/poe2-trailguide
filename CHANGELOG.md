@@ -7,6 +7,7 @@
 
 ### Fixed
 - **The price check priced a Normal belt (and other Normal gear) by the Magic ones.** "Same as item (Normal)" searched every rarity that is not unique, so a plain Heavy Belt with 2 charm slots was priced at the cheapest blue belt, a fraction of what it sells for. A Normal item is now searched as Normal, and its implicit lines (charm slots, stun threshold) count by default, since they are all that tell it from another of its base. The game writes "Has 2 Charm Slots" where the trade site lists "Has # Charm Slot", so that line was never found ("Not searchable"); it is now.
+- **The price check searched In Person listings too, which are full of 1 Exalted bait.** A belt that sells for 20-30 Exalted showed as "worth 1 Exalted": listings priced at 1 sit at the top of a price-ordered list. The trade site's own search shows Instant Buyout listings only, and so does the price check now (also for the Waystone prices of the Money tab and for new alerts). A new "Listings" choice under the filters brings the In Person ones back, and when nothing is listed with Instant Buyout, the In Person ones are shown with a note.
 - **No more "✓ Everything here is done" line at the very end.** When the route is over (the last zone of the endgame, everything ticked, nothing snoozed) there is nothing to head to next, so the line only took room. It still shows while there is somewhere to go. In compact mode the window now shrinks down to its header bar there (a window with nothing to show used to stay as tall as it was).
 
 ### Starting up

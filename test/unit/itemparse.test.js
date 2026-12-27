@@ -45,3 +45,11 @@ test('a Normal belt: searched as Normal, with its charm slots (the game says Slo
   const rare = ItemParse.query(ItemParse.parse(text.replace('Normal', 'Rare').replace('Heavy Belt', 'Doom Coil\nHeavy Belt')), [], { useBase: true });
   assert.equal(rare.query.filters.type_filters.filters.rarity.option, 'nonunique'); // a rare one is still searched among the non-unique ones
 });
+
+test('a Normal item: the lines the game does not tag are its implicits too; the search is Instant Buyout unless another is asked for', () => {
+  const text = ['Item Class: Belts', 'Rarity: Normal', 'Heavy Belt', '--------', 'Item Level: 80', '--------', 'Has 2 Charm Slots', '21% increased Stun Threshold'].join('\n');
+  assert.deepEqual(ItemParse.parse(text).mods.map((m) => m.tag), ['implicit', 'implicit']);
+  const q = ItemParse.query(ItemParse.parse(text), [], {});
+  assert.equal(q.query.status.option, 'securable');
+  assert.equal(ItemParse.query(ItemParse.parse(text), [], { status: 'available' }).query.status.option, 'available');
+});

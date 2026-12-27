@@ -92,6 +92,7 @@
       }
     }
     it.category = categoryOf(it.cls, it.base);
+    if (it.rarity === 'Normal') for (const m of it.mods) if (m.tag === 'explicit') m.tag = 'implicit'; // a Normal item has no explicit mods: what it says is its implicit (the game does not always tag those)
     // magic items: the base is hidden in "Prefix Base of Suffix" — the trade base list resolves it later
     return it;
   }
@@ -182,8 +183,8 @@
 
   function query(item, f, opts) {
     opts = opts || {};
-    // the site’s default: Instant Buyout and In Person ("online" is In Person only and hid every instant-buyout listing)
-    const q = { query: { status: { option: opts.status || 'available' }, stats: [{ type: 'and', filters: [] }], filters: {} }, sort: { price: 'asc' } };
+    // Instant Buyout by default: the In Person listings ("available" is both) are full of 1 Exalted bait that sits at the top of a price-ordered list, and the prices the trade site shows for the same search have none
+    const q = { query: { status: { option: opts.status || 'securable' }, stats: [{ type: 'and', filters: [] }], filters: {} }, sort: { price: 'asc' } };
     const type = {}, misc = {};
     if (item.rarity === 'Unique' && item.name && !item.unidentified) { q.query.name = item.name; q.query.type = item.base; type.rarity = { option: 'unique' }; }
     else if (opts.useBase || !item.category || !GEAR.test(item.category)) { if (item.base) q.query.type = opts.baseType || item.base; }
