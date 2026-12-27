@@ -303,6 +303,7 @@ async function placeAndHover(t) {
     t.check(await t.eval(`document.querySelector('#pftools').nextElementSibling.classList.contains('pftabs')`), 'they should come right after the overview');
     t.check(await t.eval(`document.querySelector('#pfolio').firstElementChild.dataset.fold === 'overview'`), 'the overview should be the first thing in the portfolio');
     t.check(await t.eval(`!document.querySelector('#prates').classList.contains('hidden') && !!document.querySelector('#prates').firstChild`), 'the rates should show on the portfolio page too, as on the list');
+    t.check(await t.eval(`document.querySelector('#pmovers').classList.contains('hidden') && document.querySelector('.pchint').classList.contains('hidden')`), 'the season bands (and the price check line) belong to the list, the heatmap and the flips, not the portfolio');
     await t.eval(`document.querySelector('#pfolio tr[data-tip]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 60, clientY: 60 }))`);
     await t.wait(700);
     t.check(await t.eval(`!document.querySelector('#itip').classList.contains('hidden') && /<b>/.test(document.querySelector('#itip').innerHTML)`), 'a priced row should show the hover card of the list');
