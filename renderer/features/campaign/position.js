@@ -75,8 +75,7 @@ return {
     // the campaign is finished (you got to the end of Act VI): the old towns are only visits now (Kingsmarch to sell, the Refuge for the Map Device)
     // and must not pull you back into an earlier act. The other zones of the campaign are not visits: a character that goes back to do an act
     // again (Aggorat, for its passive points) is followed there, and the position goes back to the EndGame at the next hideout or map.
-    if (this.onlyVisit(idx)) { this.home(); return; }
-    if (!idx.length) { this.home(); return; } // hideout, maps, unknown zone → keep position (an endgame character: in the EndGame)
+    if (this.onlyVisit(idx) || !idx.length) { if (!this.home()) this.drawMap(); return; } // hideout, maps, unknown zone → keep position (an endgame character: in the EndGame); the map is drawn again, for where it pulses
     // back where you were, or gone on a side trip from here: the position stays, the next step may change
     if (idx.includes(this.cur) || this.sideTrip(this.cur)) {
       // back from a side trip: you very likely took the waypoint

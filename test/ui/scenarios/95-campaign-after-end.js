@@ -19,5 +19,11 @@ module.exports = {
     t.check(/Ziggurat Encampment/.test(await where()) && !/EndGame/.test(await where()), 'the town of that act, while doing the act, should be followed too: ' + await where());
     await live('Hideout', 4);
     t.check(/EndGame/.test(await where()), 'the hideout should take the tracker back to the EndGame: ' + await where());
+    const pulse = () => t.eval(`!!document.querySelector('#map .pulse')`);
+    t.check(!(await pulse()), 'in the hideout the map should not pulse on the first EndGame stop, as if you were there');
+    await live('Rustbowl', 5);
+    t.check(!(await pulse()), 'in a map the map should not pulse on the first EndGame stop either');
+    await live(await t.eval('Campaign.flat[Campaign.cur].name'), 6);
+    t.check(await pulse(), 'in the zone of that stop it should pulse');
   },
 };
