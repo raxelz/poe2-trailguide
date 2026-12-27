@@ -129,7 +129,7 @@ Live data from [poe.ninja](https://poe.ninja), with a chart in every row, the pe
 
 ### Price check any item
 
-Hover an item in the game and press `Ctrl+D`. A popup shows a fair price, the cheapest listings and the mods as search filters, and opens the search on the trade site.
+Hover an item in the game and press `Ctrl+Shift+Q`. A popup shows a fair price, the cheapest listings and the mods as search filters, and opens the search on the trade site.
 
 - It searches **Instant Buyout and In Person**, like the trade site's default, and finds the right category for shields, tower shields, targes and the rest.
 - The price is worked out from listings **spread down the first hundred**, not only the cheapest few, and listings far below the market price (price-fixers) are **dimmed**.
@@ -218,7 +218,7 @@ Pick one in **⚙ Settings → Overlay → Look**. Both fade with the *Backgroun
 
 | Key | What it does |
 |---|---|
-| `Ctrl+D` | Price check the item under your mouse |
+| `Ctrl+Shift+Q` | Price check the item under your mouse |
 | `Ctrl+Shift+Space` | Show / hide the overlay |
 | `Ctrl+Shift+X` | Click-through on / off (the mouse goes to the game) |
 | `Ctrl+Shift+←` / `→` | Look at the previous / next campaign stop |
