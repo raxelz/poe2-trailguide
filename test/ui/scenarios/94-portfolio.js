@@ -5,7 +5,7 @@ const RARE = 'Item Class: Rings\nRarity: Rare\nDoom Coil\nIron Ring\n--------\nI
 const counts = `[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[3].querySelector('.pfn').textContent.trim()).join(',')`; // the Count column
 const fire = (sel, ev, set) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return 0; ${set} e.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return 1; })()`;
 
-module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); await grouping(t); } };
+module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); await grouping(t); await inAnotherUnit(t); } };
 
 // the key puts items in, and the same thing again sets its count to what was copied (it does not add, and pressing the same stack again changes nothing); a count is edited
 async function adding(t) {
@@ -246,4 +246,16 @@ async function grouping(t) {
     await t.snapshot('grouped-by-kind', '#pfolio');
     await t.click('#pfolio [data-pfg="none"]');
     t.check(await t.eval(`!document.querySelector('#pfolio tr.pfgh')`), 'Ungrouped should take the headers away');
+}
+
+// shown in the Exalted Orb: the Exalted Orb itself is worth exactly 1 and did not change, whatever it did against the Divine
+async function inAnotherUnit(t) {
+    const P = 'window.__peers.Prices';
+    const has = await t.eval(`!!${P}.rateOf('exalted') && !!${P}.pool().find((r) => r.id === 'exalted')`);
+    t.check(has, 'the stand-in prices should have an Exalted Orb and its rate'); if (!has) return;
+    await t.eval(`${P}.pool().find((r) => r.id === 'exalted').sparkRaw = [0, -3, -6, -9, -12, -15, -17]; ${P}.folio.some((e) => e.name === 'Exalted Orb') || ${P}.folioByName('Exalted Orb', 5); ${P}.unitId = 'exalted'; ${P}.drawFolio(); 0`);
+    await t.click('#pfolio [data-pft="pos"]'); await t.wait(300);
+    const ex = await t.eval(`(() => { const l = ${P}._fview.shown.lines.find((x) => x.entry.name === 'Exalted Orb'); return { each: ${P}.val(l.row.v), pct: l.change ? Math.abs(l.change.pct) : null }; })()`);
+    t.check(Math.abs(ex.each - 1) < 1e-9 && ex.pct !== null && ex.pct < 1e-9, 'the unit itself should be worth exactly 1 and flat: ' + JSON.stringify(ex));
+    await t.eval(`${P}.unitId = ''; ${P}.drawFolio(); 0`);
 }

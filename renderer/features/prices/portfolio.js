@@ -123,6 +123,20 @@ export function valueAt(pts, t) {
 
 // The 7 days every row of the Market carries (poe.ninja gives them as % change from the first day, `data`, the last one being today) as a price series.
 // → a series, or null when the row has no usable week
+// A price series in Divine, as it was worth in the unit the portfolio is shown in: the unit does not stand still either (an Exalted Orb has lost value against the Divine Orb, so
+// everything else gained against it, and the Exalted Orb itself is always worth 1 Exalted Orb). Each point is divided by the unit's price at that time, at the unit's price now (`unitNow`).
+export function rebase(pts, unitPts, unitNow) {
+  const u = (unitPts || []).filter((p) => p.v > 0).sort((a, b) => a.t - b.t);
+  if (!pts || !u.length || !(unitNow > 0)) return pts;
+  const last = u.length - 1, at = (t) => {
+    if (t <= u[0].t) return u[0].v;
+    if (t >= u[last].t) return u[last].v;
+    let i = 1; while (u[i].t < t) i++;
+    return u[i - 1].v + ((u[i].v - u[i - 1].v) * (t - u[i - 1].t)) / (u[i].t - u[i - 1].t);
+  };
+  return pts.map((p) => ({ t: p.t, v: (p.v * unitNow) / at(p.t) }));
+}
+
 export function sparkSeries(row, data, now) {
   const d = Array.isArray(data) ? data : [], ok = (p) => p != null && Number.isFinite(p);
   let last = null;

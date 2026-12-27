@@ -48,10 +48,24 @@ return {
   // The price series (in Divine) of a row for a range: the 7 days every row carries, or the item's own history (only the currency exchange has one).
   // → a series, null (there is none), or undefined (not fetched yet: folioFetch gets it)
   folioPts(row, range) {
-    if (row.id === this.primaryId) return [{ t: clock.now(), v: 1 }]; // the unit itself is always worth 1
+    const unit = this.folioUnit(), pts = this.folioRaw(row, range);
+    if (!unit) return pts;
+    const up = this.folioRaw(unit.row, range);
+    if (!up) return up === undefined ? undefined : pts; // the unit's own history is still to come (or there is none: shown as it is)
+    if (row.id === unit.id) return up.map((p) => ({ t: p.t, v: unit.now })); // the unit is worth 1 of itself, whatever it did against the Divine
+    return pfolio.rebase(row.id === this.primaryId ? up.map((p) => ({ t: p.t, v: 1 })) : pts, up, unit.now);
+  },
+  // the series in Divine, as poe.ninja has it (see folioPts for what is shown)
+  folioRaw(row, range) {
+    if (row.id === this.primaryId) return [{ t: clock.now(), v: 1 }]; // the Divine is always worth 1
     if (pfolio.shortRange(range)) return pfolio.sparkSeries(row, this.adjP(row).data, clock.now());
     if (!row.det || !row.ty) return null;
     return this.fcache.get(this.folioKey(row));
+  },
+  // when the portfolio is shown in a unit other than the Divine: that unit's row, its id and what it costs in Divine now (the rate the amounts are shown with)
+  folioUnit() {
+    const id = this.uid, rate = id === this.primaryId ? 0 : this.rateOf(id), row = rate ? this.pool().find((r) => r.id === id) : null;
+    return row ? { id, row, now: 1 / rate } : null;
   },
   fcache: new Map(), // league|type|id → the whole history as a series (null: none)
   folioKey(row) { return $('#league').value + '|' + row.ty + '|' + row.det; },
@@ -93,15 +107,21 @@ return {
   },
   // the series of every priced line (for the range, for the last 7 days, for the open one's season), and the rows still to fetch
   folioSeries(lines, range) {
-    const series = new Map(), spark = new Map(), full = new Map(), missing = [];
+    const series = new Map(), spark = new Map(), full = new Map(), missing = [], unit = this.folioUnit();
     for (const l of lines) {
       if (!l.row) continue;
       const sp = this.folioPts(l.row, '7'), pts = pfolio.shortRange(range) ? sp : this.folioPts(l.row, range);
       spark.set(l.entry.id, sp);
-      if (pts === undefined) missing.push(l.row); else series.set(l.entry.id, pts);
-      if (l.row.det && l.row.ty) full.set(l.entry.id, this.fcache.get(this.folioKey(l.row)));
+      if (pts !== undefined) series.set(l.entry.id, pts); else if (this.folioRaw(l.row, range) === undefined) missing.push(l.row);
+      if (l.row.det && l.row.ty) full.set(l.entry.id, this.folioFull(l.row, unit));
     }
+    if (unit && !pfolio.shortRange(range) && this.folioRaw(unit.row, range) === undefined) missing.push(unit.row); // the unit's own history too
     return { series, spark, full, missing };
+  },
+  // the whole history of a position (what its season low and high are read from), in the unit shown
+  folioFull(row, unit) {
+    const pts = this.fcache.get(this.folioKey(row)), uf = unit && this.fcache.get(this.folioKey(unit.row));
+    return pts && uf ? pfolio.rebase(pts, uf, unit.now) : pts;
   },
   // the position that is open, if it is still there (its whole history is fetched for its season low and high)
   folioOpen(lines, P) {
@@ -138,7 +158,7 @@ return {
   drawFolio(only) {
     const box = $('#pfolio'), league = $('#league').value, P = this.folioPref, now = clock.now();
     if (this.all.league !== league) this.loadAll(league); // the prices of every list, not only the one on show
-    const A = this.all, loading = A.league === league && A.done < A.total, index = pfolio.priceIndex(this.pool());
+    const A = this.all, loading = A.league === league && A.done < A.total, unit = this.folioUnit(), index = pfolio.priceIndex(unit ? this.pool().map((r) => (r.id === unit.id ? { ...r, v: unit.now } : r)) : this.pool()); // (the unit is worth exactly 1 of itself: its own price and the rate differ a little)
     const summary = pfolio.summarize(this.folio, index), S7 = this.folioSeries(summary.lines, P.range);
     if (S7.missing.length && !(this.fload && this.fload.range === P.range)) this.folioFetch(S7.missing, P.range);
     const open = this.folioOpen(summary.lines, P);

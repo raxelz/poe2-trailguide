@@ -477,3 +477,14 @@ test('gainers: the same table as the Positions, of what rose, the biggest gain f
   const grouped = P.view(up, helpers, { ...OPT2, tab: 'gain', group: 'kind' });
   assert.match(grouped, /<small>1 position · gained \+?1<i class="pfu"><\/i><\/small>/);
 });
+
+test('rebase: in another unit than the Divine, what is worth the same stays level, and the unit itself is flat', () => {
+  const D = 864e5, unit = [{ t: 0, v: 0.2 }, { t: 6 * D, v: 0.1 }]; // the unit lost half its value against the Divine over the week
+  const level = P.rebase([{ t: 0, v: 1 }, { t: 6 * D, v: 1 }], unit, 0.1); // a Divine held for the week: worth 5 units, then 10 (in Divine at the unit's price now: 0.5, then 1)
+  assert.deepEqual(level.map((p) => Math.round(p.v * 1000) / 1000), [0.5, 1]);
+  const self = P.rebase(unit, unit, 0.1); // the unit itself: always the unit's price now
+  assert.deepEqual(self.map((p) => Math.round(p.v * 1000) / 1000), [0.1, 0.1]);
+  const mid = P.rebase([{ t: 3 * D, v: 0.15 }], unit, 0.1); // between two points of the unit's: its price is read between them
+  assert.equal(Math.round(mid[0].v * 1000) / 1000, 0.1);
+  assert.equal(P.rebase(null, unit, 0.1), null); assert.deepEqual(P.rebase([{ t: 0, v: 1 }], [], 0.1), [{ t: 0, v: 1 }]); assert.deepEqual(P.rebase([{ t: 0, v: 1 }], unit, 0), [{ t: 0, v: 1 }]);
+});
