@@ -103,6 +103,28 @@ test('the change is carried through the currency the item trades in: (1 + its ch
   near(r.data[1], ((1.5) * (0.8) - 1) * 100);
 });
 
+test('windowed: the last days of a week, measured from where they start', async () => {
+  const c = await load('change.js');
+  const week = { ch: 60, data: [0, 10, 20, 50, 40, 80, 60] }; // % from the first day
+  assert.equal(c.windowed(week, 7), week); // the whole week: as it is
+  assert.equal(c.windowed(week, 9), week); // more than there is: as it is
+  const three = c.windowed(week, 3); // the last 4 points: 50, 40, 80, 60, from 50
+  assert.equal(three.data.length, 4);
+  near(three.data[0], 0); near(three.data[1], (1.4 / 1.5 - 1) * 100); near(three.data[3], (1.6 / 1.5 - 1) * 100);
+  near(three.ch, (1.6 / 1.5 - 1) * 100);
+  const one = c.windowed(week, 1); // today against yesterday
+  assert.equal(one.data.length, 2); near(one.ch, (1.6 / 1.8 - 1) * 100);
+});
+
+test('windowed: gaps stay gaps, and a window with no price has no change', async () => {
+  const c = await load('change.js');
+  const r = c.windowed({ ch: 20, data: [0, 5, null, 10, null, 15, 20] }, 3); // points 3..6: 10, null, 15, 20
+  assert.deepEqual(r.data.map((x) => x == null), [false, true, false, false]);
+  near(r.ch, (1.2 / 1.1 - 1) * 100);
+  const none = c.windowed({ ch: 20, data: [0, 5, 10, 15, null, null, null] }, 2);
+  assert.equal(none.ch, null); assert.deepEqual(none.data, [null, null, null]);
+});
+
 test('without data to line up (different lengths, none), the raw change stays', async () => {
   const c = await load('change.js');
   const exalted = row('exalted', { chRaw: -50, sparkRaw: [0, -50] });
@@ -267,4 +289,48 @@ test('a Mirror of Kalandra is a unit too, worth what its own price in the curren
   assert.equal(r.rateOf(s, 'mirror'), 1 / 800);
   assert.equal(r.val({ ...s, unitId: 'mirror' }, 800), 1); // a Mirror is one Mirror
   assert.deepEqual(r.units(market()), ['divine', 'exalted', 'chaos']); // its price is not known (yet): no unit
+});
+
+// ── history.js ──
+test('history: every price is written down once a day, and a day written again is replaced', async () => {
+  const h = await load('history.js'), x = h.emptyHistory();
+  h.record(x, [{ id: 'a', name: 'A', v: 1.23456 }, { id: 'b', name: 'B', v: 0 }, { id: 'c', name: 'C', v: NaN }], 100);
+  assert.deepEqual(x.k, ['a|A']); // no price: nothing written
+  assert.equal(x.d[100][0], 1.235); // four digits
+  h.record(x, [{ id: 'a', name: 'A', v: 2 }, { id: 'd', name: 'D', v: 5 }], 100);
+  assert.equal(x.d[100][0], 2); assert.equal(x.d[100][1], 5); assert.equal(h.daysSaved(x), 1);
+  h.record(x, [{ id: 'a', name: 'A', v: 3 }], 101);
+  assert.equal(h.daysSaved(x), 2);
+  h.record(x, [{ id: 'a', name: 'A', v: 3 }], 600); // far later: the days older than the keep time go
+  assert.deepEqual(Object.keys(x.d), ['600']);
+});
+
+test('history.revive: what was saved comes back, anything else is an empty history', async () => {
+  const h = await load('history.js');
+  const x = { k: ['a|A'], d: { 5: { 0: 1 } } };
+  assert.equal(h.revive(x), x);
+  for (const bad of [null, undefined, 3, 'x', {}, { k: 1, d: {} }, { k: [], d: null }]) assert.deepEqual(h.revive(bad), { k: [], d: {} });
+});
+
+test('history.look: the change over the days there are prices for, from the first of them', async () => {
+  const h = await load('history.js'), x = h.emptyHistory();
+  for (const [d, v] of [[90, 1], [92, 2], [95, 3], [100, 4]]) h.record(x, [{ id: 'a', name: 'A', v }], d);
+  const w = h.look(x, 'a|A', null, 30, 100); // 30 days back, the first price is on day 90
+  assert.equal(w.span, 10); assert.equal(w.data.length, 11);
+  near(w.ch, 300); near(w.data[0], 0); near(w.data[2], 100); assert.equal(w.data[1], null); // day 91 has no price
+  const short = h.look(x, 'a|A', null, 6, 100); // only day 95 and 100 are within 6 days
+  assert.equal(short.span, 5); near(short.ch, (4 / 3 - 1) * 100);
+  assert.equal(h.look(x, 'zz|Z', null, 30, 100), null); // an item it has never seen
+  assert.equal(h.look(x, 'a|A', null, 3, 100), null); // one price in the window is not a change
+});
+
+test('history.look in another currency: each day divided by that currency\'s price the same day', async () => {
+  const h = await load('history.js'), x = h.emptyHistory();
+  h.record(x, [{ id: 'a', name: 'A', v: 10 }, { id: 'ex', name: 'Ex', v: 0.1 }], 1);
+  h.record(x, [{ id: 'a', name: 'A', v: 10 }, { id: 'ex', name: 'Ex', v: 0.05 }], 2); // the Exalted halved against Divine, the item stood still: it doubled in Exalted
+  const w = h.look(x, 'a|A', 'ex|Ex', 5, 2);
+  near(w.ch, 100); assert.equal(w.span, 1);
+  const own = h.look(x, 'ex|Ex', 'ex|Ex', 5, 2); // the unit itself does not move
+  near(own.ch, 0);
+  assert.equal(h.look(x, 'a|A', 'nope|N', 5, 2), null);
 });

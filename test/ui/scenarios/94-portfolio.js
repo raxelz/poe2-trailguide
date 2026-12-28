@@ -5,7 +5,7 @@ const RARE = 'Item Class: Rings\nRarity: Rare\nDoom Coil\nIron Ring\n--------\nI
 const counts = `[...document.querySelectorAll('#pfolio tr[data-id]')].map((r) => r.children[3].querySelector('.pfn').textContent.trim()).join(',')`; // the Count column
 const fire = (sel, ev, set) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return 0; ${set} e.dispatchEvent(new Event(${JSON.stringify(ev)}, { bubbles: true })); return 1; })()`;
 
-module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); await grouping(t); await inAnotherUnit(t); await foldingAndTyping(t); await placeAndHover(t); } };
+module.exports = { name: 'portfolio', async run(t) { await adding(t); await inspecting(t); await graphing(t); await byNameAndLosers(t); await filtering(t); await stepping(t); await grouping(t); await inAnotherUnit(t); await foldingAndTyping(t); await placeAndHover(t); await clearing(t); } };
 
 // the key puts items in, and the same thing again sets its count to what was copied (it does not add, and pressing the same stack again changes nothing); a count is edited
 async function adding(t) {
@@ -154,7 +154,7 @@ async function graphing(t) {
 
 // the bar for adding by name, and the tab of what lost value
 async function byNameAndLosers(t) {
-    const submit = (name, n) => t.eval(`(() => { document.querySelector('#pfname').value = ${JSON.stringify(name)}; document.querySelector('#pfnum').value = ${JSON.stringify(String(n))}; document.querySelector('#pfaddf').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); return 1; })()`);
+    const submit = (name, n) => t.eval(`(() => { if (!document.querySelector('#pfmodal')) document.querySelector('#pfadd').click(); document.querySelector('#pfmname').value = ${JSON.stringify(name)}; document.querySelector('#pfmnum').value = ${JSON.stringify(String(n))}; document.querySelector('#pfmform').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); return 1; })()`);
     await t.click('#pfolio [data-pft="pos"]');
     const before = await t.eval(`document.querySelectorAll('#pfolio tr[data-id]').length`);
     await t.eval(`window.__peers.Prices.pool()[0].name`);
@@ -165,11 +165,16 @@ async function byNameAndLosers(t) {
     await submit(name, 3);
     await t.wait(300);
     t.check(await t.eval(`window.__peers.Prices.folio.find((e) => e.name === ${JSON.stringify(name)}).qty`) === 5, 'adding the same name again should add to its count, not be taken for the same stack');
-    t.check(await t.eval(`document.querySelector('#pfname').value === '' && document.querySelector('#pfnum').value === '1'`), 'the boxes should be empty after an add');
+    t.check(await t.eval(`!document.querySelector('#pfmodal')`), 'the window for adding should close after an add');
     await submit('there is no such item', 1);
     t.check(/No item called/.test(await t.eval(`document.querySelector('#toast').textContent`)), 'a name that has no price should say so');
-    t.check(await t.eval(`document.querySelector('#pfname').value`) === 'there is no such item', 'what was typed should stay when it was not added');
+    t.check(await t.eval(`document.querySelector('#pfmname').value`) === 'there is no such item', 'the window should stay open with what was typed when it was not added');
     t.check(await t.eval(`document.querySelectorAll('#pfnames option').length`) > 0, 'the names that can be typed should be offered');
+    await t.eval(`document.querySelector('#pfmodal [data-x]').click(); 0`);
+    t.check(await t.eval(`!document.querySelector('#pfmodal')`), 'the cross should close the window');
+    // pasting an item copied in the game
+    await t.eval(`document.querySelector('#pfadd').click(); document.querySelector('#pfmtext').value = 'Item Class: Stackable Currency\\nRarity: Currency\\n' + window.__peers.Prices.pool()[1].name + '\\n--------\\nStack Size: 4/20\\n'; document.querySelector('#pfmpaste').click(); 0`);
+    t.check(await t.eval(`!document.querySelector('#pfmodal')`) && await t.eval(`window.__peers.Prices.folio.some((e) => e.name === window.__peers.Prices.pool()[1].name)`), 'a pasted item should be added, and the window close');
 
     await t.eval(`window.__peers.Prices.pool().forEach((r) => { r.sparkRaw = [0, -2, -4, -6, -8, -10, -12]; r.spark = r.sparkRaw; r.chRaw = r.ch = -12; })`); // everything fell this week
     await t.eval(fire('#pfrange', 'change', "e.value = '7';"));
@@ -296,6 +301,21 @@ async function foldingAndTyping(t) {
 }
 
 // the pickers and the row of pages sit over the table while the portfolio is on show and go back to the top when it is left; a priced row shows the Market's hover card
+// everything out at once: the button asks first, and a "no" leaves the portfolio as it was
+async function clearing(t) {
+    await t.click('#pview [data-v="folio"]'); await t.wait(500);
+    await t.click('#pfolio [data-pft="pos"]'); await t.wait(300);
+    const count = () => t.eval(`window.__peers.Prices.folio.length`);
+    const n = await count();
+    t.check(n > 0 && await t.eval(`!!document.querySelector('#pfolio #pfclear')`), 'the positions page should have a button to remove everything');
+    await t.eval(`window.__asked = []; window.confirm = (m) => { window.__asked.push(m); return false; }; 0`);
+    await t.click('#pfclear'); await t.wait(200);
+    t.check(await count() === n && (await t.eval(`window.__asked.length`)) === 1 && /Remove all/.test(await t.eval(`window.__asked[0]`)), 'saying no should leave everything in, after one warning');
+    await t.eval(`window.confirm = () => true; 0`);
+    await t.click('#pfclear'); await t.wait(400);
+    t.check(await count() === 0 && await t.eval(`!!document.querySelector('#pfolio .pfempty')`), 'saying yes should empty the portfolio');
+}
+
 async function placeAndHover(t) {
     await t.click('#pfolio [data-pft="pos"]'); await t.wait(300);
     const inside = (sel) => t.eval(`!!document.querySelector('#pfolio #pftools ${sel}')`);

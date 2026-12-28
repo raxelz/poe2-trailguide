@@ -404,15 +404,16 @@ const pills = (id, attr, cur, list) => `<div class="pfpills" id="${id}">${list.m
 
 // where the page puts the league, type and unit pickers and the page buttons while the portfolio is on show: right under the overview
 const toolHost = '<div id="pftools"></div>';
-// The one line over a table: the range (a box), what is typed (it filters the table, and the ＋ adds the item with exactly that name, as many as the number says), the item last copied in the game, and the grouping (a button).
-// range: the range and the grouping are shown (the pages that are a table of positions); filter: what is typed also filters the table
+// The one line over a table: the range (a box), what is typed (it filters the table), the button that opens the window for adding an item (paste one, or add one by name), and the
+// grouping and the clearing (buttons with their names on them).
+// range: the range, the grouping and the clearing are shown (the pages that are a table of positions); filter: the box is there, and filters the table
 const toolbar = (h, o, { range = false, filter = false } = {}) => {
   const grouped = o.group === 'kind';
   const rangeBox = range ? `<select id="pfrange" class="pfsel" title="The range the changes are measured over">${RANGES.map(([v, text]) => `<option value="${v}"${v === o.range ? ' selected' : ''}>${text}</option>`).join('')}</select>` : '';
-  const groupBtn = range ? `<button id="pfgroup" class="pfb grp${grouped ? ' on' : ''}" data-pfg="${grouped ? 'none' : 'kind'}" title="${grouped ? 'Show the positions in one list' : 'Group the positions by kind'}">▤</button>` : '';
-  const box = filter ? `<input id="pfname" list="pfnames" type="search" data-filter="1" value="${h.esc(o.q || '')}" placeholder="Filter, or add by name…" title="Shows only the positions with this in their name or kind. The ＋ adds the item that has exactly this name.">`
-    : '<input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja">';
-  return `<div class="pfbar">${rangeBox}<form id="pfaddf" autocomplete="off">${box}<input id="pfnum" type="number" min="1" step="1" value="1" title="How many"><button class="pfb add" type="submit" title="Add the item with the name in the box">＋</button></form><button id="pfclip" class="pfb add" title="Add the item you last copied in the game">📋</button>${groupBtn}</div>`;
+  const groupBtn = range ? `<button id="pfgroup" class="pfb grp${grouped ? ' on' : ''}" data-pfg="${grouped ? 'none' : 'kind'}" title="${grouped ? 'Show the positions in one list' : 'Group the positions by kind'}">▤ ${grouped ? 'Grouped' : 'Group'}</button>` : '';
+  const clearBtn = range ? '<button id="pfclear" class="pfb del" title="Remove everything from the portfolio (it asks first)">🗑 Clear all</button>' : '';
+  const box = filter ? `<input id="pfname" type="search" data-filter="1" value="${h.esc(o.q || '')}" placeholder="Filter…" title="Shows only the positions with this in their name or kind">` : '<span class="pfspace"></span>';
+  return `<div class="pfbar">${rangeBox}${box}<button id="pfadd" class="pfb add" title="Add an item: paste one you copied in the game, or add one by name">＋ Add item</button>${groupBtn}${clearBtn}</div>`;
 };
 
 function positionsHtml(s, h, o) {
@@ -466,7 +467,7 @@ function activityHtml(h, o) {
 // how it works, out of the way
 function infoHtml(h, o) {
   return `<details class="pfinfo"><summary>About these numbers</summary><div class="small muted">
-    <p>Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it (a stack of currency adds its whole count), or copy one with Ctrl+C and use <b>＋ Add copied item</b>. Prices are poe.ninja&rsquo;s, in ${h.unit()}.</p>
+    <p>Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it (a stack of currency adds its whole count), or copy one with Ctrl+C and use <b>＋ Add item</b> (it also adds by name). Prices are poe.ninja&rsquo;s, in ${h.unit()}.</p>
     <p><b>Today</b> is the change since a day ago. The portfolio does not know what you paid for anything, so it shows what you hold is worth and how that moved, not a profit or a loss.</p>
     <p>The graph shows what you hold <i>now</i> would have been worth on each day: the portfolio does not know what you held before you added it. The 7 days come with every price; 14 days and longer need an item&rsquo;s own history, which poe.ninja only has for the currency exchange.</p></div></details>`;
 }

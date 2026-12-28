@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.78
+
+### Added
+- **Portfolio: one "＋ Add item" button, and "🗑 Clear all".** The line over the table is now the range, a filter box, **＋ Add item**, **▤ Group** and **🗑 Clear all** (with their names on them instead of bare icons). Add item opens a window: paste an item copied in the game (it takes what you last copied when it opens, or use "Paste from clipboard"), or add one by name and how many. Clear all asks before it removes everything, and the Activity page keeps a line for each position removed.
+- **Market: you choose how far back the change and the chart look.** A new box next to the sort order (1 to 7 days, 14, 30, 60 days or the season; 7 as before) sets the Change column, the little chart in each row, the sort order (Gainers first, Fallers first, Biggest move), the Heatmap, the gainers and losers on top and the Rising / Falling lists in Flips. It is remembered.
+- **The app now writes down the prices it sees, once a day.** poe.ninja sends only 7 days with every price, so longer ranges are worked out from the app's own saved prices (per league, in the unit you show, kept up to 400 days; the app asks for every list once a day while the Market is open, from poe.ninja's one-day cache, so the whole market is written down and not only the page that is open). It starts from the day you update: the first week, 14 days and longer show the week; from then each row says how many days it really covers ("in 12 days"), and the box's tooltip says how many days are saved.
+
 ## 0.16.77
 
 ### Fixed

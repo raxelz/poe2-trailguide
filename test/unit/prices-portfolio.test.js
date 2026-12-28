@@ -428,9 +428,10 @@ test('losers: only what lost value over the range, the biggest loss in worth fir
   assert.deepEqual([P.lossDir('change'), P.lossDir('name'), P.lossDir('lost'), P.lossDir('qty')], ['asc', 'asc', 'desc', 'desc']);
 });
 
-test('view: a bar to add by name (with how many) or what was copied, in every state', () => {
+test('view: a button for adding an item (paste one or add by name), in every state', () => {
   const html = P.view(shown2(), helpers, OPT2), empty = P.view(P.annotate(P.summarize([], new Map()), new Map(), { from: 0, now: NOW }), helpers, OPT);
-  for (const h of [html, empty]) { assert.match(h, /<form id="pfaddf"[^>]*><input id="pfname" list="pfnames"/); assert.match(h, /<input id="pfnum" type="number" min="1"/); assert.match(h, /id="pfclip"/); }
+  for (const h of [html, empty]) { assert.match(h, /<button id="pfadd" class="pfb add"[^>]*>＋ Add item<\/button>/); assert.doesNotMatch(h, /id="pfnum"|id="pfaddf"|id="pfclip"/); } // (the adding is done in a window, not in the line)
+  assert.match(html, /<button id="pfclear" class="pfb del"[^>]*>🗑 Clear all<\/button>/); // only over a table of positions
 });
 
 test('filter: by name, base or kind, in Positions and in Losers; the tab count and the totals stay about everything', () => {
@@ -443,7 +444,7 @@ test('filter: by name, base or kind, in Positions and in Losers; the tab count a
   assert.equal(rows(P.view(s, helpers, { ...OPT2, q: 'orb' })), 2); // Chaos Orb and Divine Orb
   assert.match(P.view(s, helpers, { ...OPT2, q: 'zzz' }), /No position matches “zzz”/);
   assert.match(P.view(s, helpers, { ...OPT2, q: '<b>' }), /No position matches “&lt;b&gt;”/); // typed text cannot put markup in the page
-  assert.match(P.view(s, helpers, { ...OPT2, q: 'chaos' }), /<input id="pfname" list="pfnames" type="search" data-filter="1" value="chaos"/);
+  assert.match(P.view(s, helpers, { ...OPT2, q: 'chaos' }), /<input id="pfname" type="search" data-filter="1" value="chaos"/);
   const loss = (q) => P.view(s, helpers, { ...OPT2, tab: 'loss', q });
   assert.match(loss('chaos'), /1 of 1 positions lost value/); assert.match(loss('head'), /None of your matching positions lost value over 7 days/);
   assert.match(loss('head'), /id="pfname"[^>]*data-filter/); assert.match(P.view(s, helpers, { ...OPT2, q: 'head' }), /data-pft="loss">Losers <small>1<\/small>/);
@@ -501,14 +502,14 @@ test('folding: the overview shrinks to a line, the currency on hand to its heade
   assert.equal((grouped.match(/<tr data-id=/g) || []).length, 2); // the 2 currencies are out of sight: Headhunter and the one with no price remain
 });
 
-test('everything over a table is one line: the range, the box (filter and add), the count, ＋, the copied item and the grouping', () => {
+test('everything over a table is one line: the range, the filter box, Add item, Group and Clear all', () => {
   const html = P.view(shown2(), helpers, OPT2);
   const bars = html.match(/<div class="pfbar">/g) || [];
   assert.equal(bars.length, 1);
-  const bar = html.slice(html.indexOf('<div class="pfbar">'), html.indexOf('</form>') + 200);
-  for (const id of ['pfrange', 'pfname', 'pfnum', 'pfclip', 'pfgroup']) assert.match(bar, new RegExp('id="' + id + '"'), id + ' is in the line');
+  const bar = html.slice(html.indexOf('<div class="pfbar">'), html.indexOf('id="pfclear"') + 200);
+  for (const id of ['pfrange', 'pfname', 'pfadd', 'pfgroup', 'pfclear']) assert.match(bar, new RegExp('id="' + id + '"'), id + ' is in the line');
   assert.doesNotMatch(html, /class="pfsearch"|class="pfaddbar"|class="pfctl"/); // the old three rows are gone
-  const alloc = P.view(shown2(), helpers, { ...OPT2, tab: 'alloc' }); // a page with no table: only the add controls, and the box is no filter
-  assert.match(alloc, /<input id="pfname" list="pfnames" placeholder="Add by name…"/);
-  assert.doesNotMatch(alloc, /id="pfrange"|id="pfgroup"|data-filter/);
+  const alloc = P.view(shown2(), helpers, { ...OPT2, tab: 'alloc' }); // a page with no table: only Add item, and no filter
+  assert.match(alloc, /id="pfadd"/);
+  assert.doesNotMatch(alloc, /id="pfrange"|id="pfgroup"|id="pfclear"|id="pfname"|data-filter/);
 });
