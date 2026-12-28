@@ -384,7 +384,12 @@ test('sparkline: green when it ended higher, red when lower, nothing without a p
   assert.match(up, /^<svg class="pfsp"/); assert.match(up, /stroke="#6cbf6a"/); assert.match(down, /stroke="#d2553f"/);
   assert.equal((up.match(/(\d|\.)+,(\d|\.)+/g) || []).length, 4); // three points and today's price
   assert.equal(P.sparkline(null, 0, 4 * DAY, 3), ''); assert.equal(P.sparkline(pts, 0, 4 * DAY, 0), ''); assert.equal(P.sparkline([], 0, 4 * DAY, 1), '');
-  assert.equal(P.sparkline(pts, 3.5 * DAY, 4 * DAY, 1), ''); // only today's price is left: nothing to draw
+  assert.equal(P.sparkline(pts, 3.5 * DAY, 4 * DAY, 1), P.sparkline([pts[2]], 3.5 * DAY, 4 * DAY, 1)); // the last price before the range starts it, as for the change
+  assert.equal(P.sparkline([pts[2]], 3 * DAY, 3 * DAY, 1), ''); // nothing before, nothing inside: only today's price is left
+  // the colour agrees with the % over the range: the price at its start is the last one at or before it, even a moment before
+  const wk = P.sparkSeries({ v: 2.5 }, [0, 100, 200, 50, 80, 100], 10 * DAY), from = 10 * DAY + 3 - 3 * DAY; // 3 days, a moment later than the series' own days
+  assert.ok(P.changeOver(wk, 2.5, from).pct < 0); assert.match(P.sparkline(wk, from, 10 * DAY + 3, 2.5), /#d2553f/); // 3.75 three days ago → 2.5 now: down, and red (it began one day later, at 1.875, and was green)
+  assert.ok(P.changeOver(wk, 5, from).pct > 0); assert.match(P.sparkline(wk, from, 10 * DAY + 3, 5), /#6cbf6a/);
   const o = { esc: helpers.esc, date: helpers.date, fmtY: (v) => v.toFixed(0), tip: () => '', mode: 'value' };
   assert.match(P.chart(pts, o), /viewBox="0 0 360 76"/); assert.match(P.chart(pts, { ...o, small: true }), /viewBox="0 0 300 150"/);
 });

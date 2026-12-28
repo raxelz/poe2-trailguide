@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.79
+
+### Fixed
+- **Portfolio: a row's little chart told another story than its %.** The chart began one day after the day the % is measured from, so an item that fell 22% over the range could show a green rising line. The chart now starts from the same price as the %.
+
 ## 0.16.78
 
 ### Added
