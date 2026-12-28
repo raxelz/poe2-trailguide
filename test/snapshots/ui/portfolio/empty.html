@@ -744,6 +744,41 @@ Fallers first
 Biggest move
 </option>
 </select>
+<select id="pdays" title="How far back the change and the little chart look. Up to 7 days is poe.ninja's week; longer is worked out from the prices this app has written down (1 days so far, one more each day you open the Market).">
+<option value="1">
+1 day
+</option>
+<option value="2">
+2 days
+</option>
+<option value="3">
+3 days
+</option>
+<option value="4">
+4 days
+</option>
+<option value="5">
+5 days
+</option>
+<option value="6">
+6 days
+</option>
+<option value="7">
+7 days
+</option>
+<option value="14">
+14 days
+</option>
+<option value="30">
+30 days
+</option>
+<option value="60">
+60 days
+</option>
+<option value="999">
+Season
+</option>
+</select>
 </div>
 <div id="pfilters" class="pfilters hidden">
 <div class="pftype">
@@ -864,7 +899,7 @@ Divine
 <th data-s="name" title="Sort by name" data-dir="">
 Item
 </th>
-<th>
+<th id="pthd">
 Last 7 days
 </th>
 <th data-s="price" title="Sort by price" class="sorted" data-dir="▼">
@@ -16879,15 +16914,10 @@ to add it, or copy one with Ctrl+C and use the button.
 </span>
 </div>
 <div class="pfbar">
-<form id="pfaddf" autocomplete="off">
-<input id="pfname" list="pfnames" placeholder="Add by name…" title="The name of an item that has a price on poe.ninja">
-<input id="pfnum" type="number" min="1" step="1" value="1" title="How many">
-<button class="pfb add" type="submit" title="Add the item with the name in the box">
-＋
-</button>
-</form>
-<button id="pfclip" class="pfb add" title="Add the item you last copied in the game">
-📋
+<span class="pfspace">
+</span>
+<button id="pfadd" class="pfb add" title="Add an item: paste one you copied in the game, or add one by name">
+＋ Add item
 </button>
 </div>
 <details class="pfinfo">
@@ -16902,9 +16932,9 @@ its key (not set in Settings)
 </b>
 to add it (a stack of currency adds its whole count), or copy one with Ctrl+C and use
 <b>
-＋ Add copied item
+＋ Add item
 </b>
-. Prices are poe.ninja’s, in
+(it also adds by name). Prices are poe.ninja’s, in
 <span class="ph ui">
 DO
 </span>

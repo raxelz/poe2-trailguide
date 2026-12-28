@@ -32,6 +32,36 @@ return {
     const pool = this.pool(); if (dl._for === pool.length) return;
     dl._for = pool.length; dl.innerHTML = [...new Set(pool.map((r) => r.name))].sort().map((n) => '<option value="' + esc(n) + '">').join('');
   },
+  // The window for adding an item: paste one copied in the game (or take what was copied from the clipboard), or add one by name and how many. It closes after an add.
+  folioOpenAdd() {
+    const old = $('#pfmodal'); if (old) old.remove();
+    const m = document.createElement('div'); m.id = 'pfmodal'; m.className = 'pfmodal';
+    m.innerHTML = `<div class="pfmcard" role="dialog" aria-label="Add an item">
+      <div class="pfmh"><b>Add an item</b><button type="button" class="pfmx" data-x title="Close (Esc)">✕</button></div>
+      <div class="pfml">Paste an item copied in the game <small>(point at it, press Ctrl+C, then paste it here)</small></div>
+      <textarea id="pfmtext" rows="6" spellcheck="false" placeholder="Item Class: …"></textarea>
+      <div class="pfmrow"><button type="button" class="pfb" id="pfmclip" title="Put what you last copied in the box">📋 Paste from clipboard</button><span class="pfspace"></span><button type="button" class="pfb add" id="pfmpaste">Add this item</button></div>
+      <div class="pfmor"><span>or</span></div>
+      <form id="pfmform" autocomplete="off"><div class="pfml">Add by name</div>
+        <div class="pfmrow"><input id="pfmname" list="pfnames" placeholder="The name of an item that has a price…"><input id="pfmnum" type="number" min="1" step="1" value="1" title="How many"><button type="submit" class="pfb add">Add</button></div></form></div>`;
+    document.body.append(m); this.folioNames();
+    const close = () => { m.remove(); document.removeEventListener('keydown', esc, true); }, esc = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+    document.addEventListener('keydown', esc, true);
+    m.addEventListener('mousedown', (ev) => { if (ev.target === m) close(); });
+    m.addEventListener('click', (ev) => { if (ev.target.closest('[data-x]')) close(); });
+    const text = m.querySelector('#pfmtext');
+    const fromClipboard = async (quiet) => {
+      let t = ''; try { t = await navigator.clipboard.readText(); } catch {}
+      if (quiet) { if (t && pfolio.readItem(t) && !text.value) text.value = t.replace(/\r/g, ''); return; } // (opening it takes a copied item, and only an item)
+      if (!t) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; }
+      text.value = t.replace(/\r/g, '');
+    };
+    m.querySelector('#pfmclip').onclick = () => fromClipboard(false);
+    m.querySelector('#pfmpaste').onclick = () => { if (!text.value.trim()) { toast('Paste an item first (Ctrl+V in the box), or use the button under it.', 4000); return; } if (this.folioAdd(text.value)) close(); };
+    m.querySelector('#pfmform').onsubmit = (ev) => { ev.preventDefault(); if (this.folioByName(m.querySelector('#pfmname').value, m.querySelector('#pfmnum').value)) close(); };
+    fromClipboard(true).then(() => { if (m.isConnected) (text.value ? m.querySelector('#pfmpaste') : text).focus(); });
+    text.focus();
+  },
   folioAdd(text, byName) {
     const item = pfolio.readItem(text);
     if (!item) { toast('That is not an item copied from the game', 4000); return false; }
@@ -164,7 +194,7 @@ return {
     if (pages.parentNode !== page) page.insertBefore(pages, $('.pchint', page));
   },
   folioPaint(box, html) {
-    const ids = ['#pfname', '#pfnum'], keep = ids.map((id) => { const e = box.querySelector(id); return e && { id, value: e.value, focus: document.activeElement === e, at: e.selectionStart }; }).filter(Boolean);
+    const ids = ['#pfname'], keep = ids.map((id) => { const e = box.querySelector(id); return e && { id, value: e.value, focus: document.activeElement === e, at: e.selectionStart }; }).filter(Boolean);
     this.folioTools(false); box.innerHTML = html; this.folioTools(true); this.folioNames();
     for (const k of keep) { const e = box.querySelector(k.id); if (!e) continue; e.value = k.value; if (k.focus) { e.focus(); try { e.setSelectionRange(k.at, k.at); } catch { /* a number box has no caret */ } } }
   },
@@ -233,16 +263,19 @@ return {
     const byId = (id) => this.folio.find((x) => x.id === id), price = (e) => pfolio.priceFor(this._fview.index, e.name);
     const sortBy = (k) => { const cur = this.folioPref.sort; this.folioSet('sort', { key: k, dir: cur.key === k ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.firstDir(k) }); };
     const drop = (e) => { this.folio = pfolio.remove(this.folio, e.id); this.folioLog('remove', e.name, -e.qty, 0, price(e)); this.folioPref.sel = null; this.folioSave(); this.drawFolio(); };
-    const clip = async () => {
-      let text = ''; try { text = await navigator.clipboard.readText(); } catch {}
-      if (!text) { toast('The clipboard is empty. Point at an item in the game, press Ctrl+C, then try again.', 5000); return; }
-      this.folioAdd(text);
+    // everything out at once: it asks first (the activity page keeps a line for each, so nothing is lost without a trace)
+    const clearAll = () => {
+      const n = this.folio.length; if (!n) return;
+      if (!confirm('Remove all ' + n + (n === 1 ? ' position' : ' positions') + ' from your portfolio?\n\nThis cannot be undone.')) return;
+      for (const e of this.folio) this.folioLog('remove', e.name, -e.qty, 0, price(e));
+      this.folio = []; this.folioPref.sel = null; this.folioSave(); this.drawFolio();
     };
     box.addEventListener('click', (ev) => {
       const el = ev.target.closest('button, th[data-sort], th[data-lsort], tr[data-id]');
       if (!el || !box.contains(el)) return;
       const d = el.dataset, choice = Object.keys(CHOICES).find((k) => d[k]), row = el.closest('tr[data-id]'), rid = row && row.dataset.id;
-      if (el.id === 'pfclip') clip();
+      if (el.id === 'pfadd') this.folioOpenAdd();
+      else if (el.id === 'pfclear') clearAll();
       else if (choice) this.folioSet(CHOICES[choice], d[choice]);
       else if (d.sort) sortBy(d.sort);
       else if (d.lsort) { const tab = this.folioPref.tab, pref = tab === 'gain' ? 'gsort' : 'lsort', cur = this.folioPref[pref]; this.folioSet(pref, { key: d.lsort, dir: cur.key === d.lsort ? (cur.dir === 'asc' ? 'desc' : 'asc') : pfolio.moverDir(tab, d.lsort) }); }
@@ -253,12 +286,6 @@ return {
       else if (el === row) this.folioSet('sel', this.folioPref.sel === row.dataset.id ? null : row.dataset.id);
     });
     box.addEventListener('input', (ev) => { if (ev.target.id === 'pfname' && ev.target.dataset.filter) { this.folioPref.q = ev.target.value; this.drawFolio(); } }); // (the box over a table is also its filter)
-    box.addEventListener('submit', (ev) => {
-      ev.preventDefault();
-      const name = box.querySelector('#pfname'), num = box.querySelector('#pfnum'), was = [name.value, num.value, this.folioPref.q];
-      name.value = ''; num.value = '1'; if (name.dataset.filter) this.folioPref.q = ''; // cleared first: a redraw after the add keeps what is in the boxes
-      if (!this.folioByName(was[0], was[1])) { name.value = was[0]; num.value = was[1]; this.folioPref.q = was[2]; }
-    });
     box.addEventListener('mouseover', (ev) => { const g = ev.target.closest('.pfh'); if (g) pfolio.pointTip(g, g.dataset.tip); });
     box.addEventListener('mouseout', (ev) => { const g = ev.target.closest('.pfh'); if (g && !(ev.relatedTarget && ev.relatedTarget.closest && ev.relatedTarget.closest('.pfh'))) pfolio.pointTip(g, null); });
     box.addEventListener('change', (ev) => {

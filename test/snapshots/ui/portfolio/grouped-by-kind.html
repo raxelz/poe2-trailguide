@@ -381,18 +381,15 @@ Gainers
 Season
 </option>
 </select>
-<form id="pfaddf" autocomplete="off">
-<input id="pfname" list="pfnames" type="search" data-filter="1" value="" placeholder="Filter, or add by name…" title="Shows only the positions with this in their name or kind. The ＋ adds the item that has exactly this name.">
-<input id="pfnum" type="number" min="1" step="1" value="1" title="How many">
-<button class="pfb add" type="submit" title="Add the item with the name in the box">
-＋
-</button>
-</form>
-<button id="pfclip" class="pfb add" title="Add the item you last copied in the game">
-📋
+<input id="pfname" type="search" data-filter="1" value="" placeholder="Filter…" title="Shows only the positions with this in their name or kind">
+<button id="pfadd" class="pfb add" title="Add an item: paste one you copied in the game, or add one by name">
+＋ Add item
 </button>
 <button id="pfgroup" class="pfb grp on" data-pfg="none" title="Show the positions in one list">
-▤
+▤ Grouped
+</button>
+<button id="pfclear" class="pfb del" title="Remove everything from the portfolio (it asks first)">
+🗑 Clear all
 </button>
 </div>
 <table class="pf">
@@ -539,9 +536,9 @@ its key (not set in Settings)
 </b>
 to add it (a stack of currency adds its whole count), or copy one with Ctrl+C and use
 <b>
-＋ Add copied item
+＋ Add item
 </b>
-. Prices are poe.ninja’s, in
+(it also adds by name). Prices are poe.ninja’s, in
 <span class="ph ui">
 DO
 </span>

@@ -30,7 +30,7 @@ export function rowChart(r, ctx) {
   const line = pts.map((q, j) => X(q.i).toFixed(1) + ',' + Y(vals[j]).toFixed(1)).join(' '), col = up ? '#6cbf6a' : '#d2553f', by = Y(base).toFixed(1);
   const bot = H - 12 - py, area = 'M' + X(pts[0].i).toFixed(1) + ',' + bot + ' L' + line.replace(/ /g, ' L') + ' L' + X(pts[pts.length - 1].i).toFixed(1) + ',' + bot + ' Z', d0 = dayName(ctx.now() - (n - 1) * 864e5);
   const day = (q) => dayName(ctx.now() - (n - 1 - q.i) * 864e5);
-  const tip = 'Last 7 days (in ' + (ctx.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + ctx.fmt(vals[j])).join('\n') + '\nClick the row for the full chart.';
+  const tip = 'Last ' + (ctx.label || '7 days') + ' (in ' + (ctx.uname || 'the unit') + '):\n' + pts.map((q, j) => day(q) + '   ' + ctx.fmt(vals[j])).join('\n') + '\nClick the row for the full chart.';
   const last = pts[pts.length - 1];
   return '<svg class="rowchart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '"><title>' + esc(tip) + '</title><line x1="' + px + '" x2="' + (W - px) + '" y1="' + by + '" y2="' + by + '" class="rb"/><path d="' + area + '" fill="' + col + '" opacity=".16"/><polyline points="' + line + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' + pts.map((q, j) => '<circle cx="' + X(q.i).toFixed(1) + '" cy="' + Y(vals[j]).toFixed(1) + '" r="1.6" fill="' + col + '"/>').join('') + '<circle cx="' + X(last.i).toFixed(1) + '" cy="' + Y(vals[vals.length - 1]).toFixed(1) + '" r="3" fill="' + col + '"/>' + '<text x="' + px + '" y="' + (H - 2) + '" class="rd">' + d0 + '</text><text x="' + (W - px) + '" y="' + (H - 2) + '" class="rd" text-anchor="end">Today</text></svg>';
 }

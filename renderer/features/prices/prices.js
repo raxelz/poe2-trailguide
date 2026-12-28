@@ -9,6 +9,7 @@ import * as pchange from './change.js';
 import * as pcharts from './charts.js';
 import * as pflips from './flips.js';
 import * as pfmt from './format.js';
+import * as phist from './history.js';
 import * as pninja from './ninja.js';
 import { createFolio } from './folio.js';
 import * as prates from './rates.js';
@@ -47,6 +48,8 @@ const Prices = {
     $('#league').onchange = () => { this.all = { league: '', rows: [], done: 0, total: 0 }; S.league = $('#league').value; api.setSettings({ league: S.league }); this.load(); };
     // wait until typing pauses (300 ms) before filtering or asking for anything; the other lists are only fetched from three letters on
     $('#psearch').oninput = () => { clearTimeout(this.sT); this.sT = setTimeout(() => { if ($('#psearch').value.trim().length >= 3) this.loadAll($('#league').value); this.drawMovers(); this.draw(); }, 300); };
+    this.days = [1, 2, 3, 4, 5, 6, 7, 14, 30, 60, 999].includes(+store.get('pdays', 7)) ? +store.get('pdays', 7) : 7; $('#pdays').value = String(this.days); // how far back the change and the chart look (999: the season)
+    $('#pdays').onchange = () => { this.days = +$('#pdays').value || 7; store.set('pdays', this.days); this.drawMovers(); this.draw(); };
     $('#psort').value = store.get('psort', 'price'); $('#psort').onchange = () => { store.set('psort', $('#psort').value); this.draw(); };
     // the column titles sort too: press one for its first order, again for the other way
     $('#ptable thead').onclick = (e) => { const th = e.target.closest('th[data-s]'); if (!th) return; const cur = $('#psort').value, k = th.dataset.s, next = { name: cur === 'name' ? 'nameDesc' : 'name', price: cur === 'price' ? 'priceAsc' : 'price', change: cur === 'gain' ? 'loss' : 'gain' }[k]; $('#psort').value = next; store.set('psort', next); this.draw(); };
@@ -80,6 +83,7 @@ const Prices = {
     for (const [id, image] of p.icons) this.icons.set(id, image);
     if (p.info) Object.assign(this, p.info); // unit, primaryId, secondaryId, unit2, rate2, rates
     if (t === 'Currency') for (const x of p.rows) this.refRows[x.id] = x; // the currencies themselves, which other items' weekly change is measured in (see adj)
+    this.noteHist(league, p.rows, r.at);
     return { at: r.at, rows: p.rows };
   },
   // poe.ninja gives the week's change in the currency an item trades most against (an Arcanist's Etcher in Exalted Orbs, say), not in Divine. When Exalted fell 80% in a week,
@@ -116,7 +120,7 @@ const Prices = {
       // base currencies (for cross-rate checks) — cached, so cheap
       try { const c = sel === 'ex:Currency' || sel === 'ALL' ? { rows: this.rows } : await this.fetchType('ex', 'Currency', league, force); this.cur = new Map(c.rows.map((x) => [x.id, x.v])); if (this.primaryId) this.cur.set(this.primaryId, 1); this.curRows = c.rows; this.drawMovers(); } catch {}
       this.rows.sort((a, b) => b.v - a.v);
-      this.stat = `${this.rows.length} entries · updated ${at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'now'}`; this.paintStatus(); this.loadSeason(league);
+      this.stat = `${this.rows.length} entries · updated ${at ? new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'now'}`; this.paintStatus(); this.loadSeason(league); this.warmDay(league);
     } catch (e) { this.stat = ''; $('#pstatus').textContent = 'poe.ninja error: ' + e.message; }
     if ($('#psearch').value.trim().length >= 3) this.loadAll(league);
     this.draw();
@@ -140,8 +144,43 @@ const Prices = {
   // price + small currency picture (falls back to the unit's name)
   money(v) { const ic = this.icons.get(this.uid); return `${this.fmt(this.val(v))}${ic ? iconHtml(ic, this.uname, 'ui') : ` <span class="muted">${esc(this.uname || '')}</span>`}`; },
   spark(data) { return pcharts.spark(data); },
+  // the window the Market looks back over (1 to 7 days; poe.ninja gives 7 for every item): a row's change and its small chart for it, and the words for it
+  days: 7, // how many days back (the box beside the sort order)
+  // What the app has written down of the prices, per league (history.js): every list it gets from poe.ninja adds that day's prices, so a change over longer than poe.ninja's 7 days can be worked out.
+  pxh: {},
+  histOf(league = $('#league').value) { return this.pxh[league] || (this.pxh[league] = phist.revive(store.get('pxhist.' + league, null))); },
+  noteHist(league, rows, at) {
+    const h = this.histOf(league); phist.record(h, rows, phist.dayOf(at || clock.now()));
+    clearTimeout(this.hT); this.hT = setTimeout(() => store.set('pxhist.' + league, h), 1500); // (a list at a time arrives; write once they have)
+  },
+  // once a day (per league, while the app runs) every list is asked for, so that the whole market is written down, not only the page that is open (the app keeps each answer for a day, so this is cheap)
+  warmDay(league) {
+    const k = league + '|' + phist.dayOf(clock.now()); this._warmed = this._warmed || new Set();
+    if (this._warmed.has(k)) return; this._warmed.add(k); this.loadAll(league);
+  },
+  // a row's change over the days chosen: { ch (%), data (the % from the first day on, one a day), span (the days it really covers) }. Up to 7 days it comes from poe.ninja's week; longer, from what the
+  // app has written down (in the unit shown), and where that is not 8 days yet, the week is what there is.
+  winW(r) {
+    if (this.days > 7) {
+      const U = this.uid !== this.primaryId ? this.refRows[this.uid] : null, w = phist.look(this.histOf(), phist.keyOf(r), U ? phist.keyOf(U) : null, this.days, phist.dayOf(clock.now()));
+      if (w && w.span > 7) return w;
+    }
+    const n = Math.min(this.days, 7), w = pchange.windowed(this.adj(r), n);
+    return { ch: w.ch, data: w.data, span: n };
+  },
+  chW(r) { return this.winW(r).ch; },
+  sparkW(r) { return this.winW(r).data; },
+  dayN() { return this.days >= 999 ? 'the season so far' : this.days + (this.days === 1 ? ' day' : ' days'); }, // "3 days"
+  lastN() { return this.days === 1 ? 'day' : this.days >= 999 ? 'season so far' : this.dayN(); }, // "Last day", "Last 3 days"
+  shortN() { return this.days >= 999 ? 'season' : this.days + 'd'; }, // "3d"
+  whenN() { return this.days === 7 ? 'this week' : this.days >= 999 ? 'this season' : 'in the last ' + this.lastN(); },
+  // the Change cell of a row (it says how many days it really covers: an item the app has only 10 days of is not "30 days")
+  chCell(r) {
+    const w = this.winW(r), c = w.ch;
+    return `<td class="ch ${c > 0 ? 'up' : c < 0 ? 'down' : ''}" title="Change over the last ${this.lastN()}${this.days > 7 && w.span < this.days && this.days < 999 ? ' (the app has ' + w.span + ' days of this one)' : ''}. Click the row for the full chart.">${c != null ? (c > 0 ? '+' : '') + Math.round(c) + '%<small>in ' + w.span + (w.span === 1 ? ' day' : ' days') + '</small>' : ''}</td>`;
+  },
   // a small real chart in the row: the last 7 days as prices (poe.ninja gives them as % change from the first day, so the prices are worked out from today's price), the start level dashed, the days in the tooltip
-  rowChart(r) { return pcharts.rowChart(r, { val: (v) => this.val(v), uname: this.uname, fmt: (v) => this.fmt(v), now: () => clock.now() }); },
+  rowChart(r) { return pcharts.rowChart({ v: r.v, spark: this.sparkW(r) }, { val: (v) => this.val(v), uname: this.uname, fmt: (v) => this.fmt(v), now: () => clock.now(), label: this.lastN() }); },
   // a search looks through every category, not only the one on show: the other lists are fetched once (poe.ninja is asked at most once a day per list) and kept
   all: { league: '', rows: [], done: 0, total: 0 },
   async loadAll(league) {
@@ -194,7 +233,7 @@ const Prices = {
     if (by === 'price') return rows;
     if (by === 'priceAsc') return rows.slice().sort((a, b) => a.v - b.v);
     if (by === 'name' || by === 'nameDesc') return rows.slice().sort((a, b) => a.name.localeCompare(b.name) * (by === 'name' ? 1 : -1));
-    const key = (r) => (r.ch == null || !isFinite(r.ch) ? null : by === 'gain' ? r.ch : by === 'loss' ? -r.ch : Math.abs(r.ch));
+    const key = (r) => { const c = this.chW(r); return c == null || !isFinite(c) ? null : by === 'gain' ? c : by === 'loss' ? -c : Math.abs(c); };
     return rows.slice().sort((a, b) => { const x = key(a), y = key(b); return x == null ? (y == null ? 0 : 1) : y == null ? -1 : y - x; });
   },
   draw() {
@@ -217,13 +256,15 @@ const Prices = {
     if (this.view === 'flip') return this.drawFlip();
     const by = $('#psort')?.value || 'price', sk = { name: 'name', nameDesc: 'name', price: 'price', priceAsc: 'price', gain: 'change', loss: 'change', move: 'change' }[by];
     $$('#ptable thead th[data-s]').forEach((th) => { const on = th.dataset.s === sk; th.classList.toggle('sorted', on); th.dataset.dir = on ? { name: '▲', nameDesc: '▼', price: '▼', priceAsc: '▲', gain: '▼', loss: '▲', move: '▼' }[by] : ''; });
+    $('#pthd').textContent = this.days >= 999 ? 'Season so far' : 'Last ' + this.lastN();
+    $('#pdays').title = 'How far back the change and the little chart look. Up to 7 days is poe.ninja\'s week; longer is worked out from the prices this app has written down (' + phist.daysSaved(this.histOf()) + ' days so far, one more each day you open the Market).';
     const rows = this.filtered().slice(0, 250), q = $('#psearch').value.trim(), A = this.all, left = q && A.league === $('#league').value && A.done < A.total;
     $('#ptable tbody').innerHTML = rows.map((r) => `<tr data-id="${esc(r.id + '|' + r.name)}" class="${this.picks.some((p) => p.id === r.id && p.name === r.name) ? 'pick' : ''}">
       <td class="ic">${iconHtml(r.icon, r.name)}</td>
       <td>${esc(r.name)}<div class="muted small">${esc(r.sub)}${q && r.cat && r.cat !== r.sub ? ' · ' + esc(r.cat) : ''}${r.n ? ' · ' + r.n + ' listed' : ''}</div></td>
       <td class="cht">${this.rowChart(r)}</td>
       <td class="v">${this.money(r.v)}</td>
-      <td class="ch ${r.ch > 0 ? 'up' : r.ch < 0 ? 'down' : ''}" title="Change over the last 7 days. Click the row for the full chart.">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%<small>in 7 days</small>' : ''}</td>
+      ${this.chCell(r)}
     </tr>`).join('') + (left ? `<tr class="more"><td colspan="5" class="muted small">Searching the other categories… ${A.done}/${A.total}</td></tr>` : '') || `<tr><td class="muted">${this.rows.length ? 'No match in any category. Rare items, and items with random mods, are not tracked here: price check them in the game instead.' : ''}</td></tr>`;
     $$('#ptable tr[data-id]').forEach((tr) => (tr.onclick = () => this.pick(tr.dataset.id)));
   },
@@ -546,14 +587,14 @@ const Prices = {
     this.drawRates();
     const box = $('#pmovers'); if (!box) return;
     clearInterval(this.mvT);
-    const cur = this.searched().filter((r) => r.ty && r.id !== this.primaryId && r.ch != null && isFinite(r.ch) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
+    const cw = (r) => this.chW(r), cur = this.searched().filter((r) => r.ty && r.id !== this.primaryId && cw(r) != null && isFinite(cw(r)) && r.v > 0 && this.divOf(r.vol) >= 3); // quiet items swing wildly on a few trades, so they are left out
     if (!cur.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
-    const chip = (r) => `<span class="mvc" data-id="${esc(r.id + '|' + r.name)}">${iconHtml(r.icon, r.name)}<b class="${r.ch > 0 ? 'up' : 'down'}">${this.pct(r.ch)}</b></span>`;
+    const chip = (r) => `<span class="mvc" data-id="${esc(r.id + '|' + r.name)}">${iconHtml(r.icon, r.name)}<b class="${cw(r) > 0 ? 'up' : 'down'}">${this.pct(cw(r))}</b></span>`;
     box.innerHTML = this.TIERS.map(([name, lo, hi, tip], i) => {
       const rows = cur.filter((r) => { const d = this.divOf(r.v); return d >= lo && d < hi; });
-      const up = rows.filter((r) => r.ch > 0).sort((a, b) => b.ch - a.ch).slice(0, 8), dn = rows.filter((r) => r.ch < 0).sort((a, b) => a.ch - b.ch).slice(0, 8);
-      const slide = (cls, mark, word, list, none) => `<div class="sl ${cls}"><span class="mvl" title="${esc(tip + ' Top 8 gainers and losers over the last 7 days. Click to switch.')}"><b>${name.replace(' season', '<span class="ss"> season</span>')}</b><small><i class="${cls === 'g' ? 'up' : 'down'}">${mark}</i> ${word}</small></span><span class="mvr">${list.length ? list.map(chip).join('') : `<span class="muted small">${none}</span>`}</span></div>`;
-      return `<div class="mv" data-s="0" data-i="${i}">${slide('g', '▲', 'Gainers', up, 'Nothing rose this week')}${slide('l', '▼', 'Losers', dn, 'Nothing fell this week')}</div>`;
+      const up = rows.filter((r) => cw(r) > 0).sort((a, b) => cw(b) - cw(a)).slice(0, 8), dn = rows.filter((r) => cw(r) < 0).sort((a, b) => cw(a) - cw(b)).slice(0, 8);
+      const slide = (cls, mark, word, list, none) => `<div class="sl ${cls}"><span class="mvl" title="${esc(tip + ' Top 8 gainers and losers over the last ' + this.lastN() + '. Click to switch.')}"><b>${name.replace(' season', '<span class="ss"> season</span>')}</b><small><i class="${cls === 'g' ? 'up' : 'down'}">${mark}</i> ${word}</small></span><span class="mvr">${list.length ? list.map(chip).join('') : `<span class="muted small">${none}</span>`}</span></div>`;
+      return `<div class="mv" data-s="0" data-i="${i}">${slide('g', '▲', 'Gainers', up, 'Nothing rose ' + this.whenN())}${slide('l', '▼', 'Losers', dn, 'Nothing fell ' + this.whenN())}</div>`;
     }).join('');
     box.classList.toggle('hidden', this.away);
     this.mvTick = 0;
@@ -703,23 +744,25 @@ const Prices = {
     const big = sorted[Math.min(4, sorted.length - 1)], wide = sorted[Math.min(14, sorted.length - 1)];
     $('#pheat').innerHTML = rows.map((r) => {
       const s = w(r), cls = s > 0 && s >= big ? 'big' : s > 0 && s >= wide ? 'wide' : '';
-      return `<div class="tile ${cls}" style="background:${this.heatColor(r.ch)}" data-id="${esc(r.id + '|' + r.name)}" title="${esc(r.name)} — ${this.fmt(this.val(r.v))} ${esc(this.uname)}${r.ch != null ? ' · 7d ' + Math.round(r.ch) + '%' : ''}">
+      const c = this.chW(r);
+      return `<div class="tile ${cls}" style="background:${this.heatColor(c)}" data-id="${esc(r.id + '|' + r.name)}" title="${esc(r.name)} — ${this.fmt(this.val(r.v))} ${esc(this.uname)}${c != null ? ' · ' + this.shortN() + ' ' + Math.round(c) + '%' : ''}">
         <div class="n">${iconHtml(r.icon, r.name, 'ti')}${esc(r.name)}</div>
-        <div><span class="c">${r.ch != null ? (r.ch > 0 ? '+' : '') + Math.round(r.ch) + '%' : '—'}</span> <span style="opacity:.85">${this.money(r.v)}</span></div></div>`;
+        <div><span class="c">${c != null ? (c > 0 ? '+' : '') + Math.round(c) + '%' : '—'}</span> <span style="opacity:.85">${this.money(r.v)}</span></div></div>`;
     }).join('') + '';
     $('#pheat').insertAdjacentHTML('afterend', '');
     $$('#pheat .tile').forEach((t) => (t.onclick = () => { this.pick(t.dataset.id); }));
-    if (!$('#heatLegend')) $('#pheat').insertAdjacentHTML('afterend', `<div id="heatLegend" class="legendbar"><span>🟥 falling (7 days)</span><span>bigger tile = more traded</span><span>rising 🟩</span></div>`);
+    if (!$('#heatLegend')) $('#pheat').insertAdjacentHTML('afterend', `<div id="heatLegend" class="legendbar"><span id="hlfall">🟥 falling</span><span>bigger tile = more traded</span><span>rising 🟩</span></div>`);
+    $('#hlfall').textContent = '🟥 falling (' + this.dayN() + ')';
     $('#heatLegend').classList.toggle('hidden', this.view !== 'heat');
   },
   // Flip finder: compares poe.ninja's average value with the rate in the item's most-traded pair.
   flips() { return pflips.findFlips(this); },
   drawFlip() {
     const f = this.flips();
-    const liquid = this.rows.filter((r) => (r.vol || r.n) && r.ch != null);
+    const cw = (r) => this.chW(r), liquid = this.rows.filter((r) => (r.vol || r.n) && cw(r) != null);
     const vols = liquid.map((r) => r.vol || r.n).sort((a, b) => a - b), med = vols[Math.floor(vols.length / 2)] || 0;
     const movers = liquid.filter((r) => (r.vol || r.n) >= med);
-    const up = [...movers].sort((a, b) => b.ch - a.ch).slice(0, 5), down = [...movers].sort((a, b) => a.ch - b.ch).slice(0, 5);
+    const up = [...movers].sort((a, b) => cw(b) - cw(a)).slice(0, 5), down = [...movers].sort((a, b) => cw(a) - cw(b)).slice(0, 5);
     const row = (r, right) => `<div class="flip">${iconHtml(r.icon, r.name)}<div>${esc(r.name)}<div class="muted small">${right[1]}</div></div><span class="g ${right[2]}">${right[0]}</span></div>`;
     let h = `<div class="warnbox">Ideas, not guarantees: prices are averages and update about hourly. Check the in-game Currency Exchange before trading.</div>`;
     h += `<h3>Cross-rate gaps</h3>`;
@@ -728,8 +771,8 @@ const Prices = {
       r.gap < 0 ? `Cheaper when bought with ${esc(r.pair)} (${this.fmt(this.val(r.implied))} vs avg ${this.fmt(this.val(r.v))} ${esc(this.uname)})`
                 : `Sells higher into ${esc(r.pair)} (${this.fmt(this.val(r.implied))} vs avg ${this.fmt(this.val(r.v))} ${esc(this.uname)})`,
       r.gap < 0 ? 'up' : 'gold'])).join('') : `<div class="muted small">No gaps above 3% among liquid items in this category${this.view === 'flip' && $('#ptype').value.startsWith('st:') ? ' (only works for currency-exchange categories)' : ''}.</div>`;
-    h += `<h3>Rising (7 days)</h3>` + (up.map((r) => row(r, ['+' + Math.round(r.ch) + '%', this.money(r.v), 'up'])).join('') || '<div class="muted small">—</div>');
-    h += `<h3>Falling (7 days)</h3>` + (down.map((r) => row(r, [Math.round(r.ch) + '%', this.money(r.v), 'down'])).join('') || '<div class="muted small">—</div>');
+    h += `<h3>Rising (${this.dayN()})</h3>` + (up.map((r) => row(r, ['+' + Math.round(cw(r)) + '%', this.money(r.v), 'up'])).join('') || '<div class="muted small">—</div>');
+    h += `<h3>Falling (${this.dayN()})</h3>` + (down.map((r) => row(r, [Math.round(cw(r)) + '%', this.money(r.v), 'down'])).join('') || '<div class="muted small">—</div>');
     $('#pflip').innerHTML = h;
   }
 };
