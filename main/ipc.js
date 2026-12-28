@@ -6,7 +6,7 @@
 // ipcMain: electron's. d: everything a handler talks to (see main.js for the real ones):
 //   updates, store, cfg(), saveSettings(), version, defaultHotkeys, hotkeys, rebuildTray(), logFiles, logTail, logStatus {get,set},
 //   ninja, data, builds, overlay, win(), openDialog(options), windowOf(sender), openExternal(url), openPath(p), writeClipboard(text),
-//   openEconomy(), orbMenu(), quit()
+//   openEconomy(), orbMenu(), quit(), reportUrl()
 function registerIpc(ipcMain, d) {
   const handle = (channel, fn) => ipcMain.handle(channel, fn);
   const on = (channel, fn) => ipcMain.on(channel, fn);
@@ -33,6 +33,7 @@ function registerUpdate(handle, d) {
   handle('update:download', () => { const u = d.updates.current(); if (u) d.openExternal(u.download); });
   handle('update:install', () => d.updates.install());
   handle('update:page', () => d.openExternal(d.updates.pageUrl()));
+  handle('report:open', () => d.openExternal(d.reportUrl()));
   handle('update:skip', (_e, v) => { d.cfg().skipVersion = String(v || ''); d.saveSettings(); });
 }
 

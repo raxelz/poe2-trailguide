@@ -7,7 +7,7 @@
 // overlay: main/overlay.js. icon: the window icon. page(name): the full path of a file in renderer/. preload: the full path of preload.js.
 // prepareReload(): what to do before the overlay page is loaded again (so the new page is told the state it should be in). quit().
 // timers: { setTimeout, clearTimeout }. now: Date.now.
-function createWindows({ BrowserWindow, Menu, shell, settings, saveSettings, defaultBounds, overlay, icon, page, preload, prepareReload, quit,
+function createWindows({ BrowserWindow, Menu, shell, settings, saveSettings, defaultBounds, overlay, icon, page, preload, prepareReload, quit, platform,
   timers = { setTimeout: (...a) => setTimeout(...a), clearTimeout: (...a) => clearTimeout(...a) }, now = () => Date.now() }) {
   let win, ecoWin;
   const webPreferences = () => ({ preload, contextIsolation: true, nodeIntegration: false, sandbox: true });
@@ -53,6 +53,7 @@ function createWindows({ BrowserWindow, Menu, shell, settings, saveSettings, def
       alwaysOnTop: true, skipTaskbar: false, show: false,
       backgroundColor: '#00000000',
       title: 'PoE2 Trailguide', icon,
+      ...(platform === 'darwin' && { type: 'panel', acceptFirstMouse: true, fullscreenable: false }), // takes clicks over a full-screen game without bringing the app forward
       webPreferences: webPreferences(),
     });
     win.setAlwaysOnTop(true, ON_TOP);

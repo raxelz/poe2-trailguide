@@ -1,5 +1,5 @@
 // Where Client.txt is. Several PoE2 installs can exist (Steam libraries on different drives, standalone): the app looks in the usual
-// places on drives C to H and uses the Client.txt the game wrote most recently.
+// places (drives C to H on Windows; the Steam libraries and the like on Linux and macOS, see main/platform.js) and uses the Client.txt the game wrote most recently.
 //
 // createLogFinder({ fs, now }) → { find(), autodetect(), choose(current) }
 //   find()          every Client.txt that exists, newest first: [{ p, t }]
@@ -9,10 +9,12 @@
 //                   It switches when nothing is saved, or when the saved log is more than an hour older than the newest one AND was last
 //                   written more than a day ago (a character on another install, not a second window).
 const nodeFs = require('fs');
+const { unixLogPaths } = require('./platform.js');
 
 const HOUR = 60 * 60 * 1000, DAY = 24 * HOUR;
 
-function candidateLogPaths() {
+function candidateLogPaths({ platform = process.platform, home, fs } = {}) {
+  if (platform !== 'win32') return unixLogPaths({ platform, home, fs });
   const out = [];
   for (const d of 'CDEFGH') {
     for (const p of [
@@ -32,11 +34,11 @@ function candidateLogPaths() {
   return out;
 }
 
-function createLogFinder({ fs = nodeFs, now = () => Date.now() } = {}) {
+function createLogFinder({ fs = nodeFs, now = () => Date.now(), platform = process.platform, home } = {}) {
   // several PoE2 installs can exist (Steam libraries on different drives, standalone):
   // use the Client.txt the game wrote most recently
   function find() {
-    return candidateLogPaths().map((p) => { try { const st = fs.statSync(p); return st.isFile() ? { p, t: st.mtimeMs } : null; } catch { return null; } })
+    return candidateLogPaths({ platform, home, fs }).map((p) => { try { const st = fs.statSync(p); return st.isFile() ? { p, t: st.mtimeMs } : null; } catch { return null; } })
       .filter(Boolean).sort((a, b) => b.t - a.t);
   }
   function autodetect() { return find()[0]?.p || ''; }

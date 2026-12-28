@@ -32,6 +32,7 @@ import { createAtlas } from './features/atlas/atlas.js';
 import { createMapRun } from './features/maprun/maprun.js';
 import { createCharPage } from './features/charpage/charpage.js';
 import { createJuice } from './features/juice/juice.js';
+import { createTour } from './features/tour/tour.js';
 import { createCampaign } from './features/campaign/campaign.js';
 installIconFallback();
 const peers = {}; // the objects of the page by name: the modules made below are handed this (named peers, not parts: some code has a local list of parts), to reach the others they work with
@@ -68,6 +69,7 @@ peers.Builds = createBuilds({ api, peers });
 peers.Compact = createCompact({ api, clock, peers });
 peers.CharPage = createCharPage({ api, clock, peers });
 peers.Juice = createJuice();
+peers.Tour = createTour();
 
 registerTabs({ tabs, peers });
 boot({ api, peers });

@@ -28,6 +28,9 @@ window.Date = FrozenDate;
 let seed = 123456789;
 Math.random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 
+// the first-run tour would cover every other scenario: it is done, except where a scenario asks for it
+if (!process.argv.includes('--tg-tour')) window.localStorage.setItem('tour', '"done"');
+
 // ── the fake api ──
 const handlers = {}; // channel → [fn]
 const calls = [];

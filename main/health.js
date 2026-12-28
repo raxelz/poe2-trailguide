@@ -7,7 +7,7 @@
 //   guard(body)     run the start-up; if it throws, say so and quit instead of staying windowless
 //   watchdog(...)   if no window exists a while after start, say so and quit
 //   askAboutOther() the message when another copy is alive: quit, or start anyway. Returns true to go on.
-function createHealth({ fs, path, userDir, pid, isAlive, dialog, exit, log, timers = { setTimeout, clearTimeout }, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), name = 'PoE2 Trailguide' }) {
+function createHealth({ fs, path, userDir, pid, isAlive, dialog, exit, log, timers = { setTimeout, clearTimeout }, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), name = 'PoE2 Trailguide', platform = process.platform }) {
   const file = () => path.join(userDir(), 'running.pid');
 
   function otherCopy() {
@@ -57,7 +57,7 @@ function createHealth({ fs, path, userDir, pid, isAlive, dialog, exit, log, time
     const choice = dialog.showMessageBoxSync({
       type: 'warning', title: name, buttons: ['Quit', 'Start anyway'], defaultId: 0, cancelId: 0, noLink: true,
       message: `${name} seems to be running already (process ${other}), maybe stuck without a window.`,
-      detail: `Close it first (Task Manager, Details tab, "${name}" or electron.exe, End process tree) and start the app again.\n\nStarting a second copy next to it can leave your saved progress unreadable: it would show an empty profile and save nothing until the first copy is gone.`,
+      detail: `Close it first (${platform === 'win32' ? `Task Manager, Details tab, "${name}" or electron.exe, End process tree` : `end "${name}" or "electron" in your system monitor`}) and start the app again.\n\nStarting a second copy next to it can leave your saved progress unreadable: it would show an empty profile and save nothing until the first copy is gone.`,
     });
     return choice === 1;
   }
