@@ -253,7 +253,8 @@ const pctText = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(
 // The small graph of a row: the price over the range as a line (green when it ended higher than it began, red when lower), without axes. '' when there is nothing to draw.
 export function sparkline(pts, from, now, price, w = 52, hh = 14) {
   if (!pts || !(price > 0)) return '';
-  const s = [...pts.filter((p) => p.t >= from && p.t < now), { t: now, v: price }];
+  // it starts where the change over the range starts (the last price at or before `from`, see valueAt), or the row's colour and its % would disagree
+  const before = pts.filter((p) => p.t < from).pop(), s = [...(before ? [before] : []), ...pts.filter((p) => p.t >= from && p.t < now), { t: now, v: price }];
   if (s.length < 2) return '';
   const vs = s.map((p) => p.v), mn = Math.min(...vs), k = Math.max(...vs) - mn || 1;
   const line = s.map((p, i) => ((i / (s.length - 1)) * w).toFixed(1) + ',' + (hh - 1.5 - ((p.v - mn) / k) * (hh - 3)).toFixed(1)).join(' ');
