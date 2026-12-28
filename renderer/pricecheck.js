@@ -96,8 +96,8 @@ const PC = {
     await this.fixMagicBase(it); if (seq !== this.seq) return;
     const f = ItemParse.filters(it, this.idx, this.stats);
     this.filters = f.filters; this.unmatched = f.unmatched;
-    const gear = /^(armour|accessory|weapon|jewel|flask)/.test(it.category);
-    this.opts = { useBase: !gear || it.rarity === 'Normal' || it.rarity === 'Magic', useIlvl: false, corrupted: it.rarity === 'Unique' ? it.corrupted : null };
+    // the base is searched by default: a rare of another base is not what this one is worth (untick "Base" to search every base)
+    this.opts = { useBase: true, useIlvl: false, corrupted: it.rarity === 'Unique' ? it.corrupted : null };
     this.drawFilters();
     $('#league').textContent = await window.api.priceLeague();
     this.ninjaPrice(it);

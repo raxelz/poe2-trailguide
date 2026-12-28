@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.80
+
+### Changed
+- **Price check: the base is searched by default.** The "Base: …" box under a rare item (a belt, a ring, a sword…) is now ticked when the window opens, so the price is that of the same kind of item and not of every base of its type; untick it to search them all. An unidentified unique is searched by its base too.
+
 ## 0.16.79
 
 ### Fixed
