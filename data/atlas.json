@@ -1419,7 +1419,7 @@
               ],
               "rec": {
                 "rank": 1,
-                "why": "Maxroll switched its pick to Ulaman on Dec 17, 2026 (no reason given) and says its chest strategy needs it: currency chests, and the easier faction. Other guides also call it the easy pick."
+                "why": "Maxroll switched its pick to Ulaman on Dec 17, 2026 (no reason given) and says its chest strategy needs it: currency chests, and the easier faction. Other guides also call it the easy pick. Redviles (Dec 2026) calls Ulaman the new meta: its rare can split into up to three, each dropping separately, it turns most chests into coffers, and it clears faster than Amanamu."
               }
             },
             {
@@ -1620,6 +1620,10 @@
         [
           "MisoxShiru: I Farmed 170+ Abyss Maps in PoE 2 1.0 (YouTube)",
           "https://www.youtube.com/watch?v=Euogs6ywvmw"
+        ],
+        [
+          "Redviles: How to PROPERLY farm ABYSS 20-30+d/hr, PoE2 1.0 (YouTube)",
+          "https://www.youtube.com/watch?v=WFi_nNA63wE"
         ]
       ],
       "theme": {
@@ -1660,12 +1664,12 @@
           },
           {
             "title": "Choose your faction",
-            "why": "Both work. It depends on whether you have item rarity on your character.",
+            "why": "Ulaman is the pick of the newer guides. Redviles (10+ hours of streaming, setups from 30 maps each) and Maxroll (Dec 17) both moved to it; MisoxShiru finds both work.",
             "take": [
               [
                 "Balance of Power",
-                "Choose Amanamu or Ulaman",
-                "Amanamu: steadier, best with no rarity (12.2 divines an hour on average over 77 maps, best run 18.9), because it always drops Lightless Voids. Ulaman: a higher ceiling, best with rarity (11.9 over 76 maps, best 23.8): its rare splits into up to three at the end, and each can drop an omen."
+                "Choose Ulaman",
+                "Ulaman’s rare splits into up to three at the end and each can drop an omen: three times the chances at an Omen of Abyssal Echoes or Light (Redviles). It also turns most chests into coffers, which pay a lot of currency (nearly 10 Ancient currencies in 50 maps), has more rares and clears faster. MisoxShiru’s numbers: Ulaman 11.9 divines an hour over 76 maps (best run 23.8), best with item rarity; Amanamu 12.2 over 77 (best 18.9), best with none. Amanamu’s Void omens are no longer guaranteed in 1.0 (Redviles, Guides Factory), so “it always drops” no longer holds."
               ]
             ]
           },
@@ -1682,7 +1686,34 @@
             "todo": [
               [
                 "Skip Depths chance tablets (Amanamu)",
-                "A tablet already gives about 170% chance of the Depths. Three Depths chance tablets add only 20% on top: one or two more Depths in 20 maps. For Ulaman it helps a little more, but do not pay much."
+                "A tablet already gives about 170% chance of the Depths. Three Depths chance tablets add only 20% on top: one or two more Depths in 20 maps. For Ulaman it helps a little more, but do not pay much. Redviles’ cheap setup does run three Depths tablets, and calls it the least consistent: nothing pays until an omen drops. His middle setup adds some Depths chance for a few more omens (he is unsure it matters)."
+              ]
+            ]
+          },
+          {
+            "title": "Scale the rare at the end",
+            "why": "The omens come off the rare monsters at the end of the Depths, so the more effective they are, the more they drop.",
+            "take": [
+              [
+                "Lord of the Pit",
+                "Choose Agitation",
+                "Abyssal monsters get 10% more effectiveness for each closed Pit, up to 100%. Maxroll names this one as “the best option to scale the loot from Rare Abyss Monsters”, and Redviles takes effectiveness too."
+              ]
+            ]
+          },
+          {
+            "title": "The Heart of the Well jewel",
+            "why": "Redviles also farms the Rogue Exile Abyss jewel, the Heart of the Well. Maxroll: pair Abyss with Rogue Exiles and allocate Shadow of Undeath.",
+            "take": [
+              [
+                "Shadow of Undeath",
+                "Take it",
+                "Rogue Exiles and Essences get influenced by Abysses: the chance of the jewel. Redviles says to take all the Rogue Exile passives."
+              ],
+              [
+                "Blessing of the Source",
+                "Take it",
+                "Heart of the Well jewels get a 5% chance of an extra desecrated modifier. Only if you keep the jewels."
               ]
             ]
           },
@@ -1705,6 +1736,28 @@
               [
                 "Master",
                 "Doriani, with the chance for cleansed maps (or the extra modifier on magic monsters)."
+              ],
+              [
+                "Master: Hilda for the big budget",
+                "Redviles uses Hilda with three different tablet types: she gives 8% more effect for each type, so 32% with three, plus more rare monsters. Doriani is the cheap pick (more map modifiers)."
+              ]
+            ]
+          },
+          {
+            "title": "Three budgets (Redviles)",
+            "why": "He averaged these over about 30 maps each, and they all farm the same Abyss, so you can swap when a tablet gets dear.",
+            "todo": [
+              [
+                "High: three kinds of tablet",
+                "An Unforeseen Consequences Abyss tablet (about a divine; 20 Abysses a map), plus two other kinds with +1 Rogue Exile: each is about 3 divines cheaper than an Abyss tablet. His 30 maps: about 8 Abyss jewels (the Diamond jewel every 2 maps), about 2 raw divines a map and an Echo or Light omen every 10 maps. He says it is the best divines an hour."
+              ],
+              [
+                "Middle: cleansed areas",
+                "Fracturing Orbs and omens: the cleansed monsters turn rare, which drops most of the fracturing orbs. About a fracture every 2 maps and an Echo or Light every 8. Needs cleansed zones, which are harder to find than cities. Waystone with rare monsters and monster rarity; he says you do not lose money in 10 to 20 maps."
+              ],
+              [
+                "Low: speed the Depths",
+                "Three increased Depths tablets, any map (desert, forest, grass first). About a divine every 3 maps, but the most Echoes and Lights of the three: you only profit when an omen drops."
               ]
             ]
           },
@@ -1718,6 +1771,9 @@
               ]
             ]
           }
+        ],
+        "tips": [
+          "Redviles’ 1.0 setup video (see Guides → Farming) adds two more setups, Ulaman and Agitation. His title says 20 to 30+ divines an hour; MisoxShiru measured about 12 alone and 21 with boss rushing, so the two are not the same measure."
         ]
       }
     },
