@@ -55,6 +55,11 @@ export function guidePicks(m, marks) {
   return picks;
 }
 
+// a choice a route makes is a guide's pick too, even where the page ranks nothing: it gets a star (and no line of its own in the tooltip, the route's own line is there)
+function routePicks(picks, advice) {
+  for (const [id, a] of Object.entries(advice)) if (/^Choose /.test(a) && !picks.has(+id)) picks.set(+id, { quiet: true });
+}
+
 // Core has its route to show: what gets a star there are the passives the Money tab's guides ask for ("money" in data/atlas.json)
 export function moneyPicks(m, nodes) {
   const asked = new Map((m.money || []).map((p) => [nz(p.node), p]));
@@ -211,7 +216,7 @@ export function createAtlasTree({ api }) {
       const stepOf = {}, points = {}, advice = {}, keyOf = (n) => (opts.numbered ? n[0] : nz(n[1])); let k = 0; // a route to farm names the nodes by id (a small passive is on a tree many times); Core's names them
       (steps || []).forEach((st, i) => st.take.forEach((t) => { const key = opts.numbered ? t[0] : nz(t[1]); stepOf[key] = i; points[key] = ++k; advice[key] = t[2]; }));
       const marks = marksOf(m, tree.nodes), picks = steps && !opts.numbered ? moneyPicks(m, tree.nodes) : guidePicks(m, marks);
-      if (opts.numbered) for (const [id, a] of Object.entries(advice)) if (/^Choose /.test(a) && !picks.has(+id)) picks.set(+id, { quiet: true }); // a choice a route makes is a guide's pick too, even where the page ranks nothing
+      if (opts.numbered) routePicks(picks, advice);
       const stateOf = (n) => {
         const step = stepOf[keyOf(n)];
         if (n[4] === 3) return 'root';
