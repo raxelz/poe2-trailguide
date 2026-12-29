@@ -102,7 +102,7 @@ const Atlas = {
     const pick = /pick one/i.test(n.kind || '');
     const tk = m.id + '|' + n.name, atl = /atlas passive/i.test(n.kind || ''), plain = atl && !pick && !(n.list || (n.options || []).length), took = plain && !!this.taken[tk];
     const ref = this.isRef(n);
-    const head = `<div class="atnh">${ref ? '<span class="atri" aria-hidden="true">◆</span>' : `<span class="nd big${took ? ' on' : ''}"></span>`}<h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}${plain ? this.takeBtn(tk) : ''}</div>${n.needs ? this.needTag(m, n.needs) : ''}${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
+    const head = `<div class="atnh">${ref ? '<span class="atri" aria-hidden="true">◆</span>' : `<span class="nd big${took ? ' on' : ''}"></span>`}<h3>${esc(n.name)}</h3>${n.kind ? `<small>${esc(n.kind)}</small>` : ''}${this.recTag(n)}${plain ? this.takeBtn(tk) : ''}</div>${n.needs ? this.needTag(m, n.needs) : ''}${n.does ? `<p class="atdo">${esc(n.does)}</p>` : ''}<p class="atx">${esc(n.text || '')}</p>`;
     if (!(n.options || []).length && (n.drops || []).length) return `<section class="atnode${took ? ' taken' : ''}${ref ? ' atref' : ''}">${head}<div class="atl">${n.drops.map((d, j) => this.item(d, m.id + '|' + n.name + '|' + j)).join('')}</div></section>`;
     // a list of passives that stack; one that names items poe.ninja prices shows them under it
     // passives that stack: each is a node on the branch like the choices, lit when you have taken it (press anywhere on it)

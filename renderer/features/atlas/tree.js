@@ -41,6 +41,7 @@ export function guidePicks(m, marks) {
   const passives = new Map(), listed = new Map();
   for (const n of m.nodes || []) {
     passives.set(m.id + '|' + n.name, n);
+    listed.set(m.id + '|' + n.name, n); // a passive with a rank of its own (no options to rank)
     for (const o of n.options || []) listed.set(m.id + '|' + n.name + '|' + o.name, o);
   }
   const picks = new Map();
@@ -50,6 +51,19 @@ export function guidePicks(m, marks) {
     if (best) picks.set(id, { text: 'Guides: ' + ordinal(best.rec.rank) + (mark.pick ? ', ' + best.name : '') });
   }
   return picks;
+}
+
+// Core has its route to show: what gets a star there are the passives the Money tab's guides ask for ("money" in data/atlas.json)
+export function moneyPicks(m, nodes) {
+  const asked = new Map((m.money || []).map((p) => [nz(p.node), p]));
+  return new Map(nodes.filter((n) => asked.has(nz(n[1]))).map((n) => [n[0], { text: 'Money tab, ' + asked.get(nz(n[1])).why, choice: asked.get(nz(n[1])).choice }]));
+}
+
+// the choice a route or a guide names for a node, short enough to stand under it
+function choiceLabel(advice, guide) {
+  if (!advice?.startsWith('Choose ')) return guide?.choice || '';
+  const what = advice.replace(/^Choose (the )?/, '');
+  return what[0].toUpperCase() + what.slice(1);
 }
 
 // the box around some nodes, with room to spare
@@ -65,14 +79,18 @@ function focus(nodes, step) {
   return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
 }
 
-function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, fresh }) {
+function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, advice, fresh }) {
   const r = RADIUS[kind];
   const where = point ? ' (point ' + point + (state === 'got' ? ', taken' : '') + ')' : '';
-  const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '') + (guide ? '\n★ ' + guide.text : '');
-  const star = guide ? `<text class="atstar" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${Math.round(r * 1.6)}px">★</text>` : '';
+  const says = (advice ? '\nThis route: ' + advice : '') + (guide ? '\n★ ' + guide.text : '');
+  const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '') + says;
+  const star = guide && state !== 'now' ? `<text class="atstar" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${Math.round(r * 1.6)}px">★</text>` : '';
   const shape = kind === 2 ? `<rect x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const press = name && kind !== 3 ? ` tnode" data-node="${id}` : '';
-  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${state === 'now' ? `<text x="${x}" y="${y + 34}" text-anchor="middle">${point}</text>` : ''}${star}</g>`;
+  // under the node: the choice to make there, and the star when the point number has taken its place inside
+  const below = [guide && state === 'now' ? '★' : '', choiceLabel(advice, guide)].filter(Boolean).join(' ');
+  const under = below ? `<text class="atlabel" x="${x}" y="${y + r + 90}" text-anchor="middle">${esc(below)}</text>` : '';
+  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${state === 'now' ? `<text x="${x}" y="${y + 34}" text-anchor="middle">${point}</text>` : ''}${star}${under}</g>`;
 }
 
 // around a node that was just taken: a ring going out, and rays too from one with a star
@@ -83,7 +101,7 @@ function burstSvg([, , x, y, kind], star) {
   return `<circle cx="${x}" cy="${y}" r="${r}"/>${rays}`;
 }
 
-const legend = (kinds, stars) => `<div class="atmapk">${kinds.map(([k, l]) => `<span><i class="k ${k}"></i>${l}</span>`).join('')}${stars ? '<span><i class="atstar">★</i> the guides’ pick</span>' : ''}</div>`;
+const legend = (kinds, star) => `<div class="atmapk">${kinds.map(([k, l]) => `<span><i class="k ${k}"></i>${l}</span>`).join('')}${star ? `<span><i class="atstar">★</i> ${star}</span>` : ''}</div>`;
 const ROUTE_KEY = [['now', 'this step'], ['plan', 'later steps'], ['got', 'taken'], ['off', 'not in this route']];
 const PLAIN_KEY = [['got', 'taken'], ['off', 'not taken']];
 
@@ -162,9 +180,9 @@ export function createAtlasTree({ api }) {
     // the tree of a page; with a route's steps (Core), the route is drawn on it and the step you are on is numbered
     treeHtml(m, steps = null, cur = -1) {
       const tree = this.treeOf(m); if (!tree) return '';
-      const stepOf = {}, points = {}; let k = 0;
-      (steps || []).forEach((st, i) => st.take.forEach((t) => { stepOf[nz(t[1])] = i; points[nz(t[1])] = ++k; }));
-      const marks = marksOf(m, tree.nodes), picks = steps ? new Map() : guidePicks(m, marks); // Core shows its route instead
+      const stepOf = {}, points = {}, advice = {}; let k = 0;
+      (steps || []).forEach((st, i) => st.take.forEach((t) => { stepOf[nz(t[1])] = i; points[nz(t[1])] = ++k; advice[nz(t[1])] = t[2]; }));
+      const marks = marksOf(m, tree.nodes), picks = steps ? moneyPicks(m, tree.nodes) : guidePicks(m, marks);
       const stateOf = (n) => {
         const step = stepOf[nz(n[1])];
         if (n[4] === 3) return 'root';
@@ -179,7 +197,7 @@ export function createAtlasTree({ api }) {
         const [A, B] = (fresh.has(a) && !fresh.has(b) ? [b, a] : [a, b]).map((id) => by.get(id)); // drawn towards the new node
         return `<line class="te${on ? ' on' : ''}${flow ? ' flow" pathLength="1' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`;
       });
-      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[nz(n[1])], chosen: chosen(n), guide: picks.get(n[0]), fresh: fresh.has(n[0]) }));
+      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[nz(n[1])], chosen: chosen(n), guide: picks.get(n[0]), advice: advice[nz(n[1])], fresh: fresh.has(n[0]) }));
       const bursts = [...fresh].map((id) => burstSvg(by.get(id), picks.has(id)));
       this.mapId = m.id;
       this.mf = box(tree.nodes); // the whole tree
@@ -187,7 +205,7 @@ export function createAtlasTree({ api }) {
       const v = this.views[m.id] || this.mfocus;
       return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${backdrop(m.id, this.mf, tree.nodes.find((n) => n[4] === 3))}${edges.join('')}${nodes.join('')}${bursts.length ? `<g class="atburst">${bursts.join('')}</g>` : ''}</svg>`
         + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="${steps ? 'Back to your step' : 'Reset the view'}" aria-label="${steps ? 'Back to your step' : 'Reset the view'}">◎</button><button type="button" data-z="all" title="Whole tree" aria-label="Show the whole tree">⛶</button></div>`
-        + legend(steps ? ROUTE_KEY : PLAIN_KEY, picks.size > 0) + this.choicesHtml(m, tree, marks)
+        + legend(steps ? ROUTE_KEY : PLAIN_KEY, picks.size && (steps ? 'the Money tab’s pick' : 'the guides’ pick')) + this.choicesHtml(m, tree, marks)
         + `<p class="muted small">Hover a node to see what it does, press it to mark it. Ctrl+scroll or + / − to zoom, drag to move around.</p></div>`;
     },
     // zoom (+ − buttons, the wheel over the map) and move (drag) the tree: this changes the part of the drawing in view

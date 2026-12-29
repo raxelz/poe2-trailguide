@@ -10,6 +10,8 @@
 - Each tree is drawn in the colour of its page's button: Core blue, Abyss green, Ritual red, Breach purple, and so on.
 - Behind each tree is a pattern after the look of its content: cracks for Abyss, a summoning circle for Ritual, a shattered mirror for Delirium and so on.
 - Taking a node is animated: it pops and sends out a ring, and its link runs to it. A node with a star also spins it and throws rays.
+- On Core, a node shows the choice your route asks for (such as Rarity), and the passives the Money tab's guides ask for have a star and their choice.
+- Delirium's two first picks, until now only in the text, carry the **Guides** tag and a star.
 - A star inside a node marks what the guides have a view on in a league tree, and the choices under the tree carry the same **Guides** tags as the list.
 - Hovering a node of the Core tree also says what it does.
 - The mouse wheel scrolls the page over a tree that is shown whole.

@@ -61,13 +61,27 @@ test('a star goes where the guides rank something: the best choice of a pick, or
     'Balance of Power / Guides: 1st, Ulaman',
     'Breeding Program / Guides: 1st, Lavish',
     'Expanded Designs / Guides: 2nd',
+    'Is this about me... or you? / Guides: 2nd',
     'Shape the Chains / Guides: 1st, Bigger packs',
     'Steady Development / Guides: 1st, Remnant',
     'Stolen Authority / Guides: 1st',
     'Tear Open the Rift / Guides: 1st, Every map, one more Breachstone',
     "Traveller's Woe / Guides: 1st, Tainted",
     'Vile Treasures / Guides: 1st, Omens',
+    "You can't scare me anymore! / Guides: 1st",
   ]);
+});
+
+test('on Core the stars are the passives the Money tab asks for, with the choice it names', async () => {
+  const { moneyPicks } = await load();
+  const core = atlas.maps.find((m) => m.id === 'core'), { nodes } = shipped.trees.core, picks = moneyPicks(core, nodes);
+  assert.equal(picks.size, core.money.length, 'every one of them is on the tree');
+  assert.deepEqual(nodes.filter((n) => picks.has(n[0])).map((n) => `${n[1]} / ${picks.get(n[0]).choice || 'take'}`).sort(), [
+    'Corrupted Lattices / Corrupt again', 'Crystalline Patterns / Battle', "Edict's Aftermath / take", 'Environment of the Exceptional / take', 'Essence Dowsing / Abrasion',
+  ]);
+  // and the Money tab still asks for them (Corrupted Lattices it describes by its choice)
+  const money = JSON.stringify(require('../../data/money.json'));
+  for (const { node } of core.money) assert.ok(money.includes(node === 'Corrupted Lattices' ? 'corrupt an additional time' : node), node);
 });
 
 test('the shipped trees fit data/atlas.json', async () => {
