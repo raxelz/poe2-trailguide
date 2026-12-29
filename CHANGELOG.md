@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.7
+
+### Added
+- **Save your own Regex presets** (Tools → Regex → My presets). Pick what you want, press **＋ Save what is picked** and give it a name, such as "Caster boots". A preset keeps the buttons, your custom terms and what you exclude, and Vendor and Relics each have their own. Press one to take it and again to clear; while it is picked you can rename or delete it. To change one, save under the same name.
+
 ## 0.17.6
 
 ### Added
