@@ -6,7 +6,9 @@ import { store } from '../../lib/store.js';
 import { backdrop } from './backdrop.js';
 
 const nz = (x) => String(x).replace(/’/g, "'");
-const RADIUS = [26, 46, 62, 70]; // by the node's kind: small, notable, keystone (a diamond), the start
+// by the node's kind: small, notable (a bigger circle), keystone (a diamond), the start. The same on every tree and whether or not a node carries a number: the biggest that
+// still leaves room between neighbours (the closest two nodes of any tree are 155 apart), so a number fits inside even the smallest
+const RADIUS = [48, 64, 72, 70];
 
 // name -> the key of its mark in the list under the tree (an option wins over a passive of the same name)
 function listKeys(m) {
@@ -74,9 +76,23 @@ function box(nodes, pad = 120) {
 
 // on a route, what you see first: the start of the tree and the step you are on
 function focus(nodes, step) {
-  const near = nodes.filter((n) => n[4] === 3 || (step && step.take.some((t) => nz(t[1]) === nz(n[1]))));
-  const b = box(near, 0), w = Math.max(1100, b.w + 700), h = Math.max(900, b.h + 700);
+  const near = nodes.filter((n) => n[4] === 3 || (step && (step.ids ? step.ids.has(n[0]) : step.take.some((t) => nz(t[1]) === nz(n[1])))));
+  const b = box(near, 0), tight = !!step?.ids; // a route to farm: all of it, close, so that the numbers can be read
+  const w = tight ? Math.max(760, b.w + 460) : Math.max(1100, b.w + 700), h = tight ? Math.max(640, b.h + 520) : Math.max(900, b.h + 700);
   return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
+}
+
+// what the guides say about a node: a star inside it (when no number has taken its place), and under it the choice to make there, with the star when the number has
+function guideSvg(x, y, r, guide, num, choice) {
+  const star = guide && !num ? `<text class="atstar" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${Math.round(r * 1.6)}px">★</text>` : '';
+  const below = [guide && num ? '★' : '', choice].filter(Boolean).join(' ');
+  return star + (below ? `<text class="atlabel" x="${x}" y="${y + r + 90}" text-anchor="middle">${esc(below)}</text>` : '');
+}
+
+// the number of a passive, inside its node: as high as the node's radius, a little smaller for two digits
+function numberSvg(x, y, r, n) {
+  const f = Math.round(String(n).length > 1 ? r * 0.85 : r);
+  return `<text class="atnum" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${f}px;stroke-width:${Math.round(f * 0.16)}px">${n}</text>`;
 }
 
 // a notable is a circle, a keystone a diamond
@@ -85,18 +101,14 @@ function shapeSvg(kind, x, y, r) {
 }
 
 function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, advice, fresh, numbered }) {
+  const num = point && (state === 'now' || !!numbered); // the number of the step's passive stands in the node
   const r = RADIUS[kind];
   const where = point ? ' (point ' + point + (state === 'got' ? ', taken' : '') + ')' : '';
   const says = (advice ? '\nThis route: ' + advice : '') + (guide ? '\n★ ' + guide.text : '');
   const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '') + says;
-  const num = point && (state === 'now' || (numbered && state === 'plan')); // the number of the step's passive stands in the node
-  const star = guide && !num ? `<text class="atstar" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${Math.round(r * 1.6)}px">★</text>` : '';
   const shape = shapeSvg(kind, x, y, r);
   const press = name && kind !== 3 ? ` tnode" data-node="${id}` : '';
-  // under the node: the choice to make there, and the star when the point number has taken its place inside
-  const below = [guide && num ? '★' : '', choiceLabel(advice, guide)].filter(Boolean).join(' ');
-  const under = below ? `<text class="atlabel" x="${x}" y="${y + r + 90}" text-anchor="middle">${esc(below)}</text>` : '';
-  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${num ? `<text x="${x}" y="${y + 34}" text-anchor="middle">${point}</text>` : ''}${star}${under}</g>`;
+  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${num ? numberSvg(x, y, r, point) : ''}${guideSvg(x, y, r, !!guide, num, choiceLabel(advice, guide))}</g>`;
 }
 
 // around a node that was just taken: a ring going out, and rays too from one with a star
@@ -186,11 +198,11 @@ export function createAtlasTree({ api }) {
     // the tree of a page; with a route's steps (Core), the route is drawn on it and the step you are on is numbered
     treeHtml(m, steps = null, cur = -1, opts = {}) {
       const tree = this.treeOf(m); if (!tree) return '';
-      const stepOf = {}, points = {}, advice = {}; let k = 0;
-      (steps || []).forEach((st, i) => st.take.forEach((t) => { stepOf[nz(t[1])] = i; points[nz(t[1])] = ++k; advice[nz(t[1])] = t[2]; }));
+      const stepOf = {}, points = {}, advice = {}, keyOf = (n) => (opts.numbered ? n[0] : nz(n[1])); let k = 0; // a route to farm names the nodes by id (a small passive is on a tree many times); Core's names them
+      (steps || []).forEach((st, i) => st.take.forEach((t) => { const key = opts.numbered ? t[0] : nz(t[1]); stepOf[key] = i; points[key] = ++k; advice[key] = t[2]; }));
       const marks = marksOf(m, tree.nodes), picks = steps && !opts.numbered ? moneyPicks(m, tree.nodes) : guidePicks(m, marks);
       const stateOf = (n) => {
-        const step = stepOf[nz(n[1])];
+        const step = stepOf[keyOf(n)];
         if (n[4] === 3) return 'root';
         if (this.isMarked(marks.get(n[0]))) return 'got';
         return step === undefined ? 'off' : step === cur ? 'now' : 'plan';
@@ -203,11 +215,11 @@ export function createAtlasTree({ api }) {
         const [A, B] = (fresh.has(a) && !fresh.has(b) ? [b, a] : [a, b]).map((id) => by.get(id)); // drawn towards the new node
         return `<line class="te${on ? ' on' : ''}${flow ? ' flow" pathLength="1' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`;
       });
-      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[nz(n[1])], chosen: chosen(n), guide: picks.get(n[0]), advice: advice[nz(n[1])], fresh: fresh.has(n[0]), numbered: opts.numbered }));
+      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[keyOf(n)], chosen: chosen(n), guide: picks.get(n[0]), advice: advice[keyOf(n)], fresh: fresh.has(n[0]), numbered: opts.numbered }));
       const bursts = [...fresh].map((id) => burstSvg(by.get(id), picks.has(id)));
       this.mapId = m.id;
       this.mf = box(tree.nodes); // the whole tree
-      this.mfocus = steps ? focus(tree.nodes, opts.numbered ? { take: steps.flatMap((s) => s.take) } : steps[cur]) : this.mf; // a route to farm: all of it in view
+      this.mfocus = steps ? focus(tree.nodes, opts.numbered ? { ids: new Set(steps.flatMap((s) => s.take.map((t) => t[0]))) } : steps[cur]) : this.mf; // a route to farm: all of it in view
       const v = this.views[m.id] || this.mfocus;
       return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${backdrop(m.id, this.mf, tree.nodes.find((n) => n[4] === 3))}${edges.join('')}${nodes.join('')}${bursts.length ? `<g class="atburst">${bursts.join('')}</g>` : ''}</svg>`
         + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="${steps ? 'Back to your step' : 'Reset the view'}" aria-label="${steps ? 'Back to your step' : 'Reset the view'}">◎</button><button type="button" data-z="all" title="Whole tree" aria-label="Show the whole tree">⛶</button></div>`
