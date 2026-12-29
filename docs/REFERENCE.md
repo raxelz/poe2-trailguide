@@ -84,6 +84,8 @@ Links to build guides (mostly on Mobalytics), opened in your browser: well-known
 
 Under **Tips** are three tabs: **Fundamentals** (six things worth knowing: crafting, damage bonuses, searching the skill tree, finding your way), **Finding your way around**, and **Game Settings Recommendations**. The app remembers which one you were on.
 
+Under **Farming** are creators who make farming videos rather than build guides, with the video each one is listed for.
+
 ## Speedrun timer (⏱ tab)
 - **You start it, it does the rest**: press ▶ Start (or Ctrl+Shift+P) when your run begins. From then on it splits each act automatically and finishes at your first endgame map. Restarting the app mid-run is fine; it catches up from the log.
 - **Splits table**: time per act, total, and difference to your personal best (green = ahead, red = behind, gold = best-ever act).

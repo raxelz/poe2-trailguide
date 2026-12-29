@@ -222,10 +222,10 @@ details.foldcard[open] > summary::before { content: '▾'; }
 .checkcard .hd small { display: block; margin-top: 1px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .checkcard .st { flex: none; color: var(--muted); font-size: 11.5px; }
 /* their rows: an icon, a title and a line about it */
-#basics ul, #wayBody ul, #breachGuide ul { list-style: none; margin: 0; padding: 0; }
-#basics li, #wayBody li, #breachGuide li, #prefs label.row { display: flex; gap: 11px; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
-#basics li:first-child, #breachGuide li:first-child { margin-top: 5px; } #prefs { margin-top: 5px; }
-#basics .tx a { text-decoration: underline; font-weight: 600; }
+#basics ul, #wayBody ul, #breachGuide ul, #farming ul { list-style: none; margin: 0; padding: 0; }
+#basics li, #wayBody li, #breachGuide li, #farming li, #prefs label.row { display: flex; gap: 11px; margin: 0; padding: 10px 0; border-top: 1px solid var(--line); }
+#basics li:first-child, #breachGuide li:first-child, #farming li:first-child { margin-top: 5px; } #prefs { margin-top: 5px; }
+#basics .tx a, #farming .tx a { text-decoration: underline; font-weight: 600; }
 /* finding your way around: the area you are in, then tricks for any area, then every area by act */
 #wayBody .wayhere { margin-top: 7px; padding: 8px 10px; background: color-mix(in srgb, #2a2012 var(--solid), transparent); border: 1px solid var(--gold); border-radius: 8px; }
 #wayBody .wayhere > b { color: var(--gold2); font-size: 13.5px; }
