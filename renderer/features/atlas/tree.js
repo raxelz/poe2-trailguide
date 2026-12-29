@@ -61,13 +61,6 @@ export function moneyPicks(m, nodes) {
   return new Map(nodes.filter((n) => asked.has(nz(n[1]))).map((n) => [n[0], { text: 'Money tab, ' + asked.get(nz(n[1])).why, choice: asked.get(nz(n[1])).choice }]));
 }
 
-// the choice a route or a guide names for a node, short enough to stand under it
-function choiceLabel(advice, guide) {
-  if (!advice?.startsWith('Choose ')) return guide?.choice || '';
-  const what = advice.replace(/^Choose (the )?/, '');
-  return what[0].toUpperCase() + what.slice(1);
-}
-
 // the box around some nodes, with room to spare
 function box(nodes, pad = 120) {
   const xs = nodes.map((n) => n[2]), ys = nodes.map((n) => n[3]), x = Math.min(...xs) - pad, y = Math.min(...ys) - pad;
@@ -89,10 +82,10 @@ function starSvg(x, y, R) {
   return `<polygon class="atstar" points="${Array.from({ length: 10 }, (_, i) => p(i)).join(' ')}"/>`;
 }
 
-// what the guides say about a node: a star on its upper right corner (on the edge of a circle, on the middle of the upper right side of a diamond), and under it the choice to make there
-function guideSvg(x, y, r, kind, guide, choice) {
-  const d = r * (kind === 2 ? 0.62 : 0.72), star = guide ? starSvg(x + d, y - d, r * 0.5) : '';
-  return star + (choice ? `<text class="atlabel" x="${x}" y="${y + r + 90}" text-anchor="middle">${esc(choice)}</text>` : '');
+// what the guides say about a node: a star on its upper right corner (on the edge of a circle, on the middle of the upper right side of a diamond). The words are in its tooltip.
+function guideSvg(x, y, r, kind, guide) {
+  const d = r * (kind === 2 ? 0.62 : 0.72);
+  return guide ? starSvg(x + d, y - d, r * 0.5) : '';
 }
 
 // the number of a passive, inside its node: as high as the node's radius, a little smaller for two digits
@@ -106,22 +99,26 @@ function shapeSvg(kind, x, y, r) {
   return kind === 2 ? `<rect x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
 }
 
-// the choices of a node for its tooltip: a star on the ones the route or the guides pick, and what each does (shortened)
-function choicesText(choices, advice, guide) {
+// the tooltip of a node, as html for the page to show in the colours of the Atlas page: its name, what it does, the choices (a star on the one the route or the guides pick,
+// and what each does), and what the route and the guides say
+function tipHtml({ name, kind, state, point, chosen, effect, choices, advice, guide }) {
+  if (kind === 3) return '<b class="tth">The start of the tree</b>';
   const named = /^Choose /.test(advice || ''), pick = (c) => (named ? nz(advice).includes(nz(c)) : c === (guide?.best ?? guide?.choice));
-  const short = (t) => (t.length > 120 ? t.slice(0, 117).replace(/\s+\S*$/, '') + '…' : t);
-  return '\nChoices:' + choices.map(([c, t]) => '\n' + (pick(c) ? '★ ' : '• ') + c + (t ? ': ' + short(t.replace(/\s+/g, ' ')) : '')).join('');
+  const short = (t) => (t.length > 130 ? t.slice(0, 127).replace(/\s+\S*$/, '') + '…' : t);
+  const where = [point ? 'point ' + point : '', state === 'got' ? 'taken' : ''].filter(Boolean).join(', ');
+  return `<b class="tth">${esc(name)}</b>${where ? `<small>${where}</small>` : ''}`
+    + (chosen ? `<p class="ttc">Your choice: <b>${esc(chosen)}</b></p>` : '') + (effect ? `<p class="ttfx">${esc(effect)}</p>` : '')
+    + (choices?.length ? `<ul class="ttch">${choices.map(([c, t]) => `<li${pick(c) ? ' class="pick"' : ''}><i>${pick(c) ? '★' : '•'}</i><span><b>${esc(c)}</b>${t && nz(t) !== nz(c) ? ' ' + esc(short(t.replace(/\s+/g, ' '))) : ''}</span></li>`).join('')}</ul>` : '')
+    + (advice ? `<p class="ttr">This route: ${esc(advice)}</p>` : '') + (guide ? `<p class="ttg">★ ${esc(guide.text)}</p>` : '');
 }
 
 function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, advice, fresh, numbered, choices }) {
   const num = point && (state === 'now' || !!numbered); // the number of the step's passive stands in the node
   const r = RADIUS[kind];
-  const where = point ? ' (point ' + point + (state === 'got' ? ', taken' : '') + ')' : '';
-  const says = (advice ? '\nThis route: ' + advice : '') + (guide ? '\n★ ' + guide.text : '');
-  const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '') + (choices?.length ? choicesText(choices, advice, guide) : '') + says;
+  const tip = tipHtml({ name, kind, state, point, chosen, effect, choices, advice, guide });
   const shape = shapeSvg(kind, x, y, r);
   const press = name && kind !== 3 ? ` tnode" data-node="${id}` : '';
-  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${num ? numberSvg(x, y, r, point) : ''}${guideSvg(x, y, r, kind, !!guide, choiceLabel(advice, guide))}</g>`;
+  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}" data-tip="${esc(tip)}">${shape}${num ? numberSvg(x, y, r, point) : ''}${guideSvg(x, y, r, kind, !!guide)}</g>`;
 }
 
 // around a node that was just taken: a ring going out, and rays too from one with a star
@@ -241,7 +238,7 @@ export function createAtlasTree({ api }) {
       this.mroute = steps ? focus(tree.nodes, opts.numbered ? { ids: new Set(steps.flatMap((s) => s.take.map((t) => t[0]))) } : steps[cur]) : null; // the part a route is on, for the button that goes there
       const v = this.views[m.id] || this.mfocus;
       return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" style="aspect-ratio:${(this.mf.w / this.mf.h).toFixed(3)}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${backdrop(m.id, this.mf, tree.nodes.find((n) => n[4] === 3))}${edges.join('')}${nodes.join('')}${bursts.length ? `<g class="atburst">${bursts.join('')}</g>` : ''}</svg>`
-        + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="${steps ? 'Back to your step' : 'Reset the view'}" aria-label="${steps ? 'Back to your step' : 'Reset the view'}">◎</button><button type="button" data-z="all" title="Whole tree" aria-label="Show the whole tree">⛶</button></div>`
+        + `<div class="attt" hidden></div><div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="${steps ? 'Back to your step' : 'Reset the view'}" aria-label="${steps ? 'Back to your step' : 'Reset the view'}">◎</button><button type="button" data-z="all" title="Whole tree" aria-label="Show the whole tree">⛶</button></div>`
         + legend(steps ? ROUTE_KEY : PLAIN_KEY, picks.size && (steps && !opts.numbered ? 'the Money tab’s pick' : 'the guides’ pick')) + this.choicesHtml(m, tree, marks)
         + `<p class="muted small">Hover a node to see what it does, press it to mark it. Ctrl+scroll or + / − to zoom, drag to move around.</p></div>`;
     },
@@ -271,6 +268,24 @@ export function createAtlasTree({ api }) {
         nv.y = Math.max(F.y - v.h * 0.25, Math.min(F.y + F.h - v.h * 0.75, nv.y)); this.views[id] = nv; show();
       }, { passive: false });
       this.bindDrag(svg, view, id);
+      this.bindTip(svg);
+    },
+    // the tooltip of a node: a box in the colours of the page that follows the pointer (the browser's own cannot take them)
+    bindTip(svg) {
+      const tip = $('#atBody .atmap .attt'), box = svg.parentElement; if (!tip) return;
+      const hide = () => { tip.hidden = true; };
+      svg.addEventListener('pointermove', (e) => {
+        const g = e.buttons ? null : e.target.closest?.('.tn[data-tip]');
+        if (!g) { hide(); return; }
+        if (tip.dataset.of !== g.dataset.tip) { tip.innerHTML = g.dataset.tip; tip.dataset.of = g.dataset.tip; }
+        tip.hidden = false;
+        const b = box.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+        let x = e.clientX - b.left + 16, y = e.clientY - b.top + 16;
+        if (x + w > b.width - 4) x = e.clientX - b.left - w - 16;
+        if (y + h > b.height - 4) y = e.clientY - b.top - h - 16;
+        tip.style.left = Math.max(4, x) + 'px'; tip.style.top = Math.max(4, y) + 'px';
+      });
+      svg.addEventListener('pointerleave', hide); svg.addEventListener('pointerdown', hide);
     },
     bindDrag(svg, view, id) {
       let drag = null;

@@ -16,7 +16,9 @@ module.exports = {
     t.check(await t.eval(`document.querySelector('#atBody .atroute .rhere').textContent`) === 'Step 1 of 5: Choose what Ritual offers', 'it says where you are');
     t.check(await t.eval(digits('.tn.now')) === '1,2,3,4,5,6' || (await t.eval(digits('.tn.now'))).split(',').sort().join() === '1,2,3,4,5,6', 'the passives of the step, those on the way too, are numbered in their nodes');
     t.check(await t.eval(`document.querySelectorAll('#atBody .atroute .atstep.cur .rrow').length`) === 6 && await t.eval(`document.querySelectorAll('#atBody .atroute .atstep.cur .rrow.way').length`) === 4, 'the step lists them: four on the way and two the route asks for');
-    t.check(await t.eval(`[...document.querySelectorAll('#atBody .atmap text.atlabel')].some((x) => x.textContent.includes('Tainted'))`), 'the choice stands under the node');
+    t.check(await t.eval(`!document.querySelector('#atBody .atmap text.atlabel')`), 'no words on the tree');
+    t.check(await t.eval(`[...document.querySelectorAll('#atBody .atmap .tn[data-tip]')].some((g) => g.dataset.tip.includes('<li class="pick"><i>★</i><span><b>Tainted</b>'))`), 'the choices, and the pick among them, are in the tooltip of the node');
+    t.check(await t.eval(`(() => { const g = [...document.querySelectorAll('#atBody .atmap .tn[data-tip]')].find((x) => x.dataset.tip.includes('Tainted')); const r = g.getBoundingClientRect(); g.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); const tip = document.querySelector('#atBody .atmap .attt'); return !tip.hidden && tip.textContent.includes('Tainted') && getComputedStyle(tip).position === 'absolute'; })()`), 'hovering a node shows its tooltip');
     t.check(await t.eval(`[...document.querySelectorAll('#atBody .atmap .tn text.atnum')].every((x) => +x.style.fontSize.replace('px', '') <= +x.closest('.tn').querySelector('circle, rect').getBBox().width)`), 'a number is not bigger than its node');
 
     await t.eval(takeAll);
