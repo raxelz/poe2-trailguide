@@ -12,6 +12,9 @@ permissions:
 
 jobs:
   test:
+    name: test (${{ matrix.os }}${{ matrix.os == 'macos-latest' && ', optional' || '' }})
+    # macOS is optional: GitHub often has no Mac free and cancels the job, and a problem there must not fail the run
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
