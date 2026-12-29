@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.6
+
+### Added
+- **Guides → Farming**: creators who make farming videos, starting with MisoxShiru for Abyss.
+
 ## 0.17.3
 
 ### Added
