@@ -1900,7 +1900,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atmap .tnode { cursor: pointer; } :is(#atBody) .atmap .tnode:hover circle, :is(#atBody) .atmap .tnode:hover rect { stroke: #fff; }
 :is(#atBody) .atmapk { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 4px; font-size: 11px; color: var(--text-dim, #a89a78); }
 :is(#atBody) .atmapk .k { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 50%; border: 2px solid #4a4436; background: #2a2620; vertical-align: -1px; }
-:is(#atBody) .atmapk .k.plan { border-color: #9a8140; background: #2d2616; } :is(#atBody) .atmapk .k.now { border-color: #f0b84a; background: #5a4413; } :is(#atBody) .atmapk .k.got { border-color: #fff2c8; background: #e0a040; }
+:is(#atBody) .atmapk .k.plan { border-color: #9a8140; background: #2d2616; } :is(#atBody) .atmapk .k.now { border-color: #f0b84a; background: #5a4413; } :is(#atBody) .atmapk .k.got { border-color: #fff2c8; background: var(--at-hi, #e0a040); }
 :is(#atBody) .atmap p { margin: 4px 0 0; }
 :is(#atBody) .atmap { position: relative; }
 :is(#atBody) .atmap svg { cursor: grab; touch-action: none; user-select: none; } :is(#atBody) .atmap svg.drag { cursor: grabbing; }
@@ -2037,3 +2037,11 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #deathBox h5 { margin: 8px 0 2px; font-size: 12px; color: var(--gold2); }
 #deathBox ul { margin: 0; padding: 0 0 0 8px; list-style: none; font-size: 12px; }
 body.compact #deathBox, #tab-campaign.buffs-on #deathBox { display: none; }
+
+/* the choices of a node of an Atlas tree, under the tree */
+#atBody .atchoices { margin-top: 6px; text-align: left; }
+#atBody .atchoices h4 { margin: 0 0 4px; font-size: 12.5px; color: var(--at-bone, #ddd); }
+#atBody .atchoice { display: block; width: 100%; margin-top: 4px; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 80%, transparent); border-radius: 6px; background: transparent; color: var(--at-bone, #ddd); font-size: 12px; text-align: left; cursor: pointer; }
+#atBody .atchoice span { display: block; font-size: 11px; white-space: pre-line; opacity: .7; }
+#atBody .atchoice:hover { border-color: var(--at-hi, #e0a040); }
+#atBody .atchoice.on { border-color: var(--at-hi, #e0a040); background: color-mix(in srgb, var(--at-hi, #e0a040) 22%, transparent); }

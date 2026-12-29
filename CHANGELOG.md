@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.17.3
+
+### Added
+- **Every league page of the Atlas now draws its tree**, like Core does: Abyss, Ritual, Breach, Delirium, Expedition and Temple. The nodes sit and link as in the game. Hover one to see what it does and press it to mark it: the same mark as in the list under the tree. A node with choices offers them under the tree, and for a "pick one" passive your choice is your pick in the list.
+- A small passive that is on a tree many times (such as Depths Chance) is marked on the tree, node by node, and the list counts them: "3 of 17 taken on the tree". Marks you made on these in the list before are not carried over.
+
+### Changed
+- Hovering a node of the Core tree also says what it does.
+- The mouse wheel scrolls the page over a tree that is shown whole.
+
 ## 0.17.0
 
 ### Getting started and reporting problems

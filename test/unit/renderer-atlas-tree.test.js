@@ -1,0 +1,65 @@
+// The Atlas trees: data/atlas-tree.json (made by scripts/atlas-trees.js) and what pressing a node of one marks (features/atlas/tree.js).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const { build, format } = require('../../scripts/atlas-trees.js');
+
+const root = path.join(__dirname, '..', '..');
+const load = () => import(pathToFileURL(path.join(root, 'renderer', 'features', 'atlas', 'tree.js')).href);
+const atlas = require('../../data/atlas.json'), shipped = require('../../data/atlas-tree.json');
+
+const passive = (hash, name, more) => ({ hash, name, stat_text: [], ...more });
+const abyss = { atlas_subtree: { id: 'Abyss' } };
+// the nodes in `onTree` have a place; the others are choices, which only hang off their node
+const exported = (onTree, choices = []) => ({
+  orbit_radii: [0, 100], skills_per_orbit: [1, 4],
+  passives: Object.fromEntries([...onTree, ...choices].map((p) => [p.hash, p])),
+  groups: [{ x: 10, y: 20, passives: onTree.map((p, i) => ({ hash: p.hash, radius: 1, position_clockwise: i, connections: i ? [onTree[0].hash] : [] })) }],
+});
+const pages = { maps: [{ id: 'abyss', nodes: [{ name: 'Vile Treasures', kind: 'Atlas passive, pick one', options: [{ name: 'Abyssal Eyes' }] }] }] };
+
+test('the script places the nodes, keeps their links and names the choices as the list does', () => {
+  const eyes = passive(9, 'Vile Treasures: Eyes', { stat_text: ['50% more [AbyssalEye|Abyssal Eyes] in [Abyss]'] });
+  const data = build(exported([
+    passive(3, 'Vile Treasures', { ...abyss, is_keystone: true, variants: [9] }),
+    passive(5, 'Dark Depths', { ...abyss, is_notable: true }),
+  ], [eyes]), pages);
+  assert.deepEqual(data.trees.abyss.nodes, [
+    [3, 'Vile Treasures', 10, -80, 2, '', [['Abyssal Eyes', '50% more Abyssal Eyes in Abyss']]],
+    [5, 'Dark Depths', 110, 20, 1, ''],
+  ]);
+  assert.deepEqual(data.trees.abyss.edges, [[3, 5]]);
+  assert.deepEqual(JSON.parse(format(data)), data);
+  const unknown = exported([passive(3, 'Vile Treasures', { ...abyss, variants: [9] })], [passive(9, 'Vile Treasures: Nothing')]);
+  assert.throws(() => build(unknown, pages), /no choice "Nothing"/);
+});
+
+test('what a node marks: a pick, a passive with or without choices, or one place of a small passive', async () => {
+  const { marksOf } = await load();
+  const m = { id: 'x', nodes: [{ name: 'Fruit', kind: 'pick one', options: [{ name: 'Red' }, { name: 'Green' }] }, { name: 'Others', options: [{ name: 'Hunter’s Eye' }] }] };
+  const marks = marksOf(m, [
+    [1, 'Fruit', 0, 0, 2, '', [['Green', ''], ['Red', '']]],
+    [2, "Hunter's Eye", 0, 0, 1, ''],
+    [3, 'Side', 0, 0, 2, '', [['A', ''], ['B', '']]],
+    [5, 'Small', 0, 0, 0, ''], [6, 'Small', 0, 0, 0, ''],
+    [7, '', 0, 0, 3, ''],
+  ]);
+  assert.deepEqual(marks.get(1), { pick: 'x|Fruit', choices: [1, 0] });
+  assert.deepEqual(marks.get(2), { take: 'x|Others|Hunter’s Eye' });
+  assert.deepEqual(marks.get(3), { take: 'x|Side', choices: ['x|Side: A', 'x|Side: B'] });
+  assert.deepEqual([marks.get(5).take, marks.get(6).take, marks.has(7)], ['x|#5', 'x|#6', false]);
+});
+
+test('the shipped trees fit data/atlas.json', async () => {
+  const { marksOf } = await load();
+  assert.deepEqual(Object.keys(shipped.trees).sort(), atlas.maps.map((m) => m.id).filter((id) => id !== 'hilda').sort());
+  for (const m of atlas.maps.filter((x) => shipped.trees[x.id])) {
+    const { nodes, edges } = shipped.trees[m.id], ids = new Set(nodes.map((n) => n[0])), marks = marksOf(m, nodes);
+    assert.equal(nodes.filter((n) => n[4] === 3).length, 1, `${m.id}: one start`);
+    assert.ok(edges.every(([a, b]) => ids.has(a) && ids.has(b)), `${m.id}: links between its own nodes`);
+    for (const n of nodes.filter((x) => x[6])) assert.ok(marks.get(n[0]).choices.every((c) => c !== -1), `${m.id}: the choices of "${n[1]}" are in the list`);
+    // Core keeps the marks its route uses: every node is an option of the page
+    if (m.id === 'core') assert.ok(nodes.filter((n) => n[4] !== 3).every((n) => marks.get(n[0]).take.split('|').length === 3));
+  }
+});

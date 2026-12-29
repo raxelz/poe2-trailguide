@@ -1,0 +1,197 @@
+// The trees of the Atlas tab, as they are in the game (node places and links from data/atlas-tree.json). A node is pressed to mark it taken,
+// the same mark as in the list under the tree, and a node with choices offers them under the tree; on Core the route you follow is drawn too. The methods are mixed onto the Atlas object:
+// `this` is the Atlas tab.
+import { $, $$, esc } from '../../lib/dom.js';
+import { store } from '../../lib/store.js';
+
+const nz = (x) => String(x).replace(/’/g, "'");
+const RADIUS = [26, 46, 62, 70]; // by the node's kind: small, notable, keystone (a diamond), the start
+
+// name -> the key of its mark in the list under the tree (an option wins over a passive of the same name)
+function listKeys(m) {
+  const keys = new Map(), passives = m.nodes || [];
+  for (const n of passives) keys.set(nz(n.name), m.id + '|' + n.name);
+  for (const n of passives) for (const o of n.options || []) keys.set(nz(o.name), m.id + '|' + n.name + '|' + o.name);
+  return keys;
+}
+
+// What pressing each node of a page's tree marks:
+//   { pick: key, choices: [index] }   a "pick one" passive: the same pick as in the list, one index of its options for each choice
+//   { take: key }                     a passive that is taken or not
+//   { take: key, choices: [key] }     a passive taken with one of its choices
+// A small passive that sits on the tree many times has a mark for each of its places.
+export function marksOf(m, nodes) {
+  const keys = listKeys(m), count = new Map(), marks = new Map();
+  for (const [, name] of nodes) count.set(name, (count.get(name) || 0) + 1);
+  for (const [id, name, , , , , choices] of nodes) {
+    if (!name) continue;
+    const picked = choices && (m.nodes || []).find((n) => nz(n.name) === nz(name) && /pick one/i.test(n.kind || ''));
+    const take = count.get(name) > 1 ? m.id + '|#' + id : keys.get(nz(name)) || m.id + '|' + name;
+    if (picked) marks.set(id, { pick: m.id + '|' + picked.name, choices: choices.map(([c]) => picked.options.findIndex((o) => o.name === c)) });
+    else marks.set(id, choices ? { take, choices: choices.map(([c]) => m.id + '|' + name + ': ' + c) } : { take });
+  }
+  return marks;
+}
+
+// the box around some nodes, with room to spare
+function box(nodes, pad = 120) {
+  const xs = nodes.map((n) => n[2]), ys = nodes.map((n) => n[3]), x = Math.min(...xs) - pad, y = Math.min(...ys) - pad;
+  return { x, y, w: Math.max(...xs) - x + pad, h: Math.max(...ys) - y + pad };
+}
+
+// on a route, what you see first: the start of the tree and the step you are on
+function focus(nodes, step) {
+  const near = nodes.filter((n) => n[4] === 3 || (step && step.take.some((t) => nz(t[1]) === nz(n[1]))));
+  const b = box(near, 0), w = Math.max(1100, b.w + 700), h = Math.max(900, b.h + 700);
+  return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
+}
+
+function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen }) {
+  const r = RADIUS[kind];
+  const where = point ? ' (point ' + point + (state === 'got' ? ', taken' : '') + ')' : '';
+  const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '');
+  const shape = kind === 2 ? `<rect x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+  const press = name && kind !== 3 ? ` tnode" data-node="${id}` : '';
+  return `<g class="tn ${state}${press}"><title>${esc(label)}</title>${shape}${state === 'now' ? `<text x="${x}" y="${y + 34}" text-anchor="middle">${point}</text>` : ''}</g>`;
+}
+
+const legend = (kinds) => `<div class="atmapk">${kinds.map(([k, l]) => `<span><i class="k ${k}"></i>${l}</span>`).join('')}</div>`;
+const ROUTE_KEY = [['now', 'this step'], ['plan', 'later steps'], ['got', 'taken'], ['off', 'not in this route']];
+const PLAIN_KEY = [['got', 'taken'], ['off', 'not taken']];
+
+// eslint-disable-next-line max-lines-per-function -- one factory around the object below; its methods are measured one by one
+export function createAtlasTree({ api }) {
+  return {
+    trees: undefined, // data/atlas-tree.json: asked for when a page is first drawn, false when there is none
+    views: {}, // per page: the part of the tree you have moved or zoomed to
+    mapId: '', mf: null, mfocus: null, mdrag: false,
+    choosing: null, // the node whose choices are open under the tree
+    treeOf(m) {
+      if (this.trees === undefined) {
+        this.trees = null;
+        api.data('atlas-tree').then((t) => { this.trees = t?.trees || false; if (this.trees) this.draw(); });
+      }
+      return (this.trees && this.trees[m.id]) || null;
+    },
+    isMarked(mark) {
+      if (!mark) return false;
+      return mark.pick ? this.sel[mark.pick] !== undefined : !!this.taken[mark.take];
+    },
+    isChosen(mark, i) {
+      return mark.pick ? this.sel[mark.pick] === mark.choices[i] : !!(this.taken[mark.take] && this.taken[mark.choices[i]]);
+    },
+    // a small passive that is on the tree more than once: [how many of them you have taken, how many there are], else null
+    spread(m, name) {
+      const places = (this.treeOf(m)?.nodes || []).filter((n) => !n[6] && nz(n[1]) === nz(name));
+      return places.length > 1 ? [places.filter((n) => this.taken[m.id + '|#' + n[0]]).length, places.length] : null;
+    },
+    markOf(m, id) { const tree = this.treeOf(m); return tree && marksOf(m, tree.nodes).get(id); },
+    // a node is pressed: it is taken or dropped, or, when it has choices, they are shown (and hidden again)
+    pressNode(m, id) {
+      const mark = this.markOf(m, id);
+      if (!mark) return;
+      if (mark.choices) this.choosing = this.choosing === id ? null : id;
+      else {
+        if (this.taken[mark.take]) delete this.taken[mark.take]; else this.taken[mark.take] = true;
+        store.set('atlasTaken', this.taken);
+      }
+      this.draw();
+    },
+    // one of the choices under the tree is pressed: it replaces the node's other one; pressed again, it is dropped
+    pickChoice(m, id, i) {
+      const mark = this.markOf(m, id);
+      if (!mark?.choices) return;
+      const was = this.isChosen(mark, i);
+      if (mark.pick) {
+        if (was) delete this.sel[mark.pick]; else this.sel[mark.pick] = mark.choices[i];
+        this.exp.delete(mark.pick);
+        store.set('atlasSel', this.sel);
+      } else {
+        [mark.take, ...mark.choices].forEach((k) => delete this.taken[k]);
+        if (!was) this.taken[mark.take] = this.taken[mark.choices[i]] = true;
+        store.set('atlasTaken', this.taken);
+      }
+      this.draw();
+    },
+    // the choices of the node that is open, under the tree
+    choicesHtml(m, tree, marks) {
+      const node = tree.nodes.find((n) => n[0] === this.choosing), mark = node && marks.get(node[0]);
+      if (!mark?.choices) return '';
+      const options = mark.pick ? (m.nodes || []).find((n) => m.id + '|' + n.name === mark.pick)?.options : null;
+      const rows = node[6].map(([name, effect], i) => {
+        const note = effect || options?.[mark.choices[i]]?.note || '', on = this.isChosen(mark, i);
+        return `<button type="button" class="atchoice${on ? ' on' : ''}" data-choice="${i}" aria-pressed="${on}"><b>${esc(name)}</b>${note ? `<span>${esc(note)}</span>` : ''}</button>`;
+      });
+      return `<div class="atchoices" data-of="${node[0]}"><h4>${esc(node[1])} <span class="muted">(choose one)</span></h4>${rows.join('')}</div>`;
+    },
+    // the tree of a page; with a route's steps (Core), the route is drawn on it and the step you are on is numbered
+    treeHtml(m, steps = null, cur = -1) {
+      const tree = this.treeOf(m); if (!tree) return '';
+      const stepOf = {}, points = {}; let k = 0;
+      (steps || []).forEach((st, i) => st.take.forEach((t) => { stepOf[nz(t[1])] = i; points[nz(t[1])] = ++k; }));
+      const marks = marksOf(m, tree.nodes);
+      const stateOf = (n) => {
+        const step = stepOf[nz(n[1])];
+        if (n[4] === 3) return 'root';
+        if (this.isMarked(marks.get(n[0]))) return 'got';
+        return step === undefined ? 'off' : step === cur ? 'now' : 'plan';
+      };
+      const states = new Map(tree.nodes.map((n) => [n[0], stateOf(n)])), by = new Map(tree.nodes.map((n) => [n[0], n]));
+      const edges = tree.edges.map(([a, b]) => {
+        const A = by.get(a), B = by.get(b), on = states.get(a) !== 'off' && states.get(b) !== 'off';
+        return `<line class="te${on ? ' on' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`;
+      });
+      const chosen = (n) => { const mark = marks.get(n[0]); return mark?.choices ? n[6].find((_, i) => this.isChosen(mark, i))?.[0] : ''; };
+      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[nz(n[1])], chosen: chosen(n) }));
+      this.mapId = m.id;
+      this.mf = box(tree.nodes); // the whole tree
+      this.mfocus = steps ? focus(tree.nodes, steps[cur]) : this.mf;
+      const v = this.views[m.id] || this.mfocus;
+      return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${edges.join('')}${nodes.join('')}</svg>`
+        + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="${steps ? 'Back to your step' : 'Reset the view'}" aria-label="${steps ? 'Back to your step' : 'Reset the view'}">◎</button><button type="button" data-z="all" title="Whole tree" aria-label="Show the whole tree">⛶</button></div>`
+        + legend(steps ? ROUTE_KEY : PLAIN_KEY) + this.choicesHtml(m, tree, marks)
+        + `<p class="muted small">Hover a node to see what it does, press it to mark it. Ctrl+scroll or + / − to zoom, drag to move around.</p></div>`;
+    },
+    // zoom (+ − buttons, the wheel over the map) and move (drag) the tree: this changes the part of the drawing in view
+    bindMap() {
+      const box = $('#atBody .atchoices'), page = this.page();
+      $$('#atBody .atchoice').forEach((b) => (b.onclick = () => this.pickChoice(page, +box.dataset.of, +b.dataset.choice)));
+      const svg = $('#atBody .atmap svg'), F = this.mf, id = this.mapId; if (!svg || !F) return;
+      const view = () => this.views[id] || this.mfocus || F;
+      const show = () => svg.setAttribute('viewBox', `${view().x} ${view().y} ${view().w} ${view().h}`);
+      const at = (cx, cy) => { const m = svg.getScreenCTM(); if (!m) return null; const p = new DOMPoint(cx, cy).matrixTransform(m.inverse()); return { x: p.x, y: p.y }; };
+      // zoom by a factor around a point of the drawing (the middle when none is given): that point stays where it is on screen
+      const zoom = (f, p) => {
+        const v = view(), c = p || { x: v.x + v.w / 2, y: v.y + v.h / 2 }, w = Math.min(F.w * 1.05, Math.max(F.w / 12, v.w / f)), k = w / v.w;
+        this.views[id] = { x: c.x - (c.x - v.x) * k, y: c.y - (c.y - v.y) * k, w, h: v.h * k }; show();
+      };
+      $$('#atBody .atzoom button').forEach((b) => (b.onclick = () => {
+        if (b.dataset.z === 'reset') { delete this.views[id]; show(); } else if (b.dataset.z === 'all') { this.views[id] = { ...F }; show(); } else zoom(b.dataset.z === 'in' ? 1.4 : 1 / 1.4);
+      }));
+      svg.addEventListener('wheel', (e) => {
+        const ctrl = e.ctrlKey || e.metaKey; // Ctrl+wheel (also a pinch on a trackpad) zooms
+        if (!ctrl && view().h >= F.h) return; // the whole height is in view: the wheel scrolls the page as usual
+        e.preventDefault();
+        if (ctrl) { zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, at(e.clientX, e.clientY)); return; }
+        const v = view(), m = svg.getScreenCTM(); if (!m) return; // the plain wheel moves up and down (Shift: sideways)
+        const nv = { ...v }; if (e.shiftKey) nv.x += (e.deltaY || e.deltaX) / m.a; else nv.y += e.deltaY / m.d;
+        nv.y = Math.max(F.y - v.h * 0.25, Math.min(F.y + F.h - v.h * 0.75, nv.y)); this.views[id] = nv; show();
+      }, { passive: false });
+      this.bindDrag(svg, view, id);
+    },
+    bindDrag(svg, view, id) {
+      let drag = null;
+      svg.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, v: { ...view() }, moved: false, id: e.pointerId }; });
+      svg.addEventListener('pointermove', (e) => {
+        if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+        if (!drag.moved) { drag.moved = true; try { svg.setPointerCapture(drag.id); } catch {} svg.classList.add('drag'); }
+        const m = svg.getScreenCTM(); if (!m) return;
+        const v = { ...drag.v, x: drag.v.x - dx / m.a, y: drag.v.y - dy / m.d };
+        this.views[id] = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+      });
+      const end = () => { if (drag && drag.moved) { this.mdrag = true; setTimeout(() => (this.mdrag = false), 0); } drag = null; svg.classList.remove('drag'); };
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    },
+  };
+}
