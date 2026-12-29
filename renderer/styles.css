@@ -1899,7 +1899,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atmap .tn.got circle, :is(#atBody) .atmap .tn.got rect { fill: var(--tc); stroke: var(--tc2); }
 :is(#atBody) .atmap .tn.root circle { fill: var(--tc2); stroke: #fff; }
 :is(#atBody) .atmap .tn text { fill: #fff; font: 700 130px/1 system-ui, sans-serif; paint-order: stroke; stroke: #0a0a0a; stroke-width: 22; pointer-events: none; }
-:is(#atBody) .atmap .tn text.atstar { fill: var(--tc2); stroke: none; } :is(#atBody) .atmap .tn.got text.atstar { fill: #141210; } /* inside a node: what the guides recommend */
+:is(#atBody) .atmap .tn .atstar { fill: var(--tc2); stroke: none; } :is(#atBody) .atmap .tn.got .atstar { fill: #141210; } /* inside a node: what the guides recommend */
 :is(#atBody) .atmap .tn text.atlabel { fill: var(--tc2); font-size: 82px; stroke-width: 20; } /* the choice to make there */
 :is(#atBody) .atmapk .atstar { font-style: normal; color: var(--tc2); }
 :is(#atBody) .atmap .tnode { cursor: pointer; } :is(#atBody) .atmap .tnode:hover circle, :is(#atBody) .atmap .tnode:hover rect { stroke: #fff; }
@@ -2061,7 +2061,7 @@ body.compact #deathBox, #tab-campaign.buffs-on #deathBox { display: none; }
 
 /* taking a node of an Atlas tree: it pops and sends out a ring, its link runs towards it, and a star in it spins and throws rays */
 #atBody .atmap .tn.pop { transform-box: fill-box; transform-origin: center; animation: atpop .55s cubic-bezier(.2, 1.8, .4, 1); }
-#atBody .atmap .tn.pop text.atstar { transform-box: fill-box; transform-origin: center; animation: atspin .9s cubic-bezier(.2, 1.4, .4, 1); }
+#atBody .atmap .tn.pop .atstar { transform-box: fill-box; transform-origin: center; animation: atspin .9s cubic-bezier(.2, 1.4, .4, 1); }
 #atBody .atmap .te.flow { stroke-dasharray: 1; animation: atflow .45s ease-out; }
 #atBody .atmap .atburst { fill: none; stroke: var(--tc2); pointer-events: none; }
 #atBody .atmap .atburst * { opacity: 0; transform-box: fill-box; transform-origin: center; }
@@ -2072,7 +2072,7 @@ body.compact #deathBox, #tab-campaign.buffs-on #deathBox { display: none; }
 @keyframes atflow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes atring { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(3); } }
 @keyframes atrays { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.5); } }
-@media (prefers-reduced-motion: reduce) { #atBody .atmap .tn.pop, #atBody .atmap .tn.pop text.atstar, #atBody .atmap .te.flow, #atBody .atmap .atburst * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #atBody .atmap .tn.pop, #atBody .atmap .tn.pop .atstar, #atBody .atmap .te.flow, #atBody .atmap .atburst * { animation: none; } }
 
 /* Atlas: a farming route on a league page (route.js): the numbered passive of a step, its choices, and the line on where you are */
 :is(#atBody) .rn { flex: none; display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--at-hi, #e0a040); color: #000; font-size: 11px; font-weight: 700; }

@@ -15,7 +15,7 @@ module.exports = {
 
     await t.eval(press('Vile Treasures'));
     t.check(await t.eval(`document.querySelectorAll('#atBody .atchoice').length === 3`) && !(await t.eval(lit('Vile Treasures'))), 'a node with choices offers them');
-    t.check(await t.eval(`document.querySelectorAll('#atBody .atmap .tn text.atstar').length`) === 2, 'a star on the two passives the guides rank');
+    t.check(await t.eval(`document.querySelectorAll('#atBody .atmap .tn .atstar').length`) === 2, 'a star on the two passives the guides rank');
     t.check(await t.eval(`[...document.querySelectorAll('#atBody .atchoice')].find((b) => b.querySelector('b').textContent === 'Omens').querySelector('.atrec.first') !== null`), 'and the choice they like best says so');
     await t.eval(choose('Omens'));
     t.check(await t.eval(lit('Vile Treasures')), 'a choice lights the node');
