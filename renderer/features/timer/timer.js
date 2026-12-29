@@ -58,6 +58,8 @@ const Timer = {
   },
   // one setting with two checkboxes (Timer tab and Settings) and the ✕ on the compact timer
   showInCompact(on) { store.set('timer.compact', on); $$('#tCompact').forEach((box) => (box.checked = on)); this.render(); },
+  // where the log last put you, as read at start-up: a manual start begins in that act even when the log no longer holds the campaign's start to replay
+  seeArea(id) { this.seenAct ||= this.actOf(id) || undefined; },
   start(t, quiet) {
     const act = this.seenAct || 1;
     this.run = { manual: true, start: t, act, splits: {}, end: null, char: null, last: null, g11: t, paused: 0, pausedAt: null };

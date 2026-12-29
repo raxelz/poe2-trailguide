@@ -100,3 +100,20 @@ test('the refresh timer refreshes only the open tab, and only one that has somet
   assert.equal(tabs.freshen((id) => id === 'unknown'), '');
   assert.deepEqual(hit, ['money']);
 });
+
+test('store.replace puts new entries in place of all, then writes nothing more; when they do not fit, the old ones come back', async () => {
+  const { createStore } = await load('store.js');
+  const mem = new Map([['a', '1']]);
+  const fake = (room) => () => ({
+    get length() { return mem.size; }, key: (i) => [...mem.keys()][i], getItem: (k) => (mem.has(k) ? mem.get(k) : null), clear: () => mem.clear(),
+    setItem: (k, v) => { if (v.length > room) throw new Error('quota'); mem.set(k, v); },
+  });
+  const small = createStore(fake(3));
+  assert.equal(small.replace({ b: '2', c: 'too long' }), false);
+  assert.deepEqual(small.dump(), { a: '1' });
+  small.set('d', 4);
+  assert.equal(small.get('d'), 4);
+  assert.equal(small.replace({ b: '2' }), true);
+  small.set('b', 9);
+  assert.deepEqual(small.dump(), { b: '2' });
+});

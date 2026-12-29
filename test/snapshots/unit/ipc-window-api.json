@@ -7,6 +7,8 @@
  "alertPause",
  "alertRemove",
  "autodetectLog",
+ "backupOpen",
+ "backupSave",
  "buildDownloads",
  "buildImport",
  "builds",
