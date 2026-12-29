@@ -1900,7 +1900,16 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atmap .tn.root circle { fill: var(--tc2); stroke: #fff; }
 :is(#atBody) .atmap .tn text { fill: #fff; font: 700 130px/1 system-ui, sans-serif; paint-order: stroke; stroke: #0a0a0a; stroke-width: 22; pointer-events: none; }
 :is(#atBody) .atmap .tn .atstar { fill: var(--tc2); stroke: #0a0a0a; stroke-width: 9; paint-order: stroke; stroke-linejoin: round; } /* on a corner of a node: what the guides recommend */
-:is(#atBody) .atmap .tn text.atlabel { fill: var(--tc2); font-size: 82px; stroke-width: 20; } /* the choice to make there */
+:is(#atBody) .atmap .attt { position: absolute; z-index: 5; width: max-content; max-width: min(280px, 80%); padding: 8px 11px; border: 1px solid var(--at-line, #6f4a8c); border-radius: 8px; background: color-mix(in srgb, var(--at-deep, #0b0812) 95%, transparent); color: var(--at-bone, #ddd); box-shadow: 0 6px 18px rgb(0 0 0 / .55), 0 0 0 1px color-mix(in srgb, var(--at-ac, #e0a040) 25%, transparent); font-size: 12px; line-height: 1.4; text-align: left; pointer-events: none; }
+:is(#atBody) .atmap .attt[hidden] { display: none; }
+:is(#atBody) .atmap .attt p { margin: 5px 0 0; } :is(#atBody) .atmap .attt .tth { color: var(--at-ac2, #fff2c8); font-size: 13px; }
+:is(#atBody) .atmap .attt small { margin-left: 7px; color: var(--at-hi, #e0a040); font-weight: 600; }
+:is(#atBody) .atmap .attt .ttc { color: var(--at-ac2, #fff2c8); } :is(#atBody) .atmap .attt .ttfx { color: color-mix(in srgb, var(--at-bone, #ddd) 85%, transparent); }
+:is(#atBody) .atmap .attt .ttch { margin: 6px 0 0; padding: 6px 0 0; border-top: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 60%, transparent); list-style: none; }
+:is(#atBody) .atmap .attt .ttch li { display: flex; gap: 6px; margin: 0 0 4px; color: color-mix(in srgb, var(--at-bone, #ddd) 80%, transparent); } :is(#atBody) .atmap .attt .ttch li > i { flex: none; width: 1em; font-style: normal; text-align: center; color: color-mix(in srgb, var(--at-bone, #ddd) 50%, transparent); }
+:is(#atBody) .atmap .attt .ttch li > span > b { color: var(--at-bone, #ddd); }
+:is(#atBody) .atmap .attt .ttch li.pick > i, :is(#atBody) .atmap .attt .ttch li.pick > span > b { color: var(--at-ac2, #fff2c8); }
+:is(#atBody) .atmap .attt .ttr, :is(#atBody) .atmap .attt .ttg { padding-top: 5px; border-top: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 40%, transparent); color: var(--at-hi, #e0a040); }
 :is(#atBody) .atmapk .atstar { font-style: normal; color: var(--tc2); }
 :is(#atBody) .atmap .tnode { cursor: pointer; } :is(#atBody) .atmap .tnode:hover circle, :is(#atBody) .atmap .tnode:hover rect { stroke: #fff; }
 :is(#atBody) .atmapk { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 4px; font-size: 11px; color: var(--text-dim, #a89a78); }
