@@ -59,6 +59,8 @@ contextBridge.exposeInMainWorld('api', {
   updateDownload: () => ipcRenderer.invoke('update:download'),
   updateInstall: () => ipcRenderer.invoke('update:install'),
   onUpdateProgress: on('update-progress'),
+  backupSave: (storage) => ipcRenderer.invoke('backup:save', storage),
+  backupOpen: () => ipcRenderer.invoke('backup:open'),
   reportProblem: () => ipcRenderer.invoke('report:open'),
   updatePage: () => ipcRenderer.invoke('update:page'),
   updateSkip: (v) => ipcRenderer.invoke('update:skip', v),

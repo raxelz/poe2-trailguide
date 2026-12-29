@@ -34,6 +34,7 @@ function world(over = {}) {
     openDialog: async (o) => { rec('dialog', o); return dialogs.shift(); },
     windowOf: (s) => { rec('windowOf', s); return windowFound ? { setAlwaysOnTop: (...a) => rec('setAlwaysOnTop', ...a) } : null; },
     openExternal: (u) => { rec('openExternal', u); return 'oe'; }, openPath: (p) => { rec('openPath', p); return 'op'; }, writeClipboard: (t) => rec('clipboard', t),
+    backup: { save: (s) => { rec('backup.save', s); return 'saved'; }, open: () => { rec('backup.open'); return 'opened'; } },
     openEconomy: () => { rec('openEconomy'); return 'eco'; }, reportUrl: () => 'https://report', orbMenu: () => rec('orbMenu'), quit: () => { rec('quit'); },
     ...over,
   };
@@ -49,7 +50,7 @@ test('the channels, and which of them are one-way messages (on) rather than ques
   const on = Object.keys(w.kinds).filter((c) => w.kinds[c] === 'on').sort();
   assert.deepEqual(on, ['drag:end', 'drag:start', 'orb:menu', 'win:compact-height', 'win:hot-rect']);
   assert.deepEqual(Object.keys(w.kinds).sort(), [
-    'builds:downloads', 'builds:get', 'builds:import', 'clip:write', 'data:folder', 'data:get', 'drag:end', 'drag:start', 'hotkeys:status', 'itemInfo:refresh',
+    'backup:open', 'backup:save', 'builds:downloads', 'builds:get', 'builds:import', 'clip:write', 'data:folder', 'data:get', 'drag:end', 'drag:start', 'hotkeys:status', 'itemInfo:refresh',
     'log:areas', 'log:autodetect', 'log:catchup', 'log:pick', 'log:scan', 'log:start', 'ninja:get', 'open', 'orb:menu', 'orb:pin', 'report:open', 'settings:get', 'settings:set',
     'update:check', 'update:download', 'update:get', 'update:install', 'update:page', 'update:skip', 'win:clickthrough', 'win:collapse', 'win:collapsed', 'win:compact',
     'win:compact-height', 'win:economy', 'win:hide', 'win:hot-rect', 'win:minimize', 'win:pin', 'win:quit',
@@ -61,6 +62,8 @@ test('plain hand-offs: the channel calls its piece and answers what it answered'
   const cases = [
     ['update:check', [], 'chk', ['updates.check', true]], // the page's check always asks for a fresh answer
     ['update:get', [], 'got', ['updates.get']],
+    ['backup:save', [{ a: '1' }], 'saved', ['backup.save', { a: '1' }]],
+    ['backup:open', [], 'opened', ['backup.open']],
     ['update:install', [], 'inst', ['updates.install']],
     ['log:autodetect', [], 'auto', ['logFiles.autodetect']],
     ['hotkeys:status', [], { toggle: true }, ['hotkeys.status']],

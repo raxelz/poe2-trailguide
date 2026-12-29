@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.8
+
+### Added
+- **Back up and restore your data** (⚙ Settings → Backup). One file holds your characters, campaign progress, timer records, portfolio, saved items, price history, alerts and settings. Use it to keep a copy, or to move to another PC. Your trade site sign-in is not in the file, and neither are things about one PC, such as where the game log is or where the windows were left. Restoring replaces what is saved in the app.
+
+### Fixed
+- **The speedrun timer could start at Act 1 when you were in a later act.** It happened when the game log no longer held your start in The Riverbank, for example after the log was deleted mid-campaign. The timer now also takes your act from the area the log last showed. If that was a hideout or a map, it still starts at Act 1.
+
 ## 0.17.7
 
 ### Added

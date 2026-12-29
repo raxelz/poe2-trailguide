@@ -7,6 +7,8 @@
   "alerts:open",
   "alerts:pause",
   "alerts:remove",
+  "backup:open",
+  "backup:save",
   "builds:downloads",
   "builds:get",
   "builds:import",

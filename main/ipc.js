@@ -6,7 +6,7 @@
 // ipcMain: electron's. d: everything a handler talks to (see main.js for the real ones):
 //   updates, store, cfg(), saveSettings(), version, defaultHotkeys, hotkeys, rebuildTray(), logFiles, logTail, logStatus {get,set},
 //   ninja, data, builds, overlay, win(), openDialog(options), windowOf(sender), openExternal(url), openPath(p), writeClipboard(text),
-//   openEconomy(), orbMenu(), quit(), reportUrl()
+//   openEconomy(), orbMenu(), quit(), reportUrl(), backup
 function registerIpc(ipcMain, d) {
   const handle = (channel, fn) => ipcMain.handle(channel, fn);
   const on = (channel, fn) => ipcMain.on(channel, fn);
@@ -25,6 +25,12 @@ function registerIpc(ipcMain, d) {
   registerLog(handle, d, pickFile);
   registerData(handle, d, pickBuildFile);
   registerWindow(handle, on, d);
+  registerBackup(handle, d);
+}
+
+function registerBackup(handle, d) {
+  handle('backup:save', (_e, storage) => d.backup.save(storage));
+  handle('backup:open', () => d.backup.open());
 }
 
 function registerUpdate(handle, d) {

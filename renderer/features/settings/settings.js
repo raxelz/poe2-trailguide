@@ -30,6 +30,8 @@ export function createSettings({ api, peers }) {
     $('#leaveList').onchange = () => { store.set('leaveList', $('#leaveList').checked); if (!$('#leaveList').checked) { peers.Campaign.leaveGis = []; peers.Campaign.drawLeave(); } };
     $('#resetProgress').onclick =() => { peers.Campaign.reset(); toast('Campaign progress reset'); };
     $('#openData').onclick = () => api.openDataFolder();
+    $('#backupSave').onclick = () => peers.Backup.save();
+    $('#backupLoad').onclick = () => peers.Backup.restore();
     $('#reportBtn').onclick = () => api.reportProblem();
     $('#tourBtn').onclick = () => peers.Tour.start();
     $('#saveSettings').onclick = async () => {

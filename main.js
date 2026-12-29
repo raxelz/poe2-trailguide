@@ -138,6 +138,8 @@ const builds = require('./main/builds.js').createBuilds({
 require('./main/ipc.js').registerIpc(ipcMain, {
   updates, store, cfg, saveSettings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys, hotkeys, rebuildTray: () => trayMenu.build(),
   logFiles, logTail, logStatus: { get: () => logStatus, set: (v) => { logStatus = v; } }, ninja, data, builds, overlay,
+  backup: require('./main/backup.js').createBackup({ fs, settings: cfg, version: APP_VERSION,
+    saveDialog: (options) => dialog.showSaveDialog(overlayWin(), options), openDialog: (options) => dialog.showOpenDialog(overlayWin(), options) }),
   win: overlayWin, openDialog: (options) => dialog.showOpenDialog(overlayWin(), options), windowOf: (sender) => BrowserWindow.fromWebContents(sender),
   openExternal: (url) => shell.openExternal(url), openPath: (p) => shell.openPath(p), writeClipboard: (text) => clipboard.writeText(text),
   openEconomy: windows.openEconomy, orbMenu: windows.orbMenu,
