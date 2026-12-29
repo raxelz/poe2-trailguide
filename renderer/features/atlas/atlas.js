@@ -5,6 +5,7 @@ import { $, $$, esc } from '../../lib/dom.js';
 import { iconHtml } from '../../lib/icons.js';
 import { store } from '../../lib/store.js';
 import { createAtlasTree } from './tree.js';
+import { createAtlasRoute } from './route.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
 export function createAtlas({ api, clock, peers }) {
@@ -192,11 +193,12 @@ const Atlas = {
     $('#atBody').className = 'at-' + m.id;
     $('#atBody').innerHTML = ''
       + (m.genesis ? `<div class="seg atsub">${[['howto', 'How to'], ['passives', 'Atlas passives'], ['genesis', 'Genesis Tree order']].map(([k, l]) => `<button type="button" data-sub="${k}"${(this.sub || 'passives') === k ? ' class="on"' : ''}>${l}</button>`).join('')}</div>` : '')
-      + (m.genesis && this.sub === 'howto' && m.howto ? this.howto(m) : m.genesis && this.sub === 'genesis' ? this.genesis(m) : m.path ? this.path(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>` + this.treeHtml(m)
+      + (m.genesis && this.sub === 'howto' && m.howto ? this.howto(m) : m.genesis && this.sub === 'genesis' ? this.genesis(m) : m.path ? this.path(m) : `<p class="atintro">${esc(m.intro || '')}${(m.nodes || []).some((n) => /pick one/i.test(n.kind || '')) ? ' Pick one option in each passive.' : ''} <b>Guides</b>: the order the newest guides recommend (Dec 2026; they give no drop rates; hover for why). <b>Highest prices</b>: one of each drop added up at today’s price, ignoring how often it drops.</p>` + (m.route ? this.routeHtml(m) : this.treeHtml(m))
+      + (m.route ? '<h4 class="atrefh"><span>All passives</span> Every choice of this page, with what it drops</h4>' : '')
       + (m.nodes || []).filter((n) => !this.isRef(n)).map((n) => this.node(m, n)).join('')
       + ((m.nodes || []).some((n) => this.isRef(n)) ? '<h4 class="atrefh"><span>Loot</span> What this content drops, whatever you pick above</h4>' + (m.nodes || []).filter((n) => this.isRef(n)).map((n) => this.node(m, n)).join('') : '')) // the closing bracket ends the passives view
       + `<p class="atsrc muted small">Sources: ${(m.sources || []).map(([t, u]) => `<a href="#" data-url="${esc(u)}">${esc(t)}</a>`).join(' · ')}. Atlas passives change between patches, so check the game if something looks off.</p>`;
-    this.bindMap();
+    this.bindMap(); this.bindRoute();
     $$('#atBody .bgtabs button').forEach((b) => (b.onclick = () => { this.how = b.dataset.how; store.set('atlasHow', this.how); this.draw(); }));
     $$('#atBody .atroutes button').forEach((b) => (b.onclick = () => { this.route[m.id] = b.dataset.route; store.set('atlasRoute', this.route); this.draw(); }));
     $$('#atBody .atsub button[data-sub]').forEach((b) => (b.onclick = () => { this.sub = b.dataset.sub; store.set('atlasSub', this.sub); this.open = ''; this.draw(); }));
@@ -214,6 +216,6 @@ const Atlas = {
   }
 };
 // the trees (tree.js): mixed on, so `this` there is the Atlas tab
-Object.assign(Atlas, createAtlasTree({ api }));
+Object.assign(Atlas, createAtlasTree({ api }), createAtlasRoute());
 return Atlas;
 }
