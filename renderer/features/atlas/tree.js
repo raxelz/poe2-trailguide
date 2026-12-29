@@ -65,14 +65,22 @@ function focus(nodes, step) {
   return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
 }
 
-function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide }) {
+function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, fresh }) {
   const r = RADIUS[kind];
   const where = point ? ' (point ' + point + (state === 'got' ? ', taken' : '') + ')' : '';
   const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '') + (guide ? '\n★ ' + guide.text : '');
-  const star = guide ? `<text class="atstar" x="${x + r}" y="${y - r / 2}" text-anchor="middle">★</text>` : '';
+  const star = guide ? `<text class="atstar" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${Math.round(r * 1.6)}px">★</text>` : '';
   const shape = kind === 2 ? `<rect x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
   const press = name && kind !== 3 ? ` tnode" data-node="${id}` : '';
-  return `<g class="tn ${state}${press}"><title>${esc(label)}</title>${shape}${state === 'now' ? `<text x="${x}" y="${y + 34}" text-anchor="middle">${point}</text>` : ''}${star}</g>`;
+  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${state === 'now' ? `<text x="${x}" y="${y + 34}" text-anchor="middle">${point}</text>` : ''}${star}</g>`;
+}
+
+// around a node that was just taken: a ring going out, and rays too from one with a star
+function burstSvg([, , x, y, kind], star) {
+  const r = RADIUS[kind];
+  const ray = (a) => [1.5, 2.6].map((d) => `${Math.round(x + r * d * Math.cos(a))} ${Math.round(y + r * d * Math.sin(a))}`).join('L');
+  const rays = star ? `<path d="${Array.from({ length: 8 }, (_, i) => 'M' + ray((i * Math.PI) / 4)).join('')}"/>` : '';
+  return `<circle cx="${x}" cy="${y}" r="${r}"/>${rays}`;
 }
 
 const legend = (kinds, stars) => `<div class="atmapk">${kinds.map(([k, l]) => `<span><i class="k ${k}"></i>${l}</span>`).join('')}${stars ? '<span><i class="atstar">★</i> the guides’ pick</span>' : ''}</div>`;
@@ -86,6 +94,7 @@ export function createAtlasTree({ api }) {
     views: {}, // per page: the part of the tree you have moved or zoomed to
     mapId: '', mf: null, mfocus: null, mdrag: false,
     choosing: null, // the node whose choices are open under the tree
+    lit: null, // the page last drawn and its taken nodes, to know which are new
     treeOf(m) {
       if (this.trees === undefined) {
         this.trees = null;
@@ -133,6 +142,12 @@ export function createAtlasTree({ api }) {
       }
       this.draw();
     },
+    // the nodes taken (or given another choice) since this page's tree was last drawn: the ones to animate
+    justLit(page, taken) {
+      const before = this.lit?.page === page ? this.lit.taken : null;
+      this.lit = { page, taken };
+      return new Set(before ? [...taken].filter(([id, choice]) => before.get(id) !== choice).map(([id]) => id) : []);
+    },
     // the choices of the node that is open, under the tree
     choicesHtml(m, tree, marks) {
       const node = tree.nodes.find((n) => n[0] === this.choosing), mark = node && marks.get(node[0]);
@@ -157,17 +172,20 @@ export function createAtlasTree({ api }) {
         return step === undefined ? 'off' : step === cur ? 'now' : 'plan';
       };
       const states = new Map(tree.nodes.map((n) => [n[0], stateOf(n)])), by = new Map(tree.nodes.map((n) => [n[0], n]));
-      const edges = tree.edges.map(([a, b]) => {
-        const A = by.get(a), B = by.get(b), on = states.get(a) !== 'off' && states.get(b) !== 'off';
-        return `<line class="te${on ? ' on' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`;
-      });
       const chosen = (n) => { const mark = marks.get(n[0]); return mark?.choices ? n[6].find((_, i) => this.isChosen(mark, i))?.[0] : ''; };
-      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[nz(n[1])], chosen: chosen(n), guide: picks.get(n[0]) }));
+      const fresh = this.justLit(m.id, new Map(tree.nodes.filter((n) => states.get(n[0]) === 'got').map((n) => [n[0], chosen(n) || ''])));
+      const edges = tree.edges.map(([a, b]) => {
+        const on = states.get(a) !== 'off' && states.get(b) !== 'off', flow = on && (fresh.has(a) || fresh.has(b));
+        const [A, B] = (fresh.has(a) && !fresh.has(b) ? [b, a] : [a, b]).map((id) => by.get(id)); // drawn towards the new node
+        return `<line class="te${on ? ' on' : ''}${flow ? ' flow" pathLength="1' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`;
+      });
+      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[nz(n[1])], chosen: chosen(n), guide: picks.get(n[0]), fresh: fresh.has(n[0]) }));
+      const bursts = [...fresh].map((id) => burstSvg(by.get(id), picks.has(id)));
       this.mapId = m.id;
       this.mf = box(tree.nodes); // the whole tree
       this.mfocus = steps ? focus(tree.nodes, steps[cur]) : this.mf;
       const v = this.views[m.id] || this.mfocus;
-      return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${backdrop(m.id, this.mf, tree.nodes.find((n) => n[4] === 3))}${edges.join('')}${nodes.join('')}</svg>`
+      return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${backdrop(m.id, this.mf, tree.nodes.find((n) => n[4] === 3))}${edges.join('')}${nodes.join('')}${bursts.length ? `<g class="atburst">${bursts.join('')}</g>` : ''}</svg>`
         + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="${steps ? 'Back to your step' : 'Reset the view'}" aria-label="${steps ? 'Back to your step' : 'Reset the view'}">◎</button><button type="button" data-z="all" title="Whole tree" aria-label="Show the whole tree">⛶</button></div>`
         + legend(steps ? ROUTE_KEY : PLAIN_KEY, picks.size > 0) + this.choicesHtml(m, tree, marks)
         + `<p class="muted small">Hover a node to see what it does, press it to mark it. Ctrl+scroll or + / − to zoom, drag to move around.</p></div>`;

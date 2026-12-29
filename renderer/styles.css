@@ -1897,7 +1897,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atmap .tn.got circle, :is(#atBody) .atmap .tn.got rect { fill: var(--tc); stroke: var(--tc2); }
 :is(#atBody) .atmap .tn.root circle { fill: var(--tc2); stroke: #fff; }
 :is(#atBody) .atmap .tn text { fill: #fff; font: 700 130px/1 system-ui, sans-serif; paint-order: stroke; stroke: #0a0a0a; stroke-width: 22; pointer-events: none; }
-:is(#atBody) .atmap .tn text.atstar { fill: var(--tc2); font-size: 120px; stroke-width: 26; } /* what the guides recommend */
+:is(#atBody) .atmap .tn text.atstar { fill: var(--tc2); stroke: none; } :is(#atBody) .atmap .tn.got text.atstar { fill: #141210; } /* inside a node: what the guides recommend */
 :is(#atBody) .atmapk .atstar { font-style: normal; color: var(--tc2); }
 :is(#atBody) .atmap .tnode { cursor: pointer; } :is(#atBody) .atmap .tnode:hover circle, :is(#atBody) .atmap .tnode:hover rect { stroke: #fff; }
 :is(#atBody) .atmapk { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-top: 4px; font-size: 11px; color: var(--text-dim, #a89a78); }
@@ -2055,3 +2055,18 @@ body.compact #deathBox, #tab-campaign.buffs-on #deathBox { display: none; }
 #atBody .atmap .atbg .bold { stroke-width: 2.2px; }
 #atBody .atmap .atbg .faint { opacity: .5; }
 #atBody .atmap .atbg .fill { fill: var(--tc); fill-opacity: .4; stroke: none; }
+
+/* taking a node of an Atlas tree: it pops and sends out a ring, its link runs towards it, and a star in it spins and throws rays */
+#atBody .atmap .tn.pop { transform-box: fill-box; transform-origin: center; animation: atpop .55s cubic-bezier(.2, 1.8, .4, 1); }
+#atBody .atmap .tn.pop text.atstar { transform-box: fill-box; transform-origin: center; animation: atspin .9s cubic-bezier(.2, 1.4, .4, 1); }
+#atBody .atmap .te.flow { stroke-dasharray: 1; animation: atflow .45s ease-out; }
+#atBody .atmap .atburst { fill: none; stroke: var(--tc2); pointer-events: none; }
+#atBody .atmap .atburst * { opacity: 0; transform-box: fill-box; transform-origin: center; }
+#atBody .atmap .atburst circle { stroke-width: 22; animation: atring .7s ease-out .1s; }
+#atBody .atmap .atburst path { stroke-width: 20; stroke-linecap: round; animation: atrays .8s ease-out .15s; }
+@keyframes atpop { from { transform: scale(.3); } }
+@keyframes atspin { 0% { transform: scale(0) rotate(-220deg); } 60% { transform: scale(2) rotate(15deg); } }
+@keyframes atflow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes atring { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(3); } }
+@keyframes atrays { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { #atBody .atmap .tn.pop, #atBody .atmap .tn.pop text.atstar, #atBody .atmap .te.flow, #atBody .atmap .atburst * { animation: none; } }
