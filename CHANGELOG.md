@@ -7,6 +7,7 @@
 - A small passive that is on a tree many times (such as Depths Chance) is marked on the tree, node by node, and the list counts them: "3 of 17 taken on the tree". Marks you made on these in the list before are not carried over.
 
 ### Changed
+- Each tree is drawn in the colour of its page's button: Core blue, Abyss green, Ritual red, Breach purple, and so on.
 - Hovering a node of the Core tree also says what it does.
 - The mouse wheel scrolls the page over a tree that is shown whole.
 
