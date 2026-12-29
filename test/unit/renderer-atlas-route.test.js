@@ -21,7 +21,7 @@ async function tab(id) {
 
 test('every passive a route names is one node of its page’s tree, and its choice is one of that node’s', () => {
   const routed = atlas.maps.filter((m) => m.route);
-  assert.deepEqual(routed.map((m) => m.id).sort(), ['abyss', 'ritual', 'temple']);
+  assert.deepEqual(routed.map((m) => m.id).sort(), ['abyss', 'breach', 'delirium', 'expedition', 'ritual', 'temple']);
   for (const m of routed) for (const s of m.route.steps) {
     assert.ok(s.title && (s.take?.length || s.todo?.length), `${m.id}: a step needs a title and something to do`);
     for (const [name, advice] of s.take || []) {

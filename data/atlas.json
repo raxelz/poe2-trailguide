@@ -2835,6 +2835,123 @@
           ]
         },
         "footer": "Compiled from search summaries of ConquestCapped, MetaRoad, Maxroll, Mobalytics and Game8 (Dec 2026, patch 1.0), plus your own screenshots for Get started. Numbers not all checked in the game; trust the game where it differs."
+      },
+      "route": {
+        "title": "Breach farm",
+        "blurb": "The picks of Maxroll and poe2fun for 1.0",
+        "by": "Maxroll and poe2fun",
+        "video": [
+          "poe2fun: Breach Atlas tree 1.0 (no date)",
+          "https://poe2fun.com/guides/breach-atlas-passives-guide"
+        ],
+        "src": "Maxroll (updated Dec 11, 2026) names three passives and gives no order; the order is poe2fun’s",
+        "steps": [
+          {
+            "title": "Choose the Wombgift",
+            "why": "A 100% better chance for the Wombgift you pick. It stands on the way to the first points, so it is the first passive. Maxroll calls Lavish “always a safe option”; another guide says Signet.",
+            "take": [
+              [
+                "Breeding Program",
+                "Choose Lavish",
+                "Currency and Catalysts. Signet gives rings, Ornate amulets, Banded belts."
+              ]
+            ]
+          },
+          {
+            "title": "A Breach you can finish",
+            "why": "poe2fun takes these first, on the lower left path from the start.",
+            "take": [
+              [
+                "Moment of Risk",
+                "Take it",
+                "Two extra rares when it stabilises: take the left fork if you can hold the Breach open."
+              ],
+              [
+                "Reality Wound",
+                "Take it",
+                "Ten more seconds before it collapses: take this one first if you are still chasing monsters when the ring closes."
+              ],
+              [
+                "Shape the Chains",
+                "Choose Bigger packs",
+                "poe2fun calls it Grow Quantity: more monsters on the edge. Maxroll picks by map: Empowered Rares for Unstable Breaches."
+              ]
+            ]
+          },
+          {
+            "title": "The Genesis Tree",
+            "why": "More points to spend on the Wombs you grow.",
+            "take": [
+              [
+                "Diverse Control",
+                "Take it",
+                "Two extra Genesis Tree points for each Womb."
+              ],
+              [
+                "Growing Wealth",
+                "Take it",
+                "Five extra points for the Currency Womb. Take Exquisite Design instead if you mostly grow amulets."
+              ]
+            ]
+          },
+          {
+            "title": "Vruun",
+            "why": "Vruun, Marshal of Xesht, drops Lineage Supports.",
+            "take": [
+              [
+                "Frantic Invasion",
+                "Take it",
+                "Doubles the chance an Unstable Breach has Vruun."
+              ],
+              [
+                "Study the Chains",
+                "Take it",
+                "50% more chance for his Lineage Supports."
+              ],
+              [
+                "Flesh Flower",
+                "Take it",
+                "After Vruun is defeated: his Head can go back to the Genesis Tree."
+              ]
+            ]
+          },
+          {
+            "title": "After a Stronghold",
+            "why": "These need a Breach Stronghold revealed, which needs Breachstones.",
+            "take": [
+              [
+                "Tear Open the Rift",
+                "Choose Every map, one more Breachstone",
+                "Maxroll: if you have Breachstones, consume the extra one so every revealed map gets a modifier. Keep the stone if you are still working towards Xesht."
+              ],
+              [
+                "Swelling Hives",
+                "Take it",
+                "One more wave of Hiveborn Monsters in a Hive."
+              ],
+              [
+                "Provoke the Swarm",
+                "Take it",
+                "Ailith gains skills that summon Breach Monsters."
+              ]
+            ]
+          },
+          {
+            "title": "After Xesht",
+            "why": "poe2fun takes Sole Purpose after Xesht, and says to skip Reactive Hiveseeding to keep your Unstable Breach route clear.",
+            "take": [
+              [
+                "Sole Purpose",
+                "Take it",
+                "Needs the Breach pinnacle boss defeated: 100% increased skill damage or 50% increased skill count for Ailith."
+              ]
+            ]
+          }
+        ],
+        "tips": [
+          "Skip Reactive Hiveseeding, says poe2fun, to keep your Unstable Breach route clear.",
+          "Breach has a second part: the order in which to spend points on the Genesis Tree, further down this page."
+        ]
       }
     },
     {
@@ -3102,7 +3219,76 @@
           "Overgear: Atlas tree",
           "https://overgear.com/guides/poe-2/atlas-tree-guide/"
         ]
-      ]
+      ],
+      "route": {
+        "title": "Delirium farm",
+        "blurb": "Maxroll’s recommended order for 1.0",
+        "by": "Maxroll",
+        "video": [
+          "Maxroll: Delirium (updated Dec 11, 2026)",
+          "https://maxroll.gg/poe2/resources/delirium"
+        ],
+        "src": "Maxroll lists these four first and says to fill the rest of the tree in the order of its list",
+        "steps": [
+          {
+            "title": "The expensive Emotions",
+            "why": "Potent Liquid Emotions are the pricey drops. Needs a Grand Mirror activated.",
+            "take": [
+              [
+                "You can’t scare me anymore!",
+                "Take it",
+                "Unique monsters can drop Potent Emotions when slain in the Fog. Maxroll’s first pick."
+              ]
+            ]
+          },
+          {
+            "title": "Work towards the Simulacrum",
+            "why": "Simulacrum Splinters drop once this is taken, and 300 of them make a Simulacrum.",
+            "take": [
+              [
+                "Is this about me... or you?",
+                "Take it",
+                "Simulacrum Splinters from Delirium monsters in level 75+ maps. Maxroll’s second pick. Needs a Simulacrum completed."
+              ]
+            ]
+          },
+          {
+            "title": "More loot and more Mirrors",
+            "why": "An extra boss shard in the Map Boss area means more loot, and more Grand Mirrors spread the Fog quickly.",
+            "take": [
+              [
+                "I see your true nature now!",
+                "Take it",
+                "An additional Boss shard, and better odds of Grand Mirrors. Maxroll’s third pick."
+              ]
+            ]
+          },
+          {
+            "title": "Spread the Fog",
+            "why": "Maxroll: the bottom option for a consistent spread, or the top one for a potentially more powerful, chance based approach. The wording changed in patch 0.5.5, so the app does not pick for you.",
+            "take": [
+              [
+                "Recurring Nightmares",
+                "Take it",
+                "Pick one of the two: more Deliriousness on the maps in the Fog, or the Fog reaching four more maps. Needs the Delirium boss defeated."
+              ]
+            ]
+          },
+          {
+            "title": "The rest of the tree",
+            "why": "Maxroll says to fill out the remaining passives in the order of its list. It names no more picks.",
+            "todo": [
+              [
+                "The small passives",
+                "Grand Mirror Chance, from the notables that lead to them. They only make the Fog spread faster."
+              ]
+            ]
+          }
+        ],
+        "tips": [
+          "Maxroll gives no order for the rest of the tree, so the numbers stop at the fourth passive."
+        ]
+      }
     },
     {
       "id": "expedition",
@@ -3438,7 +3624,110 @@
           "Overgear: Atlas tree",
           "https://overgear.com/guides/poe-2/atlas-tree-guide/"
         ]
-      ]
+      ],
+      "route": {
+        "title": "Expedition farm",
+        "blurb": "guides-factory’s 1.0 setup, with the picks of MazBro and aer0planeGaming",
+        "by": "guides-factory",
+        "video": [
+          "guides-factory: Expedition farming (updated Dec 26, 2026)",
+          "https://guides-factory.com/guides/poe2-expedition-farming-guide"
+        ],
+        "src": "Maxroll has no Expedition tree, so this is the only guide of the four with picks; the order is the one of its FAQ",
+        "steps": [
+          {
+            "title": "More Remnants",
+            "why": "More Remnants mean more chains. Both stand on the way to the rest of the tree. The first option is for builds that can handle more waves.",
+            "take": [
+              [
+                "Steady Development",
+                "Choose Remnant",
+                "Add a Verisium Remnant to Expeditions, if your build can handle the extra waves. Overgear also calls it its first Expedition pick."
+              ],
+              [
+                "Expanding Territory",
+                "Choose Extra Remnant",
+                "MazBro takes the extra Remnant for Grand Expeditions. Another guide takes the other option, more Expeditions."
+              ]
+            ]
+          },
+          {
+            "title": "Keep the loop going",
+            "why": "Logbooks and Remnants feed the next Expedition: the guide says to take the Logbook Chance passives so the loop pays for itself.",
+            "take": [
+              [
+                "Sown Seeds",
+                "Take it",
+                "Runic monsters have 50% increased chance to drop Logbooks per Runic modifier. Good for self-sustain."
+              ],
+              [
+                "Gaining Traction",
+                "Take it",
+                "Good for long Remnant chains."
+              ]
+            ],
+            "todo": [
+              [
+                "The small Logbook Chance passives",
+                "Take the ones you pass: they keep the loop self-sustaining."
+              ]
+            ]
+          },
+          {
+            "title": "Sell Liquid Verisium",
+            "why": "The guide marks it as required for the reroll strategy: a vendor you reroll with sells it.",
+            "take": [
+              [
+                "Feeling Lucky?",
+                "Take it",
+                "Required for the reroll strategy."
+              ]
+            ]
+          },
+          {
+            "title": "The Quest",
+            "why": "One node adds both: +1 Area Level and up to three modifiers.",
+            "take": [
+              [
+                "The Quest Continues",
+                "Take it",
+                "One node gives both an Area Level and modifiers."
+              ]
+            ]
+          },
+          {
+            "title": "Harder, richer runs",
+            "why": "More modifiers mean richer Expeditions. Take the harder option only while you can clear it.",
+            "take": [
+              [
+                "Double or Nothing",
+                "Choose Double",
+                "MazBro takes the harder, richer option and may switch back if it gets too hard."
+              ],
+              [
+                "Calculated Investment",
+                "Take it",
+                "The guide says pick to taste: power runes, experience or items."
+              ]
+            ]
+          },
+          {
+            "title": "The biome",
+            "why": "The biome you pick sets what the Expedition drops. It stands past Double or Nothing.",
+            "take": [
+              [
+                "Cultivate the Sea",
+                "Choose Water",
+                "MazBro picks Water; aer0planeGaming picks Forest for its Lineage support gem bonus."
+              ]
+            ]
+          }
+        ],
+        "tips": [
+          "Optional, says the guide: Face the Past and Buried Ambition. Strategic Advantage: the first option speeds runs up, the second helps weaker builds.",
+          "The guide says to fill most of your main Atlas tree first, and to have one other mechanic set up before the Expedition tree."
+        ]
+      }
     },
     {
       "id": "temple",
