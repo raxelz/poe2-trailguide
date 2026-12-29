@@ -4,9 +4,9 @@
 
 ### Added
 - **Guides → Farming**: creators who make farming videos, MisoxShiru for Abyss, Fubgun for Ritual and the Temple, and XTheFarmerX for crafting.
-- **Abyss page: how to farm it**, from MisoxShiru’s test of 170+ Abyss maps in 1.0. It compares Amanamu (steadier, best without item rarity) and Ulaman (higher ceiling, best with rarity), gives the waystone, tablet and master setups, says when Depths chance tablets are worth buying, and says Abyss is best run on top of boss rushing or cleansed maps. The numbers are his, counted at about 10 maps an hour.
-- **Ritual page: how to farm it**, from Fubgun’s 1.0 Ritual video: the three tablets, the waystone, the Head of the Nameless King, what to do in the map, which rewards to defer in the shop, and the Atlas picks. The Ritual tree now gives **Invigorated Sacrifices** a Guides tag on its 50% damage, 10% more Favours option, which he calls the best.
-- **Temple page: the snake chain**, from Fubgun’s guide: whether it is worth the 20 to 30 hours, what to do before you start, the rules that must not be broken (never loop, always keep fodder rooms, never level the Alchemy Lab), the order to build in, and the Legion Barracks.
+- **Farming routes on the Atlas**: the Abyss, Ritual and Temple pages now have a route made from a creator’s video (MisoxShiru for Abyss, Fubgun for Ritual and for the Temple’s snake chain). The passives it asks for are **numbered on the tree**, with the choice to make under the node and a ★ where the guides agree. Under the tree are its steps: each says why, lets you make the choice right there, and ticks off what you do in the game (tablets, waystone, building the Temple). The step you are on is open, finished ones fold away, and if you choose something else than the route says, it tells you. What you pick is the same mark as in the list below.
+- **Core → Ritual farm**: a route for the base tree from Fubgun’s Ritual video: summoning circles, rogue exiles and pack size.
+- **Ritual: Invigorated Sacrifices** gets a Guides tag on its 50% damage, 10% more Favours option, which Fubgun calls the best.
 - **Crafting tab**: crafting methods from creators, each with its steps and the video it comes from. It starts with XTheFarmerX’s amulet method (Auric Gold, Ancient Collarbone and Omen of Sinistral Necromancy cycling for a tier 1 Spirit roll).
 
 ## 0.17.3

@@ -79,18 +79,24 @@ function focus(nodes, step) {
   return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
 }
 
-function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, advice, fresh }) {
+// a notable is a circle, a keystone a diamond
+function shapeSvg(kind, x, y, r) {
+  return kind === 2 ? `<rect x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+}
+
+function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, advice, fresh, numbered }) {
   const r = RADIUS[kind];
   const where = point ? ' (point ' + point + (state === 'got' ? ', taken' : '') + ')' : '';
   const says = (advice ? '\nThis route: ' + advice : '') + (guide ? '\n★ ' + guide.text : '');
   const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '') + says;
-  const star = guide && state !== 'now' ? `<text class="atstar" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${Math.round(r * 1.6)}px">★</text>` : '';
-  const shape = kind === 2 ? `<rect x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
+  const num = point && (state === 'now' || (numbered && state === 'plan')); // the number of the step's passive stands in the node
+  const star = guide && !num ? `<text class="atstar" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${Math.round(r * 1.6)}px">★</text>` : '';
+  const shape = shapeSvg(kind, x, y, r);
   const press = name && kind !== 3 ? ` tnode" data-node="${id}` : '';
   // under the node: the choice to make there, and the star when the point number has taken its place inside
-  const below = [guide && state === 'now' ? '★' : '', choiceLabel(advice, guide)].filter(Boolean).join(' ');
+  const below = [guide && num ? '★' : '', choiceLabel(advice, guide)].filter(Boolean).join(' ');
   const under = below ? `<text class="atlabel" x="${x}" y="${y + r + 90}" text-anchor="middle">${esc(below)}</text>` : '';
-  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${state === 'now' ? `<text x="${x}" y="${y + 34}" text-anchor="middle">${point}</text>` : ''}${star}${under}</g>`;
+  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${num ? `<text x="${x}" y="${y + 34}" text-anchor="middle">${point}</text>` : ''}${star}${under}</g>`;
 }
 
 // around a node that was just taken: a ring going out, and rays too from one with a star
@@ -178,11 +184,11 @@ export function createAtlasTree({ api }) {
       return `<div class="atchoices" data-of="${node[0]}"><h4>${esc(node[1])} <span class="muted">(choose one)</span></h4>${rows.join('')}</div>`;
     },
     // the tree of a page; with a route's steps (Core), the route is drawn on it and the step you are on is numbered
-    treeHtml(m, steps = null, cur = -1) {
+    treeHtml(m, steps = null, cur = -1, opts = {}) {
       const tree = this.treeOf(m); if (!tree) return '';
       const stepOf = {}, points = {}, advice = {}; let k = 0;
       (steps || []).forEach((st, i) => st.take.forEach((t) => { stepOf[nz(t[1])] = i; points[nz(t[1])] = ++k; advice[nz(t[1])] = t[2]; }));
-      const marks = marksOf(m, tree.nodes), picks = steps ? moneyPicks(m, tree.nodes) : guidePicks(m, marks);
+      const marks = marksOf(m, tree.nodes), picks = steps && !opts.numbered ? moneyPicks(m, tree.nodes) : guidePicks(m, marks);
       const stateOf = (n) => {
         const step = stepOf[nz(n[1])];
         if (n[4] === 3) return 'root';
@@ -197,15 +203,15 @@ export function createAtlasTree({ api }) {
         const [A, B] = (fresh.has(a) && !fresh.has(b) ? [b, a] : [a, b]).map((id) => by.get(id)); // drawn towards the new node
         return `<line class="te${on ? ' on' : ''}${flow ? ' flow" pathLength="1' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`;
       });
-      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[nz(n[1])], chosen: chosen(n), guide: picks.get(n[0]), advice: advice[nz(n[1])], fresh: fresh.has(n[0]) }));
+      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[nz(n[1])], chosen: chosen(n), guide: picks.get(n[0]), advice: advice[nz(n[1])], fresh: fresh.has(n[0]), numbered: opts.numbered }));
       const bursts = [...fresh].map((id) => burstSvg(by.get(id), picks.has(id)));
       this.mapId = m.id;
       this.mf = box(tree.nodes); // the whole tree
-      this.mfocus = steps ? focus(tree.nodes, steps[cur]) : this.mf;
+      this.mfocus = steps ? focus(tree.nodes, opts.numbered ? { take: steps.flatMap((s) => s.take) } : steps[cur]) : this.mf; // a route to farm: all of it in view
       const v = this.views[m.id] || this.mfocus;
       return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${backdrop(m.id, this.mf, tree.nodes.find((n) => n[4] === 3))}${edges.join('')}${nodes.join('')}${bursts.length ? `<g class="atburst">${bursts.join('')}</g>` : ''}</svg>`
         + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="${steps ? 'Back to your step' : 'Reset the view'}" aria-label="${steps ? 'Back to your step' : 'Reset the view'}">◎</button><button type="button" data-z="all" title="Whole tree" aria-label="Show the whole tree">⛶</button></div>`
-        + legend(steps ? ROUTE_KEY : PLAIN_KEY, picks.size && (steps ? 'the Money tab’s pick' : 'the guides’ pick')) + this.choicesHtml(m, tree, marks)
+        + legend(steps ? ROUTE_KEY : PLAIN_KEY, picks.size && (steps && !opts.numbered ? 'the Money tab’s pick' : 'the guides’ pick')) + this.choicesHtml(m, tree, marks)
         + `<p class="muted small">Hover a node to see what it does, press it to mark it. Ctrl+scroll or + / − to zoom, drag to move around.</p></div>`;
     },
     // zoom (+ − buttons, the wheel over the map) and move (drag) the tree: this changes the part of the drawing in view

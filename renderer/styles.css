@@ -2073,3 +2073,13 @@ body.compact #deathBox, #tab-campaign.buffs-on #deathBox { display: none; }
 @keyframes atring { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(3); } }
 @keyframes atrays { from { opacity: 1; transform: scale(.4); } to { opacity: 0; transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) { #atBody .atmap .tn.pop, #atBody .atmap .tn.pop text.atstar, #atBody .atmap .te.flow, #atBody .atmap .atburst * { animation: none; } }
+
+/* Atlas: a farming route on a league page (route.js): the numbered passive of a step, its choices, and the line on where you are */
+:is(#atBody) .rn { flex: none; display: inline-grid; place-items: center; min-width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--at-hi, #e0a040); color: #000; font-size: 11px; font-weight: 700; }
+:is(#atBody) .rrow.on .rn { background: #7fdc8a; }
+:is(#atBody) .rrow[data-rnode] { cursor: pointer; }
+:is(#atBody) .rchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+:is(#atBody) .rchip { padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 80%, transparent); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+:is(#atBody) .rchip.adv { border-color: var(--at-hi, #e0a040); } :is(#atBody) .rchip.on { background: var(--at-hi, #e0a040); color: #000; font-weight: 700; }
+:is(#atBody) .rbar { height: 4px; margin: 0 0 8px; border-radius: 2px; background: rgb(255 255 255 / .1); overflow: hidden; } :is(#atBody) .rbar i { display: block; height: 100%; background: var(--at-hi, #e0a040); }
+:is(#atBody) .rhere { margin: 0 0 4px; }
