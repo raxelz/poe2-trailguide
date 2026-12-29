@@ -109,7 +109,7 @@ function tipHtml({ name, kind, state, point, chosen, effect, choices, advice, gu
   return `<b class="tth">${esc(name)}</b>${where ? `<small>${where}</small>` : ''}`
     + (chosen ? `<p class="ttc">Your choice: <b>${esc(chosen)}</b></p>` : '') + (effect ? `<p class="ttfx">${esc(effect)}</p>` : '')
     + (choices?.length ? `<ul class="ttch">${choices.map(([c, t]) => `<li${pick(c) ? ' class="pick"' : ''}><i>${pick(c) ? '★' : '•'}</i><span><b>${esc(c)}</b>${t && nz(t) !== nz(c) ? ' ' + esc(short(t.replace(/\s+/g, ' '))) : ''}</span></li>`).join('')}</ul>` : '')
-    + (advice ? `<p class="ttr">This route: ${esc(advice)}</p>` : '') + (guide ? `<p class="ttg">★ ${esc(guide.text)}</p>` : '');
+    + (advice ? `<p class="ttr">This route: ${esc(advice)}</p>` : '') + (guide?.text ? `<p class="ttg">★ ${esc(guide.text)}</p>` : '');
 }
 
 function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, advice, fresh, numbered, choices }) {
@@ -211,6 +211,7 @@ export function createAtlasTree({ api }) {
       const stepOf = {}, points = {}, advice = {}, keyOf = (n) => (opts.numbered ? n[0] : nz(n[1])); let k = 0; // a route to farm names the nodes by id (a small passive is on a tree many times); Core's names them
       (steps || []).forEach((st, i) => st.take.forEach((t) => { const key = opts.numbered ? t[0] : nz(t[1]); stepOf[key] = i; points[key] = ++k; advice[key] = t[2]; }));
       const marks = marksOf(m, tree.nodes), picks = steps && !opts.numbered ? moneyPicks(m, tree.nodes) : guidePicks(m, marks);
+      if (opts.numbered) for (const [id, a] of Object.entries(advice)) if (/^Choose /.test(a) && !picks.has(+id)) picks.set(+id, { quiet: true }); // a choice a route makes is a guide's pick too, even where the page ranks nothing
       const stateOf = (n) => {
         const step = stepOf[keyOf(n)];
         if (n[4] === 3) return 'root';
