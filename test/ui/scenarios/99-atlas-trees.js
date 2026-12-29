@@ -27,8 +27,15 @@ module.exports = {
 
     await t.eval(press('Sprawling Rupture'));
     t.check(await t.eval(`!!document.querySelector('#atBody .atopt.on[data-take$="Sprawling Rupture"]')`), 'a passive is marked in the list too');
+    t.check(await t.eval(`document.querySelectorAll('#atBody .tn.pop').length === 1 && !!document.querySelector('#atBody .atburst circle')`), 'the node just taken is animated');
+    await t.eval(`Atlas.draw(); 0`);
+    t.check(await t.eval(`!document.querySelector('#atBody .tn.pop, #atBody .atburst')`), 'and only once');
     await t.click('#atBody .atopt[data-take$="Sprawling Rupture"]');
     t.check(!(await t.eval(lit('Sprawling Rupture'))), 'and unmarked from the list');
+    // the first node out from the start: its link runs to it
+    await t.eval(`(() => { const { nodes, edges } = Atlas.trees.abyss, start = nodes.find((n) => n[4] === 3)[0], link = edges.find((e) => e.includes(start)); Atlas.pressNode(Atlas.page(), link.find((id) => id !== start)); })(); 0`);
+    t.check(await t.eval(`document.querySelectorAll('#atBody .te.flow').length === 1`), 'with its link from a lit node');
+    await t.eval(`Atlas.taken = {}; Atlas.draw(); 0`); // a clean tree for the checks below
 
     await t.eval(press('Depths Chance'));
     t.check(await t.eval(`[...document.querySelectorAll('#atBody .atmine')].some((e) => e.textContent === '1 of 17 taken on the tree')`), 'a small passive is counted in the list');
