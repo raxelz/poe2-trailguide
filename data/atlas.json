@@ -3,6 +3,13 @@
     {
       "id": "core",
       "name": "Core",
+      "money": [
+        {"node": "Edict’s Aftermath", "why": "Essences: take it"},
+        {"node": "Essence Dowsing", "why": "Essences: choose Greater Essence of Abrasion", "choice": "Abrasion"},
+        {"node": "Crystalline Patterns", "why": "Essences: choose Perfect Essence of Battle", "choice": "Battle"},
+        {"node": "Corrupted Lattices", "why": "Essences: choose “corrupt an additional time” (a gamble)", "choice": "Corrupt again"},
+        {"node": "Environment of the Exceptional", "why": "Exceptional items: take it"}
+      ],
       "intro": "The main Atlas tree: 75 points, not tied to one kind of content. It is the largest tree and few of its passives give a drop, so this page mostly lists what each passive does, grouped by theme. Where one names an item with a price, you see it under the passive. I shortened the long ones and left out their level requirements.",
       "theme": {
         "ac": "#6aa6d8",
@@ -2599,6 +2606,7 @@
       "nodes": [
         {
           "name": "You can’t scare me anymore!",
+          "rec": {"rank": 1, "why": "Maxroll (Dec 11, 2026) lists it as its first pick."},
           "kind": "Atlas passive",
           "text": "Unique monsters have a chance to drop Potent Emotions when slain within Delirium Fog: 5% for humanoids (Melancholy), beasts (Ferocity) and constructs (Contempt). Needs a Grand Mirror activated. (poe2db)",
           "does": "Adds a chance for the Potent Liquid Emotions, the pricey ones. Maxroll (Dec 11, 2026) lists it as its first pick.",
@@ -2639,6 +2647,7 @@
         },
         {
           "name": "Is this about me... or you?",
+          "rec": {"rank": 2, "why": "Maxroll (Dec 11, 2026) lists it as its second pick."},
           "kind": "Atlas passive",
           "text": "Simulacrum Splinters can drop from Delirium monsters in level 75+ maps, and Megalomaniac Jewels found have a 10% chance to allocate 3 notable passive skills. Needs a Simulacrum completed. (poe2db)",
           "does": "Works toward the Simulacrum: 300 Splinters make one. Maxroll (Dec 11, 2026) lists it as its second pick.",
