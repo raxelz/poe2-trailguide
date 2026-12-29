@@ -9,6 +9,7 @@
 ### Changed
 - Each tree is drawn in the colour of its page's button: Core blue, Abyss green, Ritual red, Breach purple, and so on.
 - Behind each tree is a pattern after the look of its content: cracks for Abyss, a summoning circle for Ritual, a shattered mirror for Delirium and so on.
+- A star marks the nodes of a league tree that the guides have a view on, and the choices under the tree carry the same **Guides** tags as the list.
 - Hovering a node of the Core tree also says what it does.
 - The mouse wheel scrolls the page over a tree that is shown whole.
 
