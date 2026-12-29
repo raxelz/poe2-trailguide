@@ -1,0 +1,26 @@
+{
+  "intro": "Crafting methods from creators, each with the video it comes from. They are written down from the videos and not tried by this app. Prices change every day, so check each currency on the Market tab before you start.",
+  "recipes": [
+    {
+      "id": "amulet-spirit-cycling",
+      "title": "Amulet: double fracture and essence cycling",
+      "sub": "A cheap amulet made into one worth several divines, aiming for a tier 1 Spirit roll",
+      "by": "XTheFarmerX",
+      "video": ["I made 100s Of DIVINE With INSANE Double Fracture Essence Cycling Tech (YouTube Short)", "https://www.youtube.com/shorts/Q9qlVwleun0"],
+      "intro": "He sold hundreds of divines of amulets in a couple of days during a zero-to-mirror challenge. They are cheap to make because of the crafting currencies of the 1.0 league.",
+      "needs": ["An amulet worth about 1 divine", "2 Auric Gold (about 1⅔ divines each, so about 3½ divines for two)", "Ancient Collarbone", "Omen of Sinistral Necromancy", "Perfect Essence of Enhancement or a Runic Alloy, to fill a prefix"],
+      "steps": [
+        "Start with an amulet worth about 1 divine.",
+        "Use two Auric Gold to remove two prefixes. In the video he removed life, then maximum Energy Shield, and the amulet ended with tier 1 life and tier 1 armour.",
+        "Use an Ancient Collarbone on the amulet and look for Spirit. If you miss it, go on to the next steps.",
+        "Fill a prefix with a Perfect Essence (here Enhancement, for global armour and Energy Shield) or a Runic Alloy (here maximum ward).",
+        "Use an Omen of Sinistral Necromancy and go again for Spirit. You can repeat this as long as you like: it took him about five tries to hit tier 1 Spirit.",
+        "The amulet then has the fractured rolls you kept and a tier 1 Spirit."
+      ],
+      "notes": [
+        "It is a 40-second Short, so some steps are not shown. In particular, it does not show how a missed Spirit roll is cleared between tries, or the first fracture; check the long video or try it on a cheap amulet first.",
+        "The prices he names are from the day he made it."
+      ]
+    }
+  ]
+}

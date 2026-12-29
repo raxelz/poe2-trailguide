@@ -200,6 +200,7 @@ body:not(.compact) #nextStep .nxt { font-size: 14px; line-height: 1.3; }
 #stepTip.off { display: flex; align-items: center; gap: 8px; padding: 6px 8px; } #stepTip.off span { flex: 1; }
 body.compact #stepTip { margin: 4px 0 0; }
 /* a card of checkboxes: the game setup checklist and the Campaign settings */
+.craft p, .craftintro { margin: 6px 0; } .craft h4 { margin: 8px 0 3px; color: var(--gold2); font-size: 12px; } .craft ul, .craft ol { margin: 0 0 4px; padding-left: 20px; } .craft li { margin: 2px 0; } .craftsrc { opacity: .85; }
 .checkcard { margin: 0 0 8px; padding: 7px 10px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 8px; font-size: 12px; line-height: 1.35; }
 .checkcard .sh { display: flex; justify-content: space-between; gap: 8px; } .checkcard .sh b { color: var(--gold2); }
 .checkcard label.row { margin: 6px 0 0; }

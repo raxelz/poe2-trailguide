@@ -1504,6 +1504,34 @@
           "list": true
         },
         {
+          "name": "Farming it (MisoxShiru, 170+ maps)",
+          "kind": "Farming guide",
+          "text": "MisoxShiru ran over 170 Abyss maps in 1.0 with no item rarity on his character and counted what they sold for, at about 10 maps an hour. Both main factions work; Amanamu is the steadier one.",
+          "does": "Abyss alone averaged about 12 divines an hour, and the video calls it a weak farm this league. It is meant to be run on top of boss rushing or cleansed maps, not by itself. For comparison he puts Expedition and Ritual at roughly 35 to 40 divines an hour.",
+          "options": [
+            {
+              "name": "Amanamu",
+              "note": "The steady pick, best with no item rarity. 77 maps: 12.2 divines an hour on average, best run 18.9. Amanamu always gives Lightless Voids, so a map with no Omen of Light still pays. Cheap setup: alch a waystone with six modifiers and go, since the rare at the end is what drops the omens. Juiced setup: about 30% effectiveness and 35% item rarity, roughly one chaos a map."
+            },
+            {
+              "name": "Ulaman",
+              "note": "The higher ceiling, best with item rarity on your character (not tested by him; he cites Red Viles for that). 76 maps with no rarity: 11.9 divines an hour on average, best run 23.8, helped by a 65% chance of the Depths and three Omens of Light. At the end of the Depths the rare can split into up to three copies, and each can drop an omen. Use tier 15 waystones with at least 30% effectiveness and 30 to 35% item rarity."
+            },
+            {
+              "name": "Tablets and master",
+              "note": "Two Abyss tablets and one Delirium tablet (three Abyss tablets also work). Only the last rare of the Depths drops the loot that matters, and the tablet modifiers do not carry into the Depths, so which Abyss tablet you use hardly matters. The Delirium tablet adds splinters and Grand Mirrors. Master: Doriani, with the chance for cleansed maps (or the extra modifier on magic monsters)."
+            },
+            {
+              "name": "Depths chance",
+              "note": "Not worth buying for Amanamu. Abyss tablets already give about 170% increased chance to lead to the Depths; one Depths chance tablet makes that about 7% more overall, two 13%, three 20%, which is one or two extra Depths in 20 maps. For Ulaman it helps a little more, but do not pay much for it."
+            },
+            {
+              "name": "Pair it with something else",
+              "note": "Abyss on top of boss rushing added about 9.2 divines an hour in two tests of 38 maps; combined, about 21.4 with Amanamu and 21.1 with Ulaman. Cleansed maps are the other pairing. One Omen of Light in 20 maps is worth about 7 divines an hour, which is why single runs vary so much."
+            }
+          ]
+        },
+        {
           "name": "Vessel of Kulemak",
           "kind": "Always on",
           "text": "Maxroll (updated Dec 11, 2026, patch 1.0): the uniques Kulemak drops.",
@@ -1556,6 +1584,10 @@
         [
           "Maxroll: Abyss omen farming",
           "https://maxroll.gg/poe2/currency/200-delirium-abyss-farming-strategy"
+        ],
+        [
+          "MisoxShiru: I Farmed 170+ Abyss Maps in PoE 2 1.0 (YouTube)",
+          "https://www.youtube.com/watch?v=Euogs6ywvmw"
         ]
       ],
       "theme": {
@@ -1617,7 +1649,7 @@
               ],
               "rec": {
                 "rank": 1,
-                "why": "The only pick a guide names: Maxroll (updated Dec 11, 2026) says Tainted is “always great for hunting Headhunter and Mageblood”. No guide ranks the other four, so they have no tag."
+                "why": "The only pick the guides name: Maxroll (updated Dec 11, 2026) says Tainted is “always great for hunting Headhunter and Mageblood”, and Fubgun’s video takes it for the belts. No guide ranks the other four, so they have no tag."
               }
             },
             {
@@ -1645,7 +1677,7 @@
         {
           "name": "Invigorated Sacrifices",
           "kind": "Atlas passive, pick one",
-          "text": "Needs the Ritual boss killed (poe2db). Pick one of three bonuses. Maxroll calls its second option best “to see more items” and its third best when you have too many deferred items and need Tribute, but it does not say which effect is which number, so there is no guides tag here.",
+          "text": "Needs the Ritual boss killed (poe2db). Pick one of three bonuses. Maxroll calls its second option best “to see more items” and its third best when you have too many deferred items and need Tribute, but it does not say which effect is which number. Fubgun’s video (Dec 2026) takes the one with 50% increased Damage and 10% more Favours.",
           "does": "Changes how much Tribute the revived monsters cost you, or how many Favours you see. It adds no drops of its own, so there are no prices.",
           "options": [
             {
@@ -1658,7 +1690,11 @@
             },
             {
               "name": "More Favours",
-              "note": "Skills from Ritual Altars deal 50% increased Damage, and Ritual Altars offer 10% increased number of Favours."
+              "note": "Skills from Ritual Altars deal 50% increased Damage, and Ritual Altars offer 10% increased number of Favours.",
+              "rec": {
+                "rank": 1,
+                "why": "Fubgun calls it by far the best Ritual pick, if you can survive the extra damage. He names another of the three as the fallback for a squishy character, but not which."
+              }
             }
           ]
         },
@@ -1748,6 +1784,38 @@
             },
             {
               "name": "Omen of Refreshment"
+            }
+          ]
+        },
+        {
+          "name": "Farming it (Fubgun, 1.0)",
+          "kind": "Farming guide",
+          "text": "Fubgun’s Ritual setup for 1.0. It needs no item rarity on your character, because the money is in the Ritual window and not in the monsters’ drops. It is easy to start and costs a few divines for the tablets.",
+          "does": "He rates it less than in 0.5 (it was nerfed), but still a strong farm. Most omens sell for 4 to 5 divines each, one omen pays for a whole setup, and you get several in ten maps.",
+          "options": [
+            {
+              "name": "Tablets",
+              "note": "Three tablets. 1: the unique Ritual tablet that doubles how many times you can reroll Favours at altars. 2: a tablet whose only modifier is “Favours at Ritual altars can be rerolled three additional times”. 3: a tablet with increased omen chance (aim for 50 to 55% or more) and reduced Tribute cost for Favours (26% or more). More Ritual modifiers on tablet 2 help, but it needs nothing else. A city map can give a second reroll tablet, but cities are weaker in 1.0 and not needed."
+            },
+            {
+              "name": "Waystone",
+              "note": "Tier 15 with six modifiers (fewer modifiers means you cannot run three tablets). The only stat that matters is pack size, 20% or more: more monsters in the Ritual means more Favour. To make them: alch and exalt a pile of maps, vendor the tier 14s, sell the good tier 16s (some sell for a divine), and keep the tier 15s with 20% pack size. The rest suit another strategy, such as Expedition."
+            },
+            {
+              "name": "Head of the Nameless King",
+              "note": "Worth using even if it is dear: it usually pays for itself with the guaranteed rewards. Take it to the Ritual area and attach it to give your next six maps more rerolls and more Tribute. You choose a chain of six maps on the map, and each map shows a guaranteed reward (a divine, a high-value unique, or a Ritual bonus such as 20% more Favours or 25% more Tribute). The rewards belong to the path you choose, not to the map you click, so look at the paths and take the one with the most. A chain that ends in the Forbidden War cannot be finished until you have unlocked it."
+            },
+            {
+              "name": "Running the map",
+              "note": "Rush the boss and do not start any Ritual before it: the boss’s Ritual comes first, because the boss gives a lot of extra Tribute. If there is a summoning circle, do that Ritual second, since its unique boss gives more Tribute too. Then do the others."
+            },
+            {
+              "name": "What to defer in the shop",
+              "note": "Defer only high-value rewards. Under about 10,000 Favour, anything worth at least half a divine is fine. Over 10,000 Favour it should be worth two divines or more, and at 20,000 or more look for 5 to 10 divines or more. All omens are worth it. A deferred reward cannot leave for at least one map and gets cheaper each time you defer it. A red outline means it will be gone in the next Ritual."
+            },
+            {
+              "name": "Atlas tree and master",
+              "note": "Master: the node for increased tablet effect is the one that matters, and the extra chance of random content (it includes summoning circles) is worth taking. Tree: take Tainted, and the Invigorated Sacrifices option with 50% increased Damage and 10% more Favours. On the base tree only summoning circles, pack size and rogue exiles matter: always take the summoning circle on the random content choices, take pack size, and extra chance of rare monsters."
             }
           ]
         },
@@ -1867,6 +1935,10 @@
         [
           "Maxroll: Ritual",
           "https://maxroll.gg/poe2/resources/ritual"
+        ],
+        [
+          "Fubgun: How to Farm Ritual in 1.0, mageblood/hh Fishing (YouTube)",
+          "https://www.youtube.com/watch?v=YeWhDxU3HnU"
         ]
       ]
     },
@@ -2606,7 +2678,10 @@
       "nodes": [
         {
           "name": "You can’t scare me anymore!",
-          "rec": {"rank": 1, "why": "Maxroll (Dec 11, 2026) lists it as its first pick."},
+          "rec": {
+            "rank": 1,
+            "why": "Maxroll (Dec 11, 2026) lists it as its first pick."
+          },
           "kind": "Atlas passive",
           "text": "Unique monsters have a chance to drop Potent Emotions when slain within Delirium Fog: 5% for humanoids (Melancholy), beasts (Ferocity) and constructs (Contempt). Needs a Grand Mirror activated. (poe2db)",
           "does": "Adds a chance for the Potent Liquid Emotions, the pricey ones. Maxroll (Dec 11, 2026) lists it as its first pick.",
@@ -2647,7 +2722,10 @@
         },
         {
           "name": "Is this about me... or you?",
-          "rec": {"rank": 2, "why": "Maxroll (Dec 11, 2026) lists it as its second pick."},
+          "rec": {
+            "rank": 2,
+            "why": "Maxroll (Dec 11, 2026) lists it as its second pick."
+          },
           "kind": "Atlas passive",
           "text": "Simulacrum Splinters can drop from Delirium monsters in level 75+ maps, and Megalomaniac Jewels found have a 10% chance to allocate 3 notable passive skills. Needs a Simulacrum completed. (poe2db)",
           "does": "Works toward the Simulacrum: 300 Splinters make one. Maxroll (Dec 11, 2026) lists it as its second pick.",
@@ -3344,6 +3422,38 @@
               "note": "Atziri’s Temple has +1 Area Level. (poe2db)"
             }
           ]
+        },
+        {
+          "name": "The snake chain (Fubgun, 1.0)",
+          "kind": "Farming guide",
+          "text": "Fubgun’s guide to the “snake chain” temple, a layout by RS Fearless: one long chain of rooms joined to the Architect, so the whole temple is full of high-effectiveness rare monsters, rarity and humanoids, like your own waystone map.",
+          "does": "Is it worth it? He says the temple was stealth-nerfed (reports of about 40% less loot). A finished one still gives roughly 4 to 5 divines of raw loot a run (7 to 8 counting everything), perhaps 35 to 40 divines an hour. That is good, not top tier (the best farms make 50 to 60 or more). It takes 20 to 30 hours to build, so he says it is for people who enjoy building the temple. Its good points: no tablets, cities or Grand Mirrors to buy; you run three Temple tablets with 60 crystals; it is cheap, and it fits the travelling the current league asks for.",
+          "options": [
+            {
+              "name": "Before you start",
+              "note": "Do all three first. Kill Atziri at least once; he says you cannot unlock all your temple points without it. Get the Architect to the exact spot he shows (build a road to it and put road tiles around it so it can spawn nowhere else, then kill him; it is about 50/50 whether he stays there). Take down the Architect’s special rooms, such as the ones with lineage gems or currency chests, because they get in the way. There is no way to reset a temple; killing Atziri destroys most of one quickly, which is a way to start over."
+            },
+            {
+              "name": "Rules that must not be broken",
+              "note": "1. Never make a loop: if any room of the chain connects back to the start or to another part of the chain, the temple is ruined. 2. Do not connect to the Architect until the guide says so. 3. Always keep enough fodder rooms (any room that is not part of the chain, on the road to one side), because a temple loses about 13% of its rooms when it destabilises and takes the fodder first; without enough, it takes rooms from the chain. Always put a road in a straight line and the fodder beside it. 4. Roads must connect to another road. 5. Never level an Alchemy Lab with a medallion or run a level 3 one: it turns into a road and leaves a gap in your chain."
+            },
+            {
+              "name": "Building it",
+              "note": "Start with Golem Works and Smithy pairs along the outer wall. Put the room you want next to the road: when the temple destabilises, the road is removed with a 50/50 or one in three chance (the more rooms that can go, the worse), and you try again if it is not. Do both chains at once, since they use different rooms. Then comes the corner (Smithy, Golem Works, Smithy, then the road must go; it is a 25% chance, so use a Sacrificial Chamber dagger here), the Armory and Alchemy Lab corner, the Thaumaturge, then the hard part: Sacrificial Chamber, Corruption Chamber and Thaumaturge, probably all in one turn. After that, Armory, Garrison and Commander rooms connect you to the Architect from the top. Once connected, the chain is safe so long as it has no loops and you keep enough fodder."
+            },
+            {
+              "name": "Sacrificial Chamber and medallions",
+              "note": "The Sacrificial Chamber is the rarest room, there is no medallion for it, you can only have one, and its dagger removes any hanging room, so the odds of a destabilisation become a sure thing. Do not spend its daggers until the guide says so (early on, to help the Golem and Smithy chain, is fine, but you must get a new one later). Run every room until you hold six medallions: Golem Works and Smithy medallions help the early chain and rooms like Smithies often drop them. Save them for the turns that need three rooms at once."
+            },
+            {
+              "name": "The last extensions",
+              "note": "The first extension takes a Garrison, an Armory and an Alchemy Lab in one turn with a dagger on the Garrison. The next ones are Commander, Garrison, Armory (a one in four chance each turn, so it can take hours) and Garrison, Commander, Garrison. The final connection back to the Architect uses a Thaumaturge, an Alchemy Lab and a Corruption Chamber; this is the one place where a leveled Alchemy Lab destabilising is good, or you can use your last dagger."
+            },
+            {
+              "name": "Legion Barracks",
+              "note": "The reason for this layout. A Garrison next to the Spymaster becomes a Legion Barracks, which gives a great deal of increased rare monsters, and you can have only one Spymaster in the temple. Always put new Garrisons beside it. Hanging spare rooms (Thaumaturge, Commander) can be placed where they connect to nothing else; never to the Architect."
+            }
+          ]
         }
       ],
       "sources": [
@@ -3358,6 +3468,10 @@
         [
           "Overgear: Atlas tree",
           "https://overgear.com/guides/poe-2/atlas-tree-guide/"
+        ],
+        [
+          "Fubgun: The Snake Temple is back, Full Guide and is it worth it? (YouTube)",
+          "https://www.youtube.com/watch?v=8alzbHmejF0"
         ]
       ]
     },
