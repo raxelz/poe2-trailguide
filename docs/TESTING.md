@@ -40,7 +40,9 @@ behaviour is right, only that it did not change. That is what makes them safe to
   - `main-process`: `main.js` is loaded with a fake `electron` (`test/unit/helpers/load-main.js`), and its ipc handlers are called: settings, the poe.ninja
     cache and its limits, `Client.txt` parsing (`test/fixtures/log/Client.txt`), data lookups.
   - `ipc-contract`: `preload.js`, the handlers in `main.js` and what the page calls on `window.api` agree, and the whole list is kept.
+  - `main-platform`, `main-league`, `main-report`: `main/platform.js` and `main/unzip.js` (the Linux and macOS places, key presses and the update zip), `main/league.js` (follow the current league unless one is picked) and `main/report.js` (the issue address). `regex-damage`, `regex-swords`: the new Regex groups. `renderer-deaths`: the deaths per act.
   - `release`: the changelog has a section for the version in `package.json`.
+  - **Only Windows has been tried with the real game.** The tests are set up to run on Windows, Linux and macOS in GitHub (`test.yml`; the macOS run has not finished yet), but nothing here can say that the game log, the copy key press or the overlay work over a real game on Linux or macOS: those are experimental.
 - **UI tests** (`test/ui`). `run.js` opens `renderer/index.html` with `stub-preload.js`: a fake `window.api` answering from `test/fixtures`
   (a pinned copy of the data, poe.ninja answers, settings), a clock that stands still and dice that always roll the same. Each file in
   `test/ui/scenarios` drives the page like a player (clicks, and what the game log would say) and saves the readable HTML of what it draws

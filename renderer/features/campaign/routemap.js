@@ -62,6 +62,7 @@ return {
     $('#actEmpty').innerHTML = empty ? `<h4>${esc(act.label)} · ${esc(act.title || '')}</h4>${(act.about || []).map((p) => `<p>${this.markup(p)}</p>`).join('')}` : '';
     const showIdx = empty ? this.cur : this.sel ?? (this.flat[this.cur].act === this.view ? this.cur : this.flat.findIndex((z) => z.act === this.view));
     this.showZone(showIdx);
+    this.drawDeaths();
   },
   // how many zones fit side by side without shrinking them (0 width = the tab is hidden: assume the normal layout)
   mapColsFor() {

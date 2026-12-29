@@ -59,6 +59,7 @@ contextBridge.exposeInMainWorld('api', {
   updateDownload: () => ipcRenderer.invoke('update:download'),
   updateInstall: () => ipcRenderer.invoke('update:install'),
   onUpdateProgress: on('update-progress'),
+  reportProblem: () => ipcRenderer.invoke('report:open'),
   updatePage: () => ipcRenderer.invoke('update:page'),
   updateSkip: (v) => ipcRenderer.invoke('update:skip', v),
   // price check

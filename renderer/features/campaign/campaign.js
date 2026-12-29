@@ -9,11 +9,12 @@ import { createLogRules } from './logrules.js';
 import { createPosition } from './position.js';
 import { createRouteMap } from './routemap.js';
 import { createCards } from './cards.js';
+import { createDeaths } from './deaths.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
 export function createCampaign({ api, clock, peers }) {
 const Campaign = {
-  acts: [], flat: [], cur: 0, alias: {}, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, lost: {}, stepMap: {}, showBuffs: false, buffFold: {},
+  acts: [], flat: [], cur: 0, alias: {}, view: 0, sel: null, done: {}, hint: {}, dismissed: {}, auto: {}, sayIdx: [], incIdx: [], incTimes: {}, recvIdx: [], inZone: '', areaIdx: [], pointIdx: [], points: {}, visited: {}, needs: {}, zoneIds: {}, lastInferred: 0, leaveGis: [], leaveShown: new Set(), reach: 0, counts: {}, lost: {}, deaths: {}, stepMap: {}, showBuffs: false, buffFold: {},
   async init() {
     this.acts = (await api.data('route')) || [];
     // League steps ("league" in route.json, e.g. "conquerors") are extras for one league. With the switch off they are not part of the
@@ -32,7 +33,7 @@ const Campaign = {
     this.acts.forEach((a, ai) => a.zones.forEach((z, zi) => this.flat.push({ ...z, act: ai, zi })));
     const p = store.get('progress', {});
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1));
-    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {}; this.lost = p.lost || {}; this.settle();
+    this.reach = Math.min(p.reach || 0, this.flat.length - 1); this.counts = p.counts || {}; this.lost = p.lost || {}; this.deaths = p.deaths || {}; this.settle();
     this.done = p.done || {};
     this.hint = p.hint || {};
     this.dismissed = p.dismissed || {};
@@ -115,9 +116,9 @@ const Campaign = {
     $('#nextZone').onclick = () => this.step(+1);
     this.render();
   },
-  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), counts: this.counts, lost: this.lost, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }); },
+  save() { store.set('progress', { cur: this.cur, reach: this.maxReach(), counts: this.counts, lost: this.lost, deaths: this.deaths, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }); },
   // one character's progress, as stored (see Chars)
-  snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, lost: this.lost, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }; },
+  snapshot() { return { cur: this.cur, reach: this.maxReach(), counts: this.counts, lost: this.lost, deaths: this.deaths, done: this.done, hint: this.hint, dismissed: this.dismissed, snoozed: this.snoozed, auto: this.auto }; },
   load(p) {
     p = p || {};
     this.cur = Math.min(p.cur || 0, Math.max(0, this.flat.length - 1)); this.reach = Math.min(p.reach || 0, Math.max(0, this.flat.length - 1)); this.counts = p.counts || {}; this.lost = p.lost || {}; this.settle();
@@ -126,10 +127,10 @@ const Campaign = {
     this.view = this.flat[this.cur]?.act || 0; this.sel = null;
     this.dropDerivedHints(); this.infer(); this.save(); this.render();
   },
-  reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.lost = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.snoozed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
+  reset() { this.real = null; this.leaveGis = []; this.leaveShown = new Set(); $('#leaveBox')?.classList.add('hidden'); this.cur = 0; this.reach = 0; this.counts = {}; this.lost = {}; this.deaths = {}; this.done = {}; this.hint = {}; this.dismissed = {}; this.snoozed = {}; this.auto = {}; this.view = 0; this.sel = null; this.save(); this.render(); }
 };
 // the methods that moved out (see the files next to this one) are mixed back on: `this` is still the Campaign
-Object.assign(Campaign, createBuffs({ clock }), createTicking({ clock }), createLogRules({ clock, peers }), createPosition({ peers }), createRouteMap({ peers }), createCards({ peers }));
+Object.assign(Campaign, createBuffs({ clock }), createDeaths(), createTicking({ clock }), createLogRules({ clock, peers }), createPosition({ peers }), createRouteMap({ peers }), createCards({ peers }));
 
 return Campaign;
 }

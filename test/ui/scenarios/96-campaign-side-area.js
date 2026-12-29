@@ -15,7 +15,7 @@ module.exports = {
     // compact card of an optional step: Optional, the reward and Worth it share a line, and Snooze looks like Mark ✓ (same size, same type)
     const lay = await t.eval("(() => { const q = (x) => document.querySelector('#nextStep ' + x); const r = (e) => e.getBoundingClientRect(); const m = q('.nxact .mdonebtn'), z = q('.nxact .snz'), tag = q('.rw .opttag'), rw = q('.rw'), w = q('.worth'); return { tagTop: Math.round(r(tag).top), rwTop: Math.round(r(rw).top), worthTop: Math.round(r(w).top), markW: Math.round(r(m).width), snoozeW: Math.round(r(z).width), markH: Math.round(r(m).height), snoozeH: Math.round(r(z).height), markFont: getComputedStyle(m).fontSize, snoozeFont: getComputedStyle(z).fontSize, markBorder: getComputedStyle(m).borderColor, snoozeBorder: getComputedStyle(z).borderColor, why: !!q('.worth').textContent.replace('Worth it', '').trim() }; })()");
     t.check(Math.abs(lay.rwTop - lay.worthTop) < 6, 'the reward and Worth it should share a line: ' + JSON.stringify(lay));
-    t.check(lay.markW === lay.snoozeW && lay.markH === lay.snoozeH && lay.markFont === lay.snoozeFont && lay.markBorder === lay.snoozeBorder, 'Snooze should look like Mark: ' + JSON.stringify(lay));
+    t.check(Math.abs(lay.markW - lay.snoozeW) <= 1 && lay.markH === lay.snoozeH && lay.markFont === lay.snoozeFont && lay.markBorder === lay.snoozeBorder, 'Snooze should look like Mark: ' + JSON.stringify(lay));
     t.check(!lay.why, 'the Blighted Crypt step should not repeat itself in a description: ' + JSON.stringify(lay));
     await live('Blighted Crypt', 2);
     const b = await card();

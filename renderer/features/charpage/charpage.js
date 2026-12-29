@@ -365,7 +365,7 @@ const CharPage = {
     const d = this.data; this.panel = false;
     let build = '';
     if (!d) build = '<div class="muted small">Looking for the build planner…</div>';
-    else if (!d.dir) build = '<div class="muted small">The game\u2019s build planner folder was not found (<code>Documents\\My Games\\Path of Exile 2\\BuildPlanner</code>).</div>';
+    else if (!d.dir) build = '<div class="muted small">The game\u2019s build planner folder was not found (<code>My Games/Path of Exile 2/BuildPlanner</code>, in Documents on Windows and in Steam\u2019s Proton folder on Linux).</div>';
     else {
       const own = name && store.get('homeBuild', {})[name], mine = own && d.builds.find((b) => b.file === own);
       const pick = name && d.active.find((a) => a.character.toLowerCase() === name.toLowerCase()), sel = mine || (pick && d.builds.find((b) => b.file === pick.file));
