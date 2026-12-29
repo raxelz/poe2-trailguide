@@ -50,7 +50,7 @@ export function guidePicks(m, marks) {
   for (const [id, mark] of marks) {
     const offered = mark.pick ? mark.choices.map((i) => passives.get(mark.pick).options[i]) : [listed.get(mark.take)];
     const [best] = offered.filter((o) => o?.rec).sort((a, b) => a.rec.rank - b.rec.rank);
-    if (best) picks.set(id, { text: 'Guides: ' + ordinal(best.rec.rank) + (mark.pick ? ', ' + best.name : '') });
+    if (best) picks.set(id, { text: 'Guides: ' + ordinal(best.rec.rank) + (mark.pick ? ', ' + best.name : ''), best: mark.pick ? best.name : '' });
   }
   return picks;
 }
@@ -82,18 +82,17 @@ function focus(nodes, step) {
   return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
 }
 
-// a five-pointed star drawn in the middle of its node (the glyph is not: it sits high in its line), its points as far out as R; the box round it is centred, since the top
+// a five-pointed star (the glyph is not centred: it sits high in its line) round a middle (x, y), its points as far out as R; the box round it is centred, since the top
 // point is further from the middle of a star than the bottom ones are
 function starSvg(x, y, R) {
   const dy = (R - R * Math.cos(Math.PI / 5)) / 2, p = (i) => { const a = (Math.PI / 5) * i - Math.PI / 2, d = i % 2 ? R * 0.382 : R; return `${(x + d * Math.cos(a)).toFixed(1)},${(y + dy + d * Math.sin(a)).toFixed(1)}`; };
   return `<polygon class="atstar" points="${Array.from({ length: 10 }, (_, i) => p(i)).join(' ')}"/>`;
 }
 
-// what the guides say about a node: a star inside it (when no number has taken its place), and under it the choice to make there, with the star when the number has
-function guideSvg(x, y, r, kind, guide, num, choice) {
-  const star = guide && !num ? starSvg(x, y, kind === 2 ? r * 0.62 : r * 0.82) : '';
-  const below = [guide && num ? '★' : '', choice].filter(Boolean).join(' ');
-  return star + (below ? `<text class="atlabel" x="${x}" y="${y + r + 90}" text-anchor="middle">${esc(below)}</text>` : '');
+// what the guides say about a node: a star on its upper right corner (on the edge of a circle, on the middle of the upper right side of a diamond), and under it the choice to make there
+function guideSvg(x, y, r, kind, guide, choice) {
+  const d = r * (kind === 2 ? 0.62 : 0.72), star = guide ? starSvg(x + d, y - d, r * 0.5) : '';
+  return star + (choice ? `<text class="atlabel" x="${x}" y="${y + r + 90}" text-anchor="middle">${esc(choice)}</text>` : '');
 }
 
 // the number of a passive, inside its node: as high as the node's radius, a little smaller for two digits
@@ -107,15 +106,22 @@ function shapeSvg(kind, x, y, r) {
   return kind === 2 ? `<rect x="${x - r * 0.85}" y="${y - r * 0.85}" width="${r * 1.7}" height="${r * 1.7}" transform="rotate(45 ${x} ${y})"/>` : `<circle cx="${x}" cy="${y}" r="${r}"/>`;
 }
 
-function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, advice, fresh, numbered }) {
+// the choices of a node for its tooltip: a star on the ones the route or the guides pick, and what each does (shortened)
+function choicesText(choices, advice, guide) {
+  const named = /^Choose /.test(advice || ''), pick = (c) => (named ? nz(advice).includes(nz(c)) : c === (guide?.best ?? guide?.choice));
+  const short = (t) => (t.length > 120 ? t.slice(0, 117).replace(/\s+\S*$/, '') + '…' : t);
+  return '\nChoices:' + choices.map(([c, t]) => '\n' + (pick(c) ? '★ ' : '• ') + c + (t ? ': ' + short(t.replace(/\s+/g, ' ')) : '')).join('');
+}
+
+function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, advice, fresh, numbered, choices }) {
   const num = point && (state === 'now' || !!numbered); // the number of the step's passive stands in the node
   const r = RADIUS[kind];
   const where = point ? ' (point ' + point + (state === 'got' ? ', taken' : '') + ')' : '';
   const says = (advice ? '\nThis route: ' + advice : '') + (guide ? '\n★ ' + guide.text : '');
-  const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '') + says;
+  const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '') + (choices?.length ? choicesText(choices, advice, guide) : '') + says;
   const shape = shapeSvg(kind, x, y, r);
   const press = name && kind !== 3 ? ` tnode" data-node="${id}` : '';
-  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${num ? numberSvg(x, y, r, point) : ''}${guideSvg(x, y, r, kind, !!guide, num, choiceLabel(advice, guide))}</g>`;
+  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${num ? numberSvg(x, y, r, point) : ''}${guideSvg(x, y, r, kind, !!guide, choiceLabel(advice, guide))}</g>`;
 }
 
 // around a node that was just taken: a ring going out, and rays too from one with a star
@@ -214,6 +220,11 @@ export function createAtlasTree({ api }) {
         if (this.isMarked(marks.get(n[0]))) return 'got';
         return step === undefined ? 'off' : step === cur ? 'now' : 'plan';
       };
+      // what each choice of a node does: the tree's own text, else the note of the same option in the list
+      const choiceNotes = (n) => {
+        const mark = marks.get(n[0]), options = mark?.pick ? (m.nodes || []).find((x) => m.id + '|' + x.name === mark.pick)?.options : null;
+        return n[6] ? n[6].map(([c, e], i) => [c, e || options?.[mark.choices[i]]?.note || '']) : null;
+      };
       const states = new Map(tree.nodes.map((n) => [n[0], stateOf(n)])), by = new Map(tree.nodes.map((n) => [n[0], n]));
       const chosen = (n) => { const mark = marks.get(n[0]); return mark?.choices ? n[6].find((_, i) => this.isChosen(mark, i))?.[0] : ''; };
       const fresh = this.justLit(m.id, new Map(tree.nodes.filter((n) => states.get(n[0]) === 'got').map((n) => [n[0], chosen(n) || ''])));
@@ -222,7 +233,7 @@ export function createAtlasTree({ api }) {
         const [A, B] = (fresh.has(a) && !fresh.has(b) ? [b, a] : [a, b]).map((id) => by.get(id)); // drawn towards the new node
         return `<line class="te${on ? ' on' : ''}${flow ? ' flow" pathLength="1' : ''}" x1="${A[2]}" y1="${A[3]}" x2="${B[2]}" y2="${B[3]}"/>`;
       });
-      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[keyOf(n)], chosen: chosen(n), guide: picks.get(n[0]), advice: advice[keyOf(n)], fresh: fresh.has(n[0]), numbered: opts.numbered }));
+      const nodes = tree.nodes.map((n) => nodeSvg(n, { state: states.get(n[0]), point: points[keyOf(n)], chosen: chosen(n), guide: picks.get(n[0]), advice: advice[keyOf(n)], fresh: fresh.has(n[0]), numbered: opts.numbered, choices: choiceNotes(n) }));
       const bursts = [...fresh].map((id) => burstSvg(by.get(id), picks.has(id)));
       this.mapId = m.id;
       this.mf = box(tree.nodes); // the whole tree

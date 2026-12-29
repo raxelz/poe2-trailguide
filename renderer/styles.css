@@ -1899,7 +1899,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 :is(#atBody) .atmap .tn.got circle, :is(#atBody) .atmap .tn.got rect { fill: var(--tc); stroke: var(--tc2); }
 :is(#atBody) .atmap .tn.root circle { fill: var(--tc2); stroke: #fff; }
 :is(#atBody) .atmap .tn text { fill: #fff; font: 700 130px/1 system-ui, sans-serif; paint-order: stroke; stroke: #0a0a0a; stroke-width: 22; pointer-events: none; }
-:is(#atBody) .atmap .tn .atstar { fill: var(--tc2); stroke: none; } :is(#atBody) .atmap .tn.got .atstar { fill: #141210; } /* inside a node: what the guides recommend */
+:is(#atBody) .atmap .tn .atstar { fill: var(--tc2); stroke: #0a0a0a; stroke-width: 9; paint-order: stroke; stroke-linejoin: round; } /* on a corner of a node: what the guides recommend */
 :is(#atBody) .atmap .tn text.atlabel { fill: var(--tc2); font-size: 82px; stroke-width: 20; } /* the choice to make there */
 :is(#atBody) .atmapk .atstar { font-style: normal; color: var(--tc2); }
 :is(#atBody) .atmap .tnode { cursor: pointer; } :is(#atBody) .atmap .tnode:hover circle, :is(#atBody) .atmap .tnode:hover rect { stroke: #fff; }
