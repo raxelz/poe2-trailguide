@@ -8,9 +8,10 @@ import { store } from './lib/store.js';
 
 // the tabs: what each does when it is opened and, for the ones that keep prices, when the clock asks them to refresh
 export function registerTabs({ tabs, peers }) {
-  const { Prices, Atlas, Money, CharPage } = peers;
+  const { Prices, Atlas, Money, CharPage, Crafting } = peers;
   tabs.register('prices', { show: () => Prices.ensure().then(() => Prices.open()), freshen: () => Prices.freshen() });
   tabs.register('atlas', { show: () => Atlas.show(), freshen: () => Atlas.freshen() });
+  tabs.register('crafting', { show: () => Crafting.show() });
   tabs.register('money', { show: ({ again }) => Money.showTab(again), freshen: () => Money.freshen() });
   tabs.register('character', { show: () => CharPage.draw() });
 

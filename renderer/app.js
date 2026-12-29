@@ -29,6 +29,7 @@ import { createTimer } from './features/timer/timer.js';
 import { createRegex } from './features/regex/regex.js';
 import { createPrices } from './features/prices/prices.js';
 import { createAtlas } from './features/atlas/atlas.js';
+import { createCrafting } from './features/crafting/crafting.js';
 import { createMapRun } from './features/maprun/maprun.js';
 import { createCharPage } from './features/charpage/charpage.js';
 import { createJuice } from './features/juice/juice.js';
@@ -57,6 +58,7 @@ Object.assign(peers, createSettings({ api, peers }));
 peers.Hotkeys = createHotkeys({ api, peers });
 peers.ItemTip = createItemTip({ api, peers });
 peers.Atlas = createAtlas({ api, clock, peers });
+peers.Crafting = createCrafting({ api });
 // Money: see features/money (the guide to earning currency; what it needs is handed in here)
 peers.Money = createMoney({ api, store, clock, prices: peers.Prices, atlas: peers.Atlas, regex: peers.Regex, itemTip: peers.ItemTip });
 peers.Update = createUpdate({ api, peers });

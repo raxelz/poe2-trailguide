@@ -61,6 +61,7 @@ test('a star goes where the guides rank something: the best choice of a pick, or
     'Balance of Power / Guides: 1st, Ulaman',
     'Breeding Program / Guides: 1st, Lavish',
     'Expanded Designs / Guides: 2nd',
+    'Invigorated Sacrifices / Guides: 1st, More Favours',
     'Is this about me... or you? / Guides: 2nd',
     'Shape the Chains / Guides: 1st, Bigger packs',
     'Steady Development / Guides: 1st, Remnant',
