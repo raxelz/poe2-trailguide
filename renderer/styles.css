@@ -1037,7 +1037,7 @@ body.mapjoin #mapStats { margin-top: -1px; border-top-left-radius: 0; border-top
 .mhlist:not(.mhtierl) li:not(.hd):not(.day) .mn { color: var(--gold2); }
 
 /* the same alternating rows and clearer outline in Regex (each group) and Prices (each row) */
-#rxVendor .grp, #rxRelic .grp { margin: 6px 0; padding: 6px 10px 8px; border: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px; background: color-mix(in srgb, #14110d var(--solid), transparent); }
+#rxMine .grp, #rxVendor .grp, #rxRelic .grp { margin: 6px 0; padding: 6px 10px 8px; border: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px; background: color-mix(in srgb, #14110d var(--solid), transparent); }
 #rxVendor .grp:nth-child(even), #rxRelic .grp:nth-child(even) { background: color-mix(in srgb, #2b2317 var(--solid), transparent); }
 #ptable { border-collapse: separate; border-spacing: 0 3px; }
 #ptable td { border-top: 1px solid rgba(200, 170, 110, 0.42); border-bottom: 1px solid rgba(200, 170, 110, 0.42); background: color-mix(in srgb, #14110d var(--solid), transparent); }
@@ -2092,3 +2092,6 @@ body.compact #deathBox, #tab-campaign.buffs-on #deathBox { display: none; }
 :is(#atBody) .rchip.adv { border-color: var(--at-hi, #e0a040); } :is(#atBody) .rchip.on { background: var(--at-hi, #e0a040); color: #000; font-weight: 700; }
 :is(#atBody) .rbar { height: 4px; margin: 0 0 8px; border-radius: 2px; background: rgb(255 255 255 / .1); overflow: hidden; } :is(#atBody) .rbar i { display: block; height: 100%; background: var(--at-hi, #e0a040); }
 :is(#atBody) .rhere { margin: 0 0 4px; }
+/* your own Regex presets: the buttons under them, and the name box */
+.rxname { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.rxname input { flex: 1; min-width: 140px; }

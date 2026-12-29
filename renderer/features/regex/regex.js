@@ -3,6 +3,7 @@
 // objects of the page (peers) are now handed in.
 import { $, $$, esc, toast } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
+import { createSavedPresets } from './presets.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
 export function createRegex({ api, peers }) {
@@ -15,7 +16,7 @@ const Regex = {
     this.relics = (await api.data('relics')) || [];
     Object.keys(this.sel.vendor).forEach((k) => { if (k.startsWith('preset:')) delete this.sel.vendor[k]; }); // old format
     $$('#rxMode button').forEach((b) => (b.onclick = () => {
-      this.mode = b.dataset.m; $$('#rxMode button').forEach((x) => x.classList.toggle('on', x === b));
+      this.mode = b.dataset.m; this.naming = null; $$('#rxMode button').forEach((x) => x.classList.toggle('on', x === b));
       $('#rxVendor').classList.toggle('hidden', this.mode !== 'vendor'); $('#rxRelic').classList.toggle('hidden', this.mode !== 'relic');
       this.update();
     }));
@@ -136,6 +137,7 @@ const Regex = {
     $('#rxString').textContent = s || 'Pick options below…';
     const l = $('#rxLen'); l.textContent = s ? `${s.length} / 250 characters` : ''; l.classList.toggle('over', s.length > 250);
     const mn = $('#rxMixed'); if (mn) { mn.classList.toggle('hidden', !(this.mode === 'vendor' && this.mixed && s)); }
+    this.drawSaved();
     this.syncButton();
   },
   // compact mode: a copy button in the header, only while something is picked
@@ -147,5 +149,7 @@ const Regex = {
     $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click the button to copy it, then paste it into the in-game search.</p><button class="rxgo" type="button">Custom regex</button>`;
   }
 };
+// your own presets (presets.js): mixed on, so `this` there is the Regex tool
+Object.assign(Regex, createSavedPresets());
 return Regex;
 }
