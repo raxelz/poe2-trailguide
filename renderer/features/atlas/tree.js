@@ -128,7 +128,7 @@ export function createAtlasTree({ api }) {
   return {
     trees: undefined, // data/atlas-tree.json: asked for when a page is first drawn, false when there is none
     views: {}, // per page: the part of the tree you have moved or zoomed to
-    mapId: '', mf: null, mfocus: null, mdrag: false,
+    mapId: '', mf: null, mfocus: null, mroute: null, mdrag: false,
     choosing: null, // the node whose choices are open under the tree
     lit: null, // the page last drawn and its taken nodes, to know which are new
     treeOf(m) {
@@ -219,9 +219,10 @@ export function createAtlasTree({ api }) {
       const bursts = [...fresh].map((id) => burstSvg(by.get(id), picks.has(id)));
       this.mapId = m.id;
       this.mf = box(tree.nodes); // the whole tree
-      this.mfocus = steps ? focus(tree.nodes, opts.numbered ? { ids: new Set(steps.flatMap((s) => s.take.map((t) => t[0]))) } : steps[cur]) : this.mf; // a route to farm: all of it in view
+      this.mfocus = this.mf; // by default the whole tree fits in the box, in the middle
+      this.mroute = steps ? focus(tree.nodes, opts.numbered ? { ids: new Set(steps.flatMap((s) => s.take.map((t) => t[0]))) } : steps[cur]) : null; // the part a route is on, for the button that goes there
       const v = this.views[m.id] || this.mfocus;
-      return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${backdrop(m.id, this.mf, tree.nodes.find((n) => n[4] === 3))}${edges.join('')}${nodes.join('')}${bursts.length ? `<g class="atburst">${bursts.join('')}</g>` : ''}</svg>`
+      return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" style="aspect-ratio:${(this.mf.w / this.mf.h).toFixed(3)}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${backdrop(m.id, this.mf, tree.nodes.find((n) => n[4] === 3))}${edges.join('')}${nodes.join('')}${bursts.length ? `<g class="atburst">${bursts.join('')}</g>` : ''}</svg>`
         + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="${steps ? 'Back to your step' : 'Reset the view'}" aria-label="${steps ? 'Back to your step' : 'Reset the view'}">◎</button><button type="button" data-z="all" title="Whole tree" aria-label="Show the whole tree">⛶</button></div>`
         + legend(steps ? ROUTE_KEY : PLAIN_KEY, picks.size && (steps && !opts.numbered ? 'the Money tab’s pick' : 'the guides’ pick')) + this.choicesHtml(m, tree, marks)
         + `<p class="muted small">Hover a node to see what it does, press it to mark it. Ctrl+scroll or + / − to zoom, drag to move around.</p></div>`;
@@ -240,7 +241,7 @@ export function createAtlasTree({ api }) {
         this.views[id] = { x: c.x - (c.x - v.x) * k, y: c.y - (c.y - v.y) * k, w, h: v.h * k }; show();
       };
       $$('#atBody .atzoom button').forEach((b) => (b.onclick = () => {
-        if (b.dataset.z === 'reset') { delete this.views[id]; show(); } else if (b.dataset.z === 'all') { this.views[id] = { ...F }; show(); } else zoom(b.dataset.z === 'in' ? 1.4 : 1 / 1.4);
+        if (b.dataset.z === 'reset') { if (this.mroute) this.views[id] = { ...this.mroute }; else delete this.views[id]; show(); } else if (b.dataset.z === 'all') { delete this.views[id]; show(); } else zoom(b.dataset.z === 'in' ? 1.4 : 1 / 1.4);
       }));
       svg.addEventListener('wheel', (e) => {
         const ctrl = e.ctrlKey || e.metaKey; // Ctrl+wheel (also a pinch on a trackpad) zooms

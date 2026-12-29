@@ -1889,7 +1889,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 
 /* the Core tree drawn as in the game (Atlas > Core > Next steps) */
 :is(#atBody) .atmap { margin: 0 0 10px; padding: 8px 6px 6px; border: 1px solid color-mix(in srgb, var(--at-line, #6f4a8c) 60%, transparent); border-radius: 8px; background: rgb(0 0 0 / calc(.28 * var(--alpha))); text-align: center; }
-:is(#atBody) .atmap svg { display: block; width: 100%; height: 300px; margin: 0 auto; }
+:is(#atBody) .atmap svg { display: block; width: 100%; height: auto; max-height: 460px; margin: 0 auto; } /* as tall as the whole tree needs (its shape is set on the svg), and the tree is drawn in the middle of it */
 :is(#atBody) .atmap .te { stroke: color-mix(in srgb, var(--tc) 36%, transparent); stroke-width: 14; }
 :is(#atBody) .atmap .te.on { stroke: color-mix(in srgb, var(--tc) 80%, #000); stroke-width: 18; }
 :is(#atBody) .atmap .tn circle, :is(#atBody) .atmap .tn rect { stroke-width: 12; }
