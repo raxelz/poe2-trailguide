@@ -51,6 +51,25 @@ test('what a node marks: a pick, a passive with or without choices, or one place
   assert.deepEqual([marks.get(5).take, marks.get(6).take, marks.has(7)], ['x|#5', 'x|#6', false]);
 });
 
+test('a star goes where the guides rank something: the best choice of a pick, or a ranked passive', async () => {
+  const { marksOf, guidePicks } = await load();
+  const starred = atlas.maps.filter((m) => shipped.trees[m.id] && m.id !== 'core').flatMap((m) => {
+    const { nodes } = shipped.trees[m.id], picks = guidePicks(m, marksOf(m, nodes));
+    return nodes.filter((n) => picks.has(n[0])).map((n) => `${n[1]} / ${picks.get(n[0]).text}`);
+  });
+  assert.deepEqual(starred.sort(), [
+    'Balance of Power / Guides: 1st, Ulaman',
+    'Breeding Program / Guides: 1st, Lavish',
+    'Expanded Designs / Guides: 2nd',
+    'Shape the Chains / Guides: 1st, Bigger packs',
+    'Steady Development / Guides: 1st, Remnant',
+    'Stolen Authority / Guides: 1st',
+    'Tear Open the Rift / Guides: 1st, Every map, one more Breachstone',
+    "Traveller's Woe / Guides: 1st, Tainted",
+    'Vile Treasures / Guides: 1st, Omens',
+  ]);
+});
+
 test('the shipped trees fit data/atlas.json', async () => {
   const { marksOf } = await load();
   assert.deepEqual(Object.keys(shipped.trees).sort(), atlas.maps.map((m) => m.id).filter((id) => id !== 'hilda').sort());
