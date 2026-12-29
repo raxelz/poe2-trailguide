@@ -82,9 +82,16 @@ function focus(nodes, step) {
   return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
 }
 
+// a five-pointed star drawn in the middle of its node (the glyph is not: it sits high in its line), its points as far out as R; the box round it is centred, since the top
+// point is further from the middle of a star than the bottom ones are
+function starSvg(x, y, R) {
+  const dy = (R - R * Math.cos(Math.PI / 5)) / 2, p = (i) => { const a = (Math.PI / 5) * i - Math.PI / 2, d = i % 2 ? R * 0.382 : R; return `${(x + d * Math.cos(a)).toFixed(1)},${(y + dy + d * Math.sin(a)).toFixed(1)}`; };
+  return `<polygon class="atstar" points="${Array.from({ length: 10 }, (_, i) => p(i)).join(' ')}"/>`;
+}
+
 // what the guides say about a node: a star inside it (when no number has taken its place), and under it the choice to make there, with the star when the number has
-function guideSvg(x, y, r, guide, num, choice) {
-  const star = guide && !num ? `<text class="atstar" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font-size:${Math.round(r * 1.6)}px">★</text>` : '';
+function guideSvg(x, y, r, kind, guide, num, choice) {
+  const star = guide && !num ? starSvg(x, y, kind === 2 ? r * 0.62 : r * 0.82) : '';
   const below = [guide && num ? '★' : '', choice].filter(Boolean).join(' ');
   return star + (below ? `<text class="atlabel" x="${x}" y="${y + r + 90}" text-anchor="middle">${esc(below)}</text>` : '');
 }
@@ -108,7 +115,7 @@ function nodeSvg([id, name, x, y, kind, effect], { state, point, chosen, guide, 
   const label = kind === 3 ? 'The start of the tree' : name + (chosen ? ': ' + chosen : '') + where + (effect ? '\n' + effect : '') + says;
   const shape = shapeSvg(kind, x, y, r);
   const press = name && kind !== 3 ? ` tnode" data-node="${id}` : '';
-  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${num ? numberSvg(x, y, r, point) : ''}${guideSvg(x, y, r, !!guide, num, choiceLabel(advice, guide))}</g>`;
+  return `<g class="tn ${state}${fresh ? ' pop' : ''}${press}"><title>${esc(label)}</title>${shape}${num ? numberSvg(x, y, r, point) : ''}${guideSvg(x, y, r, kind, !!guide, num, choiceLabel(advice, guide))}</g>`;
 }
 
 // around a node that was just taken: a ring going out, and rays too from one with a star

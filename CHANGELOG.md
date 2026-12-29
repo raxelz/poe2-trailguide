@@ -5,6 +5,7 @@
 ### Added
 - **Guides → Farming**: creators who make farming videos, MisoxShiru for Abyss, Fubgun for Ritual and the Temple, and XTheFarmerX for crafting.
 - **Farming routes on the Atlas**: the Abyss, Ritual and Temple pages now have a route made from a creator’s video (MisoxShiru for Abyss, Fubgun for Ritual and for the Temple’s snake chain). The passives to take are **numbered inside their nodes on the tree**, in the order you would take them: the ones on the way to a passive count too, since each costs a point. The choice to make is under the node, with a ★ where the guides agree. Under the tree are its steps: each says why, lets you make the choice right there, and ticks off what you do in the game (tablets, waystone, building the Temple). The step you are on is open, finished ones fold away, and if you choose something else than the route says, it tells you. What you pick is the same mark as in the list below.
+- **The ★ on a node is drawn in the exact middle of it** (it is a shape now, not a letter, which sat a little high).
 - **An Atlas tree opens whole, in the middle of its box**, as tall as its shape needs. The ◎ button goes to your step (on a route) and the ⛶ button back to the whole tree.
 - **The Atlas trees draw three kinds of node the same size everywhere**: small, notable and keystone (a diamond), big enough that a number fits inside.
 - **Core → Ritual farm**: a route for the base tree from Fubgun’s Ritual video: summoning circles, rogue exiles and pack size.
