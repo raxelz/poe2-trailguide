@@ -38,23 +38,45 @@ test('the Ritual farm route of Core names passives that are in its list', () => 
   for (const s of route.steps) for (const [group, option] of s.take) assert.ok(core.nodes.find((n) => n.name === group)?.options.some((o) => o.name === option), `${group} / ${option}`);
 });
 
+test('the route is the way you would take it: each passive is next to the start or to one before it, and none comes twice', async () => {
+  const { waysTo } = await mod('route.js');
+  for (const m of atlas.maps.filter((x) => x.route)) {
+    const tree = shipped.trees[m.id], root = tree.nodes.find((n) => n[4] === 3)[0], got = new Set([root]);
+    const targets = m.route.steps.flatMap((s) => (s.take || []).map(([name]) => tree.nodes.find((n) => n[1] && nz(n[1]) === nz(name))[0]));
+    const ways = waysTo(tree, targets);
+    ways.forEach((way, i) => {
+      assert.equal(way[way.length - 1], targets[i], `${m.id}: a way ends at its passive`);
+      for (const id of way) {
+        assert.ok(!got.has(id), `${m.id}: node ${id} comes twice`);
+        assert.ok(tree.edges.some(([a, b]) => (a === id && got.has(b)) || (b === id && got.has(a))), `${m.id}: node ${id} is not next to anything taken before it`);
+        got.add(id);
+      }
+    });
+  }
+});
+
+test('the Abyss route: the passives on the way to each target come first, in order, and the target last', async () => {
+  const A = await tab('abyss'), m = page('abyss'), steps = A.routeSteps(m);
+  assert.deepEqual(steps[0].took.map((t) => t.name), ['Depths Chance', 'Strange Aversions', 'Depths Chance', 'Rotting Bones', 'Depths Chance', 'Vile Treasures']);
+  assert.deepEqual(steps[0].took.map((t) => t.main), [false, false, false, false, false, true], 'only the last is what the route asks for');
+  assert.equal(steps[0].took[5].advice, 'Choose Omens');
+  assert.deepEqual(steps[1].took.map((t) => t.name), ['Depths Chance', 'Balance of Power']);
+});
+
 test('a step is done when its passives are taken with the choice it names and its things to do are ticked', async () => {
   const A = await tab('ritual'), m = page('ritual');
-  const nodes = shipped.trees.ritual.nodes, id = (name) => nodes.find((n) => n[1] && nz(n[1]) === nz(name))[0];
   const woe = m.nodes.find((n) => n.name === 'Traveller’s Woe'), choice = (c) => woe.options.findIndex((o) => o.name === c);
-  let steps = A.routeSteps(m);
-  assert.deepEqual(steps.map((s) => s.done), [false, false, false, false, false], 'nothing is done at the start');
+  const main = (si, name) => A.routeSteps(m)[si].took.find((t) => t.name === nz(name) || t.name === name);
+  assert.deepEqual(A.routeSteps(m).map((s) => s.done), [false, false, false, false, false], 'nothing is done at the start');
 
   A.sel['ritual|Traveller’s Woe'] = choice('Infested'); // not the choice the route names
-  steps = A.routeSteps(m);
-  assert.equal(steps[0].took[0].off, true, 'another choice is told apart from the one the route names');
-  assert.equal(steps[0].took[0].on, false);
-  assert.equal(steps[0].took[0].mine, 'Infested');
+  assert.deepEqual([main(0, 'Traveller’s Woe').off, main(0, 'Traveller’s Woe').on, main(0, 'Traveller’s Woe').mine], [true, false, 'Infested'], 'another choice is told apart from the one the route names');
 
   A.sel['ritual|Traveller’s Woe'] = choice('Tainted');
-  A.taken['ritual|Favours and Tribute|Spreading Darkness'] = true; // an option inside the list of its passives
-  steps = A.routeSteps(m);
-  assert.deepEqual([steps[0].took[0].on, steps[0].took[1].on, steps[0].done], [true, true, true]);
+  assert.equal(main(0, 'Traveller’s Woe').on, true);
+  assert.equal(A.routeSteps(m)[0].done, false, 'the passives on the way count too');
+  for (const t of A.routeSteps(m)[0].took.filter((x) => x.node && !x.node[6])) A.taken[t.mark.take] = true;
+  assert.equal(A.routeSteps(m)[0].done, true);
 
   const todo = A.todoKey(m, 2, 0);
   A.taken[todo] = true;
@@ -62,7 +84,6 @@ test('a step is done when its passives are taken with the choice it names and it
   assert.equal(A.routeSteps(m)[2].done, false, 'one thing to do of four is not the step');
   m.route.steps[2].todo.forEach((_, j) => { A.taken[A.todoKey(m, 2, j)] = true; });
   assert.equal(A.routeSteps(m)[2].done, true);
-  assert.equal(id('Spreading Darkness') > 0, true);
 });
 
 test('the route page: where you are, the numbered tree and a card for each step', async () => {
