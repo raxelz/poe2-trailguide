@@ -3,6 +3,7 @@
 // `this` is the Atlas tab.
 import { $, $$, esc } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
+import { backdrop } from './backdrop.js';
 
 const nz = (x) => String(x).replace(/’/g, "'");
 const RADIUS = [26, 46, 62, 70]; // by the node's kind: small, notable, keystone (a diamond), the start
@@ -147,7 +148,7 @@ export function createAtlasTree({ api }) {
       this.mf = box(tree.nodes); // the whole tree
       this.mfocus = steps ? focus(tree.nodes, steps[cur]) : this.mf;
       const v = this.views[m.id] || this.mfocus;
-      return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${edges.join('')}${nodes.join('')}</svg>`
+      return `<div class="atmap"><svg viewBox="${v.x} ${v.y} ${v.w} ${v.h}" role="img" aria-label="The ${esc(m.name)} Atlas tree">${backdrop(m.id, this.mf, tree.nodes.find((n) => n[4] === 3))}${edges.join('')}${nodes.join('')}</svg>`
         + `<div class="atzoom"><button type="button" data-z="in" title="Zoom in" aria-label="Zoom in">+</button><button type="button" data-z="out" title="Zoom out" aria-label="Zoom out">−</button><button type="button" data-z="reset" title="${steps ? 'Back to your step' : 'Reset the view'}" aria-label="${steps ? 'Back to your step' : 'Reset the view'}">◎</button><button type="button" data-z="all" title="Whole tree" aria-label="Show the whole tree">⛶</button></div>`
         + legend(steps ? ROUTE_KEY : PLAIN_KEY) + this.choicesHtml(m, tree, marks)
         + `<p class="muted small">Hover a node to see what it does, press it to mark it. Ctrl+scroll or + / − to zoom, drag to move around.</p></div>`;

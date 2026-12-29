@@ -8,6 +8,7 @@
 
 ### Changed
 - Each tree is drawn in the colour of its page's button: Core blue, Abyss green, Ritual red, Breach purple, and so on.
+- Behind each tree is a pattern after the look of its content: cracks for Abyss, a summoning circle for Ritual, a shattered mirror for Delirium and so on.
 - Hovering a node of the Core tree also says what it does.
 - The mouse wheel scrolls the page over a tree that is shown whole.
 
