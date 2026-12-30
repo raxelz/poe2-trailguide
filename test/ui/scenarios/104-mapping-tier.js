@@ -4,7 +4,7 @@ module.exports = {
   name: 'mapping-tier',
   async run(t) {
     await t.fresh();
-    const at = Date.parse('2026-12-25T12:00:00');
+    const at = Date.parse('2026-12-25T12:00:00Z');
     const run = (id, name, level, i) => ({ id, name, level, xp: 0, ups: 0, upTo: 0, spent: 600000, deaths: 0, done: false, result: '', at: at + i * 3600000, ex: false });
     const hist = [run('MapBog', 'Bog', 71, 0), run('MapBog', 'Bog', 71, 1), run('MapCrypt', 'Crypt', 72, 2), run('MapArid', 'Arid Plains', 75, 3), run('G3_10', 'The Trial of Chaos', 0, 4)];
     await t.eval(`(() => { MapRun.hist = ${JSON.stringify(hist)}; localStorage.setItem('mapRange', '"all"'); localStorage.setItem('mhView', '"maps"'); localStorage.removeItem('mhTier'); })()`);

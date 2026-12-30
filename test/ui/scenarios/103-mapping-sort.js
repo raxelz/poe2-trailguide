@@ -3,7 +3,7 @@ module.exports = {
   name: 'mapping-sort',
   async run(t) {
     await t.fresh();
-    const at = Date.parse('2026-12-25T12:00:00');
+    const at = Date.parse('2026-12-25T12:00:00Z');
     const run = (id, name, mins, deaths, i, result) => ({ id, name, level: 70, xp: 0, ups: 0, upTo: 0, spent: mins * 60000, deaths, done: !!result, result: result || '', at: at + i * 3600000, ex: false });
     const hist = [run('MapBog', 'Bog', 12, 2, 0, 'win'), run('MapBog', 'Bog', 14, 0, 1, 'fail'), run('MapCrypt', 'Crypt', 6, 0, 2), run('MapArid', 'Arid Plains', 20, 1, 3), run('MapArid', 'Arid Plains', 22, 0, 4), run('MapArid', 'Arid Plains', 18, 0, 5)];
     await t.eval(`(() => {
