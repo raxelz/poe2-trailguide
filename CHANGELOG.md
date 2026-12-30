@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.13
+
+### Fixed
+- **A map version of the Precursor Tower was shown as the quest's tower**: no map card, no clock, no deaths, and no run in the Mapping tab. The tower maps (Grass, Swamp…) have the same name on the screen as the quest's own tower (area level 65), so the app took them for it. The quest's tower is now told by its area, and the others are maps like any other.
+
 ## 0.17.12
 
 ### Added

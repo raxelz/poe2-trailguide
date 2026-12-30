@@ -261,8 +261,14 @@ return {
   mapNow() {
     const a = peers.Xp.area;
     if (!a || !(/^Map|Endgame/i.test(String(a.id)) || (/^(G3_10$|Sanctum_)/.test(String(a.id)) && a.level >= 60)) || !this.campaignDone()) return null; // the endgame's story zones (the Conquerors' villages) are not on the route either: played like a map, not as the last route stop
-    if (this.flat.some((z) => this.acts[z.act].endless && this.norm(z.name) === this.inZone)) return null; // the quest's own zones keep their steps
+    if (this.flat.some((z) => this.acts[z.act].endless && this.norm(z.name) === this.inZone && this.ownArea(z, a.id))) return null; // the quest's own zones keep their steps
     return a;
+  },
+  // Is this area the one the quest means? A zone whose steps name their areas (the Precursor Tower: MapUniqueInitialTower) is only that one: the map versions of the tower (MapPrecursorTowerSwamp…)
+  // have the same name on the screen, but they are maps to run, with a clock and deaths. A zone whose steps name none is told by its name, as before.
+  ownArea(z, id) {
+    const ids = z.tasks.flatMap((t) => (t.log || []).map((l) => l.area)).filter(Boolean);
+    return !ids.length || ids.includes(id);
   },
   nextTask(gi) {
     const trip = gi === this.cur && this.sideTrip(gi);
