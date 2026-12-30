@@ -6,7 +6,8 @@ import { store } from '../../lib/store.js';
 import { iconUrl } from '../../lib/icons.js';
 import { WAYSTONE_ART } from './waystones.js';
 
-const RUN_ID = /^(Map|G3_10$)/i; // the areas that are a run: a map, or the Trial of Chaos
+const RUN_ID = /^(Map|G3_10$|Sanctum_)/i; // the areas that are a run: a map, the Trial of Chaos or the Trial of the Sekhemas
+const BARYA = 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/Sanctum/BalbalaCoin1.webp'; // the Djinn Barya, which opens a Trial of the Sekhemas (poe2db: the trade site has no picture of it)
 const ULTIMATUM = 'https://cdn.poe2db.tw/image/Art/2DItems/Maps/UltimatumTrialItem.webp'; // the Inscribed Ultimatum, which opens a Trial of Chaos (poe2db: the trade site has no picture of it)
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
@@ -232,7 +233,7 @@ const MapRun = {
     this.drawStats();
     const el = $('#lastMap'); if (!el) return;
     // only in the hideout or a town: in another kind of area (a league tower, the Abyss, a Delirium or Breach instance) the last map's card was a stale card that looked like the area you just walked into
-    const r = this.run, id = String(peers.Xp.area?.id || ''), show = !!r && peers.Campaign.flat.length && peers.Campaign.campaignDone() && !/^Map|Endgame|^G3_10$/i.test(id) && (!id || /hideout|town/i.test(id)) && !this.isFolded();
+    const r = this.run, id = String(peers.Xp.area?.id || ''), show = !!r && peers.Campaign.flat.length && peers.Campaign.campaignDone() && !/^Map|Endgame|^G3_10$|^Sanctum_/i.test(id) && (!id || /hideout|town/i.test(id)) && !this.isFolded();
     el.classList.toggle('hidden', !show);
     if (!show) return;
     if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
@@ -252,9 +253,9 @@ const MapRun = {
   // the picture before a run's name: the waystone of its tier for a map (tier 1's when the level says none), the Inscribed Ultimatum for the Trial of Chaos, nothing for anything else.
   // level is the one the history keeps (the waystone's tier plus 64). A picture that cannot be loaded is simply left out (lib/icons.js)
   iconHtml(id, level) {
-    const trial = /^G3_10$/.test(String(id)), way = /^Map/i.test(String(id)), tier = level >= 65 && level <= 80 ? level - 64 : 1;
-    if (!trial && !way) return '';
-    return '<img class="mk" src="' + iconUrl(trial ? ULTIMATUM : WAYSTONE_ART[tier - 1]) + '" title="' + (trial ? 'Trial of Chaos' : 'Waystone' + (tier > 1 || level >= 65 ? ', tier ' + tier : '')) + '" alt="" loading="lazy">';
+    const chaos = /^G3_10$/.test(String(id)), sek = /^Sanctum_/.test(String(id)), way = /^Map/i.test(String(id)), tier = level >= 65 && level <= 80 ? level - 64 : 1;
+    if (!chaos && !sek && !way) return '';
+    return '<img class="mk" src="' + iconUrl(chaos ? ULTIMATUM : sek ? BARYA : WAYSTONE_ART[tier - 1]) + '" title="' + (chaos ? 'Trial of Chaos' : sek ? 'Trial of the Sekhemas' : 'Waystone' + (tier > 1 || level >= 65 ? ', tier ' + tier : '')) + '" alt="" loading="lazy">';
   },
   starHtml(id) { if (!id) return ''; const mk = (d, on, ic, t) => '<i class="mfavx ' + d + (on ? ' on' : '') + '" data-maprate="' + d + '" data-mapid="' + esc(id) + '" title="' + t + '">' + ic + '</i>'; return mk('up', this.isFav(id), '👍', this.isFav(id) ? 'A map you like. Click to take the like off' : 'Like this map') + mk('down', this.isDis(id), '👎', this.isDis(id) ? 'A map you dislike. Click to take the dislike off' : 'Dislike this map'); },
   favBtn(id) { const mk = (d, on, ic, t) => '<button class="mhbtn mfav ' + d + (on ? ' on' : '') + '" data-maprate="' + d + '" data-mapid="' + esc(id) + '" title="' + t + '">' + ic + '</button>'; return '<span class="mrate">' + mk('up', this.isFav(id), '👍', this.isFav(id) ? 'A map you like. Click to take the like off' : 'Like this map') + mk('down', this.isDis(id), '👎', this.isDis(id) ? 'A map you dislike. Click to take the dislike off' : 'Dislike this map') + '</span>'; },
@@ -280,14 +281,15 @@ const MapRun = {
   // the log's area level can be one higher than the waystone's tier suggests (the monsters are one level lower). A click on the tier on the map card shifts it by one, for this map and the next ones.
   off() { return store.get('mapLvOff', 1); }, // levels the log's area level is above the waystone's: your Tier 6 waystone logged level 71, so 1 until you say otherwise
   plain(id) { return /^Map/i.test(String(id)) && !/^Map(Uber|Unique)/i.test(String(id)); }, // the boss and unique maps have fixed levels
-  // the Trial of Chaos (area G3_10) is run like a map, but only at its endgame level (in the campaign it is level 38, a step of Act 3). It has no tier: level 0 keeps it out of the tier advice
-  isTrial(d) { return d?.id === 'G3_10' && d.level === 0 && d.raw >= 60; },
+  // the Trial of Chaos (area G3_10) and the Trial of the Sekhemas (Sanctum_...) are run like a map, but only at their endgame level (in the campaign they are level 38 and 22, a step of the story). They have no tier: level 0 keeps them out of the tier advice
+  trialId(id) { return /^(G3_10$|Sanctum_)/.test(String(id)); },
+  isTrial(d) { return this.trialId(d?.id) && d.level === 0 && d.raw >= 60; },
   adj(d) {
-    if (d?.id === 'G3_10' && d.level >= 60) return { ...d, level: 0, raw: d.level };
+    if (this.trialId(d?.id) && d.level >= 60) return { ...d, level: 0, raw: d.level };
     return d && this.plain(d.id) && this.off() ? { ...d, level: d.level - this.off(), raw: d.level } : d; // level: for the tier; raw: what the game generated (XP uses that)
   },
-  // the Trialmaster says it when you win: the run is a success, the clock stops
-  onTrialWon() { const r = this.run; if (r && r.id === 'G3_10' && r.since && !r.done) this.complete('win'); },
+  // the Trialmaster (Chaos) or the Advisor after the boss (Sekhemas) says it when you win: the run is a success, the clock stops
+  onTrialWon() { const r = this.run; if (r && this.trialId(r.id) && r.since && !r.done) this.complete('win'); },
   shift() {
     const old = this.off(), now = (old + 1) % 4, by = old - now; store.set('mapLvOff', now); // 0, 1, 2, 3 levels of bonus (tablets, cleansed areas...)
     if (this.run && this.plain(this.run.id)) { this.run.level += by; this.save(); }

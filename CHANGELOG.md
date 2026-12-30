@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.12
+
+### Added
+- **The Trial of the Sekhemas is a run in the Mapping tab too**, at its endgame level (area level 60 and up; the one in Act 2 is a step of the story and is not counted). Its time and deaths are kept in the history and in By map, and the Advisor's line after the boss (“I knew you would succeed!”) marks it a success and stops the clock. Its picture is the Djinn Barya, the item that opens it. It has no tier, so it is left out of the tier advice, and it is under “No tier (trials)” in the tier filter.
+
 ## 0.17.11
 
 ### Added
