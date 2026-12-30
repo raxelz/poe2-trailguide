@@ -1,4 +1,5 @@
-// Compact mode: only the zone, its level and the next step, in a window just tall enough for them.
+// Compact mode: only the zone, its level and the next step, in a window just tall enough for them. Pressed on the Market tab, it is the Market's own compact form instead:
+// the rates, the search box and the first few results of the list.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
 // objects of the page (peers) are now handed in.
 import { $, $$ } from '../../lib/dom.js';
@@ -7,16 +8,18 @@ import { S } from '../../lib/state.js';
 export function createCompact({ api, clock, peers }) {
 // compact mode: only the zone, its level and the next step, in a window just tall enough for them
 const Compact = {
-  on: false,
+  on: false, market: false, // market: the compact form is the Market's (the tab you were on when you pressed it)
   init() {
     $('#lvPill').onclick = () => peers.openInFull(() => $('#tabs [data-tab="character"]').click());
     $('#buffPill').onclick = () => peers.openInFull(() => { $('#tabs [data-tab="campaign"]').click(); peers.Campaign.showBuffs = true; peers.Campaign.render(); });
     $('#btnCompact').onclick = () => api.compact(!this.on);
+    $('#cmMap').onclick = () => this.toMap();
     new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-campaign'));
+    new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#tab-prices'));
     new ResizeObserver(() => requestAnimationFrame(() => this.fit())).observe($('#toast')); // a notice grows the window by its own height, and it shrinks back when the notice goes
     let turned = 0, last = 0;
     window.addEventListener('wheel', (e) => {
-      if (!this.on || e.ctrlKey) return;
+      if (!this.on || this.market || e.ctrlKey) return; // (in the Market's form the wheel is the list's own)
       e.preventDefault();
       turned += e.deltaY;
       if (Math.abs(turned) < 40 || clock.now() - last < 90) return; // one step per notch, also on a touchpad
@@ -28,7 +31,9 @@ const Compact = {
   set(on) {
     if (on === this.on) return;
     this.on = on;
-    document.body.classList.toggle('compact', on);
+    this.market = on && $('#tab-prices').classList.contains('on');
+    document.body.classList.toggle('compact', on); document.body.classList.toggle('compact-market', this.market);
+    this.marketPage(this.market); this.syncMap();
     peers.MapRun.drawStats();
     const b = $('#btnCompact'), key = (S.hotkeys?.compact || '').replace(/Control/g, 'Ctrl').replace('Down', '↓');
     b.textContent = on ? '⊞' : '⊟';
@@ -40,9 +45,22 @@ const Compact = {
     peers.Regex.syncButton();
     this.fit(); peers.sendHotRect();
   },
+  // In the Market's compact form, a button turns up when you are in a map: it goes to the campaign's compact form, which has the map's card (the clock, the deaths)
+  syncMap() { $('#cmMap').classList.toggle('hidden', !(this.on && this.market && peers.Campaign.mapNow())); },
+  toMap() {
+    if (!this.on || !this.market) return;
+    this.market = false; document.body.classList.remove('compact-market'); this.marketPage(false); this.syncMap();
+    peers.Campaign.peek = null; peers.Campaign.sel = null; peers.Campaign.showBuffs = false; this.floor = 0; peers.Campaign.view = peers.Campaign.flat[peers.Campaign.cur]?.act || 0;
+    peers.Campaign.render(); peers.MapRun.drawStats(); this.fit(); peers.sendHotRect();
+  },
+  // the Market's compact form is the list page: the page you were on (the heatmap, the portfolio…) comes back when you leave it
+  marketPage(on) {
+    const now = $('#pview button.on')?.dataset.v;
+    if (on) { this.page = now; if (now && now !== 'list') $('#pview [data-v="list"]').click(); } else if (this.page && this.page !== 'list') { $('#pview [data-v="' + this.page + '"]')?.click(); this.page = ''; }
+  },
   // tell the window how tall it needs to be
   fit() {
-    const section = $('#tab-campaign');
+    const section = $(this.market ? '#tab-prices' : '#tab-campaign');
     if (!this.on || !section.getClientRects().length) return; // not compact, or hidden because collapsed to the orb (a section with nothing in it, at the end of the route, is still there: the window shrinks to the bar)
     const main = $('main'), c = getComputedStyle(main);
     const around = ['marginTop', 'marginBottom', 'paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((n, k) => n + parseFloat(c[k]), 0);

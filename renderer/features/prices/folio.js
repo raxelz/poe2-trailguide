@@ -188,10 +188,11 @@ return {
   },
   // the league, type and unit pickers and the row of pages (Market … Alerts) sit right under the overview while the portfolio is on show (in `#pftools`), where they are under the bands on the other pages
   folioTools(onShow) {
-    const pickers = $('#ptools'), pages = $('#pnav'), host = onShow && $('#pftools'), page = $('#tab-prices');
-    if (host) { host.appendChild(pickers); host.appendChild(pages); return; }
-    if (pickers.parentNode !== page) page.insertBefore(pickers, $('.pchint', page));
-    if (pages.parentNode !== page) page.insertBefore(pages, $('.pchint', page));
+    const pickers = $('#ptools'), pages = $('#pnav'), rates = $('#prates'), host = onShow && $('#pftools'), page = $('#ptop'); // (#ptop and #pftop stay at the top while the page scrolls)
+    if (host) { $('#pftop').insertBefore(rates, $('#pftop').firstChild); host.appendChild(pickers); host.appendChild(pages); return; }
+    if (rates.parentNode !== page) page.insertBefore(rates, page.firstChild);
+    if (pickers.parentNode !== page) page.appendChild(pickers);
+    if (pages.parentNode !== page) page.appendChild(pages);
   },
   folioPaint(box, html) {
     const ids = ['#pfname'], keep = ids.map((id) => { const e = box.querySelector(id); return e && { id, value: e.value, focus: document.activeElement === e, at: e.selectionStart }; }).filter(Boolean);

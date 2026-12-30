@@ -334,3 +334,51 @@ test('history.look in another currency: each day divided by that currency\'s pri
   near(own.ch, 0);
   assert.equal(h.look(x, 'a|A', 'nope|N', 5, 2), null);
 });
+
+// Regal Shard as poe.ninja sent it on 30 Dec 2026: the busiest market is Divine, with 7 shards sold in a day (33 Exalted each); in Exalted, the same week says 0.15 to 0.33 each
+const regalShard = () => ({ id: 'regal-shard', det: 'regal-shard', ty: 'Currency', v: 0.09524, vol: 0.6667, mvc: 'divine', mvr: 10.5, chRaw: -78.64, sparkRaw: [null, 0, -81.31, -55.15, null, -78.64] });
+const exPair = (rates) => ({ pairs: [
+  { id: 'divine', rate: 0.09524, history: [{ timestamp: '2026-12-30T00:00:00Z', rate: 0.09524 }, { timestamp: '2026-12-26T00:00:00Z', rate: 0.4459 }] },
+  { id: 'exalted', history: rates.map((rate, i) => ({ timestamp: new Date(Date.UTC(2026, 11, 30 - i)).toISOString(), rate })) },
+] });
+const RATES = { exalted: 352.3, chaos: 14.67 };
+
+test('isThin: a cheap currency priced from a few items sold in Divine; a busy market, an expensive item or an item list is not', async () => {
+  const { isThin } = await load('ninja.js');
+  assert.equal(isThin(regalShard(), RATES), true);
+  assert.equal(isThin({ ...regalShard(), vol: 500 }, RATES), false); // 5000 items sold: a real market
+  assert.equal(isThin({ ...regalShard(), v: 40, vol: 100 }, RATES), false); // worth many Divine
+  assert.equal(isThin({ ...regalShard(), mvc: 'exalted' }, RATES), false); // priced in Exalted already
+  assert.equal(isThin({ ...regalShard(), ty: '' }, RATES), false); // not an exchange currency
+  assert.equal(isThin(regalShard(), {}), false); // no Exalted rate to check against
+});
+
+test('steadyPrice: the middle of the last 7 Exalted prices over the Exalted per Divine, only when far lower', async () => {
+  const { steadyPrice } = await load('ninja.js');
+  // 30 Dec 1.62, then 0.19, 0.146, 0.268, 0.238, 0.331, 0.281: the middle is 0.268 (one odd day does not move it)
+  const v = steadyPrice(regalShard(), exPair([1.62, 0.1907, 0.1456, 0.2677, 0.238, 0.331, 0.2814, 0.3137]), RATES);
+  assert.ok(Math.abs(v * RATES.exalted - 0.2677) < 0.02, 'about 0.27 Exalted: ' + v * RATES.exalted);
+  assert.equal(steadyPrice(regalShard(), exPair([0.2, 0.3]), RATES), null); // two days is not enough to go on
+  assert.equal(steadyPrice(regalShard(), { pairs: [] }, RATES), null);
+  assert.equal(steadyPrice({ ...regalShard(), v: 0.0009 }, exPair([0.3, 0.3, 0.3]), RATES), null); // 0.3 Exalted is 0.00085 Divine: about what the row says already
+  assert.equal(steadyPrice(regalShard(), exPair([30, 31, 29, 33]), RATES), null); // Exalted agrees with the Divine market (33): leave it
+});
+
+test('steadyRows: a thin row gets the steadier price and loses its change; others are left alone; a failed answer changes nothing', async () => {
+  const { steadyRows } = await load('ninja.js');
+  const asked = [];
+  const rows = [regalShard(), { id: 'chaos', det: 'chaos-orb', ty: 'Currency', v: 0.068, vol: 646216, mvc: 'divine' }];
+  await steadyRows(rows, RATES, async (r) => { asked.push(r.id); return exPair([0.3, 0.3, 0.3, 0.3]); });
+  assert.deepEqual(asked, ['regal-shard']); // Chaos Orb is a big market: not even asked
+  assert.ok(Math.abs(rows[0].v * RATES.exalted - 0.3) < 0.001);
+  assert.equal(rows[0].chRaw, null);
+  assert.deepEqual(rows[0].sparkRaw, []);
+  assert.equal(rows[0].steady, true);
+  assert.equal(rows[1].v, 0.068);
+  const bad = [regalShard()];
+  await steadyRows(bad, RATES, async () => { throw new Error('offline'); });
+  assert.equal(bad[0].v, 0.09524);
+  assert.equal(bad[0].chRaw, -78.64);
+  await steadyRows(bad, RATES, async () => null);
+  assert.equal(bad[0].steady, undefined);
+});

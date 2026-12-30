@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.11
+
+### Added
+- **The top of the Market tab stays in view while you scroll.** The rates, the season bands (or, in the Portfolio, your net worth and its graph), the league, type and unit pickers and the page buttons (Market, Heatmap, Flips, Portfolio…) are now pinned at the top, so you can change page or unit from anywhere in a long list.
+- **A compact mode for the Market tab.** Press compact (⊟, or its hotkey) while you are on the Market tab and the small window shows the Market: the rates, the search box and the first three results of the list (the sort order and unit you chose still apply). Pressed on any other tab it is the campaign's compact form, as before. Leaving compact brings back the Market page you were on (the heatmap, the portfolio…). When you go into a map, a **Switch to mapping mode** button turns up at the top of it: it switches to the campaign's compact form, which has the map's card (the clock and the deaths).
+
+### Fixed
+- **Regal Shards were priced at about 35 Exalted.** poe.ninja prices an item from the market it trades most in, and for the Regal Shard that was a handful of shards sold for Divines in one day (7 of them), which is not what they sell for (a bit over a quarter of an Exalted). A cheap currency priced like that is now checked against its Exalted market, and when that says it is worth at least 5 times less, the price from the middle of the last 7 days in Exalted is used. Its week of change is left out, because poe.ninja's was for the thin market. Prices you saved before keep the old figure in the portfolio's history.
+
 ## 0.17.9
 
 ### Added

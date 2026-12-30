@@ -81,6 +81,7 @@ const Prices = {
     const r = await api.ninja(pninja.overviewUrl(kind, t, league), force);
     if (!r.ok) throw new Error(r.error);
     const p = pninja.parseOverview(kind, t, r.data, { img: (u) => this.img(u), label: pretty, adj: (row) => this.adj(row) });
+    if (t === 'Currency') await pninja.steadyRows(p.rows, p.info?.rates, async (x) => { const d = await api.ninja('/exchange/current/details?league=' + encodeURIComponent(league) + '&type=Currency&id=' + encodeURIComponent(x.det)); return d.ok ? d.data : null; }); // a price from a thin Divine market is replaced (ninja.js)
     Object.assign(this.nm, p.nm);
     for (const [id, image] of p.icons) this.icons.set(id, image);
     if (p.info) Object.assign(this, p.info); // unit, primaryId, secondaryId, unit2, rate2, rates

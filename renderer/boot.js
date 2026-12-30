@@ -63,7 +63,7 @@ export async function boot({ api: connection, peers }) {
   api.onCrystals((d) => Trial.onCrystals(d));
   api.onSay((d) => { if (Chars.live()) Campaign.onSay(d.who, d.text, d.time); });
   api.onReward((d) => { if (Chars.live()) Campaign.onReward(d.text, d.time); });
-  api.onArea((d) => { Xp.onArea(d); MapRun.onArea(MapRun.adj(d), d.catchup); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); });
+  api.onArea((d) => { Xp.onArea(d); MapRun.onArea(MapRun.adj(d), d.catchup); Timer.onEvent(d); Trial.onArea(d); if (!d.catchup) Campaign.arriving = d; if (Chars.live()) Campaign.onArea(d.id); Compact.syncMap(); });
   // replay the last level/area/zone from the log in case they arrived before the listeners above existed
   const cu = await api.logCatchup();
   if (cu?.status) showLog(cu.status);
