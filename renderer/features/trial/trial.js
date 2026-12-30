@@ -13,7 +13,7 @@ const Trial = {
   on: false, chaos: null, keys: {}, spent: {}, run: '', bossDown: false, crystals: 0, crystalTimer: null, // keys picked up, and those you clicked off
   KEY_ICON: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.5 5.5a6.5 6.5 0 1 0 6.2 8.5H15v4h3v-4h1.500v4h3.500V10h-9.300a6.500 6.500 0 0 0-6.200-4.500ZM6.5 9.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/></svg>',
   area(id, time, level) { this.chaos = chaosStart(id, level);
-    this.on = /^Sanctum_/.test(id); // logged once on the way in; moving between rooms or floors logs nothing
+    this.on = /^Sanctum_/.test(id); if (!this.on) this.bossDown = false; // logged once on the way in; moving between rooms or floors logs nothing
     if (/^Sanctum_1_Foyer/.test(id)) { this.keys = {}; this.spent = {}; this.bossDown = false; this.run = time || ''; } // the entrance: a new run
   },
   // The advisor's line after the boss. The chests are still to be opened, so the card stays; it closes when you spend an
@@ -23,7 +23,7 @@ const Trial = {
     this.bossDown = true; return true;
   },
   ascended() { this.on = false; if (this.chaos?.won) this.chaos.taken++; },
-  onSay(d) { if (this.say(d.who, d.text)) { if (this.chaos?.won && !d.catchup) peers.MapRun.onTrialWon(); this.draw(); } },
+  onSay(d) { if (this.say(d.who, d.text)) { if ((this.chaos?.won || this.bossDown) && !d.catchup) peers.MapRun.onTrialWon(); this.draw(); } },
   onPassive() { this.ascended(); this.draw(); },
   held(kind) { return Math.max(0, (this.keys[kind] || 0) - (this.spent[kind] || 0)); },
   // using a key logs nothing, so you click it off the card (right-click puts it back)

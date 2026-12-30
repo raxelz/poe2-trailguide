@@ -260,7 +260,7 @@ return {
   // Inside a map (an endgame character): the route's steps are for somewhere else. The area is all there is to say.
   mapNow() {
     const a = peers.Xp.area;
-    if (!a || !(/^Map|Endgame/i.test(String(a.id)) || (a.id === 'G3_10' && a.level >= 60)) || !this.campaignDone()) return null; // the endgame's story zones (the Conquerors' villages) are not on the route either: played like a map, not as the last route stop
+    if (!a || !(/^Map|Endgame/i.test(String(a.id)) || (/^(G3_10$|Sanctum_)/.test(String(a.id)) && a.level >= 60)) || !this.campaignDone()) return null; // the endgame's story zones (the Conquerors' villages) are not on the route either: played like a map, not as the last route stop
     if (this.flat.some((z) => this.acts[z.act].endless && this.norm(z.name) === this.inZone)) return null; // the quest's own zones keep their steps
     return a;
   },
