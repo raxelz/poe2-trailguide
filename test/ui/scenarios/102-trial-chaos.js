@@ -9,6 +9,9 @@ module.exports = {
     await t.eval(`(() => { for (const z of Campaign.flat) for (const s of z.tasks) Campaign.done[s.id] = true; Campaign.reach = Campaign.flat.length - 1; Campaign.cur = Campaign.campaignEnd() + 1; })()`);
     t.check(await t.eval('Campaign.campaignDone()'), 'the campaign should count as finished for this test');
     const card = () => t.eval(`(() => { const c = document.querySelector('#trialCard'); return c.classList.contains('hidden') ? '' : c.textContent; })()`);
+    // There is no network in the tests, so a picture that is drawn is taken away again a moment later (lib/icons.js). What is looked at is what was drawn, noted as it appears
+    await t.eval(`(() => { window.__mk = []; new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; for (const i of (n.matches('img.mk') ? [n] : n.querySelectorAll('img.mk'))) window.__mk.push({ src: decodeURIComponent(i.src), where: m.target.closest('#nextStep') ? 'card' : m.target.closest('#tmMaps') ? 'list' : '' }); } }).observe(document.body, { childList: true, subtree: true }); })()`);
+    const drawn = (where) => t.eval(`window.__mk.some((m) => m.where === ${JSON.stringify(where)} && /UltimatumTrialItem/.test(m.src))`);
     const say = (text, n) => t.emit('say', { who: 'The Trialmaster', text, time: '2026/12/25 01:' + String(5 + n).padStart(2, '0') + ':00' });
 
     await t.emit('area', { level: 76, id: 'G3_10', seed: '2096409677', time: '2026/12/25 01:04:45' });
@@ -17,7 +20,7 @@ module.exports = {
     t.check(/map card/.test(await card()), 'in the endgame the card points to the map card for the clock');
     t.check(await t.eval(`MapRun.run && MapRun.run.id === 'G3_10' && MapRun.run.level === 0 && MapRun.run.name === 'The Trial of Chaos' && !!MapRun.run.since`), 'the trial is a run in the Mapping tab, named by its scene, with no tier');
     t.check(await t.eval(`!!document.querySelector('#nextStep .nx.mapnow') && !document.querySelector('#nextStep .tierfix')`), 'the run has its card, without a waystone tier');
-    t.check(await t.eval(`!!document.querySelector('#nextStep .nx.mapnow img.mk[src*="UltimatumTrialItem"]')`), 'the card of the run has the Inscribed Ultimatum before its name');
+    t.check(await drawn('card'), 'the card of the run has the Inscribed Ultimatum before its name');
     await t.snapshot('ongoing', '#trialCard');
 
     await say('Halfway? Impressive.', 1);
@@ -46,6 +49,6 @@ module.exports = {
 
     // the Mapping tab lists the run with the Inscribed Ultimatum before its name
     await t.click('#tabs [data-tab="mapping"]');
-    t.check(await t.eval(`!!document.querySelector('#tmMaps .mhlist img.mk[src*="UltimatumTrialItem"]')`), 'the Mapping tab shows the trial with the Inscribed Ultimatum');
+    t.check(await drawn('list'), 'the Mapping tab shows the trial with the Inscribed Ultimatum');
   },
 };
