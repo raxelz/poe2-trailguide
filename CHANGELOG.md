@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.17.9
+
+### Added
+- **The Trial of Chaos is tracked.** Until now only the Trial of the Sekhemas was: the Trial of Chaos has no map in its name, so the Mapping tab skipped it. At its endgame level (area level 60 and up; yours were 75 to 80) it is now a run like a map: its card has the clock and your deaths, it goes into the Mapping history as **The Trial of Chaos** (with no waystone tier, so it stays out of the tier advice), and the Trialmaster's line about the Altar after a win marks the run a **success** and stops the clock. If you leave without winning, mark it Failed on the card. While you are inside, a card shows how far you are from what the Trialmaster says (**Halfway**, **Your final trial begins**, then **Blessing received**) and, after the win, how many Ascendancy passives you take. The game log has no rooms or modifiers for this trial, so that is all it can show. In Act 3 (level 38) it is still only a step of the route; it gets the card, but not a run.
+- **The game's own picture before each run's name in the Mapping tab**: the waystone of the map's tier for a map, and the Inscribed Ultimatum (the item that opens it) for the Trial of Chaos. It is in the history, the By map list, the Current / Last line and the card of the run you are in. The 16 waystone pictures are the ones the official trade site lists for each tier (poe2db shows other art for them); the Inscribed Ultimatum comes from poe2db, as the trade site has no picture of it. They go through the app's picture cache; if one cannot be loaded (offline, the first time), the name has no picture.
+
+- **Sort By map by any column.** Press a heading (Map, Runs, Avg time, Best, Avg deaths, Total, Success) to sort by it, best first; press it again to turn the order around. An arrow shows the way it is sorted, and the choice is kept.
+- **A tier filter in the Maps and By map views.** A Tier choice under the buttons lists the tiers you have runs of (with how many) and "No tier (trials)"; the numbers, the list and the By map rows are then made from that tier only.
+
+### Fixed
+- **The Mapping tab's Maps list stopped at your 25 newest runs**, so older ones (all the earlier history) could not be reached there, only counted in the totals and in By map. A **Show 50 more** button under the list now adds older runs until the whole history is there.
+
 ## 0.17.8
 
 ### Added

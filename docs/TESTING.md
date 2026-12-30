@@ -38,6 +38,8 @@ behaviour is right, only that it did not change. That is what makes them safe to
   - `renderer-atlas-backdrop`: each Atlas tree has a drawing of its own behind it.
   - `renderer-atlas-route`: the farming routes of the Atlas pages: every passive a route names is on its page's tree, and a step is done when its passives are taken with the choice it names and its things to do are ticked.
   - `renderer-atlas-tree`: the Atlas trees: what `scripts/atlas-trees.js` makes of an export, what pressing a node marks, and that the shipped trees fit `data/atlas.json`.
+  - `renderer-maprun-more`: the Mapping tab's Maps list: 25 runs, the button that adds 50 older ones, and that another range starts again at 25; sorting By map by each column; the tier filter (a run's tier, what the numbers are made from, the choice it offers).
+  - `renderer-trial-chaos`: the Trial of Chaos: what the Trialmaster's lines mean for the card (halfway, the final trial, the win), that the Act 3 trial and the Airlock are not endgame runs, and the Mapping tab's run with no tier.
   - `renderer-regex-presets`: `renderer/features/regex/presets.js`: a selection saved by name, found again after the data moves a button, with one that is gone left out.
   - `main-backup`: `main/backup.js` with a fake disk and dialogs: which settings travel and which stay, what is refused as not a backup, saving, opening, cancelling and failing.
   - `main-logparse`: `main/logparse.js`: every kind of Client.txt line and the event it becomes, who counts as a friend in your instance.
