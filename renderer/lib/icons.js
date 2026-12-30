@@ -16,6 +16,7 @@ export function iconHtml(u, name, cls = '') {
 export function installIconFallback() {
   document.addEventListener('error', (e) => {
     const img = e.target; if (!(img instanceof HTMLImageElement)) return;
+    if (img.classList.contains('mk')) { img.remove(); return; } // a Mapping tab picture that cannot be loaded (offline, first time): no picture, not a lettered badge
     if (img.closest('.cp-eq, .cp-gem')) { img.remove(); return; } // gear picture not found: the slot's own icon stays
     const si = img.closest('.cp-si'); if (si) { si.classList.remove('art'); img.remove(); return; } // gear picture not found: the slot's own icon stays
     const pic = img.closest('.pic'); if (pic) { pic.remove(); return; } // a step picture whose file is not there: no box at all

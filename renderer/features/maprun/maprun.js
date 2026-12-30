@@ -3,6 +3,11 @@
 // objects of the page (peers) are now handed in.
 import { $, esc } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
+import { iconUrl } from '../../lib/icons.js';
+import { WAYSTONE_ART } from './waystones.js';
+
+const RUN_ID = /^(Map|G3_10$)/i; // the areas that are a run: a map, or the Trial of Chaos
+const ULTIMATUM = 'https://cdn.poe2db.tw/image/Art/2DItems/Maps/UltimatumTrialItem.webp'; // the Inscribed Ultimatum, which opens a Trial of Chaos (poe2db: the trade site has no picture of it)
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
 export function createMapRun({ clock, peers }) {
@@ -13,7 +18,7 @@ const MapRun = {
   run: store.get('mapRun', null), // { id, seed, spent (ms), since (ms, 0 outside), deaths }
   logMs(t) { const ms = Date.parse(String(t || '').replace(/\//g, '-').replace(' ', 'T')); return Number.isFinite(ms) ? ms : clock.now(); },
   onArea(d, catchup) {
-    const map = /^Map/i.test(String(d.id)), r = this.run; this.ask = false;
+    const map = /^Map/i.test(String(d.id)) || this.isTrial(d), r = this.run; this.ask = false;
     // The time in the map so far counts. After a reload or restart (catch-up) it counts up to the last moment this app saw it running (the beat), so a reload in the middle of a map does not lose it; the time the app was closed does not count.
     if (r?.since) { r.spent += Math.max(0, (catchup ? Math.min(r.beat || r.since, clock.now()) : clock.now()) - r.since); r.since = 0; r.left = clock.now(); }
     if (!map) { this.save(); this.drawLast(); return; }
@@ -95,9 +100,9 @@ const MapRun = {
     return { rows, sweet, line };
   },
   // the numbers for a range: the maps in it (the one you are in first), their totals, and how they changed against what came before
-  stats(range) {
+  stats(range, tier = '') {
     const live = this.run ? [{ ...this.run, now: !!this.run.since }] : []; // the last map stays in the list while you are in the hideout
-    const everyone = live.concat(this.hist.filter((h) => !(this.run && h.at === this.run.at && h.id === this.run.id)));
+    const everyone = live.concat(this.hist.filter((h) => !(this.run && h.at === this.run.at && h.id === this.run.id))).filter((h) => this.tierMatch(h, tier));
     const day = new Date().toDateString(), rows = range === 'all' ? everyone : everyone.filter((h) => new Date(h.at).toDateString() === day);
     const ms = (h) => (h.now ? this.ms() : h.spent), crows = rows.filter((h) => !h.ex), n = crows.length; // runs you left out stay in the list but not in the numbers
     const total = crows.reduce((a, h) => a + ms(h), 0), dead = crows.reduce((a, h) => a + (h.deaths || 0), 0), ups = crows.reduce((a, h) => a + (h.ups || 0), 0);
@@ -128,7 +133,7 @@ const MapRun = {
   // under the next step, in the endgame, two compact lines. Current: today's maps. Map statistic (inside a map): the averages for this kind of map. A click anywhere on it opens the history.
   drawStats() {
     const el = $('#mapStats'); if (!el) return;
-    const endgame = peers.Campaign.flat.length && peers.Campaign.campaignDone(), inMap = !!this.run && /^Map/i.test(String(this.run.id)) && (!!this.run.since || (!!this.run.done && /^Map/i.test(String(peers.Xp.area?.id || ''))));
+    const endgame = peers.Campaign.flat.length && peers.Campaign.campaignDone(), inMap = !!this.run && RUN_ID.test(String(this.run.id)) && (!!this.run.since || (!!this.run.done && RUN_ID.test(String(peers.Xp.area?.id || ''))));
     const S = endgame ? this.stats('today') : null, A = endgame && inMap ? this.here() : null, fresh = inMap && this.run.since && clock.now() - this.run.since < 10000, show = endgame && (inMap ? !!A && !!fresh : S.n > 0); // nothing to say: no line. In a map the numbers are there for the first 10 seconds, then they fold away
     this.statsOpen = !!(show && inMap);
     el.classList.toggle('hidden', !show);
@@ -149,35 +154,34 @@ const MapRun = {
     this.drawLast();
     const el = $('#tmMaps'); if (!el || !$('#tab-mapping').classList.contains('on')) return;
     const range = store.get('mapRange', 'today'), view = store.get('mhView', 'maps'), f = (m) => this.f(m), r1 = (v) => Math.round(v * 10) / 10;
-    const S = this.stats(range), { everyone, rows, crows, ms, n } = S;
+    const tier = this.tierPick(view), S = this.stats(range, tier), { everyone, rows, crows, ms, n } = S;
     const done = crows.filter((h) => !h.now && h.spent >= 30000), fast = done.length >= 2 ? done.reduce((a, h) => (h.spent < a.spent ? h : a)) : null, slow = done.length >= 2 ? done.reduce((a, h) => (h.spent > a.spent ? h : a)) : null;
-    const mk = (rows, ms) => { const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { id: h.id, name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); }); return by; };
+    const mk = (rows, ms) => { const by = {}; rows.forEach((h) => { const g = (by[h.id] ||= { id: h.id, lv: h.level, name: h.name || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }); g.name = g.name === 'Map' && h.name ? h.name : g.name; g.n++; g.total += ms(h); g.dead += h.deaths || 0; if (h.result === 'win') { g.w++; g.m++; } else if (h.result === 'fail') g.m++; if (!h.now && h.spent >= 30000) g.best = Math.min(g.best, h.spent); }); return by; };
     const by = mk(crows, ms);
     const tg = this.tiers();
     const groups = Object.values(by).sort((a, b) => (this.pos(a.id) - this.pos(b.id)) || b.n - a.n || a.name.localeCompare(b.name));
     const tab = (id, key, items, cur) => '<div class="seg" id="' + id + '">' + items.map(([v, label]) => '<button data-' + key + '="' + v + '"' + (v === cur ? ' class="on"' : '') + '>' + label + '</button>').join('') + '</div>';
-    const bar = '<div class="mhbar">' + tab('mhView', 'v', [['maps', 'Maps'], ['map', 'By map'], ['tier', 'By tier'], ['rated', '👍 👎']], view) + (view === 'rated' ? '' : tab('mhRange', 'r', [['today', 'Today'], ['all', 'All']], range)) + '</div>';
+    const bar = '<div class="mhbar">' + tab('mhView', 'v', [['maps', 'Maps'], ['map', 'By map'], ['tier', 'By tier'], ['rated', '👍 👎']], view) + (view === 'rated' ? '' : tab('mhRange', 'r', [['today', 'Today'], ['all', 'All']], range)) + '</div>' + this.tierBar(view, tier);
     const tiles = this.tilesHtml(S);
     const day0 = (h) => { const d = new Date(h.at), t = new Date(); return d.toDateString() === t.toDateString() ? 'Today' : d.toDateString() === new Date(t.getTime() - 864e5).toDateString() ? 'Yesterday' : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); };
-    const byHead = '<li class="hd"><span>Map</span><span>Runs</span><span title="Average time / fastest run">⏱ Avg / Best</span><span title="Average deaths a map / deaths in total">💀 Avg / Total</span><span>Success</span></li>';
-    const byRow = (g) => '<li><span class="mn">' + this.starHtml(g.id) + esc(g.name) + '</span><span class="mt">' + (g.n ? '×' + g.n : '–') + '</span><span class="mc" title="Average time / fastest run (30 seconds or more)">' + (g.n ? f(g.total / g.n) : 'not played') + '<i class="sl"> / ' + (g.best < Infinity ? f(g.best) : '–') + '</i></span><span class="md' + (g.dead ? ' bad' : '') + '" title="Average deaths a map / ' + g.dead + ' death' + (g.dead === 1 ? '' : 's') + ' in ' + g.n + ' run' + (g.n === 1 ? '' : 's') + '">' + (g.n ? r1(g.dead / g.n) : '–') + '<i class="sl"> / ' + g.dead + '</i></span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>';
+    const byRow = (g) => '<li><span class="mn">' + this.starHtml(g.id) + this.iconHtml(g.id, g.lv) + esc(g.name) + '</span><span class="mt">' + (g.n ? '×' + g.n : '–') + '</span><span class="mc" title="Average time / fastest run (30 seconds or more)">' + (g.n ? f(g.total / g.n) : 'not played') + '<i class="sl"> / ' + (g.best < Infinity ? f(g.best) : '–') + '</i></span><span class="md' + (g.dead ? ' bad' : '') + '" title="Average deaths a map / ' + g.dead + ' death' + (g.dead === 1 ? '' : 's') + ' in ' + g.n + ' run' + (g.n === 1 ? '' : 's') + '">' + (g.n ? r1(g.dead / g.n) : '–') + '<i class="sl"> / ' + g.dead + '</i></span><span class="ms' + (g.m ? (g.w / g.m < 0.5 ? ' bad' : g.w / g.m < 0.75 ? ' warn' : ' good') : '') + '" title="' + (g.m ? g.w + ' of ' + g.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (g.m ? Math.round((g.w / g.m) * 100) + '%' : '–') + '</span></li>';
     let list = '';
     if (view === 'rated') {
       const SA = this.stats('all'), all = mk(SA.crows, SA.ms);
-      const sec = (title, ic, mine, none) => { const g = Object.keys(mine).map((id) => all[id] || { id, name: mine[id] || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }).sort((x, y) => y.n - x.n || x.name.localeCompare(y.name)); return '<div class="mhsub">' + ic + ' ' + title + ' <small>' + g.length + '</small></div>' + (g.length ? '<ul class="mhlist mhby">' + byHead + g.map(byRow).join('') + '</ul>' : '<div class="muted small">' + none + '</div>'); };
+      const sec = (title, ic, mine, none) => { const g = Object.keys(mine).map((id) => all[id] || { id, name: mine[id] || 'Map', n: 0, total: 0, best: Infinity, dead: 0, w: 0, m: 0 }).sort((x, y) => y.n - x.n || x.name.localeCompare(y.name)); return '<div class="mhsub">' + ic + ' ' + title + ' <small>' + g.length + '</small></div>' + (g.length ? '<ul class="mhlist mhby">' + this.byHead(false) + g.map(byRow).join('') + '</ul>' : '<div class="muted small">' + none + '</div>'); };
       list = sec('Liked maps', '👍', this.favs, 'Press 👍 on a map card, or in the lists here, to keep the maps you like in this list.') + sec('Disliked maps', '👎', this.dis, 'Press 👎 on a map you would rather skip.') + '<div class="muted small mhfoot">The numbers are from all the runs in your history.</div>';
       el.innerHTML = bar + list; return;
     }
     if (view === 'maps') {
       let last = '';
-      list = '<ul class="mhlist"><li class="hd"><span>Map</span><span>Tier</span><span>Time</span><span>Deaths</span></li>' + rows.slice(0, 25).map((h) => {
+      list = '<ul class="mhlist"><li class="hd"><span>Map</span><span>Tier</span><span>Time</span><span>Deaths</span></li>' + rows.slice(0, this.limit(range + '|' + tier)).map((h) => {
         const tr = this.rowTrend(h), dl = range === 'all' ? day0(h) : '', head = dl && dl !== last ? '<li class="day">' + esc(dl) + '</li>' : ''; last = dl || last;
         const xk = h.at + ':' + esc(h.id);
-        return head + '<li' + (h.now || h.ex ? ' class="' + [h.now ? 'now' : '', h.ex ? 'ex' : ''].filter(Boolean).join(' ') + '"' : '') + '><span class="mn">' + MapRun.starHtml(h.id) + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.ex ? '<em class="exon" data-excl="' + xk + '" title="This run is left out of the averages, totals and tier advice. Click to count it again.">⊘ out</em>' : '<em class="exb" data-excl="' + xk + '" title="Leave this run out of the averages, totals and tier advice. It stays in the list.">⊘</em>') + (h.done ? (h.result === 'fail' ? '<em class="fail" data-flip="' + h.at + ':' + esc(h.id) + '" title="You marked this map as failed. Click to change it.">✗</em>' : '<em class="up" data-flip="' + h.at + ':' + esc(h.id) + '" title="' + (h.result === 'win' ? 'You marked this map as a success' : 'You marked this map as done') + '. Click to change it.">✓</em>') : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + peers.Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
-      }).join('') + '</ul>'
+        return head + '<li' + (h.now || h.ex ? ' class="' + [h.now ? 'now' : '', h.ex ? 'ex' : ''].filter(Boolean).join(' ') + '"' : '') + '><span class="mn">' + MapRun.starHtml(h.id) + MapRun.iconHtml(h.id, h.level) + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.ex ? '<em class="exon" data-excl="' + xk + '" title="This run is left out of the averages, totals and tier advice. Click to count it again.">⊘ out</em>' : '<em class="exb" data-excl="' + xk + '" title="Leave this run out of the averages, totals and tier advice. It stays in the list.">⊘</em>') + (h.done ? (h.result === 'fail' ? '<em class="fail" data-flip="' + h.at + ':' + esc(h.id) + '" title="You marked this map as failed. Click to change it.">✗</em>' : '<em class="up" data-flip="' + h.at + ':' + esc(h.id) + '" title="' + (h.result === 'win' ? 'You marked this map as a success' : 'You marked this map as done') + '. Click to change it.">✓</em>') : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + peers.Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
+      }).join('') + '</ul>' + this.moreBtn(rows.length)
         + (fast ? '<div class="mhsum sub">Fastest <b>' + esc(fast.name || 'Map') + ' ' + f(fast.spent) + '</b>' + (slow && slow !== fast ? ' · slowest <b>' + esc(slow.name || 'Map') + ' ' + f(slow.spent) + '</b>' : '') + '</div>' : '');
     } else if (view === 'map') {
-      list = '<ul class="mhlist mhby">' + byHead + groups.map(byRow).join('') + '</ul>';
+      list = '<ul class="mhlist mhby">' + this.byHead(true) + this.sortGroups(groups).map(byRow).join('') + '</ul>';
     } else {
       list = tg.rows.length
         ? '<ul class="mhlist mhtierl"><li class="hd"><span>Tier</span><span>Runs</span><span>Average</span><span title="Deaths a map">Deaths</span><span>Success</span><span>XP</span></li>' + tg.rows.map((r) => '<li' + (r === tg.sweet ? ' class="sweet"' : '') + '><span class="mn">T' + r.t + (r === tg.sweet ? ' ★' : '') + '</span><span class="mt">' + (r.n < 2 ? '1 run' : '×' + r.n) + '</span><span class="mc">' + f(r.time) + '</span><span class="md ' + r.v + '" title="Up to 0.5 is comfortable, up to 1.2 risky, more is too hard for now. Under 75% success counts as risky, under 50% as too hard.">' + r1(r.dpm) + '</span><span class="ms' + (r.sr.m ? (r.sr.pct < 50 ? ' bad' : r.sr.pct < 75 ? ' warn' : ' good') : '') + '" title="' + (r.sr.m ? r.sr.w + ' of ' + r.sr.m + ' marked as a success' : 'No run marked Success or Failed yet') + '">' + (r.sr.m ? r.sr.pct + '%' : '–') + '</span><span class="mx ' + (r.xp ? peers.Xp.color(r.xp / 100) : '') + '" title="XP for this tier at your level">' + (r.xp ? r.xp + '%' : '') + '</span></li>').join('') + '</ul><div class="muted small">All your maps count here, whatever Today or All says: up to 10 per tier, newest first. The app cannot see the numbers on your gear, so it goes by how your maps went. Swap your gear and it follows.</div>'
@@ -189,19 +193,52 @@ const MapRun = {
         + '<div class="muted small mhfoot">Read from the game log while the app runs. A trip to the hideout and back through the portal counts; time in the hideout after you leave a map for good does not. <a href="#" id="mhClear">Clear history</a></div>'
       : '<div class="muted small">No maps yet. Each map you play shows up here with its time and your deaths, read from the game log.</div>';
     const c = $('#mhClear'); if (c) c.onclick = (e) => { e.preventDefault(); this.hist = []; store.set('mapHist', []); this.draw(); };
+    this.bindMore();
   },
+  // the Maps list shows the newest 25 runs; the button under it adds 50 older ones, down to the first run in the history. Another range starts again at 25
+  shown: 25, shownRange: '',
+  // the tier filter of the Maps and By map lists: the waystone tier a run was (its level minus 64), 0 for what has none (the Trial of Chaos). '' is every tier
+  tierNo(h) { return h.level >= 65 && h.level <= 80 ? h.level - 64 : 0; },
+  tierMatch(h, tier) { return tier === '' || String(this.tierNo(h)) === tier; },
+  tierPick(view) { // the tier asked for, when the view has the filter and there are runs of that tier
+    const t = store.get('mhTier', ''); return (view === 'maps' || view === 'map') && t !== '' && this.hist.some((h) => String(this.tierNo(h)) === t) ? t : '';
+  },
+  tierBar(view, tier) {
+    if (view !== 'maps' && view !== 'map') return '';
+    const n = {}; this.hist.forEach((h) => { n[this.tierNo(h)] = (n[this.tierNo(h)] || 0) + 1; });
+    const opts = Object.keys(n).map(Number).sort((a, b) => b - a).map((k) => '<option value="' + k + '"' + (String(k) === tier ? ' selected' : '') + '>' + (k ? 'T' + k : 'No tier (trials)') + ' · ' + n[k] + '</option>').join('');
+    return '<div class="mhtier"><label>Tier <select id="mhTier"><option value="">All tiers</option>' + opts + '</select></label></div>';
+  },
+  // By map: a click on a heading sorts by it, a second click turns it around. Each starts with the best first (fastest, fewest deaths, most runs, A to Z). The choice is kept.
+  SORTS: { name: [(g) => g.name.toLowerCase(), 1], runs: [(g) => g.n, -1], avg: [(g) => g.total / g.n, 1], best: [(g) => g.best, 1], dead: [(g) => g.dead / g.n, 1], deadAll: [(g) => g.dead, -1], win: [(g) => (g.m ? g.w / g.m : null), -1] },
+  sort: store.get('mhSort', null), // { k, rev } or null: the order of before (liked first, then most runs)
+  nextSort(k) { return this.sort && this.sort.k === k ? { k, rev: !this.sort.rev } : { k, rev: false }; },
+  setSort(k) { this.sort = this.nextSort(k); store.set('mhSort', this.sort); this.draw(); },
+  sortGroups(groups) {
+    const def = this.sort && this.SORTS[this.sort.k]; if (!def) return groups;
+    const dir = this.sort.rev ? -def[1] : def[1], none = (v) => v == null || v === Infinity || Number.isNaN(v); // nothing to compare (no best time, nothing marked): last, either way
+    return groups.slice().sort((a, b) => { const x = def[0](a), y = def[0](b); return none(x) || none(y) ? (none(x) ? 1 : 0) - (none(y) ? 1 : 0) : ((x > y) - (x < y)) * dir || b.n - a.n || a.name.localeCompare(b.name); });
+  },
+  byHead(live) {
+    const ar = (k) => (live && this.sort?.k === k ? '<i class="srt">' + ((this.sort.rev ? -this.SORTS[k][1] : this.SORTS[k][1]) > 0 ? '▲' : '▼') + '</i>' : ''), cell = (k, label, tip) => '<span' + (tip ? ' title="' + tip + '"' : '') + (live ? ' data-mhsort="' + k + '"' : '') + '>' + label + ar(k) + '</span>';
+    const pair = (k, l, k2, l2, tip) => (live ? '<span title="' + tip + '" data-mhsort="' + k + '">' + l + ar(k) + ' / <b data-mhsort="' + k2 + '">' + l2 + ar(k2) + '</b></span>' : '<span title="' + tip + '">' + l + ' / ' + l2 + '</span>');
+    return '<li class="hd">' + cell('name', 'Map') + cell('runs', 'Runs') + pair('avg', '⏱ Avg', 'best', 'Best', 'Average time / fastest run') + pair('dead', '💀 Avg', 'deadAll', 'Total', 'Average deaths a map / deaths in total') + cell('win', 'Success') + '</li>';
+  },
+  limit(range) { if (this.shownRange !== range) { this.shownRange = range; this.shown = 25; } return this.shown; },
+  moreBtn(total) { const left = total - this.shown; return left > 0 ? '<button class="mhbtn mhmore" id="mhMore" title="Show older runs">Show ' + Math.min(50, left) + ' more <small>(' + left + ' not shown)</small></button>' : ''; },
+  bindMore() { const b = $('#mhMore'); if (b) b.onclick = (e) => { e.preventDefault(); this.shown += 50; this.draw(); }; },
   // outside a map (after the campaign), under the next step: the map you left that is not done yet (ongoing, with a Mark complete button), or the last one you finished
   drawLast() {
     this.drawStats();
     const el = $('#lastMap'); if (!el) return;
     // only in the hideout or a town: in another kind of area (a league tower, the Abyss, a Delirium or Breach instance) the last map's card was a stale card that looked like the area you just walked into
-    const r = this.run, id = String(peers.Xp.area?.id || ''), show = !!r && peers.Campaign.flat.length && peers.Campaign.campaignDone() && !/^Map|Endgame/i.test(id) && (!id || /hideout|town/i.test(id)) && !this.isFolded();
+    const r = this.run, id = String(peers.Xp.area?.id || ''), show = !!r && peers.Campaign.flat.length && peers.Campaign.campaignDone() && !/^Map|Endgame|^G3_10$/i.test(id) && (!id || /hideout|town/i.test(id)) && !this.isFolded();
     el.classList.toggle('hidden', !show);
     if (!show) return;
     if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
     const over = r.done || clock.now() - (r.left || r.beat || r.at || 0) > 3 * 3600000; // not finished, but left a long time ago: no longer ongoing
     el.classList.toggle('fav', this.isFav(r.id)); el.classList.toggle('dis', this.isDis(r.id));
-    el.innerHTML = '<span class="lml' + (this.isFav(r.id) ? ' favl' : this.isDis(r.id) ? ' disl' : '') + '">' + (this.isFav(r.id) ? 'Liked' : this.isDis(r.id) ? 'Disliked' : over ? 'Last' : 'Current') + '</span><b>' + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
+    el.innerHTML = '<span class="lml' + (this.isFav(r.id) ? ' favl' : this.isDis(r.id) ? ' disl' : '') + '">' + (this.isFav(r.id) ? 'Liked' : this.isDis(r.id) ? 'Disliked' : over ? 'Last' : 'Current') + '</span><b>' + this.iconHtml(r.id, r.level) + esc(r.name || 'Map') + '</b><span class="mc" title="' + (over ? 'Time in the map' : 'Time so far. It stands still while you are out, and going back in through the portal adds the time away') + '">⏱ ' + this.f(this.ms()) + '</span><span>' + esc(this.tierOf(r.level)) + '</span>'
       + (r.deaths ? '<span class="md bad">💀 ' + r.deaths + '</span>' : '')
       + '<span class="mbtns">' + this.favBtn(r.id) + this.doneChip(r) + this.btns(r, over) + '</span>';
   },
@@ -212,6 +249,13 @@ const MapRun = {
   pos(id) { return this.isFav(id) ? 0 : this.isDis(id) ? 2 : 1; }, // liked first, disliked last
   favName(id) { const r = this.run, a = peers.Xp.area; return (r && r.id === id && r.name) || (a && a.id === id && a.name) || (this.hist.find((h) => h.id === id && h.name) || {}).name || this.favs[id] || this.dis[id] || ''; },
   // the two thumbs: small in the lists, buttons on the map card
+  // the picture before a run's name: the waystone of its tier for a map (tier 1's when the level says none), the Inscribed Ultimatum for the Trial of Chaos, nothing for anything else.
+  // level is the one the history keeps (the waystone's tier plus 64). A picture that cannot be loaded is simply left out (lib/icons.js)
+  iconHtml(id, level) {
+    const trial = /^G3_10$/.test(String(id)), way = /^Map/i.test(String(id)), tier = level >= 65 && level <= 80 ? level - 64 : 1;
+    if (!trial && !way) return '';
+    return '<img class="mk" src="' + iconUrl(trial ? ULTIMATUM : WAYSTONE_ART[tier - 1]) + '" title="' + (trial ? 'Trial of Chaos' : 'Waystone' + (tier > 1 || level >= 65 ? ', tier ' + tier : '')) + '" alt="" loading="lazy">';
+  },
   starHtml(id) { if (!id) return ''; const mk = (d, on, ic, t) => '<i class="mfavx ' + d + (on ? ' on' : '') + '" data-maprate="' + d + '" data-mapid="' + esc(id) + '" title="' + t + '">' + ic + '</i>'; return mk('up', this.isFav(id), '👍', this.isFav(id) ? 'A map you like. Click to take the like off' : 'Like this map') + mk('down', this.isDis(id), '👎', this.isDis(id) ? 'A map you dislike. Click to take the dislike off' : 'Dislike this map'); },
   favBtn(id) { const mk = (d, on, ic, t) => '<button class="mhbtn mfav ' + d + (on ? ' on' : '') + '" data-maprate="' + d + '" data-mapid="' + esc(id) + '" title="' + t + '">' + ic + '</button>'; return '<span class="mrate">' + mk('up', this.isFav(id), '👍', this.isFav(id) ? 'A map you like. Click to take the like off' : 'Like this map') + mk('down', this.isDis(id), '👎', this.isDis(id) ? 'A map you dislike. Click to take the dislike off' : 'Dislike this map') + '</span>'; },
   setRate(id, dir) {
@@ -236,7 +280,14 @@ const MapRun = {
   // the log's area level can be one higher than the waystone's tier suggests (the monsters are one level lower). A click on the tier on the map card shifts it by one, for this map and the next ones.
   off() { return store.get('mapLvOff', 1); }, // levels the log's area level is above the waystone's: your Tier 6 waystone logged level 71, so 1 until you say otherwise
   plain(id) { return /^Map/i.test(String(id)) && !/^Map(Uber|Unique)/i.test(String(id)); }, // the boss and unique maps have fixed levels
-  adj(d) { return d && this.plain(d.id) && this.off() ? { ...d, level: d.level - this.off(), raw: d.level } : d; }, // level: for the tier; raw: what the game generated (XP uses that)
+  // the Trial of Chaos (area G3_10) is run like a map, but only at its endgame level (in the campaign it is level 38, a step of Act 3). It has no tier: level 0 keeps it out of the tier advice
+  isTrial(d) { return d?.id === 'G3_10' && d.level === 0 && d.raw >= 60; },
+  adj(d) {
+    if (d?.id === 'G3_10' && d.level >= 60) return { ...d, level: 0, raw: d.level };
+    return d && this.plain(d.id) && this.off() ? { ...d, level: d.level - this.off(), raw: d.level } : d; // level: for the tier; raw: what the game generated (XP uses that)
+  },
+  // the Trialmaster says it when you win: the run is a success, the clock stops
+  onTrialWon() { const r = this.run; if (r && r.id === 'G3_10' && r.since && !r.done) this.complete('win'); },
   shift() {
     const old = this.off(), now = (old + 1) % 4, by = old - now; store.set('mapLvOff', now); // 0, 1, 2, 3 levels of bonus (tablets, cleansed areas...)
     if (this.run && this.plain(this.run.id)) { this.run.level += by; this.save(); }
@@ -327,9 +378,11 @@ if (!store.get('mapLvFix', false)) {
 setInterval(() => MapRun.tick(), 1000);
 // the Mapping tab draws when you open it (and then every second with the map clock)
 $('#tabs [data-tab="mapping"]').addEventListener('click', () => MapRun.draw());
+$('#tmMaps').addEventListener('change', (e) => { if (e.target.id === 'mhTier') { store.set('mhTier', e.target.value); MapRun.draw(); } });
 $('#tmMaps').addEventListener('click', (e) => { const b = e.target.closest?.('#mhRange [data-r]'), v = e.target.closest?.('#mhView [data-v]'); if (b) { store.set('mapRange', b.dataset.r); MapRun.draw(); } if (v) { store.set('mhView', v.dataset.v); MapRun.draw(); } });
 document.addEventListener('click', (e) => { const fv = e.target.closest?.('[data-maprate]'); if (fv) { e.stopPropagation(); MapRun.setRate(fv.dataset.mapid, fv.dataset.maprate); return; } if (e.target.closest?.('[data-tierfix]')) MapRun.shift(); const fl = e.target.closest?.('[data-flip]'); if (fl) { MapRun.flip(fl.dataset.flip); return; } const xl = e.target.closest?.('[data-excl]'); if (xl) { MapRun.exclude(xl.dataset.excl); return; } const b = e.target.closest?.('[data-mapdone],[data-mapchange],[data-mapres],[data-mapcancel]'); if (!b) return; e.stopPropagation(); if ('mapdone' in b.dataset || 'mapchange' in b.dataset) { MapRun.ask = true; MapRun.redrawCard(); } else if ('mapcancel' in b.dataset) { MapRun.ask = false; MapRun.redrawCard(); } else MapRun.complete(b.dataset.mapres); });
 // "History" in the map card: the full window, on the Mapping tab
+document.addEventListener('click', (e) => { const s = e.target.closest?.('[data-mhsort]'); if (s) MapRun.setSort(s.dataset.mhsort); });
 document.addEventListener('click', (e) => {
   if (!e.target.closest?.('[data-maphist]')) return;
   peers.openInFull(() => $('#tabs [data-tab="mapping"]').click());
