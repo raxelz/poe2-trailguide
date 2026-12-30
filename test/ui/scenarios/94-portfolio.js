@@ -320,8 +320,8 @@ async function placeAndHover(t) {
     await t.click('#pfolio [data-pft="pos"]'); await t.wait(300);
     const inside = (sel) => t.eval(`!!document.querySelector('#pfolio #pftools ${sel}')`);
     t.check(await inside('#league') && await inside('#punit') && await inside('#pview'), 'the pickers and the pages should sit in the portfolio, over the table');
-    t.check(await t.eval(`document.querySelector('#pftools').nextElementSibling.classList.contains('pftabs')`), 'they should come right after the overview');
-    t.check(await t.eval(`document.querySelector('#pfolio').firstElementChild.classList.contains('pfov')`), 'the overview should be the first thing in the portfolio');
+    t.check(await t.eval(`document.querySelector('#pftop').nextElementSibling.classList.contains('pftabs')`), 'the tabs come right after the sticky top (the rates, the overview, the pickers and the pages)');
+    t.check(await t.eval(`document.querySelector('#pfolio').firstElementChild.id === 'pftop' && !!document.querySelector('#pftop > .pfov') && document.querySelector('#pftop > #pftools')`), 'the sticky top should be the first thing in the portfolio, with the overview and then the pickers in it');
     t.check(await t.eval(`!document.querySelector('#prates').classList.contains('hidden') && !!document.querySelector('#prates').firstChild`), 'the rates should show on the portfolio page too, as on the list');
     t.check(await t.eval(`document.querySelector('#pmovers').classList.contains('hidden') && document.querySelector('.pchint').classList.contains('hidden')`), 'the season bands (and the price check line) belong to the list, the heatmap and the flips, not the portfolio');
     await t.eval(`document.querySelector('#pfolio tr[data-tip]').dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 60, clientY: 60 }))`);
@@ -333,7 +333,7 @@ async function placeAndHover(t) {
     await t.eval(`window.__pfrow = document.querySelector('#pfolio tr[data-id]')`);
     await t.click('#pview [data-v="list"]'); await t.wait(500);
     t.check(await spot() === inPortfolio, 'the rates, the pickers and the page buttons should not move when going between the portfolio and the list: ' + inPortfolio + ' / ' + await spot());
-    t.check(await t.eval(`document.querySelector('#pmovers').nextElementSibling.id === 'ptools' && document.querySelector('#ptools').nextElementSibling.id === 'pnav'`), 'leaving the portfolio should put the pickers and then the pages back under the bands');
+    t.check(await t.eval(`document.querySelector('#pmovers').nextElementSibling.id === 'ptools' && document.querySelector('#ptools').nextElementSibling.id === 'pnav' && document.querySelector('#prates').parentNode.id === 'ptop'`), 'leaving the portfolio should put the pickers and then the pages back under the bands, and the rates back in the top');
     await t.click('#pview [data-v="folio"]'); await t.wait(500);
     t.check(await t.eval(`document.querySelector('#pfolio tr[data-id]') === window.__pfrow`), 'opening the portfolio again, with nothing changed, should not draw it again');
     t.check(await t.eval(`!!document.querySelector('#pfolio #pftools #league')`), 'and the pickers should be back in it');

@@ -28,6 +28,30 @@ export function parseHistory(data) {
   return (data.pairs || []).map((p) => ({ id: p.id, pts: (p.history || []).map((h) => ({ t: Date.parse(h.timestamp), v: h.rate, vol: h.volumePrimaryValue || 0 })).filter((x) => x.t > 0 && x.v > 0).sort((a, b) => a.t - b.t) })).filter((p) => p.pts.length);
 }
 
+// A cheap currency whose price comes from a thin Divine market: poe.ninja prices an item from the pair it trades most in, and for something worth a fraction of a Divine that
+// can be a handful of items sold in one trade (7 Regal Shards, a day: 33 Exalted each, when they trade for under 1 Exalted). Such a row is checked against the Exalted market.
+export const isThin = (r, rates) => !!r.det && r.ty === 'Currency' && r.mvc === 'divine' && r.v > 0 && r.v < 0.5 && r.vol / r.v < 40 && rates?.exalted > 0;
+
+// The price (in Divine) to use for a thin row instead of its own, from the answer for its details: the middle one of the last 7 daily prices in Exalted, over the Exalted per Divine.
+// Only a price that is far lower (5 times and more) replaces it: a thin Divine market is never right by being too low. null: keep the row as it is.
+export function steadyPrice(row, data, rates) {
+  const ex = parseHistory(data).find((p) => p.id === 'exalted'), recent = ex ? ex.pts.slice(-7).map((p) => p.v).sort((a, b) => a - b) : [];
+  if (recent.length < 3 || !(rates?.exalted > 0)) return null;
+  const mid = recent[Math.floor(recent.length / 2)] / rates.exalted;
+  return mid > 0 && mid < row.v / 5 ? mid : null;
+}
+
+// Look at the thin rows (at most 8, one answer each, which the app keeps for a day) and put the steadier price in. ask: a row → the answer for its details, or null.
+// Its week of change is poe.ninja's for the thin market, so it goes too: nothing is better than a change that is not true.
+export async function steadyRows(rows, rates, ask) {
+  for (const r of rows.filter((x) => isThin(x, rates)).slice(0, 8)) {
+    let data = null; try { data = await ask(r); } catch {}
+    const v = data ? steadyPrice(r, data, rates) : null;
+    if (v) { r.v = v; r.chRaw = null; r.sparkRaw = []; r.steady = true; }
+  }
+  return rows;
+}
+
 // the price series in the unit you chose (falls back to the currency it trades most against)
 export function seriesFor(h, wantId) {
   return h.find((p) => p.id === wantId) || h.slice().sort((a, b) => b.pts.length - a.pts.length || b.pts.reduce((x, y) => x + y.vol, 0) - a.pts.reduce((x, y) => x + y.vol, 0))[0] || null;

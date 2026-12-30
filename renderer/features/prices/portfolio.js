@@ -478,7 +478,7 @@ export function view(s, h, o) {
   if (!s.lines.length) return `<div class="pfempty">Nothing in your portfolio yet.<br><span class="muted small">Point at an item in the game and press <b>${h.esc(o.key)}</b> to add it, or copy one with Ctrl+C and use the button.</span></div>${toolbar(h, o)}${infoHtml(h, o)}`;
   const tab = (id, text) => `<button class="pfb${o.tab === id ? ' on' : ''}" data-pft="${id}">${text}</button>`, lossCount = wait ? 0 : losers(s).lost.length, gainCount = wait ? 0 : gainers(s).gained.length; // how many of the positions lost (or gained) value over the range, on the tab itself
   const body = o.tab === 'alloc' ? toolbar(h, o) + allocationHtml(s, h) : o.tab === 'act' ? toolbar(h, o) + activityHtml(h, o) : MOVERS[o.tab] ? moversHtml(s, h, o, label, wait) : positionsHtml(s, h, o);
-  return `${headHtml(s, h, o, label, wait)}${toolHost}
+  return `<div id="pftop">${headHtml(s, h, o, label, wait)}${toolHost}</div>
     <div class="pftabs">${tab('pos', 'Positions')}${tab('alloc', 'Allocation')}${tab('act', 'Activity')}${tab('loss', `Losers${lossCount ? ` <small>${lossCount}</small>` : ''}`)}${tab('gain', `Gainers${gainCount ? ` <small class="g">${gainCount}</small>` : ''}`)}</div>
     ${body}${infoHtml(h, o)}`;
 }

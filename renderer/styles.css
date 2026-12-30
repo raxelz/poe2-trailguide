@@ -458,8 +458,18 @@ body.ct main, body.ct #tabs { opacity: .92; }
 /* collapsed icon */
 #bubble { display: none; }
 /* compact mode: only the zone, its level and the next step */
-body.compact :is(#charBar, #tabs, #leaveBox, .brand .name, .tab:not(#tab-campaign), .acts, #buffs, .split-map, .nowbar button, #zoneGuide, #routeBox, #logState) { display: none !important; }
+body.compact :is(#charBar, #tabs, #leaveBox, .brand .name, .tab:not(#tab-campaign, body.compact-market #tab-prices), .acts, #buffs, .split-map, .nowbar button, #zoneGuide, #routeBox, #logState) { display: none !important; }
 body.compact #tab-campaign { display: flex; flex-direction: column; }
+/* the Market's compact form (pressed on the Market tab): the rates, the search box and the first three results of the list */
+body.compact-market #tab-campaign { display: none !important; }
+body.compact-market #ptop { position: static; margin-top: 0; padding-top: 0; }
+body.compact-market :is(#pmovers, #ptools, #pnav, .pchint, #pfilters, #pcompare, #pdetail, .pinfo, #pseason, #pdays, #ptable thead, #pheat, #pflip, #palerts, #psaved, #pfolio) { display: none !important; }
+body.compact-market #ptable { margin-top: 0; }
+#cmMap { display: none; }
+body.compact-market #cmMap:not(.hidden) { display: block; width: 100%; margin: 0 0 6px; padding: 7px 12px; font-size: 13px; font-weight: 700; color: #fff3d0; letter-spacing: .02em; border: 1px solid var(--gold2); border-radius: 8px; background: linear-gradient(color-mix(in srgb, #b8742a var(--chosen), transparent), color-mix(in srgb, #7a4519 var(--chosen), transparent)); box-shadow: 0 1px 0 rgb(255 232 170 / .35) inset, 0 2px 6px rgb(0 0 0 / .45); text-shadow: 0 1px 1px rgb(0 0 0 / .6); }
+body.compact-market #cmMap:not(.hidden):hover { background: linear-gradient(color-mix(in srgb, #d28a36 var(--chosen), transparent), color-mix(in srgb, #8f5220 var(--chosen), transparent)); border-color: #ffe7a6; }
+body.compact-market #cmMap:not(.hidden):active { transform: translateY(1px); box-shadow: 0 1px 3px rgb(0 0 0 / .5) inset; }
+body.compact-market #ptable tbody tr:nth-child(n+4) { display: none; }
 body.compact .split { display: block; }
 body.compact main { flex: none; margin: 0; padding: 1px 4px 4px; border-top: 1px solid var(--line); border-left: 0; border-right: 0; border-radius: 0; } /* the small window has no room to spare: just a thin edge on the sides and the bottom */
 body.compact .nowbar { padding: 0 7px; } /* so the zone name lines up with the text inside the cards (their border and padding) */
@@ -1488,6 +1498,10 @@ body.compact #toast { position: static; transform: none; flex: none; width: auto
 body.compact:not(.mapjoin) #mapStats:not(.hidden) { margin-top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; }
 body.compact:not(.mapjoin):has(#mapStats:not(.hidden)) #nextStep .nx:last-child { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 
+/* Market tab: the top (the rates, the bands or the overview, the pickers and the page buttons) stays while the page scrolls. -8px: the box's own padding, so nothing shows above it */
+#ptop, #pftop { position: sticky; top: -8px; z-index: 6; margin-top: -8px; padding-top: 8px; background: var(--panel); backdrop-filter: blur(14px); }
+#ptop:not(:has(> :not(.hidden))) { margin-top: 0; padding-top: 0; } /* (while the portfolio is on show its pickers are in #pftop, and this one is empty) */
+
 /* Market tab: three carousels of the week's biggest currency gainers and losers (early / mid / late season), and the hover card that says what an item does */
 #pmovers { display: grid; grid-auto-rows: 1fr; gap: 3px; height: var(--top-h); margin: 0 0 6px; }
 #pmovers .mv { display: grid; border: 1px solid rgba(200, 170, 110, 0.42); border-radius: 8px; background: color-mix(in srgb, #14110d var(--solid), transparent); cursor: pointer; overflow: hidden; }
@@ -2040,7 +2054,7 @@ details.pchint > summary b { white-space: nowrap; } details.pchint .pcs { min-wi
 #pfolio .pfn { cursor: text; border-bottom: 1px dotted transparent; } #pfolio .pfn:hover { color: var(--gold2); border-bottom-color: currentColor; } #pfolio input.pfqi { width: 62px; padding: 0 3px; font-size: 13px; text-align: right; }
 #pfolio .pfov { display: flex; align-items: stretch; gap: 10px; height: var(--top-h); margin: 0 0 4px; } #pfolio .pfstats { flex: none; display: flex; flex-direction: column; justify-content: space-around; gap: 6px; min-width: 112px; } #pfolio .pfmain { flex: 1; min-width: 0; display: flex; flex-direction: column; } #pfolio .pfmain .pfgraph { flex: 1; min-height: 0; display: flex; flex-direction: column; } #pfolio .pfmain .pfchart { flex: 1; min-height: 0; } #pfolio .pfmain .pfpills .pfb { padding-top: 0; padding-bottom: 0; } #pfolio .pfl[data-fold]:hover .pfcar { color: var(--gold2); } #pfolio .pfmain .pfpills { justify-content: flex-end; } #pfolio .pfmain .pfwait { margin: 14px 0; } #pfolio .pfstats .pfsub { max-width: 124px; line-height: 1.25; }
 /* the pickers and the page buttons (and the overview) run as wide as on the List page: they cancel the box's side padding, so nothing moves sideways when the page changes */
-#pfolio .pfov, #pfolio #pftools, #pfolio > .pfsec[data-fold="overview"] { margin-left: -8px; margin-right: -8px; } #pfolio .pfov { padding: 0 8px; }
+#pfolio #pftop, #pfolio > .pfsec[data-fold="overview"] { margin-left: -8px; margin-right: -8px; } #pfolio .pfov { padding: 0 8px; }
 /* the pickers and the page buttons (and the overview) run as wide as on the List page: they cancel the box's side padding, so nothing moves sideways when the page changes */
 #tab-prices .ptools #pdays { flex: 0 0 auto; width: auto; max-width: 90px; }
 /* the first-run tour: a card at the bottom, and a gold ring round what it is talking about */

@@ -43,6 +43,9 @@ behaviour is right, only that it did not change. That is what makes them safe to
   - `renderer-regex-presets`: `renderer/features/regex/presets.js`: a selection saved by name, found again after the data moves a button, with one that is gone left out.
   - `main-backup`: `main/backup.js` with a fake disk and dialogs: which settings travel and which stay, what is refused as not a backup, saving, opening, cancelling and failing.
   - `main-logparse`: `main/logparse.js`: every kind of Client.txt line and the event it becomes, who counts as a friend in your instance.
+  - Scenario `compact-market`: compact mode pressed on the Market tab shows the rates, the search and three results (from any page), pressed on another tab it is the campaign's, in a map the button that goes to the campaign's form is there (and goes with the map), and leaving it puts the page back.
+  - Scenario `market-sticky`: the top of the Market tab is sticky on the List, Heatmap and Portfolio pages, and the rates, pickers and page buttons are put back where they were when the page changes.
+  - `prices` (`prices.test.js`) also covers the thin-market check: which cheap currencies it looks at, the Exalted price it puts in, and that a failed answer changes nothing.
   - `main-ninja`: `main/ninja.js` with a fake clock, network, disk and timer: what is kept and for how long, the ETag, in-flight requests, what is written to disk.
   - `main-process`: `main.js` is loaded with a fake `electron` (`test/unit/helpers/load-main.js`), and its ipc handlers are called: settings, the poe.ninja
     cache and its limits, `Client.txt` parsing (`test/fixtures/log/Client.txt`), data lookups.
