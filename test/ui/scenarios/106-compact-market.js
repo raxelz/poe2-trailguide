@@ -17,7 +17,10 @@ module.exports = {
     t.check((await shown('#tab-prices')) === 1 && (await shown('#tab-campaign')) === 0, 'the Market is there and the campaign is not');
     t.check((await shown('#prates')) === 1 && (await shown('#psearch')) === 1, 'the rates and the search box are there');
     t.check((await shown('#pmovers, #ptools, #pnav, .pchint, #ptable thead')) === 0, 'the bands, the pickers, the page buttons and the table head are not');
-    t.check((await shown('#ptable tbody tr')) === 3, 'three results: ' + await shown('#ptable tbody tr'));
+    // three results are in view and the rest of the list is under the wheel: the list scrolls in its own box, the window does not grow
+    const box = JSON.parse(await t.eval(`(() => { const e = document.querySelector('#ptable'), r = e.querySelector('tbody tr'); const h = e.clientHeight, rh = r.getBoundingClientRect().height; const before = e.scrollTop; e.scrollTop = rh * 5; const moved = e.scrollTop > before; e.scrollTop = 0; return JSON.stringify({ h, rh, rows: e.querySelectorAll('tbody tr').length, more: e.scrollHeight > h, moved, y: getComputedStyle(e).overflowY }); })()`));
+    t.check(box.y === 'auto' && box.more && box.moved, 'the list scrolls: ' + JSON.stringify(box));
+    t.check(box.h >= box.rh * 3 - 2 && box.h < box.rh * 3.5, 'three results in view: ' + box.h + ' for rows of ' + box.rh);
     t.check((await shown('#cmMap')) === 0, 'no map button while you are not in a map');
     await t.snapshot('compact', '#tab-prices');
 

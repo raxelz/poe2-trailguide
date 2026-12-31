@@ -117,7 +117,7 @@ A full-size window styled like poe.ninja. It has a category sidebar (all currenc
 
 ## Market tab
 
-The top of the tab (the rates, the season bands or the Portfolio's overview, the pickers and the page buttons) stays in view while you scroll. **Compact mode** (⊟ or its hotkey) pressed on this tab is the Market's own compact form: the rates, the search box and the first three results of the list; leaving it brings back the page you were on. In a map, a **Switch to mapping mode** button at its top switches to the campaign's compact form, which has the map's card.
+The top of the tab (the rates, the season bands or the Portfolio's overview, the pickers and the page buttons) stays in view while you scroll. **Compact mode** (⊟ or its hotkey) pressed on this tab is the Market's own compact form: the rates, the search box and the list, three results tall and scrolling under the wheel; leaving it brings back the page you were on. In a map, a **Switch to mapping mode** button at its top switches to the campaign's compact form, which has the map's card.
 Live data from poe.ninja, cached for 10 minutes. There are these views:
 - **Market**: prices with 7-day trend lines (the box beside the sort order sets how far back the change, the chart and the movers look: 1 to 7 days from poe.ninja's week, or 14, 30, 60 days and the season from the prices the app has written down itself, once a day, since it was updated; `pxhist.<league>` in the page's storage, up to 400 days). Click two rows to compare them (e.g. "1 Divine = 312 Exalted"). **⇄** switches the price unit.
 - **Heatmap**: one tile per item, coloured by 7-day change and sized by trade volume.

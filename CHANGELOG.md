@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.15
+
+### Fixed
+- **The Market tab's compact form scrolls.** It showed the first three results and no more. The list is now three results tall and scrolls under the mouse wheel, through all of the results, with a slim scrollbar; the window stays the same size.
+
 ## 0.17.13
 
 ### Fixed
