@@ -1,10 +1,12 @@
 // The on-screen layer, from the overlay's page: works out what the widgets should say (the map's clock, its name and tier, today's maps, the Trial you are in) and sends it
 // to the layer about once a second while the layer is on, and runs its switch and "Arrange" button in Settings. The layer itself is main/hud.js and renderer/hud.js.
-import { $ } from '../../lib/dom.js';
+import { $, toast } from '../../lib/dom.js';
+import { S } from '../../lib/state.js';
+import { store } from '../../lib/store.js';
 
 export function createHud({ api, clock, peers }) {
   const Hud = {
-    on: false, edit: false, timer: 0,
+    on: false, edit: false, timer: 0, seen: undefined,
     // what each widget needs, as plain numbers and words (renderer/features/hud/model.js turns them into what you see)
     // the map you are in: its name and tier, the XP it costs, the clock, the deaths and the Depths
     mapPart(run, here) {
@@ -32,17 +34,33 @@ export function createHud({ api, clock, peers }) {
       const rank = (k) => ['gold', 'silver', 'bronze'].indexOf(k.toLowerCase()) >>> 0;
       return { title: 'Trial of the Sekhemas', state: T.bossDown ? 'Boss defeated' : 'Trial ongoing', keys: Object.keys(T.keys).sort((a, b) => rank(a) - rank(b)).map((k) => ({ kind: k, n: T.held(k) })), crystals: T.crystals || 0 };
     },
-    push() { if (this.on) api.hudPush(this.snapshot()); },
+    // a map has started (a run we had not seen, with the layer on): the panel folds to its icon, since the widgets say what the panel would. Once per map: opening it again stays open.
+    // The run that is going when the layer turns on (or the app starts) is not a start.
+    watch(snap) {
+      const run = snap.map ? peers.MapRun.run : null;
+      if (run && this.seen !== undefined && run !== this.seen && !this.edit && store.get('hudCollapse', true)) api.collapse(true, 'orb');
+      this.seen = run || (this.seen === undefined ? null : this.seen);
+    },
+    push() { if (!this.on) { this.seen = undefined; return; } const snap = this.snapshot(); this.watch(snap); api.hudPush(snap); },
     // the layer was turned on or off, or put into arranging (here, or by the hotkey or the tray)
     status(s) {
       this.on = !!s?.on; this.edit = !!s?.edit;
       const sw = $('#hudOn'); if (sw) sw.checked = this.on;
+      const hb = $('#btnHud'); if (hb) hb.classList.toggle('on', this.on);
       const eb = $('#hudEditBtn'); if (eb) eb.textContent = this.edit ? 'Done arranging' : 'Arrange the widgets…';
       if (this.on) this.push();
     },
     async init() {
       api.onHudStatus((s) => this.status(s));
       this.status(await api.hudStatus());
+      const hb = $('#btnHud'), key = (S.hotkeys?.hud || '').replace(/Control/g, 'Ctrl'), arr = (S.hotkeys?.hudEdit || '').replace(/Control/g, 'Ctrl');
+      if (hb) {
+        // a click turns the layer on or off; a right-click arranges the widgets (the layer is click-through, so they cannot be dragged until then)
+        hb.onclick = async () => { this.status(await api.hudSet(!this.on)); if (this.on) toast('On-screen widgets ON — right-click ▣ to move them (' + (arr || 'Ctrl+Shift+L') + ')', 6000); };
+        hb.oncontextmenu = async (e) => { e.preventDefault(); this.status(await api.hudEdit(!this.edit)); };
+        hb.title = 'On-screen widgets: the map’s clock and more, drawn over the game' + (key ? ' (' + key + ')' : '') + '. Right-click to move them.';
+      }
+      const cb = $('#hudCollapse'); if (cb) { cb.checked = store.get('hudCollapse', true); cb.onchange = () => store.set('hudCollapse', cb.checked); }
       const sw = $('#hudOn'); if (sw) sw.onchange = async () => this.status(await api.hudSet(sw.checked));
       const eb = $('#hudEditBtn'); if (eb) eb.onclick = async () => this.status(await api.hudEdit(!this.edit));
       const rs = $('#hudResetBtn'); if (rs) rs.onclick = () => api.hudReset();

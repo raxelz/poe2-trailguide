@@ -87,3 +87,23 @@ test('it sends a snapshot only while the layer is on, and the Settings switch fo
   H.status({ on: false, edit: true });
   H.push(); assert.equal(sent.length, 1); assert.equal(H.edit, true);
 });
+
+test('a map that starts while the layer is on folds the panel to its icon, once; the map already going when the layer turned on does not', async () => {
+  const folded = [];
+  const peers = peersFor();
+  const first = peers.MapRun.run;
+  const H = await hudFor(peers, { hudPush() {}, collapse: (...a) => folded.push(a) });
+  H.on = true;
+  H.push(); assert.equal(folded.length, 0, 'the map that is going when it turns on is not a start');
+  H.push(); assert.equal(folded.length, 0);
+  peers.Campaign.mapNow = () => null; H.push(); // the hideout
+  peers.Campaign.mapNow = () => ({ id: 'MapA', name: 'Digsite', level: 80 }); H.push();
+  assert.equal(folded.length, 0, 'back into the same map is not a new one');
+  peers.MapRun.run = { ...first, id: 'MapB' }; H.push();
+  assert.deepEqual(folded, [[true, 'orb']], 'a new map folds the panel');
+  H.push(); assert.equal(folded.length, 1, 'once');
+  H.edit = true; peers.MapRun.run = { ...first, id: 'MapC' }; H.push();
+  assert.equal(folded.length, 1, 'not while the widgets are being arranged');
+  H.edit = false; H.on = false; H.push(); H.on = true; peers.MapRun.run = { ...first, id: 'MapD' }; H.push();
+  assert.equal(folded.length, 1, 'a map that began while the layer was off is not a start either');
+});
