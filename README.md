@@ -120,7 +120,7 @@ Once the campaign is done, the overlay follows your **maps**. It times each one 
 
 <img align="right" src="docs/screenshots/atlas.webp" width="300" alt="The Atlas tab: the Core Next steps page">
 
-The **Atlas** tab has a page for each atlas tree: Core, Abyss, Ritual, Breach, Delirium, Expedition, Temple and Hilda. Every passive is a node and its options branch from it. Pick one and it lights up with its drops, each at today's price, so you can see what an option is worth.
+The **Atlas** tab has a page for each atlas tree: Core, Abyss, Ritual, Breach, Delirium, Expedition, Temple, Hilda and Doryani. Every passive is a node and its options branch from it. Pick one and it lights up with its drops, each at today's price, so you can see what an option is worth.
 
 - **Core** shows the **Next steps** page, only the path to take (not a list of every passive): the order to take your first 30 points from current 1.0 guides, which passive needs a Gateway, Enigma Chamber or the Burning Monolith first, and alternative routes for mapping, item rarity and bossing.
 - **A map of the tree**, drawn as the game has it, with your route on it: the step you are on is numbered, later steps are outlined and taken passives are filled. Press a node to mark it, scroll up and down with the mouse wheel, zoom with Ctrl + wheel or + / −, and drag to move.
