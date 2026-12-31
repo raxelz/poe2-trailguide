@@ -8,7 +8,8 @@ const DEFAULTS = {
   ninjaBase: 'https://poe.ninja/poe2/api/economy', // swap for your own proxy later
   opacity: 0.94,
   bounds: { width: 480, height: 760 },
-  hotkeys: { priceCheck: 'Control+Shift+C', portfolio: 'Control+Shift+Z', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left' },
+  hotkeys: { priceCheck: 'Control+Shift+C', portfolio: 'Control+Shift+Z', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space', clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left', hud: 'Control+Shift+H', hudEdit: 'Control+Shift+L' },
+  hud: { on: false, widgets: {} }, // the on-screen layer (main/hud.js): is it on, and where each widget is
 };
 
 // file(): where settings.json is. defaults: what a setting is when nothing is saved.
@@ -22,7 +23,7 @@ function createSettings({ fs, path, file, defaults = DEFAULTS }) {
   function load() {
     try {
       const s = JSON.parse(fs.readFileSync(file(), 'utf8'));
-      current = { ...defaults, ...s, hotkeys: { ...defaults.hotkeys, ...(s.hotkeys || {}) } };
+      current = { ...defaults, ...s, hotkeys: { ...defaults.hotkeys, ...(s.hotkeys || {}) }, ...(defaults.hud ? { hud: { ...defaults.hud, ...(s.hud || {}) } } : {}) };
     } catch { current = JSON.parse(JSON.stringify(defaults)); }
     return current;
   }

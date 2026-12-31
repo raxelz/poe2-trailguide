@@ -51,11 +51,13 @@ The trade site allows about 5 searches per 10 seconds; the popup shows a countdo
 | Ctrl+Shift+← / → | Look at the previous / next campaign stop (without a game log: move there) |
 | Ctrl+Shift+↓ | Compact mode on/off (also the ⊟ button): just the zone, its level and your next step. Scroll the mouse wheel there to go through the other steps, and hover a step for its picture and tips |
 | Ctrl+Shift+P | Speedrun timer: pause / resume |
+| Ctrl+Shift+H | On-screen widgets on/off (see below) |
+| Ctrl+Shift+L | Arrange the on-screen widgets: the layer takes the mouse so you can drag and resize them; Done or Esc ends it |
 | Ctrl+Shift+Z | Add the item under the mouse to your portfolio (Market → 💼 Portfolio). Keep Ctrl and Shift held and tap Z for the next item (a press while the last copy is still under way is ignored) |
 
 All hotkeys can be changed under ⚙ → Hotkeys: click a box and press the key; it saves straight away and shows ✓ (active) or ✗ (taken by another program).
 
-The tray icon (gold diamond) also has Show/Hide, Collapse to icon, Economy tracker, Click-through and Quit.
+The tray icon (gold diamond) also has Show/Hide, Collapse to icon, Economy tracker, Click-through, the on-screen widgets and Quit.
 
 ## Collapse to icon
 Click **◉** in the top bar and the overlay shrinks to the app's icon at its **top-left corner**.
@@ -111,6 +113,12 @@ A short warning pops up when you walk into an area that costs XP. You can type o
 
 ## Regex tab
 Pick options; the string updates live. **Act presets** replace the current button selection (click the active one again to clear it); the buttons a preset uses glow gold, and you can add or remove single buttons afterwards. There is a **% increased damage** group (any, elemental, fire, cold, lightning, chaos, attack, melee, projectile, minion) and one-hand and two-hand sword types next to the other weapons. **My presets** are your own: pick what you want, press **＋ Save what is picked** and name it. A preset keeps the buttons (by their names, so a data update does not move them), the custom and excluded terms, or for relics the mods and "Any of / All of". While it is picked you can rename or delete it; saving under the same name replaces it. Press **Copy**, then paste into the vendor, stash or relic search box. PoE2 allows 250 characters.
+
+## On-screen widgets (Ctrl+Shift+H, ⚙ → On-screen widgets)
+A second, full-screen window that is see-through and click-through (it never takes the mouse or the keyboard from the game), with only the widgets you turned on drawn on it. It lives on the screen the overlay is on, and it is off until you turn it on; it comes back on at the next start if you left it on. The overlay window stays the control panel; it works out what the widgets say (about once a second) and main hands it to the layer.
+- **Widgets:** the map's clock and deaths (⏱ time, 💀 deaths, the Depths time with ×visits, ✓ Done / ✗ Failed), the map's name, tier and XP % (only below 100%), today's maps (count, average time, deaths per map; endgame only), and the Trial (the Sekhemas' keys by kind and Death Crystals left, or the Trial of Chaos' stage). Out of a map the map widgets are gone; nothing is drawn for a widget with nothing to say.
+- **Arranging** (Ctrl+Shift+L, or ⚙ → **Arrange the widgets…**): the layer takes the mouse and focus; every widget is drawn (a sample where there is nothing yet), with a bar at the bottom of the screen: switches for each widget, **Reset** (the first places) and **Done**. Drag a widget to move it, scroll over it to make it bigger or smaller (50% to 300%). Esc or Done goes back to click-through. Places are saved in `settings.json` (`hud`) as shares of the screen width and height, so they follow a change of resolution. A widget that would run off the screen is drawn where it fits.
+- The layer is a window like the others, so the game needs **Windowed Fullscreen** (the same as for the overlay).
 
 ## Economy tracker (Ctrl+Shift+E, or ⤢ Full in the Market tab)
 A full-size window styled like poe.ninja. It has a category sidebar (all currency-exchange categories and unique items), a sortable table (value, 7-day chart and change, trade volume, most-traded-against currency), a **Show in** unit picker (Divine/Exalted/Chaos), a detail panel with a bigger chart and conversions, a ★ watchlist and 📌 keep-on-top. It refreshes every 15 minutes.

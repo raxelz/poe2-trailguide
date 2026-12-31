@@ -57,7 +57,7 @@ behaviour is right, only that it did not change. That is what makes them safe to
   - `main-platform`, `main-league`, `main-report`: `main/platform.js` and `main/unzip.js` (the Linux and macOS places, key presses and the update zip), `main/league.js` (follow the current league unless one is picked) and `main/report.js` (the issue address). `regex-damage`, `regex-swords`: the new Regex groups. `renderer-deaths`: the deaths per act.
   - `release`: the changelog has a section for the version in `package.json`.
   - **Only Windows has been tried with the real game.** The tests run on Windows, Linux and macOS in GitHub (`test.yml`; macOS is optional there, because GitHub often has no Mac free), but nothing here can say that the game log, the copy key press or the overlay work over a real game on Linux or macOS: those are experimental.
-- **UI tests** (`test/ui`). `run.js` opens `renderer/index.html` with `stub-preload.js`: a fake `window.api` answering from `test/fixtures`
+- **UI tests** (`test/ui`). `run.js` opens `renderer/index.html` (or the page a scenario names with `page`, as `hud-layer` does for `hud.html`) with `stub-preload.js`: a fake `window.api` answering from `test/fixtures`
   (a pinned copy of the data, poe.ninja answers, settings), a clock that stands still and dice that always roll the same. Each file in
   `test/ui/scenarios` drives the page like a player (clicks, and what the game log would say) and saves the readable HTML of what it draws
   (`t.snapshot`) or a value from the code as JSON (`t.state`) in `test/snapshots`.
@@ -91,7 +91,7 @@ not a hotkey, not the tray); the last line gives the longest, which should stay 
 
 - A function with fixed inputs and outputs: a unit test, with `golden('name', value)` from `test/unit/golden.js`.
 - Something on the page: a scenario in `test/ui/scenarios` (`NN-name.js`, `module.exports = { name, async run(t) {…} }`). `t` has `click`, `eval`,
-  `emit` (what main.js would send), `wait`, `fresh` (the page as on a first start), `snapshot`, `state` and `check`.
+  `page` (code run in the page as it is, for a page without `window.__peers`), `emit` (what main.js would send), `wait`, `fresh` (the page as on a first start), `snapshot`, `state` and `check`.
 - Use the pinned data in `test/fixtures/data`, not `data/`, so editing the route or the prices does not move the snapshots. (Refresh the copy on purpose when
   you want the tests to follow the data.)
 

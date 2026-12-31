@@ -35,6 +35,7 @@ import { createCharPage } from './features/charpage/charpage.js';
 import { createJuice } from './features/juice/juice.js';
 import { createTour } from './features/tour/tour.js';
 import { createBackup } from './features/backup/backup.js';
+import { createHud } from './features/hud/hud.js';
 import { createCampaign } from './features/campaign/campaign.js';
 installIconFallback();
 const peers = {}; // the objects of the page by name: the modules made below are handed this (named peers, not parts: some code has a local list of parts), to reach the others they work with
@@ -74,6 +75,7 @@ peers.CharPage = createCharPage({ api, clock, peers });
 peers.Juice = createJuice();
 peers.Tour = createTour();
 peers.Backup = createBackup({ api });
+peers.Hud = createHud({ api, clock, peers }); // the on-screen layer: what its widgets say (see main/hud.js)
 
 registerTabs({ tabs, peers });
 boot({ api, peers });

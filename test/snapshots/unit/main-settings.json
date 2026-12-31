@@ -20,7 +20,13 @@
    "clickThrough": "Control+Shift+X",
    "compact": "Control+Shift+Down",
    "next": "Control+Shift+Right",
-   "prev": "Control+Shift+Left"
+   "prev": "Control+Shift+Left",
+   "hud": "Control+Shift+H",
+   "hudEdit": "Control+Shift+L"
+  },
+  "hud": {
+   "on": false,
+   "widgets": {}
   },
   "version": "<version>",
   "defaultHotkeys": {
@@ -35,7 +41,9 @@
    "clickThrough": "Control+Shift+X",
    "compact": "Control+Shift+Down",
    "next": "Control+Shift+Right",
-   "prev": "Control+Shift+Left"
+   "prev": "Control+Shift+Left",
+   "hud": "Control+Shift+H",
+   "hudEdit": "Control+Shift+L"
   }
  },
  "after": {},
@@ -60,7 +68,13 @@
    "clickThrough": "Control+Shift+X",
    "compact": "Control+Shift+Down",
    "next": "Control+Shift+Right",
-   "prev": "Control+Shift+Left"
+   "prev": "Control+Shift+Left",
+   "hud": "Control+Shift+H",
+   "hudEdit": "Control+Shift+L"
+  },
+  "hud": {
+   "on": false,
+   "widgets": {}
   },
   "version": "<version>",
   "defaultHotkeys": {
@@ -75,7 +89,9 @@
    "clickThrough": "Control+Shift+X",
    "compact": "Control+Shift+Down",
    "next": "Control+Shift+Right",
-   "prev": "Control+Shift+Left"
+   "prev": "Control+Shift+Left",
+   "hud": "Control+Shift+H",
+   "hudEdit": "Control+Shift+L"
   }
  },
  "saved": true

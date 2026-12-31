@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.18
+
+### Added
+- **On-screen widgets: the overlay over the game itself.** A second window that covers the whole screen, see-through and click-through, with only the small widgets you want drawn on it, each where you put it, so you play with the map's numbers right where you look instead of in a rectangle. It is off until you turn it on (⚙ → **On-screen widgets**, `Ctrl+Shift+H`, or the tray icon). The widgets: **the map's clock and deaths** (with the Depths time and the Done / Failed mark), **the map's name, tier and XP %**, **today's maps** (how many, the average time and the deaths per map) and **the Trial you are in** (the keys and the Death Crystals of the Sekhemas, or how far the Trial of Chaos has gone). A widget with nothing to say stays away.
+- **Arrange them by dragging.** **Arrange the widgets…** (`Ctrl+Shift+L`) makes the layer take the mouse for a moment: every widget shows (with a sample where there is nothing to say yet), drag one where you want it, scroll over it to make it bigger or smaller, tick which ones show, and press **Done** (or Esc) to click through again. Places are kept as a share of the screen. The layer opens on the screen the overlay is on.
+
 ## 0.17.17
 
 ### Added

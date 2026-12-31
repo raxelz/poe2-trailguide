@@ -88,5 +88,18 @@ contextBridge.exposeInMainWorld('api', {
   alertOpen: (id) => ipcRenderer.invoke('alerts:open', id),
   alertNow: (id) => ipcRenderer.invoke('alerts:now', id),
   alertConfig: (c) => ipcRenderer.invoke('alerts:config', c),
-  hotkeyStatus: () => ipcRenderer.invoke('hotkeys:status')
+  hotkeyStatus: () => ipcRenderer.invoke('hotkeys:status'),
+  // the on-screen layer (main/hud.js): from the overlay's page ...
+  hudPush: (snapshot) => ipcRenderer.send('hud:push', snapshot),
+  hudStatus: () => ipcRenderer.invoke('hud:status'),
+  hudSet: (on) => ipcRenderer.invoke('hud:set', on),
+  hudEdit: (on) => ipcRenderer.invoke('hud:edit', on),
+  hudReset: () => ipcRenderer.invoke('hud:reset'),
+  onHudStatus: on('hud-status'),
+  // ... and in the layer's own page
+  hudHello: () => ipcRenderer.invoke('hud:hello'),
+  hudSave: (widgets) => ipcRenderer.invoke('hud:save', widgets),
+  onHudState: on('hud:state'),
+  onHudLayout: on('hud:layout'),
+  onHudEdit: on('hud:edit')
 });

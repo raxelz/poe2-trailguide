@@ -48,9 +48,9 @@ function world(over = {}) {
 test('the channels, and which of them are one-way messages (on) rather than questions (handle)', () => {
   const w = world();
   const on = Object.keys(w.kinds).filter((c) => w.kinds[c] === 'on').sort();
-  assert.deepEqual(on, ['drag:end', 'drag:start', 'orb:menu', 'win:compact-height', 'win:hot-rect']);
+  assert.deepEqual(on, ['drag:end', 'drag:start', 'hud:push', 'orb:menu', 'win:compact-height', 'win:hot-rect']);
   assert.deepEqual(Object.keys(w.kinds).sort(), [
-    'backup:open', 'backup:save', 'builds:downloads', 'builds:get', 'builds:import', 'clip:write', 'data:folder', 'data:get', 'drag:end', 'drag:start', 'hotkeys:status', 'itemInfo:refresh',
+    'backup:open', 'backup:save', 'builds:downloads', 'builds:get', 'builds:import', 'clip:write', 'data:folder', 'data:get', 'drag:end', 'drag:start', 'hotkeys:status', 'hud:edit', 'hud:hello', 'hud:push', 'hud:reset', 'hud:save', 'hud:set', 'hud:status', 'itemInfo:refresh',
     'log:areas', 'log:autodetect', 'log:catchup', 'log:pick', 'log:scan', 'log:start', 'ninja:get', 'open', 'orb:menu', 'orb:pin', 'report:open', 'settings:get', 'settings:set',
     'update:check', 'update:download', 'update:get', 'update:install', 'update:page', 'update:skip', 'win:clickthrough', 'win:collapse', 'win:collapsed', 'win:compact',
     'win:compact-height', 'win:economy', 'win:hide', 'win:hot-rect', 'win:minimize', 'win:pin', 'win:quit',
