@@ -291,6 +291,13 @@
         <label class="row">Background opacity <input id="opacity" type="range" min="0.4" max="1" step="0.02"></label>
         <div class="muted small">Tip: run PoE2 in <b>Windowed Fullscreen</b> so the overlay can sit on top.</div>
       </details>
+      <details class="checkcard foldcard" id="setHud">
+        <summary><span class="hd"><b>On-screen widgets</b><small>The map’s clock and more, placed over the game itself</small></span></summary>
+        <div class="muted small">A see-through layer over your whole screen, with only the small widgets you want (the map’s clock and deaths, its name and tier, today’s maps, the Trial you are in), each where you put it. You click straight through it, so the game plays as usual.</div>
+        <label class="row"><span class="tx"><b>Show the widgets on the screen</b></span><input type="checkbox" role="switch" id="hudOn"></label>
+        <div class="row"><button id="hudEditBtn">Arrange the widgets…</button><button id="hudResetBtn" title="Put every widget back where it started">Reset places</button></div>
+        <div class="muted small">While arranging, the layer takes the mouse: drag a widget to move it and scroll over it to resize. Done (or Esc) makes it click-through again. The hotkeys are under Hotkeys.</div>
+      </details>
       <details class="checkcard foldcard" id="setKeys">
         <summary><span class="hd"><b>Hotkeys</b><small>Keys that work while you play</small></span></summary>
         <div class="muted small">Click a box, then press the key or combination (e.g. F6 or Ctrl+Shift+P). Backspace clears it. Works while the game has focus.</div>

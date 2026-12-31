@@ -44,7 +44,7 @@ async function runScenario(sc, report) {
     if (e.level === 'error' && !/net::|Failed to load resource|GPU|Autofill/i.test(m)) problems.push('page error: ' + m);
   });
   wc.on('render-process-gone', () => problems.push('the page crashed'));
-  try { await win.loadFile(path.join(ROOT, 'renderer', 'index.html')); } catch (e) { report.fail.push(sc.name + ': the page did not load (' + e.message + ')'); win.destroy(); return; }
+  /* a scenario can test another page of the app: the on-screen layer is hud.html */ try { await win.loadFile(path.join(ROOT, 'renderer', sc.page || 'index.html')); } catch (e) { report.fail.push(sc.name + ': the page did not load (' + e.message + ')'); win.destroy(); return; }
   await wait(800);
 
   // pictures that fail to load (there is no network in the tests) turn into lettered badges at some moment: wait for all of them to be done
@@ -63,6 +63,8 @@ async function runScenario(sc, report) {
     check: (ok, msg) => { if (!ok) report.fail.push(`${sc.name}: ${msg}`); },
     // code that runs in the page, where the objects of the page (Campaign, Money, Atlas, Xp, Prices, esc, initials, pretty…) are known by name: the page offers them as window.__peers
     eval: (code) => inPage(code),
+    // code that runs in the page as it is, for a page that has no window.__peers (the on-screen layer)
+    page: (code) => wc.executeJavaScript(code),
     click: (sel) => wc.executeJavaScript(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('no element ' + ${JSON.stringify(sel)}); e.click(); return true; })()`),
     emit: (ch, d) => wc.executeJavaScript(`window.__emit(${JSON.stringify(ch)}, ${JSON.stringify(d ?? null)})`),
     answer: (name, v) => wc.executeJavaScript(`window.__answer(${JSON.stringify(name)}, ${JSON.stringify(v)})`),

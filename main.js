@@ -63,6 +63,11 @@ async function addToPortfolio() {
   if (text) sendToPage('portfolio-add', text);
   else sendToPage('toast', 'No item under the mouse — hover an item in the game and press the portfolio key');
 }
+// ── the on-screen layer: a see-through, click-through window with the widgets you placed (see main/hud.js) ──
+const hud = require('./main/hud.js').createHud({
+  BrowserWindow, screen, settings: cfg, saveSettings, page: (name) => path.join(__dirname, 'renderer', name), preload: path.join(__dirname, 'preload.js'),
+  overlayWin, tellOverlay: (type, data) => sendToPage(type, data), platform: process.platform,
+});
 // ── hotkeys & tray: see main/hotkeys.js and main/tray.js ─────────────────────────
 const hotkeys = require('./main/hotkeys.js').createHotkeys({
   globalShortcut, settings: cfg,
@@ -71,10 +76,11 @@ const hotkeys = require('./main/hotkeys.js').createHotkeys({
     timer: (cmd) => overlayWin().webContents.send('timer', cmd),
     clickThrough: () => overlay.setClickThrough(!overlay.clickThrough()), compact: () => overlay.setCompact(!overlay.compact()),
     step: (n) => overlayWin().webContents.send('route-step', n),
+    hud: () => { hud.toggle(); trayMenu.refresh(); }, hudEdit: () => { hud.toggleEdit(); trayMenu.refresh(); },
   },
 });
 const trayMenu = require('./main/tray.js').createTray({
-  Tray, Menu, icon: path.join(__dirname, 'renderer', platform.trayIconFile(process.platform)), settings: cfg, overlay,
+  Tray, Menu, icon: path.join(__dirname, 'renderer', platform.trayIconFile(process.platform)), settings: cfg, overlay, hud,
   actions: { toggle: windows.toggle, economy: windows.openEconomy, quit: () => app.quit() },
 });
 
@@ -137,7 +143,7 @@ const builds = require('./main/builds.js').createBuilds({
 // what the page can ask of the main process (see main/ipc.js)
 require('./main/ipc.js').registerIpc(ipcMain, {
   updates, store, cfg, saveSettings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys, hotkeys, rebuildTray: () => trayMenu.build(),
-  logFiles, logTail, logStatus: { get: () => logStatus, set: (v) => { logStatus = v; } }, ninja, data, builds, overlay,
+  logFiles, logTail, logStatus: { get: () => logStatus, set: (v) => { logStatus = v; } }, ninja, data, builds, overlay, hud,
   backup: require('./main/backup.js').createBackup({ fs, settings: cfg, version: APP_VERSION,
     saveDialog: (options) => dialog.showSaveDialog(overlayWin(), options), openDialog: (options) => dialog.showOpenDialog(overlayWin(), options) }),
   win: overlayWin, openDialog: (options) => dialog.showOpenDialog(overlayWin(), options), windowOf: (sender) => BrowserWindow.fromWebContents(sender),
@@ -175,6 +181,7 @@ else {
     windows.create();
     trayMenu.build();
     const fails = hotkeys.register();
+    hud.restore();
     builds.watchDownloads();
     const opened = health.watchdog(() => { const w = overlayWin(); return !!w && !w.isDestroyed(); });
     overlayWin().webContents.once('did-finish-load', () => {
@@ -189,6 +196,6 @@ else {
       devWatch.start(); // (running from source only) after the window is up, not while it is being made
     });
   }));
-  app.on('will-quit', () => { health.release(); hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); });
+  app.on('will-quit', () => { health.release(); hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); hud.close(); });
   app.on('window-all-closed', () => app.quit());
 }

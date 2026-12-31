@@ -35,8 +35,9 @@ const nextTurn = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 export async function boot({ api: connection, peers }) {
   const held = { busy: false, queue: [] }, api = holdWhileBusy(held, connection);
-  const { Prices, Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, Tour, initSettings, showLog } = peers;
+  const { Prices, Guide, Campaign, Regex, Xp, Timer, Chars, Vendors, Tips, Setup, Wayfinding, CharPage, Juice, Trial, Fight, MapRun, Update, Compact, TitleBar, Tour, Hud, initSettings, showLog } = peers;
   await initSettings();
+  Hud.init();
   await Guide.init();
   await Campaign.init();
   await Regex.init();

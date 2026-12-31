@@ -29,8 +29,9 @@ test('the defaults: where the log is is not set, the overlay is 480 x 760, and e
   assert.deepEqual(DEFAULTS.bounds, { width: 480, height: 760 });
   assert.deepEqual(DEFAULTS.hotkeys, {
     priceCheck: 'Control+Shift+C', portfolio: 'Control+Shift+Z', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space',
-    clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left',
+    clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left', hud: 'Control+Shift+H', hudEdit: 'Control+Shift+L',
   });
+  assert.deepEqual(DEFAULTS.hud, { on: false, widgets: {} }); // the on-screen layer is off until it is turned on
 });
 
 test('before load: asking gets the defaults (a copy, so nothing can change DEFAULTS)', () => {
@@ -102,7 +103,7 @@ test('load: hotkeys are filled in one by one: a key saved is kept, one that is m
     assert.equal(h.priceCheck, 'Control+Shift+C');
     assert.equal(h.mystery, 'X');
     assert.equal(h.portfolio, 'Control+Shift+Z');
-    assert.equal(Object.keys(h).length, 13);
+    assert.equal(Object.keys(h).length, 15);
   });
   with_({ file: '{"hotkeys":null}' }, (t) => assert.deepEqual(t.s.load().hotkeys, DEFAULTS.hotkeys));
   with_({ file: '{"hotkeys":{}}' }, (t) => assert.deepEqual(t.s.load().hotkeys, DEFAULTS.hotkeys));

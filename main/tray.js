@@ -3,9 +3,10 @@
 // Everything it touches is handed in, so it runs on its own in tests with a fake `Tray` and `Menu`.
 
 // Tray, Menu: Electron's. icon: the icon file. settings(): the saved settings (hotkeys and the pinned icon).
-// overlay: main/overlay.js (its state and what the menu does to it). actions: { toggle(), economy(), quit() }
-function createTray({ Tray, Menu, icon, settings, overlay, actions }) {
+// overlay: main/overlay.js (its state and what the menu does to it). hud: main/hud.js (the on-screen layer). actions: { toggle(), economy(), quit() }
+function createTray({ Tray, Menu, icon, settings, overlay, hud = null, actions }) {
   let tray = null;
+  const refresh = () => { if (tray) build(); }; // the menu is made again when something it shows changed, but only if there is a tray yet
   function build() {
     if (!tray) { tray = new Tray(icon); tray.setToolTip('PoE2 Trailguide'); tray.on('click', () => actions.toggle()); }
     const s = settings();
@@ -16,6 +17,10 @@ function createTray({ Tray, Menu, icon, settings, overlay, actions }) {
       { label: 'Pin icon in place', type: 'checkbox', checked: !!s.orbPin, enabled: overlay.collapsed() || !!s.orbPin, click: () => overlay.setOrbPinned(!settings().orbPin) },
       { label: 'Economy tracker  (' + s.hotkeys.economy + ')', click: () => actions.economy() },
       { label: 'Click-through', type: 'checkbox', checked: overlay.clickThrough(), click: () => overlay.setClickThrough(!overlay.clickThrough()) },
+      ...(hud ? [
+        { label: 'On-screen widgets  (' + s.hotkeys.hud + ')', type: 'checkbox', checked: hud.status().on, click: () => { hud.toggle(); refresh(); } },
+        { label: 'Arrange the widgets  (' + s.hotkeys.hudEdit + ')', click: () => { hud.toggleEdit(); refresh(); } },
+      ] : []),
       { type: 'separator' },
       { label: 'Quit', click: () => actions.quit() },
     ]));
@@ -23,7 +28,7 @@ function createTray({ Tray, Menu, icon, settings, overlay, actions }) {
   return {
     build,
     // the menu is made again when something it shows changed, but only if there is a tray yet
-    refresh: () => { if (tray) build(); },
+    refresh,
     // the tooltip when a newer version is found; nothing if there is no tray yet
     setToolTip: (text) => { if (tray) tray.setToolTip(text); },
   };

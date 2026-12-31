@@ -1,6 +1,7 @@
 {
  "following a character, log catch-up: level, area and zone": [
   "peers.initSettings()",
+  "peers.Hud.init()",
   "peers.Guide.init()",
   "peers.Campaign.init()",
   "peers.Regex.init()",
@@ -148,6 +149,7 @@
  ],
  "following a character, log catch-up: a name and a fresh log": [
   "peers.initSettings()",
+  "peers.Hud.init()",
   "peers.Guide.init()",
   "peers.Campaign.init()",
   "peers.Regex.init()",
@@ -289,6 +291,7 @@
  ],
  "following a character, log catch-up: a fresh log": [
   "peers.initSettings()",
+  "peers.Hud.init()",
   "peers.Guide.init()",
   "peers.Campaign.init()",
   "peers.Regex.init()",
@@ -425,6 +428,7 @@
  ],
  "following a character, log catch-up: nothing": [
   "peers.initSettings()",
+  "peers.Hud.init()",
   "peers.Guide.init()",
   "peers.Campaign.init()",
   "peers.Regex.init()",
@@ -560,6 +564,7 @@
  ],
  "not following a character, log catch-up: level, area and zone": [
   "peers.initSettings()",
+  "peers.Hud.init()",
   "peers.Guide.init()",
   "peers.Campaign.init()",
   "peers.Regex.init()",
@@ -692,6 +697,7 @@
  ],
  "not following a character, log catch-up: a name and a fresh log": [
   "peers.initSettings()",
+  "peers.Hud.init()",
   "peers.Guide.init()",
   "peers.Campaign.init()",
   "peers.Regex.init()",
@@ -818,6 +824,7 @@
  ],
  "not following a character, log catch-up: a fresh log": [
   "peers.initSettings()",
+  "peers.Hud.init()",
   "peers.Guide.init()",
   "peers.Campaign.init()",
   "peers.Regex.init()",
@@ -940,6 +947,7 @@
  ],
  "not following a character, log catch-up: nothing": [
   "peers.initSettings()",
+  "peers.Hud.init()",
   "peers.Guide.init()",
   "peers.Campaign.init()",
   "peers.Regex.init()",

@@ -241,6 +241,8 @@ Pick one in **⚙ Settings → Overlay → Look**. Both fade with the *Backgroun
 | `Ctrl+Shift+P` | Speedrun timer: start / pause / resume |
 | `Ctrl+Shift+E` | Economy tracker |
 | `Ctrl+Shift+Z` | Add the item under your mouse to your portfolio |
+| `Ctrl+Shift+H` | On-screen widgets on / off (the map's clock and more, drawn over the game) |
+| `Ctrl+Shift+L` | Arrange the on-screen widgets (drag them where you want them) |
 
 Every hotkey can be changed under ⚙ → **Hotkeys**: click a box and press the key. The tray icon (the gold diamond) has the same actions.
 

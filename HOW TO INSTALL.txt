@@ -23,6 +23,8 @@ Useful hotkeys (change them in the gear tab > Hotkeys):
   Ctrl+Shift+X      Click-through on/off
   Ctrl+Shift+P      Speedrun timer: start / pause / resume
   Ctrl+Shift+E      Economy tracker
+  Ctrl+Shift+H      On-screen widgets on/off (the map's clock and more, over the game)
+  Ctrl+Shift+L      Arrange the on-screen widgets
 
 To remove it: delete the folder. Settings are in %APPDATA%\PoE2 Trailguide.
 To update: when the gold arrow button appears at the top, click it and press

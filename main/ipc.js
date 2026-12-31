@@ -26,6 +26,18 @@ function registerIpc(ipcMain, d) {
   registerData(handle, d, pickBuildFile);
   registerWindow(handle, on, d);
   registerBackup(handle, d);
+  registerHud(handle, on, d);
+}
+
+// the on-screen layer (main/hud.js): the overlay's page says what to show and turns it on or off; the layer's own page asks for its layout and saves it
+function registerHud(handle, on, d) {
+  on('hud:push', (_e, snapshot) => d.hud.push(snapshot));
+  handle('hud:status', () => d.hud.status());
+  handle('hud:set', (_e, v) => d.hud.setOn(!!v));
+  handle('hud:edit', (_e, v) => d.hud.setEdit(!!v));
+  handle('hud:hello', () => d.hud.hello());
+  handle('hud:save', (_e, widgets) => d.hud.saveLayout(widgets));
+  handle('hud:reset', () => d.hud.resetLayout());
 }
 
 function registerBackup(handle, d) {
