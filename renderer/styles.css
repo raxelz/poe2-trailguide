@@ -748,6 +748,8 @@ body.collapsed.mini-timer #miniTimer:active { cursor: grabbing; }
 #nextStep .nx.mapnow .mclock { color: var(--gold2); font-variant-numeric: tabular-nums; min-width: 62px; }
 #nextStep .nx.mapnow .mnone { color: var(--muted); font-weight: 500; }
 #nextStep .nx.mapnow .mdeath { color: var(--red); }
+#nextStep .nx.mapnow .mdep { color: #9ad45a; font-variant-numeric: tabular-nums; white-space: nowrap; } /* the Abyssal Depths: the Abyss's green */
+.mhlist .mdp { color: #9ad45a; font-style: normal; font-size: 11px; white-space: nowrap; }
 #nextStep .nx.mapnow .gs { margin: 0; font-size: 13px; }
 /* Settings: the update card sits at the very top and says in one line whether you are up to date */
 .updcard { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px; border-color: var(--gold); }

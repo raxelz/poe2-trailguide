@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.16
+
+### Added
+- **The Abyssal Depths are tracked as a part of the map you go down from.** The map's card stays while you are down there (it used to show the quest's steps), its clock keeps running, and the time in the Depths is counted on its own as well: a **🕳 Depths m:ss** next to the clock (with ×2 for a second visit), and the deaths there count for the map and are told apart on the card's tooltip. The Maps list shows the Depths time next to the map's time, and the history keeps it.
+- **The Depths you went down before are added to your history.** The first time it starts, the app reads the game log for the maps already in the history and gives each the time and the number of visits to the Depths you went down from it (the deaths down there are not in the log's lines it reads, so those are only counted from now on). It does this once, and leaves alone any run that already has its Depths numbers.
+
 ## 0.17.15
 
 ### Fixed

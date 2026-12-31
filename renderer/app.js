@@ -65,7 +65,7 @@ peers.Money = createMoney({ api, store, clock, prices: peers.Prices, atlas: peer
 peers.Update = createUpdate({ api, peers });
 Object.assign(peers, createTitleBar({ api, peers }));
 peers.Trial = createTrial({ peers });
-peers.MapRun = createMapRun({ clock, peers });
+peers.MapRun = createMapRun({ clock, peers, api });
 peers.Fight = createFight({ peers });
 syncPulses();
 peers.Builds = createBuilds({ api, peers });

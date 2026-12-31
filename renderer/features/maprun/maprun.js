@@ -11,20 +11,61 @@ const BARYA = 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/Sanctum/BalbalaC
 const ULTIMATUM = 'https://cdn.poe2db.tw/image/Art/2DItems/Maps/UltimatumTrialItem.webp'; // the Inscribed Ultimatum, which opens a Trial of Chaos (poe2db: the trade site has no picture of it)
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
-export function createMapRun({ clock, peers }) {
+export function createMapRun({ clock, peers, api }) {
 // ── the map you are in: how long you have been in it, and how many times you died there ──
 // Going to the hideout and back through a portal logs the same map again with the same seed: that is one run, and the clock
 // only counts the time spent inside it.
 const MapRun = {
   run: store.get('mapRun', null), // { id, seed, spent (ms), since (ms, 0 outside), deaths }
   logMs(t) { const ms = Date.parse(String(t || '').replace(/\//g, '-').replace(' ', 'T')); return Number.isFinite(ms) ? ms : clock.now(); },
-  onArea(d, catchup) {
-    const map = /^Map/i.test(String(d.id)) || this.isTrial(d), r = this.run; this.ask = false;
+  // An Abyssal Depths (Abyss_Depths1, 2, 3...) is a part of the map you went down from: the map's clock runs on, and the time and the deaths in it are counted on their own as well
+  inDepths(id) { return /^Abyss_Depths/i.test(String(id)); },
+  depOf(r) { return (r?.dep || 0) + (r?.inDep ? Math.max(0, clock.now() - r.inDep) : 0); },
+  // The Depths of the runs from before they were counted, read from the log's area loads ({ time, id }, oldest first): each Depths belongs to the map you were in (the newest map
+  // load before it, until another map starts or the next run begins), and lasts until the next area load. Only the runs that have no Depths numbers yet (depN missing) are filled,
+  // and a Depths you are still in (the last load) is left to the live count. Returns how many runs got at least one Depths.
+  applyDepths(evs, extra) {
+    const runs = [...this.hist, ...(extra ? [extra] : [])].sort((a, b) => a.at - b.at), ev = evs.map((e) => ({ id: String(e.id || ''), t: this.logMs(e.time) })).filter((e) => e.id && Number.isFinite(e.t));
+    let filled = 0;
+    runs.forEach((h, k) => {
+      if (h.depN !== undefined || !/^Map/i.test(String(h.id))) return;
+      let i = -1, best = 30000; ev.forEach((e, j) => { const d = Math.abs(e.t - h.at); if (e.id === h.id && d <= best) { best = d; i = j; } }); // the load that began it (the clock's time is a moment later than the log's)
+      if (i < 0) return;
+      const stop = runs[k + 1] ? runs[k + 1].at - 1000 : Infinity;
+      let dep = 0, n = 0;
+      for (let j = i + 1; j < ev.length && ev[j].t < stop; j++) {
+        if (RUN_ID.test(ev[j].id) && ev[j].id !== h.id) break; // another map or a trial: this one is over
+        if (!this.inDepths(ev[j].id)) continue;
+        if (!ev[j + 1]) break; // the Depths you are in now
+        dep += Math.max(0, ev[j + 1].t - ev[j].t); n++;
+      }
+      h.dep = dep; h.depN = n; if (n) filled++;
+    });
+    return filled;
+  },
+  stampOf(ms) { const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); },
+  // once, at the first start with the Depths: read them out of the game log for the maps already in the history
+  async fillDepths() {
+    const all = [...this.hist, ...(this.run && !this.run.done ? [this.run] : [])];
+    if (!all.length) { store.set('mapDepFill', true); return 0; }
+    const evs = await api.logAreas(this.stampOf(Math.min(...all.map((h) => h.at)) - 120000));
+    if (!evs?.length) return 0; // the log could not be read: try again next time
+    const n = this.applyDepths(evs, this.run && this.hist.every((h) => h.at !== this.run.at) ? this.run : null);
+    store.set('mapHist', this.hist); this.save(); store.set('mapDepFill', true); this.draw(); this.drawLast();
+    return n;
+  },
+  depFlush(r, end) { if (r?.inDep) { r.dep = (r.dep || 0) + Math.max(0, end - r.inDep); r.inDep = 0; } },
+  onArea(d0, catchup) {
+    const r = this.run, dep = this.inDepths(d0.id) && !!r && /^Map/i.test(String(r.id)) && !r.done && !!r.since; // (only from a map you are in: a Depths is entered from its map)
+    const d = dep ? { ...d0, id: r.id, seed: r.seed, level: r.level } : d0; // in a Depths the run goes on as the map's own
+    const map = /^Map/i.test(String(d.id)) || this.isTrial(d); this.ask = false;
+    this.depFlush(r, catchup ? Math.min(r?.beat || r?.inDep || 0, clock.now()) : clock.now()); // the time in the Depths so far (after a restart: up to the last beat)
     // The time in the map so far counts. After a reload or restart (catch-up) it counts up to the last moment this app saw it running (the beat), so a reload in the middle of a map does not lose it; the time the app was closed does not count.
     if (r?.since) { r.spent += Math.max(0, (catchup ? Math.min(r.beat || r.since, clock.now()) : clock.now()) - r.since); r.since = 0; r.left = clock.now(); }
     if (!map) { this.save(); this.drawLast(); return; }
     if (r && r.id === d.id && String(r.seed) === String(d.seed)) { if (!r.since && !r.done) { if (r.left && !catchup) r.spent += Math.max(0, clock.now() - r.left); r.left = 0; r.since = clock.now(); } if (!r.done) r.deaths = Math.max(r.deaths, d.deaths || 0); } // back in the same map: the time out (a trip to the hideout) counts too
     else { this.archive(r); this.run = { id: d.id, seed: d.seed, name: '', level: d.level, xp: this.xpAt(d.raw ?? d.level), ups: 0, upTo: 0, spent: 0, since: catchup ? this.logMs(d.time) : clock.now(), at: catchup ? this.logMs(d.time) : clock.now(), deaths: d.deaths || 0 }; }
+    if (dep && this.run === r) { r.inDep = clock.now(); if (!catchup) r.depN = (r.depN || 0) + 1; }
     this.save(); this.draw(); this.drawLast();
     if (!catchup && this.isFav(d.id) && !(r && r.id === d.id && String(r.seed) === String(d.seed))) setTimeout(() => this.favFx(d.id, false), 600); // a map you like: the card shines once as you walk in
   },
@@ -32,7 +73,7 @@ const MapRun = {
   hist: store.get('mapHist', []),
   archive(r) {
     if (!r || r.arch || (r.spent < 10000 && !r.deaths)) return;
-    this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, done: !!r.done, result: r.result || '', at: r.at || clock.now(), ex: !!r.ex });
+    this.hist.unshift({ id: r.id, name: r.name, level: r.level, xp: r.xp, ups: r.ups || 0, upTo: r.upTo || 0, spent: r.spent, deaths: r.deaths, dep: r.dep || 0, depN: r.depN || 0, depDeaths: r.depDeaths || 0, done: !!r.done, result: r.result || '', at: r.at || clock.now(), ex: !!r.ex });
     this.hist.length = Math.min(this.hist.length, 1000); store.set('mapHist', this.hist);
   },
   // what the map was worth to you: the XP % for its area level against your level (the game log has no XP amounts)
@@ -178,7 +219,7 @@ const MapRun = {
       list = '<ul class="mhlist"><li class="hd"><span>Map</span><span>Tier</span><span>Time</span><span>Deaths</span></li>' + rows.slice(0, this.limit(range + '|' + tier)).map((h) => {
         const tr = this.rowTrend(h), dl = range === 'all' ? day0(h) : '', head = dl && dl !== last ? '<li class="day">' + esc(dl) + '</li>' : ''; last = dl || last;
         const xk = h.at + ':' + esc(h.id);
-        return head + '<li' + (h.now || h.ex ? ' class="' + [h.now ? 'now' : '', h.ex ? 'ex' : ''].filter(Boolean).join(' ') + '"' : '') + '><span class="mn">' + MapRun.starHtml(h.id) + MapRun.iconHtml(h.id, h.level) + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.ex ? '<em class="exon" data-excl="' + xk + '" title="This run is left out of the averages, totals and tier advice. Click to count it again.">⊘ out</em>' : '<em class="exb" data-excl="' + xk + '" title="Leave this run out of the averages, totals and tier advice. It stays in the list.">⊘</em>') + (h.done ? (h.result === 'fail' ? '<em class="fail" data-flip="' + h.at + ':' + esc(h.id) + '" title="You marked this map as failed. Click to change it.">✗</em>' : '<em class="up" data-flip="' + h.at + ':' + esc(h.id) + '" title="' + (h.result === 'win' ? 'You marked this map as a success' : 'You marked this map as done') + '. Click to change it.">✓</em>') : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + peers.Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
+        return head + '<li' + (h.now || h.ex ? ' class="' + [h.now ? 'now' : '', h.ex ? 'ex' : ''].filter(Boolean).join(' ') + '"' : '') + '><span class="mn">' + MapRun.starHtml(h.id) + MapRun.iconHtml(h.id, h.level) + esc(h.name || 'Map') + (h.now ? '<em>now</em>' : '') + (h.ex ? '<em class="exon" data-excl="' + xk + '" title="This run is left out of the averages, totals and tier advice. Click to count it again.">⊘ out</em>' : '<em class="exb" data-excl="' + xk + '" title="Leave this run out of the averages, totals and tier advice. It stays in the list.">⊘</em>') + (h.done ? (h.result === 'fail' ? '<em class="fail" data-flip="' + h.at + ':' + esc(h.id) + '" title="You marked this map as failed. Click to change it.">✗</em>' : '<em class="up" data-flip="' + h.at + ':' + esc(h.id) + '" title="' + (h.result === 'win' ? 'You marked this map as a success' : 'You marked this map as done') + '. Click to change it.">✓</em>') : '') + (h.ups ? '<em class="up" title="You levelled up in this map">▲ Lv ' + esc(h.upTo) + '</em>' : '') + (h.xp && h.xp < 100 ? '<em class="xpw ' + peers.Xp.color(h.xp / 100) + '" title="XP for this map’s area level against your level. The game log has no XP amounts.">XP ' + h.xp + '%</em>' : '') + '</span><span class="mt">' + esc(this.tierOf(h.level)) + '</span><span class="mc">' + (h.now ? '<i class="mhlive">' + f(ms(h)) + '</i>' : f(ms(h))) + (h.dep || h.inDep ? ' <i class="mdp' + (h.now && h.inDep ? ' mhdep' : '') + '" title="Time in the Abyssal Depths' + (h.depN > 1 ? ' (' + h.depN + ' visits)' : '') + (h.depDeaths ? ', ' + h.depDeaths + ' death' + (h.depDeaths === 1 ? '' : 's') + ' there' : '') + '. It is part of the map\'s time.">🕳 ' + f(h.now ? this.depOf(h) : h.dep) + '</i>' : '') + tr.t + (tr.pb ? ' <i class="pb" title="Your best time in this map">★</i>' : '') + '</span><span class="md' + (h.deaths ? ' bad' : '') + '">' + (h.deaths || 0) + tr.d + '</span></li>';
       }).join('') + '</ul>' + this.moreBtn(rows.length)
         + (fast ? '<div class="mhsum sub">Fastest <b>' + esc(fast.name || 'Map') + ' ' + f(fast.spent) + '</b>' + (slow && slow !== fast ? ' · slowest <b>' + esc(slow.name || 'Map') + ' ' + f(slow.spent) + '</b>' : '') + '</div>' : '');
     } else if (view === 'map') {
@@ -338,6 +379,7 @@ const MapRun = {
     r.result = result === 'fail' ? 'fail' : 'win'; this.ask = false;
     if (r.done) { const h = this.hist.find((x) => x.at === r.at && x.id === r.id); if (h) { h.result = r.result; store.set('mapHist', this.hist); } this.save(); this.redrawCard(); this.scheduleFold(); requestAnimationFrame(() => this.doneFx(r)); return; } // already done: only the choice changes
     if (r.since) { r.spent += Math.max(0, clock.now() - r.since); r.since = 0; }
+    this.depFlush(r, clock.now());
     r.left = 0; r.done = true; this.archive(r); if (this.hist[0] && this.hist[0].at === r.at && this.hist[0].id === r.id) r.arch = true;
     this.save(); this.redrawCard(); this.scheduleFold(); requestAnimationFrame(() => this.doneFx(r));
   },
@@ -364,12 +406,13 @@ const MapRun = {
       setTimeout(() => { c.classList.remove('fxwin', 'fxfail'); b.remove(); if (conf) conf.remove(); }, 2300);
     }
   },
-  onDeath() { if (this.run?.since) { this.run.deaths++; this.save(); this.draw(); } },
+  onDeath() { if (this.run?.since) { this.run.deaths++; if (this.run.inDep) this.run.depDeaths = (this.run.depDeaths || 0) + 1; this.save(); this.draw(); } },
   n: 0,
   save() { store.set('mapRun', this.run); },
   ms() { const r = this.run; return r ? r.spent + (r.since ? clock.now() - r.since : 0) : 0; },
+  depText(r) { return '🕳 Depths ' + this.f(this.depOf(r)) + (r?.depN > 1 ? ' ×' + r.depN : ''); },
   fmt() { const s = Math.floor(this.ms() / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); },
-  tick() { const r = this.run; if (r?.since) { r.beat = clock.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } else if (this.statsOpen && clock.now() - r.since >= 10000) this.drawStats(); } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const l = $('.mhlive'); if (l) l.textContent = this.fmt(); }
+  tick() { const r = this.run; if (r?.since) { r.beat = clock.now(); if (++this.n % 5 === 0) { this.save(); this.drawStats(); } else if (this.statsOpen && clock.now() - r.since >= 10000) this.drawStats(); } const e = $('#mapClock'); if (e) { e.textContent = '⏱ ' + this.fmt(); e.className = 'mclock ' + this.paceClass(r?.id); } const dp = $('#mapDep'); if (dp) dp.textContent = this.depText(r); const l = $('.mhlive'); if (l) l.textContent = this.fmt(); const ld = $('.mhdep'); if (ld && r) ld.textContent = '🕳 ' + this.f(this.depOf(r)); }
 };
 
 // one time: the maps saved before this with level 71 or more were saved with the log's level; take the usual extra level off them (a level 71 map was a Tier 6 waystone)
@@ -378,6 +421,7 @@ if (!store.get('mapLvFix', false)) {
   MapRun.hist.forEach(fix); fix(MapRun.run); store.set('mapHist', MapRun.hist); MapRun.save(); store.set('mapLvFix', true);
 }
 setInterval(() => MapRun.tick(), 1000);
+if (api?.logAreas && !store.get('mapDepFill', false)) MapRun.fillDepths().catch(() => {});
 // the Mapping tab draws when you open it (and then every second with the map clock)
 $('#tabs [data-tab="mapping"]').addEventListener('click', () => MapRun.draw());
 $('#tmMaps').addEventListener('change', (e) => { if (e.target.id === 'mhTier') { store.set('mhTier', e.target.value); MapRun.draw(); } });
