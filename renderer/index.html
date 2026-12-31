@@ -17,6 +17,7 @@
     <div class="ctrl">
       <button id="btnUpd" class="upd hidden" title="A new version is available">⬆ Update</button>
       <button id="btnCT" title="Click-through (Ctrl+Shift+X)">⇱</button>
+      <button id="btnHud" title="On-screen widgets: the map's clock and more, drawn over the game">▣</button>
       <button id="btnCompact" title="Compact mode: just the zone and your next step">⊟</button>
       <button id="btnMin" title="Collapse to icon — drag it anywhere, click to open">◉</button>
       <button id="btnHide" title="Minimize to the taskbar (Ctrl+Shift+Space shows / hides it)">—</button>
@@ -295,6 +296,7 @@
         <summary><span class="hd"><b>On-screen widgets</b><small>The map’s clock and more, placed over the game itself</small></span></summary>
         <div class="muted small">A see-through layer over your whole screen, with only the small widgets you want (the map’s clock and deaths, its name and tier, today’s maps, the Trial you are in), each where you put it. You click straight through it, so the game plays as usual.</div>
         <label class="row"><span class="tx"><b>Show the widgets on the screen</b></span><input type="checkbox" role="switch" id="hudOn"></label>
+        <label class="row"><span class="tx"><b>Fold the panel to its icon when a map starts</b></span><input type="checkbox" role="switch" id="hudCollapse"></label>
         <div class="row"><button id="hudEditBtn">Arrange the widgets…</button><button id="hudResetBtn" title="Put every widget back where it started">Reset places</button></div>
         <div class="muted small">While arranging, the layer takes the mouse: drag a widget to move it and scroll over it to resize. Done (or Esc) makes it click-through again. The hotkeys are under Hotkeys.</div>
       </details>
