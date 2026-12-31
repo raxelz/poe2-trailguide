@@ -3549,6 +3549,206 @@
           "https://gamerblurb.com/articles/poe-2-hildas-hunting-best-points"
         ]
       ]
+    },
+    {
+      "id": "doryani",
+      "name": "Doryani",
+      "intro": "Doryani is one of the Atlas Masters: a grid of 12 passives in 4 rows of 3, called Doryani’s Science. You get 4 points in all: three for clearing Corrupted Nexus maps (a Nexus needs a waystone with 4 modifiers; talk to Doryani before the first) and the fourth for beating the Immured Fury. You can have only 4 of the 12 active at once, one point each, only one Master is active at a time, and changing them is free before you open a map. The passives name no items, so nothing here is priced; this page lists what each does and the order the guides recommend.",
+      "theme": {
+        "ac": "#c2506b",
+        "ac2": "#eba0ae",
+        "deep": "#0d0608",
+        "mid": "#1f1015",
+        "bone": "#e8d8da",
+        "hi": "#d9a441",
+        "line": "#7e4452"
+      },
+      "lists": [],
+      "nodes": [
+        {
+          "name": "Your first four points",
+          "kind": "Order for general mapping",
+          "list": true,
+          "text": "From games.gg and allthings.how, which agree on the first three. The 4th is a choice that depends on your build.",
+          "does": "Take them in this order. Stitch the Flesh first while your gear is weak; the others add up when your waystones have many modifiers.",
+          "options": [
+            {
+              "name": "Stitch the Flesh",
+              "note": "Your Maps have an additional Revival, up to 6.",
+              "rec": {
+                "rank": 1,
+                "why": "games.gg (1.0): take it first while your gear is weak. allthings.how also says to take it if you die often."
+              }
+            },
+            {
+              "name": "Evolutionary Pressure",
+              "note": "1% increased Item Rarity per Explicit Modifier on Map; 2% increased Monster Effectiveness per Explicit Modifier; Rare Monsters have 3% increased chance of Modifiers per Explicit Modifier.",
+              "rec": {
+                "rank": 2,
+                "why": "games.gg (1.0) and allthings.how: the 2nd point for waystones with many modifiers."
+              }
+            },
+            {
+              "name": "Improved Calibration",
+              "note": "Waystones have 25% more effect on Prefix or Suffix Modifiers when opening Maps.",
+              "rec": {
+                "rank": 3,
+                "why": "games.gg (1.0) and allthings.how: the 3rd point, next to Evolutionary Pressure."
+              }
+            },
+            {
+              "name": "Disengaged Safeties",
+              "note": "Map Areas are Irradiated.",
+              "rec": {
+                "rank": 4,
+                "why": "games.gg (1.0): good as the 4th if your build copes with Irradiated maps. It adds nothing if you already use an Irradiated Tablet: a map can only be Irradiated once."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other setups",
+          "kind": "Swap in to fit what you farm",
+          "list": true,
+          "text": "From allthings.how and games.gg. Each is a purpose, not a full four.",
+          "options": [
+            {
+              "name": "Citadels and Pinnacle drops",
+              "note": "Head of the Snake and Hidden Patterns. Head of the Snake stops Revives in Pinnacle Boss fights, so only take it if you can win without dying: allthings.how says to avoid it for a Pinnacle Boss you have not beaten yet."
+            },
+            {
+              "name": "Open the Atlas faster",
+              "note": "Hidden Patterns: 10% chance on Map completion to make nearby Maps accessible."
+            },
+            {
+              "name": "Essences",
+              "note": "Archaic Corruption."
+            },
+            {
+              "name": "A new biome",
+              "note": "Remnants of Greatness: Map Bosses can guard a Precursor Terraformer."
+            },
+            {
+              "name": "Azmeri Spirits",
+              "note": "Dam the River."
+            },
+            {
+              "name": "Not in anyone’s best list",
+              "note": "Careful Procurement, Volatile Connection and Mechanical Guardians. Nothing I found ranks them."
+            }
+          ]
+        },
+        {
+          "name": "Row 1",
+          "kind": "Doryani’s passives",
+          "list": true,
+          "text": "Which row is open with your first point is not stated: games.gg says each step of the quest opens the next row, allthings.how says two or three points can go in one row. The order inside a row is a guess, as the guides do not say where each is.",
+          "options": [
+            {
+              "name": "Stitch the Flesh",
+              "note": "Your Maps have an additional Revival, up to 6.",
+              "rec": {
+                "rank": 1,
+                "why": "Guides: take it first."
+              }
+            },
+            {
+              "name": "Archaic Corruption",
+              "note": "Monsters released from Essences are Corrupted; 13% chance when Corrupting Essences to Corrupt them an additional time."
+            },
+            {
+              "name": "Evolutionary Pressure",
+              "note": "1% increased Item Rarity per Explicit Modifier on Map; 2% increased Monster Effectiveness per Explicit Modifier; Rare Monsters have 3% increased chance of Modifiers per Explicit Modifier.",
+              "rec": {
+                "rank": 2,
+                "why": "Guides: the 2nd point."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Row 2",
+          "kind": "Doryani’s passives",
+          "list": true,
+          "text": "games.gg: a step of the quest opens the next row. allthings.how does not say a row is locked, so this may not apply.",
+          "options": [
+            {
+              "name": "Improved Calibration",
+              "note": "Waystones have 25% more effect on Prefix or Suffix Modifiers when opening Maps.",
+              "rec": {
+                "rank": 3,
+                "why": "Guides: the 3rd point."
+              }
+            },
+            {
+              "name": "Disengaged Safeties",
+              "note": "Map Areas are Irradiated (+1 Monster Level, says allthings.how).",
+              "rec": {
+                "rank": 4,
+                "why": "Guides: a good 4th if you can take Irradiated maps."
+              }
+            },
+            {
+              "name": "Careful Procurement",
+              "note": "Magic Monster Packs have 35% chance to have an additional Modifier."
+            }
+          ]
+        },
+        {
+          "name": "Row 3",
+          "kind": "Doryani’s passives",
+          "list": true,
+          "text": "games.gg: a step of the quest opens the next row. allthings.how does not say a row is locked, so this may not apply.",
+          "options": [
+            {
+              "name": "Volatile Connection",
+              "note": "15% chance areas are Cleansed or Corrupted."
+            },
+            {
+              "name": "Mechanical Guardians",
+              "note": "Non-Unique Strongboxes are guarded by a dormant Construct; Strongboxes only roll Modifiers applying to the Construct; opening activates the Construct; 2% increased Item Quantity per Modifier."
+            },
+            {
+              "name": "Hidden Patterns",
+              "note": "10% chance on Map completion to make nearby Maps accessible."
+            }
+          ]
+        },
+        {
+          "name": "Row 4",
+          "kind": "Doryani’s passives",
+          "list": true,
+          "text": "The last row. Which point opens it is not stated.",
+          "options": [
+            {
+              "name": "Dam the River",
+              "note": "Azmeri Spirits may Influence Rare Monsters; Azmeri Spirits only possess monsters after reaching maximum empowerment."
+            },
+            {
+              "name": "Remnants of Greatness",
+              "note": "Map Bosses have 20% chance to be guarding a Precursor Terraformer to change nearby map biomes."
+            },
+            {
+              "name": "Head of the Snake",
+              "note": "Pinnacle Bosses have 25% chance to drop an additional Unique; players may not Revive during Pinnacle Boss encounters; Powerful Map Bosses have 5% chance to reveal a nearby Citadel when defeated."
+            }
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "games.gg: Atlas Masters, all passives and best picks (1.0)",
+          "https://games.gg/path-of-exile-2/guides/path-of-exile-2-all-atlas-masters-passives/"
+        ],
+        [
+          "allthings.how: Doryani’s Science",
+          "https://allthings.how/path-of-exile-2-doryanis-science/"
+        ],
+        [
+          "allthings.how: Atlas Masters, every passive and best picks",
+          "https://allthings.how/path-of-exile-2-atlas-masters-every-passive-and-best-picks-for-jado-doryani-and-hilda/"
+        ]
+      ]
     }
   ]
 }

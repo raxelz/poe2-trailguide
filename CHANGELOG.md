@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.17
+
+### Added
+- **A Doryani page (Doryani’s Science) in the Atlas tab.** The 12 passives of his grid by row with what each does, the first four points in the order the guides recommend (Stitch the Flesh, Evolutionary Pressure, Improved Calibration, Disengaged Safeties), and the setups for Citadels and Pinnacle drops, opening the Atlas faster, Essences, a new biome and Azmeri Spirits. How points are earned is in the intro (three from Corrupted Nexus maps, the fourth from the Immured Fury). Like Hilda’s, the passives name no items, so nothing is priced. Where the guides disagree, or do not say (which row opens with which point, the order inside a row), the page says so.
+
 ## 0.17.16
 
 ### Added

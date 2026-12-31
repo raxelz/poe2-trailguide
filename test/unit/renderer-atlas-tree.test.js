@@ -87,7 +87,7 @@ test('on Core the stars are the passives the Money tab asks for, with the choice
 
 test('the shipped trees fit data/atlas.json', async () => {
   const { marksOf } = await load();
-  assert.deepEqual(Object.keys(shipped.trees).sort(), atlas.maps.map((m) => m.id).filter((id) => id !== 'hilda').sort());
+  assert.deepEqual(Object.keys(shipped.trees).sort(), atlas.maps.map((m) => m.id).filter((id) => id !== 'hilda' && id !== 'doryani').sort());
   for (const m of atlas.maps.filter((x) => shipped.trees[x.id])) {
     const { nodes, edges } = shipped.trees[m.id], ids = new Set(nodes.map((n) => n[0])), marks = marksOf(m, nodes);
     assert.equal(nodes.filter((n) => n[4] === 3).length, 1, `${m.id}: one start`);
