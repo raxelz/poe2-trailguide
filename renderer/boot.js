@@ -92,6 +92,8 @@ export async function boot({ api: connection, peers }) {
   api.onLogStatus(showLog);
   api.onPortfolioAdd((text) => Prices.folioAdd(text));
   api.onWaystoneCheck((text) => api.waycheckShow(Regex.checkWaystone(text))); // the waystone check key: judged here, shown by the mouse
+  api.onWaystonePrice((text) => api.priceWaystone(Regex.checkWaystone(text))); // a waystone price-checked: the verdict goes up in the popup
+  api.onOpenWaystoneRules(() => { if (Compact.on) $('#btnCompact').click(); $('#tabs [data-tab="regex"]')?.click(); $('#rxMode [data-m="waystone"]')?.click(); }); // the price check popup's button: to the page where the waystone marks are
   api.onRouteStep((d) => Campaign.step(d));
   api.onClickThrough(TitleBar.onClickThrough);
   api.onToast((m) => toast(m, 4000));

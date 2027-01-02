@@ -3,7 +3,7 @@
 (() => {
   const card = document.getElementById('card');
   const MARK = { red: '✕', yellow: '!', green: '✓', none: '?' };
-  const LISTS = [['bad', 'Bad'], ['good', 'Good'], ['below', 'Below your minimum'], ['other', 'Also on it']];
+  const LISTS = [['bad', 'Mods you rule out'], ['good', 'Mods you want'], ['below', 'Below your minimum']];
 
   const add = (parent, tag, cls, text) => {
     const el = document.createElement(tag);
@@ -26,7 +26,7 @@
       add(list, 'h4', '', label);
       for (const text of r[key]) add(list, 'div', 'line', text);
     }
-    if (r.note) add(card, 'div', 'note', r.note);
+    if (r.note) add(card, 'div', 'note', r.note + (r.setup ? ' It is on Tools → Regex → Waystones.' : '')); // this card takes no clicks, so it can only say where
     window.api.waycheckSize(Math.ceil(card.getBoundingClientRect().height));
   });
 })();

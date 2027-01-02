@@ -42,7 +42,7 @@ function marks({ bad = [], good = [], min = [], ...more } = {}) {
 test('red: a mod marked − is on it, named, whatever else is good', async () => {
   const { checkWaystone } = await load();
   const r = checkWaystone(WAYSTONE, groups, marks({ bad: ['Enfeeble curse', 'Extra cold'], good: ['Extra fire'], min: ['Waystone drop chance|100%+'] }));
-  assert.deepEqual([r.light, r.title, r.name], ['red', 'Don’t run', 'Desolate Route · Waystone (Tier 15)']);
+  assert.deepEqual([r.light, r.title, r.name], ['red', 'Skip it', 'Desolate Route · Waystone (Tier 15)']);
   assert.deepEqual(r.bad, ['Enfeeble curse']);
   assert.deepEqual(r.good, ['Extra fire', 'Waystone drop chance +115% (you want 100%+)']);
   assert.deepEqual([r.below, r.other], [[], []]);
@@ -51,7 +51,7 @@ test('red: a mod marked − is on it, named, whatever else is good', async () =>
 test('yellow: nothing marked − is on it, but a number is below the picked minimum, or not there at all', async () => {
   const { checkWaystone } = await load();
   const r = checkWaystone(WAYSTONE, groups, marks({ bad: ['Extra cold'], min: ['Pack size|20%+', 'Item rarity|20%+', 'Revives left|3+'] }));
-  assert.deepEqual([r.light, r.title], ['yellow', 'Safe, but below your minimum']);
+  assert.deepEqual([r.light, r.title], ['yellow', 'Below your minimum']);
   assert.deepEqual(r.below, ['No item rarity (you want 20%+)', 'Pack size +18% (you want 20%+)', 'Revives left 2 (you want 3+)']);
   assert.deepEqual(r.other, ['Extra fire', 'Enfeeble curse']);
 });
@@ -60,7 +60,7 @@ test('green: nothing marked − and the minimums met; with no minimums picked, e
   const { checkWaystone } = await load();
   assert.equal(checkWaystone(WAYSTONE, groups, marks({ bad: ['Extra cold'], min: ['Pack size|15%+'] })).light, 'green');
   const r = checkWaystone(WAYSTONE, groups, marks({ bad: ['Extra cold'] }));
-  assert.deepEqual([r.light, r.title, r.below], ['green', 'Safe to run', []]);
+  assert.deepEqual([r.light, r.title, r.below], ['green', 'Good to run', []]);
 });
 
 test('your own words from the Exclude and Custom terms boxes count too, and one that is no pattern is passed over', async () => {
@@ -73,7 +73,7 @@ test('with nothing marked there is no verdict, only what is on it', async () => 
   const { checkWaystone } = await load();
   for (const sel of [{}, { _join: 'all', excl: ' ', custom: '' }]) {
     const r = checkWaystone(WAYSTONE, groups, sel);
-    assert.deepEqual([r.light, r.title, r.other], ['none', 'Nothing marked yet', ['Extra fire', 'Enfeeble curse']]);
+    assert.deepEqual([r.light, r.title, r.other], ['none', 'No rules set yet', ['Extra fire', 'Enfeeble curse']]);
   }
 });
 
@@ -83,7 +83,7 @@ test('no item, another item, and an unidentified waystone', async () => {
   assert.equal(checkWaystone('', groups, sel).title, 'No item under the mouse');
   assert.equal(checkWaystone('Item Class: Rings\nRarity: Rare\nX\nRuby Ring', groups, sel).title, 'That is not a waystone');
   const r = checkWaystone('Item Class: Waystones\nRarity: Rare\nWaystone (Tier 15)\n--------\nUnidentified', groups, sel);
-  assert.deepEqual([r.light, r.title], ['yellow', 'Unidentified']);
+  assert.deepEqual([r.light, r.title], ['yellow', 'Can’t judge it yet']);
 });
 
 test('the numbers a minimum looks for are on the line the data names', () => {

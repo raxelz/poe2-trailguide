@@ -20,7 +20,7 @@ function tipBounds(b, wa, top, h) {
   return { x, y, width: TIP_W, height: H };
 }
 
-module.exports = function setupPriceCheck({ app, getSettings, saveSettings, preload, rendererDir, toast, buildsLeague }) {
+module.exports = function setupPriceCheck({ app, getSettings, saveSettings, preload, rendererDir, toast, buildsLeague, onWaystone, onRules }) {
   // ── 1. press Ctrl+C in the game (Windows): one long-lived PowerShell, so each press is instant ──
   // PowerShell also reads the clipboard for us ("CLIP <base64>"), as a second path next to Electron's.
   const logFile = path.join(app.getPath('userData'), 'pricecheck.log');
@@ -397,6 +397,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     try {
       const text = await grabItem();
       if (!text) { toast(copyHint(process.platform, keyErrors)); return; }
+      if (onWaystone && /^Item Class: Waystones?\s*$/m.test(text)) onWaystone(text); // a waystone is also judged by your marks (the waystone check): the overlay's page answers on price:waystone, and the verdict shows at the top of the popup
       const gem = gemName(text);
       if (gem && getSettings().gemDirect === true) { log('gem → poe.ninja', gem); openNinjaBuilds(gem); return; } // off unless you turn it on: Ctrl+D shows the price popup, which has a button for poe.ninja
       showPopup(text);
@@ -407,6 +408,8 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
   require('./alerts.js')({ app, ipcMain, getSettings, saveSettings, toast, openSite, searchIds, fetchListings, tradeLeague, log });
 
   ipcMain.handle('price:pending', () => pending);
+  ipcMain.handle('price:rules', () => { pcPinned = false; if (pcWin && !pcWin.isDestroyed()) pcWin.hide(); if (onRules) onRules(); }); // the popup's button: the overlay opens at Tools → Regex → Waystones
+  ipcMain.on('price:waystone', (_e, verdict) => { if (pending) pending.waystone = verdict; if (pcWin && !pcWin.isDestroyed()) pcWin.webContents.send('price:waystone', verdict); });
   ipcMain.handle('price:search', (_e, q, league) => search(q, league));
   ipcMain.handle('price:data', (_e, name) => tradeData(name));
   ipcMain.handle('price:league', () => tradeLeague());

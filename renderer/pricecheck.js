@@ -28,6 +28,7 @@ const PC = {
     $('#alNo').onclick = () => $('#alertBox').classList.add('hidden');
     $('#alGo').onclick = () => this.addAlert();
     window.api.onPriceItem((p) => this.load(p));
+    window.api.onPriceWaystone((v) => this.way(v));
     const p = await window.api.pricePending(); if (p) this.load(p);
     this.loadCurrency(); // in the background
   },
@@ -79,7 +80,28 @@ const PC = {
     if (o) it.category = o.id; else if (it.category) it.catBad = true; // keep it for the mod matching, but do not send it
   },
 
+  // the waystone check's verdict (what the Regex tool's marks say about this waystone) above the prices; none hides the card
+  way(v) {
+    const el = $('#way');
+    el.textContent = '';
+    el.className = 'card' + (v ? ' ' + v.light : ' hidden');
+    if (!v) return;
+    const add = (parent, tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; parent.append(e); return e; };
+    const head = add(el, 'div', 'head', '');
+    add(head, 'span', 'dot', { red: '✕', yellow: '!', green: '✓' }[v.light] || '?');
+    add(head, 'b', 'title', v.title);
+    for (const [key, label] of [['bad', 'Mods you rule out'], ['good', 'Mods you want'], ['below', 'Below your minimum']]) {
+      if (!(v[key] || []).length) continue;
+      const list = add(el, 'div', 'list ' + key, '');
+      add(list, 'h4', '', label);
+      for (const t of v[key]) add(list, 'div', 'small', t);
+    }
+    if (v.note) add(el, 'div', 'note small', v.note);
+    if (v.setup) { const b = add(el, 'button', 'primary', 'Set up the rules →'); b.onclick = () => window.api.priceRules(); } // the page where the marks are, opened for you
+  },
+
   async load(p) {
+    this.way(p.waystone); // before the first await: the verdict of a waystone comes right behind the item and must not be wiped by it
     const seq = ++this.seq;
     const it = ItemParse.parse(p.text);
     this.item = it; this.last = null; this.ninjaMain = false; this.ninjaV = null; this.S = await window.api.getSettings();

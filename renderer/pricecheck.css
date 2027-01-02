@@ -11,6 +11,16 @@ header button { -webkit-app-region: no-drag; }
 #iname.Unique { color: var(--unique); } #iname.Rare { color: var(--rare); } #iname.Magic { color: var(--magic); }
 main { flex: 1; overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+/* the waystone check's verdict, at the top of a waystone's price check */
+#way { --light: #9a917d; border-left: 6px solid var(--light); }
+#way.red { --light: #d4533c; } #way.yellow { --light: #e0b23c; } #way.green { --light: #5fae4e; }
+#way .head { display: flex; align-items: center; gap: 8px; }
+#way .dot { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--light); color: #14110d; font-weight: 800; text-align: center; line-height: 20px; }
+#way .title { font-size: 14px; font-weight: 600; }
+#way .list { margin-top: 6px; }
+#way .list h4 { margin: 0 0 1px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+#way .list.bad h4 { color: var(--red); } #way .list.good h4 { color: var(--green); } #way .list.below h4 { color: #f0ca6a; }
+#way .note { margin-top: 6px; color: var(--muted); }
 .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
 .est { font-size: 22px; font-weight: 700; color: var(--gold2); display: flex; align-items: center; gap: 6px; }
 .est img, .px img { width: 22px; height: 22px; }

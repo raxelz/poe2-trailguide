@@ -422,6 +422,13 @@ body.compact #setCur { display: none; } /* in the small window, just the way bac
 .chip.on { background: color-mix(in srgb, #5a4120 var(--chosen), transparent); border-color: var(--gold); color: var(--gold2); }
 /* a button ruled out: struck through in red, whatever the look */
 :is(#rxVendor, #rxRelic, #rxWaystone, #rxTablet) .chip.not { background: color-mix(in srgb, #5c1f1a var(--chosen), transparent); border-color: var(--red); color: #ffd2cc; text-decoration: line-through; }
+/* the dots on the Waystones page: red bad for nearly every build, amber bad if it hits your weak spot, green a number where more is better */
+:is(.chip, h4, .rxkey span)[data-tone]::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; background: var(--tone); }
+[data-tone="bad"] { --tone: #e0604a; } [data-tone="warn"] { --tone: #e0a23c; } [data-tone="good"] { --tone: #6cbf5a; }
+.rxcount { margin-left: auto; } .rxcount.over { color: #e0a23c; font-weight: 600; } .rxcount + .rxbad { margin-left: 0; }
+.chip.unsent { border-style: dashed; opacity: .6; }
+.rxkey { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 4px; }
+.rxkey .rxbad { padding: 1px 8px; font-size: 11px; margin-left: auto; }
 .chip .sz { font-size: 9.5px; color: var(--muted); margin-left: 4px; }
 /* the + and − on a mod's button; the ids keep the theme's button look off them */
 .chip:has(.pm) { line-height: 17px; }

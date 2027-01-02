@@ -186,7 +186,8 @@ else {
     if (OWN_FILES()) updater.tidy(OWN_FILES());
     store.load();
     priceCheck = require('./pricecheck.js')({ app, getSettings: cfg, saveSettings, preload: path.join(__dirname, 'preload.js'), rendererDir: path.join(__dirname, 'renderer'),
-      toast: (m) => sendToPage('toast', m), buildsLeague: league.buildsSlug });
+      toast: (m) => sendToPage('toast', m), buildsLeague: league.buildsSlug, onWaystone: (text) => sendToPage('waystone-price', text),
+      onRules: () => { const w = overlayWin(); if (!w || w.isDestroyed()) return; overlay.setCollapsed(false); if (!w.isVisible()) w.show(); if (w.isMinimized()) w.restore(); w.focus(); sendToPage('open-waystone-rules'); } });
     setTimeout(() => league.follow().catch(() => {}), 3000); // a new league is picked up without opening the Market tab
     windows.create();
     trayMenu.build();

@@ -237,3 +237,23 @@ test('a new waystone mod in the game stops the script until it has a name', () =
   const mod = { domain: 'area', generation_type: 'prefix', type: 'MapSomethingNew', name: 'Odd', text: 'Monsters are odd', spawn_weights: [{ tag: 'map', weight: 1 }] };
   assert.throws(() => build({ a: mod }, { b: base }), /name these in WAYSTONE: MapSomethingNew/);
 });
+
+test('the dots: red and amber on mods, green on the numbers, and "− the red ones" rules out the red and takes them back', async () => {
+  const { ruleOutBad, pageHtml } = await load('maps.js');
+  const groups = data.waystone.groups;
+  const tones = (use) => groups.filter((g) => g.use === use).flatMap((g) => g.options.map((o) => o.tone || ''));
+  assert.ok(tones('avoid').includes('bad') && tones('avoid').includes('warn'));
+  assert.ok(groups.filter((g) => g.use === 'min').every((g) => g.tone === 'good'), 'every number at the top of a waystone is one where more is better');
+  const html = pageHtml('waystone', groups, {});
+  assert.ok(html.includes('data-tone="bad"') && html.includes('class="rxbad"'));
+  assert.ok(!pageHtml('tablet', data.tablet.groups, {}).includes('rxbad'), 'only the Waystones page has them');
+  const dashed = pageHtml('waystone', groups, { '0:0': 'no' }, new Set(['0:0']));
+  assert.ok(dashed.includes('chip not unsent') || /class="chip [^"]*unsent/.test(dashed), 'a mark the trade search left out is drawn dashed');
+  const sel = {};
+  ruleOutBad(groups, sel);
+  const red = groups.flatMap((g, gi) => (g.use === 'avoid' ? g.options.flatMap((o, oi) => (o.tone === 'bad' ? [o.label] : [])) : []));
+  assert.equal(Object.keys(sel).length, red.length);
+  assert.ok(Object.values(sel).every((v) => v === 'no'));
+  ruleOutBad(groups, sel);
+  assert.deepEqual(sel, {}, 'pressed again they are cleared');
+});

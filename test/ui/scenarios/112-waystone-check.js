@@ -11,7 +11,7 @@ module.exports = {
   async run(t) {
     await t.fresh();
     await t.emit('waystone-check', WAYSTONE);
-    t.check(JSON.parse(await t.eval(last)).title === 'Nothing marked yet', 'nothing marked: no verdict');
+    t.check(JSON.parse(await t.eval(last)).title === 'No rules set yet', 'nothing marked: no verdict');
 
     await t.click('#tabs [data-tab="regex"]');
     await t.click('#rxMode [data-m="waystone"]');
@@ -25,5 +25,15 @@ module.exports = {
     await t.eval(sign('Extra cold', 'out'));
     await t.emit('waystone-check', WAYSTONE);
     t.check(JSON.parse(await t.eval(last)).light === 'green', 'without that mark it is green');
+
+    // a waystone in a price check is judged the same way, and the verdict goes to the popup instead of the card
+    await t.emit('waystone-price', WAYSTONE);
+    const sent = JSON.parse(await t.eval(`JSON.stringify(window.__calls.filter((c) => c[0] === 'priceWaystone').at(-1)?.[1] ?? null)`));
+    t.check(sent && sent.light === 'green', 'a price-checked waystone sends its verdict to the price popup');
+
+    // the popup's button: the overlay goes to Tools → Regex → Waystones
+    await t.click('#tabs [data-tab="tools"]');
+    await t.emit('open-waystone-rules');
+    t.check(await t.page(`document.querySelector('#tab-regex').classList.contains('on') && document.querySelector('#rxMode [data-m="waystone"]').classList.contains('on')`), 'the popup’s button opens the Waystones page of the Regex tool');
   },
 };
