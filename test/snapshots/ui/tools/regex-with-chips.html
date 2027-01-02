@@ -26,7 +26,7 @@ Tablets
 </div>
 <div class="rxout">
 <code id="rxString">
-"^\+.*ills$|^adds.*phys|d physical dam|cold res|lacquered|studded|[2-9]\d% i.+mov"
+"!\d+% i.+mov" "^\+.*ills$|^adds.*phys|d physical dam|cold res|lacquered|studded|[2-9]\d% i.+mov"
 </code>
 <div id="rxMixed" class="muted small hidden">
 Flask stats picked together with other options: items with
@@ -37,7 +37,7 @@ of them are highlighted. Pick only the flask stats to need all of them on one fl
 </div>
 <div class="rxmeta">
 <span id="rxLen">
-82 / 250 characters
+97 / 250 characters
 </span>
 <button id="rxCopy" class="primary">
 Copy
@@ -60,6 +60,9 @@ My presets
 </div>
 </div>
 <div id="rxVendor">
+<div class="muted small">
+Click to look for something, click again to rule it out (or right-click), a third time to clear.
+</div>
 <div class="grp">
 <h4>
 Act presets
@@ -90,7 +93,7 @@ Movement speed (boots)
 </span>
 </h4>
 <div class="chips">
-<span class="chip  " data-k="0:0" data-single="0" title="\d+% i.+mov">
+<span class="chip not " data-k="0:0" data-single="0" title="\d+% i.+mov">
 Any
 </span>
 <span class="chip  " data-k="0:1" data-single="0" title="\d\d% i.+mov">
@@ -417,7 +420,7 @@ Exclude
 </div>
 <div id="rxRelic" class="hidden">
 <div class="muted small">
-Pick the relic mods you want. "Any of" highlights relics with at least one; "All of" needs every pick on the same relic.
+Click a relic mod to look for it, again to rule it out (or right-click). "Any of" highlights relics with at least one of the wanted mods; "All of" needs every one on the same relic.
 </div>
 <div class="seg" style="margin-top:6px">
 <button data-j="any" class="on">

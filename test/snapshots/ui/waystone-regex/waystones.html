@@ -1,143 +1,151 @@
 <div id="rxWaystone" class="">
 <div class="muted small">
-Press the mods your build cannot run: the search then leaves out every waystone that has one of them. The minimums keep only the waystones that pay enough.
+Click a mod your build cannot run: every waystone with it is left out. Click it again to require it instead (or right-click). “Any of” and “All of” are for the required mods.
+</div>
+<div class="seg" style="margin-top:6px">
+<button data-j="any" class="on">
+Any of
+</button>
+<button data-j="all" class="">
+All of
+</button>
 </div>
 <div class="grp">
 <h4>
-Rule out: Monsters hit harder
+Mods: Monsters hit harder
 <span class="muted">
 </span>
 </h4>
 <div class="chips">
-<span class="chip no " data-k="0:0" data-single="" title="#% increased Monster Damage">
+<span class="chip " data-k="0:0" data-use="avoid" data-single="" title="#% increased Monster Damage">
 More damage
 </span>
-<span class="chip no on" data-k="0:1" data-single="" title="Monsters deal #% of Damage as Extra Fire">
+<span class="chip not" data-k="0:1" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Fire">
 Extra fire
 </span>
-<span class="chip no " data-k="0:2" data-single="" title="Monsters deal #% of Damage as Extra Cold">
+<span class="chip on" data-k="0:2" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Cold">
 Extra cold
 </span>
-<span class="chip no " data-k="0:3" data-single="" title="Monsters deal #% of Damage as Extra Lightning">
+<span class="chip " data-k="0:3" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Lightning">
 Extra lightning
 </span>
-<span class="chip no " data-k="0:4" data-single="" title="Monsters deal #% of Damage as Extra Chaos">
+<span class="chip " data-k="0:4" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Chaos">
 Extra chaos
 </span>
-<span class="chip no " data-k="0:5" data-single="" title="Monsters have #% increased Critical Hit Chance
+<span class="chip " data-k="0:5" data-use="avoid" data-single="" title="Monsters have #% increased Critical Hit Chance
 Monsters have +#% Critical Damage Bonus">
 Critical hits
 </span>
-<span class="chip no " data-k="0:6" data-single="" title="Monsters have #% increased Attack, Cast and Movement Speed">
+<span class="chip " data-k="0:6" data-use="avoid" data-single="" title="Monsters have #% increased Attack, Cast and Movement Speed">
 Faster
 </span>
-<span class="chip no " data-k="0:7" data-single="" title="Monster Damage Penetrates #% Elemental Resistances">
+<span class="chip " data-k="0:7" data-use="avoid" data-single="" title="Monster Damage Penetrates #% Elemental Resistances">
 Penetrate resistances
 </span>
-<span class="chip no " data-k="0:8" data-single="" title="Monsters have #% increased Accuracy Rating">
+<span class="chip " data-k="0:8" data-use="avoid" data-single="" title="Monsters have #% increased Accuracy Rating">
 More accuracy
 </span>
-<span class="chip no " data-k="0:9" data-single="" title="Monsters Break Armour equal to #% of Physical Damage dealt">
+<span class="chip " data-k="0:9" data-use="avoid" data-single="" title="Monsters Break Armour equal to #% of Physical Damage dealt">
 Break armour
 </span>
-<span class="chip no " data-k="0:10" data-single="" title="Monsters have #% chance to inflict Bleeding on Hit">
+<span class="chip " data-k="0:10" data-use="avoid" data-single="" title="Monsters have #% chance to inflict Bleeding on Hit">
 Bleeding
 </span>
-<span class="chip no " data-k="0:11" data-single="" title="Monsters have #% chance to Poison on Hit">
+<span class="chip " data-k="0:11" data-use="avoid" data-single="" title="Monsters have #% chance to Poison on Hit">
 Poison
 </span>
-<span class="chip no " data-k="0:12" data-single="" title="Monsters have #% increased Stun Buildup">
+<span class="chip " data-k="0:12" data-use="avoid" data-single="" title="Monsters have #% increased Stun Buildup">
 Stun buildup
 </span>
-<span class="chip no " data-k="0:13" data-single="" title="Monster have #% increased Elemental Ailment Application">
+<span class="chip " data-k="0:13" data-use="avoid" data-single="" title="Monster have #% increased Elemental Ailment Application">
 Elemental ailments
 </span>
 </div>
 </div>
 <div class="grp">
 <h4>
-Rule out: Monsters are tougher
+Mods: Monsters are tougher
 <span class="muted">
 </span>
 </h4>
 <div class="chips">
-<span class="chip no " data-k="1:0" data-single="" title="#% more Monster Life">
+<span class="chip " data-k="1:0" data-use="avoid" data-single="" title="#% more Monster Life">
 More life
 </span>
-<span class="chip no " data-k="1:1" data-single="" title="Monsters gain #% of maximum Life as Extra maximum Energy Shield">
+<span class="chip " data-k="1:1" data-use="avoid" data-single="" title="Monsters gain #% of maximum Life as Extra maximum Energy Shield">
 Energy shield
 </span>
-<span class="chip no " data-k="1:2" data-single="" title="Monsters are Armoured">
+<span class="chip " data-k="1:2" data-use="avoid" data-single="" title="Monsters are Armoured">
 Armoured
 </span>
-<span class="chip no " data-k="1:3" data-single="" title="Monsters are Evasive">
+<span class="chip " data-k="1:3" data-use="avoid" data-single="" title="Monsters are Evasive">
 Evasive
 </span>
-<span class="chip no " data-k="1:4" data-single="" title="+#% Monster Elemental Resistances">
+<span class="chip " data-k="1:4" data-use="avoid" data-single="" title="+#% Monster Elemental Resistances">
 Elemental resistances
 </span>
-<span class="chip no " data-k="1:5" data-single="" title="Monsters have #% increased Stun Threshold
+<span class="chip " data-k="1:5" data-use="avoid" data-single="" title="Monsters have #% increased Stun Threshold
 Monsters have #% increased Ailment Threshold">
 Hard to stun
 </span>
-<span class="chip no " data-k="1:6" data-single="" title="Monsters take #% reduced Extra Damage from Critical Hits">
+<span class="chip " data-k="1:6" data-use="avoid" data-single="" title="Monsters take #% reduced Extra Damage from Critical Hits">
 Less critical damage taken
 </span>
-<span class="chip no " data-k="1:7" data-single="" title="#% less effect of Curses on Monsters">
+<span class="chip " data-k="1:7" data-use="avoid" data-single="" title="#% less effect of Curses on Monsters">
 Less curse effect
 </span>
 </div>
 </div>
 <div class="grp">
 <h4>
-Rule out: On you
+Mods: On you
 <span class="muted">
 </span>
 </h4>
 <div class="chips">
-<span class="chip no " data-k="2:0" data-single="" title="#% maximum Player Resistances">
+<span class="chip " data-k="2:0" data-use="avoid" data-single="" title="#% maximum Player Resistances">
 Lower max resistances
 </span>
-<span class="chip no " data-k="2:1" data-single="" title="Players have #% less Recovery Rate of Life and Energy Shield">
+<span class="chip " data-k="2:1" data-use="avoid" data-single="" title="Players have #% less Recovery Rate of Life and Energy Shield">
 Less recovery
 </span>
-<span class="chip no " data-k="2:2" data-single="" title="Players gain #% reduced Flask Charges">
+<span class="chip " data-k="2:2" data-use="avoid" data-single="" title="Players gain #% reduced Flask Charges">
 Fewer flask charges
 </span>
-<span class="chip no " data-k="2:3" data-single="" title="Players have #% less Cooldown Recovery Rate">
+<span class="chip " data-k="2:3" data-use="avoid" data-single="" title="Players have #% less Cooldown Recovery Rate">
 Slower cooldowns
 </span>
-<span class="chip no on" data-k="2:4" data-single="" title="Players are periodically Cursed with Enfeeble">
+<span class="chip not" data-k="2:4" data-use="avoid" data-single="" title="Players are periodically Cursed with Enfeeble">
 Enfeeble curse
 </span>
-<span class="chip no " data-k="2:5" data-single="" title="Players are periodically Cursed with Temporal Chains">
+<span class="chip " data-k="2:5" data-use="avoid" data-single="" title="Players are periodically Cursed with Temporal Chains">
 Temporal Chains curse
 </span>
-<span class="chip no " data-k="2:6" data-single="" title="Players are periodically Cursed with Elemental Weakness">
+<span class="chip " data-k="2:6" data-use="avoid" data-single="" title="Players are periodically Cursed with Elemental Weakness">
 Elemental Weakness curse
 </span>
-<span class="chip no " data-k="2:7" data-single="" title="Area has patches of Ignited Ground">
+<span class="chip " data-k="2:7" data-use="avoid" data-single="" title="Area has patches of Ignited Ground">
 Burning ground
 </span>
-<span class="chip no " data-k="2:8" data-single="" title="Area has patches of Chilled Ground">
+<span class="chip " data-k="2:8" data-use="avoid" data-single="" title="Area has patches of Chilled Ground">
 Chilled ground
 </span>
-<span class="chip no " data-k="2:9" data-single="" title="Area has patches of Shocked Ground">
+<span class="chip " data-k="2:9" data-use="avoid" data-single="" title="Area has patches of Shocked Ground">
 Shocked ground
 </span>
 </div>
 </div>
 <div class="grp">
 <h4>
-Rule out: State
+Mods: State
 <span class="muted">
 </span>
 </h4>
 <div class="chips">
-<span class="chip no " data-k="3:0" data-single="" title="corrupted">
+<span class="chip " data-k="3:0" data-use="avoid" data-single="" title="corrupted">
 Corrupted
 </span>
-<span class="chip no " data-k="3:1" data-single="" title="delirious">
+<span class="chip " data-k="3:1" data-use="avoid" data-single="" title="delirious">
 Delirious
 </span>
 </div>
@@ -150,19 +158,19 @@ At least: Waystone drop chance
 </span>
 </h4>
 <div class="chips">
-<span class="chip  " data-k="4:0" data-single="4" title="p chance: \+([6-9]\d|\d\d\d)%">
+<span class="chip " data-k="4:0" data-use="min" data-single="4" title="p chance: \+([6-9]\d|\d\d\d)%">
 60%+
 </span>
-<span class="chip  " data-k="4:1" data-single="4" title="p chance: \+([8-9]\d|\d\d\d)%">
+<span class="chip " data-k="4:1" data-use="min" data-single="4" title="p chance: \+([8-9]\d|\d\d\d)%">
 80%+
 </span>
-<span class="chip  " data-k="4:2" data-single="4" title="p chance: \+\d\d\d%">
+<span class="chip " data-k="4:2" data-use="min" data-single="4" title="p chance: \+\d\d\d%">
 100%+
 </span>
-<span class="chip  " data-k="4:3" data-single="4" title="p chance: \+(1[5-9]\d|[2-9]\d\d)%">
+<span class="chip " data-k="4:3" data-use="min" data-single="4" title="p chance: \+(1[5-9]\d|[2-9]\d\d)%">
 150%+
 </span>
-<span class="chip  " data-k="4:4" data-single="4" title="p chance: \+[2-9]\d\d%">
+<span class="chip " data-k="4:4" data-use="min" data-single="4" title="p chance: \+[2-9]\d\d%">
 200%+
 </span>
 </div>
@@ -175,16 +183,16 @@ At least: Item rarity
 </span>
 </h4>
 <div class="chips">
-<span class="chip  " data-k="5:0" data-single="5" title="m rarity: \+([2-9]\d|\d\d\d)%">
+<span class="chip " data-k="5:0" data-use="min" data-single="5" title="m rarity: \+([2-9]\d|\d\d\d)%">
 20%+
 </span>
-<span class="chip  on" data-k="5:1" data-single="5" title="m rarity: \+([3-9]\d|\d\d\d)%">
+<span class="chip on" data-k="5:1" data-use="min" data-single="5" title="m rarity: \+([3-9]\d|\d\d\d)%">
 30%+
 </span>
-<span class="chip  " data-k="5:2" data-single="5" title="m rarity: \+([4-9]\d|\d\d\d)%">
+<span class="chip " data-k="5:2" data-use="min" data-single="5" title="m rarity: \+([4-9]\d|\d\d\d)%">
 40%+
 </span>
-<span class="chip  " data-k="5:3" data-single="5" title="m rarity: \+([5-9]\d|\d\d\d)%">
+<span class="chip " data-k="5:3" data-use="min" data-single="5" title="m rarity: \+([5-9]\d|\d\d\d)%">
 50%+
 </span>
 </div>
@@ -197,16 +205,16 @@ At least: Pack size
 </span>
 </h4>
 <div class="chips">
-<span class="chip  " data-k="6:0" data-single="6" title="ck size: \+(1[5-9]|[2-9]\d|\d\d\d)%">
+<span class="chip " data-k="6:0" data-use="min" data-single="6" title="ck size: \+(1[5-9]|[2-9]\d|\d\d\d)%">
 15%+
 </span>
-<span class="chip  " data-k="6:1" data-single="6" title="ck size: \+([2-9]\d|\d\d\d)%">
+<span class="chip " data-k="6:1" data-use="min" data-single="6" title="ck size: \+([2-9]\d|\d\d\d)%">
 20%+
 </span>
-<span class="chip  " data-k="6:2" data-single="6" title="ck size: \+([3-9]\d|\d\d\d)%">
+<span class="chip " data-k="6:2" data-use="min" data-single="6" title="ck size: \+([3-9]\d|\d\d\d)%">
 30%+
 </span>
-<span class="chip  " data-k="6:3" data-single="6" title="ck size: \+([4-9]\d|\d\d\d)%">
+<span class="chip " data-k="6:3" data-use="min" data-single="6" title="ck size: \+([4-9]\d|\d\d\d)%">
 40%+
 </span>
 </div>
@@ -219,13 +227,13 @@ At least: Monster rarity
 </span>
 </h4>
 <div class="chips">
-<span class="chip  " data-k="7:0" data-single="7" title="r rarity: \+([2-9]\d|\d\d\d)%">
+<span class="chip " data-k="7:0" data-use="min" data-single="7" title="r rarity: \+([2-9]\d|\d\d\d)%">
 20%+
 </span>
-<span class="chip  " data-k="7:1" data-single="7" title="r rarity: \+([3-9]\d|\d\d\d)%">
+<span class="chip " data-k="7:1" data-use="min" data-single="7" title="r rarity: \+([3-9]\d|\d\d\d)%">
 30%+
 </span>
-<span class="chip  " data-k="7:2" data-single="7" title="r rarity: \+([4-9]\d|\d\d\d)%">
+<span class="chip " data-k="7:2" data-use="min" data-single="7" title="r rarity: \+([4-9]\d|\d\d\d)%">
 40%+
 </span>
 </div>
@@ -238,13 +246,13 @@ At least: Monster effectiveness
 </span>
 </h4>
 <div class="chips">
-<span class="chip  " data-k="8:0" data-single="8" title="ctiveness: \+([2-9]\d|\d\d\d)%">
+<span class="chip " data-k="8:0" data-use="min" data-single="8" title="ctiveness: \+([2-9]\d|\d\d\d)%">
 20%+
 </span>
-<span class="chip  " data-k="8:1" data-single="8" title="ctiveness: \+([3-9]\d|\d\d\d)%">
+<span class="chip " data-k="8:1" data-use="min" data-single="8" title="ctiveness: \+([3-9]\d|\d\d\d)%">
 30%+
 </span>
-<span class="chip  " data-k="8:2" data-single="8" title="ctiveness: \+([4-9]\d|\d\d\d)%">
+<span class="chip " data-k="8:2" data-use="min" data-single="8" title="ctiveness: \+([4-9]\d|\d\d\d)%">
 40%+
 </span>
 </div>
@@ -257,16 +265,16 @@ At least: Revives left
 </span>
 </h4>
 <div class="chips">
-<span class="chip  " data-k="9:0" data-single="9" title="ves available: [1-9]">
+<span class="chip " data-k="9:0" data-use="min" data-single="9" title="ves available: [1-9]">
 1+
 </span>
-<span class="chip  " data-k="9:1" data-single="9" title="ves available: [2-9]">
+<span class="chip " data-k="9:1" data-use="min" data-single="9" title="ves available: [2-9]">
 2+
 </span>
-<span class="chip  " data-k="9:2" data-single="9" title="ves available: [3-9]">
+<span class="chip " data-k="9:2" data-use="min" data-single="9" title="ves available: [3-9]">
 3+
 </span>
-<span class="chip  " data-k="9:3" data-single="9" title="ves available: [4-9]">
+<span class="chip " data-k="9:3" data-use="min" data-single="9" title="ves available: [4-9]">
 4+
 </span>
 </div>

@@ -55,7 +55,7 @@ behaviour is right, only that it did not change. That is what makes them safe to
     cache and its limits, `Client.txt` parsing (`test/fixtures/log/Client.txt`), data lookups.
   - `ipc-contract`: `preload.js`, the handlers in `main.js` and what the page calls on `window.api` agree, and the whole list is kept.
   - `main-platform`, `main-league`, `main-report`: `main/platform.js` and `main/unzip.js` (the Linux and macOS places, key presses and the update zip), `main/league.js` (follow the current league unless one is picked) and `main/report.js` (the issue address). `regex-damage`, `regex-swords`: the new Regex groups. `renderer-deaths`: the deaths per act.
-  - `regex-maps`: the Waystones and Tablets pages: each mod's pattern finds that mod only, the minimums, and the searches tried on copied items.
+  - `regex-maps`: the Waystones and Tablets pages: each mod's pattern finds that mod only, the minimums, asking for and ruling out on all four pages, and the searches tried on copied items.
   - `release`: the changelog has a section for the version in `package.json`.
   - **Only Windows has been tried with the real game.** The tests run on Windows, Linux and macOS in GitHub (`test.yml`; macOS is optional there, because GitHub often has no Mac free), but nothing here can say that the game log, the copy key press or the overlay work over a real game on Linux or macOS: those are experimental.
 - **UI tests** (`test/ui`). `run.js` opens `renderer/index.html` (or the page a scenario names with `page`, as `hud-layer` does for `hud.html`) with `stub-preload.js`: a fake `window.api` answering from `test/fixtures`
