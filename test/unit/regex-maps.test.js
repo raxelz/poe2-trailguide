@@ -53,14 +53,14 @@ Abysses in Map have 18% increased chance to lead to an Abyssal Depths
 --------
 Can be used in a personal Map Device to add modifiers to a Map.`;
 
-// the picks, by group and button name, as the selection the page keeps
+// the picks, by group and button name, as the selection the page keeps; a "!" in front rules the button out
 function pick(page, ...names) {
   const sel = {};
   for (const name of names) {
-    const [group, label] = name.split('|'), gi = data[page].groups.findIndex((g) => g.name === group);
+    const [group, label] = name.replace(/^!/, '').split('|'), gi = data[page].groups.findIndex((g) => g.name === group);
     const oi = data[page].groups[gi]?.options.findIndex((o) => o.label === label);
     assert.ok(oi >= 0, name);
-    sel[gi + ':' + oi] = true;
+    sel[gi + ':' + oi] = name.startsWith('!') ? 'no' : true;
   }
   return sel;
 }
@@ -109,12 +109,81 @@ test('waystones: rule out mods, keep the rewarding ones', async () => {
   const { search } = await load('maps.js');
   const of = (...names) => search(data.waystone.groups, pick('waystone', ...names));
   assert.equal(of(), '');
-  assert.equal(of('Monsters hit harder|Extra fire', 'Pack size|20%+'), '"!extra fire" "ck size: \\+([2-9]\\d|\\d\\d\\d)%"');
-  assert.equal(finds(of('Monsters hit harder|Extra cold'), WAYSTONE), true);
-  assert.equal(finds(of('Monsters hit harder|Extra cold', 'On you|Enfeeble curse'), WAYSTONE), false);
+  assert.equal(of('!Monsters hit harder|Extra fire', 'Pack size|20%+'), '"!extra fire" "ck size: \\+([2-9]\\d|\\d\\d\\d)%"');
+  assert.equal(finds(of('!Monsters hit harder|Extra cold'), WAYSTONE), true);
+  assert.equal(finds(of('!Monsters hit harder|Extra cold', '!On you|Enfeeble curse'), WAYSTONE), false);
   assert.equal(finds(of('Waystone drop chance|100%+', 'Monster rarity|30%+'), WAYSTONE), true);
   assert.equal(finds(of('Pack size|20%+'), WAYSTONE), false);
   assert.equal(finds(search(data.waystone.groups, { excl: 'desolate | nothing' }), WAYSTONE), false);
+});
+
+test('waystones: a mod can be required instead, alone or next to ruled out ones', async () => {
+  const { search } = await load('maps.js');
+  const groups = data.waystone.groups, both = pick('waystone', 'Monsters hit harder|Extra fire', 'Monsters hit harder|Extra cold', '!On you|Temporal Chains curse');
+  assert.equal(search(groups, both), '"!chains" "extra fire|extra cold"');
+  assert.equal(finds(search(groups, both), WAYSTONE), true);
+  assert.equal(finds(search(groups, { ...both, _join: 'all' }), WAYSTONE), false);
+});
+
+test('tablets: a ruled out mod hides the tablet that has it', async () => {
+  const { search } = await load('maps.js');
+  const sel = pick('tablet', 'Tablet|Abyss', '!Any tablet|#% increased number of Rare Monsters');
+  assert.equal(search(data.tablet.groups, sel), '"!number of rare" "abyss tab"');
+  assert.equal(finds(search(data.tablet.groups, sel), TABLET), false);
+});
+
+test('a click goes through the page’s use, the other one, then nothing; a right click goes straight to the other one', async () => {
+  const { wireChip, chipClass } = await load('picks.js');
+  const sel = {}, chip = {}, right = () => chip.oncontextmenu({ preventDefault() {} });
+  const wire = (more) => wireChip(chip, { sel, key: '0:0', done() {}, ...more });
+  const round = () => [0, 1, 2].map(() => { chip.onclick(); return chipClass(sel['0:0']); });
+  wire();
+  assert.deepEqual(round(), ['on', 'not', '']);
+  right(); assert.equal(sel['0:0'], 'no');
+  right(); assert.deepEqual(sel, {});
+  wire({ first: 'no' });
+  assert.deepEqual(round(), ['not', 'on', '']);
+  right(); assert.equal(sel['0:0'], true);
+  delete sel['0:0'];
+  wire({ only: true });
+  assert.deepEqual(round(), ['on', '', 'on']);
+  right(); assert.equal(sel['0:0'], true);
+});
+
+test('where only one can be asked for, asking for another replaces it and leaves the ruled out ones', async () => {
+  const { wireChip } = await load('picks.js');
+  const sel = { '2:0': true, '2:1': 'no', '3:0': true }, chip = {};
+  wireChip(chip, { sel, key: '2:2', single: '2', done() {} });
+  chip.onclick();
+  assert.deepEqual(sel, { '2:1': 'no', '2:2': true, '3:0': true });
+});
+
+test('vendor and relic searches leave out what is ruled out', async () => {
+  globalThis.localStorage = { getItem: () => null, setItem() {} };
+  const { createRegex } = await load('regex.js');
+  const R = createRegex({ api: {}, peers: {} });
+  R.vendor = { groups: [{ name: 'Mods', options: [{ label: 'Life', re: 'um life' }, { label: 'Mana', re: 'um mana' }] }], presets: { Act: ['Mods|Mana'] } };
+  R.sel = { vendor: { '0:0': true, '0:1': 'no', excl: 'quiver' }, relic: { 0: 'no', 1: true, 2: true } };
+  assert.equal(R.build(), '"!quiver|um mana" "um life"');
+  assert.equal(R.activePreset(), null, 'a ruled out button is not a picked one');
+  R.mode = 'relic';
+  R.relics = [{ re: 'aaa' }, { re: 'bbb' }, { re: 'ccc' }];
+  assert.equal(R.build(), '"!aaa" "bbb|ccc"');
+  R.sel.relic._join = 'all';
+  assert.equal(R.build(), '"!aaa" "bbb" "ccc"');
+});
+
+test('a preset keeps what is ruled out', async () => {
+  const { buttons, take, put, holds } = await load('presets.js');
+  const table = buttons('waystone', data.waystone), sel = pick('waystone', '!Monsters hit harder|Extra fire', 'Pack size|20%+');
+  const preset = take('waystone', table, sel);
+  assert.deepEqual(preset.out, ['Monsters hit harder|Extra fire']);
+  assert.deepEqual(preset.picks, ['Pack size|20%+']);
+  const again = {};
+  put('waystone', table, again, preset);
+  assert.deepEqual(again, { ...sel, _join: 'any', custom: '', excl: '' });
+  assert.equal(holds('waystone', table, sel, preset), true);
+  assert.equal(holds('waystone', table, pick('waystone', 'Monsters hit harder|Extra fire', 'Pack size|20%+'), preset), false);
 });
 
 test('tablets: kinds are “either”, mods are any of or all of', async () => {

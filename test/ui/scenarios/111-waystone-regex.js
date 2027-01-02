@@ -1,7 +1,9 @@
-// Tools → Regex, Waystones and Tablets: rule mods out, ask for minimums, pick tablet kinds, and keep the picks as a preset.
+// Tools → Regex, Waystones and Tablets: rule mods out or ask for them, ask for minimums, pick tablet kinds, and keep the picks as a preset.
 const text = `document.querySelector('#rxString').textContent`;
 const button = (page, label) => `[...document.querySelectorAll('${page} .chip')].find((c) => c.textContent === '${label}')`;
 const press = (page, label) => `${button(page, label)}.click()`;
+const state = (page, label) => `${button(page, label)}.className`;
+const rightClick = (page, label) => `${button(page, label)}.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true, bubbles: true }))`;
 const heads = (page) => `[...document.querySelectorAll('${page} .grp h4')].map((h) => h.textContent)`;
 
 module.exports = {
@@ -16,8 +18,17 @@ module.exports = {
     await t.eval(press('#rxWaystone', 'Enfeeble curse'));
     await t.eval(press('#rxWaystone', '20%+'));
     t.check((await t.eval(text)).startsWith('"!extra fire|enfeeble" "'), 'picked mods are left out, the minimum is asked for');
+    await t.eval(press('#rxWaystone', 'Extra cold'));
+    await t.eval(press('#rxWaystone', 'Extra cold'));
+    t.check((await t.eval(state('#rxWaystone', 'Extra cold'))) === 'chip on', 'a second click asks for the mod instead');
+    t.check((await t.eval(text)).endsWith('"extra cold"'), 'and the search does');
+    await t.eval(rightClick('#rxWaystone', 'Faster'));
+    t.check((await t.eval(state('#rxWaystone', 'Faster'))) === 'chip on', 'a right click asks for it straight away');
+    await t.eval(rightClick('#rxWaystone', 'Faster'));
+    t.check((await t.eval(state('#rxWaystone', 'Faster'))) === 'chip ', 'and again clears it');
+    await t.eval(rightClick('#rxWaystone', '20%+'));
     await t.eval(press('#rxWaystone', '30%+'));
-    t.check(await t.eval(`document.querySelectorAll('#rxWaystone .chip.on').length === 3`), 'one minimum of a number at a time');
+    t.check(await t.eval(`document.querySelectorAll('#rxWaystone .chip.on').length === 2 && document.querySelectorAll('#rxWaystone .chip.not').length === 2`), 'one minimum of a number at a time');
     await t.snapshot('waystones', '#rxWaystone');
     t.state('waystone-search', text);
 
