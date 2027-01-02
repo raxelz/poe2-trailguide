@@ -1,12 +1,13 @@
-// The Regex tool's own presets: a selection you name and pick again later, kept apart for Vendor and Relics. The tool remembers what is
+// The Regex tool's own presets: a selection you name and pick again later, kept apart for each of its pages. The tool remembers what is
 // picked by position, which a data update can move, so a preset keeps the names ("Group|Label", or "kind|mod" for a relic mod).
 // The methods at the end are mixed onto the Regex object, like the Campaign tab's: `this` is the Regex tool.
 import { $, $$, esc, toast } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
 
 const MAX_NAME = 40;
+const joins = (mode) => mode === 'relic' || mode === 'tablet'; // the pages with an "Any of / All of" switch
 
-// every button of a mode, as [its key in the selection, its name]
+// every button of a mode, as [its key in the selection, its name]; `vendor` is the groups of the page (unused for relics)
 export function buttons(mode, vendor, relics) {
   if (mode === 'relic') return relics.map((m, i) => [String(i), `${m.kind}|${m.mod}`]);
   return vendor.groups.flatMap((g, gi) => g.options.map((o, oi) => [`${gi}:${oi}`, `${g.name}|${o.label}`]));
@@ -15,15 +16,16 @@ export function buttons(mode, vendor, relics) {
 // what is picked now, in the words a preset is saved in
 export function take(mode, table, sel) {
   const picks = table.filter(([key]) => sel[key]).map(([, name]) => name).sort();
-  return mode === 'relic' ? { picks, join: sel._join === 'all' ? 'all' : 'any' } : { picks, custom: (sel.custom || '').trim(), excl: (sel.excl || '').trim() };
+  const join = joins(mode) ? { join: sel._join === 'all' ? 'all' : 'any' } : {};
+  return mode === 'relic' ? { picks, ...join } : { picks, custom: (sel.custom || '').trim(), excl: (sel.excl || '').trim(), ...join };
 }
 
 // make the selection what the preset says (a button that no longer exists is left out)
 export function put(mode, table, sel, preset) {
   for (const key of Object.keys(sel)) if (/^\d+(:\d+)?$/.test(key)) delete sel[key];
   for (const [key, name] of table) if (preset.picks.includes(name)) sel[key] = true;
-  if (mode === 'relic') sel._join = preset.join === 'all' ? 'all' : 'any';
-  else Object.assign(sel, { custom: preset.custom || '', excl: preset.excl || '' });
+  if (joins(mode)) sel._join = preset.join === 'all' ? 'all' : 'any';
+  if (mode !== 'relic') Object.assign(sel, { custom: preset.custom || '', excl: preset.excl || '' });
 }
 
 // does the selection hold exactly what this preset would put there?
@@ -37,9 +39,9 @@ const nothing = (s) => !s.picks.length && !s.custom && !s.excl;
 
 export function createSavedPresets() {
   return {
-    saved: store.get('rxPresets', []), // [{ name, mode: 'vendor' | 'relic', picks, custom, excl, join }]
+    saved: store.get('rxPresets', []), // [{ name, mode: 'vendor' | 'relic' | 'waystone' | 'tablet', picks, custom, excl, join }]
     naming: null, // the name box, while it is open: { was: the preset being renamed or '', text }
-    table() { return buttons(this.mode, this.vendor, this.relics); },
+    table() { return buttons(this.mode, this.maps?.[this.mode] || this.vendor, this.relics); },
     mine() { return this.saved.filter((p) => p.mode === this.mode); },
     // the saved preset that is exactly what is picked now, if any
     activeSaved() { const table = this.table(), sel = this.sel[this.mode]; return this.mine().find((p) => holds(this.mode, table, sel, p)) || null; },

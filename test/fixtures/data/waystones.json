@@ -1,0 +1,291 @@
+{
+ "_note": "The Regex tool’s Waystones and Tablets pages. Built by scripts/waystone-mods.js from the game’s data: run it again rather than editing by hand.",
+ "waystone": {
+  "groups": [
+   {
+    "name": "Monsters hit harder",
+    "use": "avoid",
+    "options": [
+     { "label": "More damage", "re": "increased monster", "text": "#% increased Monster Damage" },
+     { "label": "Extra fire", "re": "extra fire", "text": "Monsters deal #% of Damage as Extra Fire" },
+     { "label": "Extra cold", "re": "extra cold", "text": "Monsters deal #% of Damage as Extra Cold" },
+     { "label": "Extra lightning", "re": "lightning", "text": "Monsters deal #% of Damage as Extra Lightning" },
+     { "label": "Extra chaos", "re": "chaos", "text": "Monsters deal #% of Damage as Extra Chaos" },
+     { "label": "Critical hits", "re": "bonus", "text": "Monsters have #% increased Critical Hit Chance\nMonsters have +#% Critical Damage Bonus" },
+     { "label": "Faster", "re": "speed", "text": "Monsters have #% increased Attack, Cast and Movement Speed" },
+     { "label": "Penetrate resistances", "re": "penetrates", "text": "Monster Damage Penetrates #% Elemental Resistances" },
+     { "label": "More accuracy", "re": "accuracy", "text": "Monsters have #% increased Accuracy Rating" },
+     { "label": "Break armour", "re": "break", "text": "Monsters Break Armour equal to #% of Physical Damage dealt" },
+     { "label": "Bleeding", "re": "inflict", "text": "Monsters have #% chance to inflict Bleeding on Hit" },
+     { "label": "Poison", "re": "poison", "text": "Monsters have #% chance to Poison on Hit" },
+     { "label": "Stun buildup", "re": "buildup", "text": "Monsters have #% increased Stun Buildup" },
+     { "label": "Elemental ailments", "re": "application", "text": "Monster have #% increased Elemental Ailment Application" }
+    ]
+   },
+   {
+    "name": "Monsters are tougher",
+    "use": "avoid",
+    "options": [
+     { "label": "More life", "re": "more monster", "text": "#% more Monster Life" },
+     { "label": "Energy shield", "re": "life as", "text": "Monsters gain #% of maximum Life as Extra maximum Energy Shield" },
+     { "label": "Armoured", "re": "armoured", "text": "Monsters are Armoured" },
+     { "label": "Evasive", "re": "evasive", "text": "Monsters are Evasive" },
+     { "label": "Elemental resistances", "re": "monster elemental", "text": "+#% Monster Elemental Resistances" },
+     { "label": "Hard to stun", "re": "threshold", "text": "Monsters have #% increased Stun Threshold\nMonsters have #% increased Ailment Threshold" },
+     { "label": "Less critical damage taken", "re": "damage from", "text": "Monsters take #% reduced Extra Damage from Critical Hits" },
+     { "label": "Less curse effect", "re": "curses", "text": "#% less effect of Curses on Monsters" }
+    ]
+   },
+   {
+    "name": "On you",
+    "use": "avoid",
+    "options": [
+     { "label": "Lower max resistances", "re": "maximum player", "text": "#% maximum Player Resistances" },
+     { "label": "Less recovery", "re": "rate of", "text": "Players have #% less Recovery Rate of Life and Energy Shield" },
+     { "label": "Fewer flask charges", "re": "flask", "text": "Players gain #% reduced Flask Charges" },
+     { "label": "Slower cooldowns", "re": "cooldown", "text": "Players have #% less Cooldown Recovery Rate" },
+     { "label": "Enfeeble curse", "re": "enfeeble", "text": "Players are periodically Cursed with Enfeeble" },
+     { "label": "Temporal Chains curse", "re": "chains", "text": "Players are periodically Cursed with Temporal Chains" },
+     { "label": "Elemental Weakness curse", "re": "weakness", "text": "Players are periodically Cursed with Elemental Weakness" },
+     { "label": "Burning ground", "re": "ignited", "text": "Area has patches of Ignited Ground" },
+     { "label": "Chilled ground", "re": "chilled", "text": "Area has patches of Chilled Ground" },
+     { "label": "Shocked ground", "re": "shocked", "text": "Area has patches of Shocked Ground" }
+    ]
+   },
+   {
+    "name": "State",
+    "use": "avoid",
+    "options": [
+     { "label": "Corrupted", "re": "corrupted" },
+     { "label": "Delirious", "re": "delirious" }
+    ]
+   },
+   {
+    "name": "Waystone drop chance",
+    "use": "min",
+    "options": [
+     { "label": "60%+", "re": "p chance: \\+([6-9]\\d|\\d\\d\\d)%" },
+     { "label": "80%+", "re": "p chance: \\+([8-9]\\d|\\d\\d\\d)%" },
+     { "label": "100%+", "re": "p chance: \\+\\d\\d\\d%" },
+     { "label": "150%+", "re": "p chance: \\+(1[5-9]\\d|[2-9]\\d\\d)%" },
+     { "label": "200%+", "re": "p chance: \\+[2-9]\\d\\d%" }
+    ]
+   },
+   {
+    "name": "Item rarity",
+    "use": "min",
+    "options": [
+     { "label": "20%+", "re": "m rarity: \\+([2-9]\\d|\\d\\d\\d)%" },
+     { "label": "30%+", "re": "m rarity: \\+([3-9]\\d|\\d\\d\\d)%" },
+     { "label": "40%+", "re": "m rarity: \\+([4-9]\\d|\\d\\d\\d)%" },
+     { "label": "50%+", "re": "m rarity: \\+([5-9]\\d|\\d\\d\\d)%" }
+    ]
+   },
+   {
+    "name": "Pack size",
+    "use": "min",
+    "options": [
+     { "label": "15%+", "re": "ck size: \\+(1[5-9]|[2-9]\\d|\\d\\d\\d)%" },
+     { "label": "20%+", "re": "ck size: \\+([2-9]\\d|\\d\\d\\d)%" },
+     { "label": "30%+", "re": "ck size: \\+([3-9]\\d|\\d\\d\\d)%" },
+     { "label": "40%+", "re": "ck size: \\+([4-9]\\d|\\d\\d\\d)%" }
+    ]
+   },
+   {
+    "name": "Monster rarity",
+    "use": "min",
+    "options": [
+     { "label": "20%+", "re": "r rarity: \\+([2-9]\\d|\\d\\d\\d)%" },
+     { "label": "30%+", "re": "r rarity: \\+([3-9]\\d|\\d\\d\\d)%" },
+     { "label": "40%+", "re": "r rarity: \\+([4-9]\\d|\\d\\d\\d)%" }
+    ]
+   },
+   {
+    "name": "Monster effectiveness",
+    "use": "min",
+    "options": [
+     { "label": "20%+", "re": "ctiveness: \\+([2-9]\\d|\\d\\d\\d)%" },
+     { "label": "30%+", "re": "ctiveness: \\+([3-9]\\d|\\d\\d\\d)%" },
+     { "label": "40%+", "re": "ctiveness: \\+([4-9]\\d|\\d\\d\\d)%" }
+    ]
+   },
+   {
+    "name": "Revives left",
+    "use": "min",
+    "options": [
+     { "label": "1+", "re": "ves available: [1-9]" },
+     { "label": "2+", "re": "ves available: [2-9]" },
+     { "label": "3+", "re": "ves available: [3-9]" },
+     { "label": "4+", "re": "ves available: [4-9]" }
+    ]
+   }
+  ]
+ },
+ "tablet": {
+  "groups": [
+   {
+    "name": "Tablet",
+    "use": "type",
+    "options": [
+     { "label": "Breach", "re": "breach tab" },
+     { "label": "Expedition", "re": "expedition tab" },
+     { "label": "Delirium", "re": "delirium tab" },
+     { "label": "Ritual", "re": "ritual tab" },
+     { "label": "Irradiated", "re": "irradiated tab" },
+     { "label": "Overseer", "re": "overseer tab" },
+     { "label": "Abyss", "re": "abyss tab" },
+     { "label": "Temple", "re": "temple tab" }
+    ]
+   },
+   {
+    "name": "Uses left",
+    "use": "min",
+    "options": [
+     { "label": "5+", "re": "^([5-9]|10) uses" },
+     { "label": "10", "re": "^10 uses" }
+    ]
+   },
+   {
+    "name": "Any tablet",
+    "use": "want",
+    "options": [
+     { "label": "# additional Azmeri Spirit", "re": "spirit$", "text": "Map contains # additional Azmeri Spirit" },
+     { "label": "an additional Essence", "re": "an additional essence", "text": "Map contains an additional Essence" },
+     { "label": "#% increased chance to contain Essences", "re": "contain essences", "text": "Map has #% increased chance to contain Essences" },
+     { "label": "# additional Rogue Exile", "re": "map is", "text": "Map is inhabited by # additional Rogue Exile" },
+     { "label": "#% increased chance to contain Rogue Exiles", "re": "exiles", "text": "Map has #% increased chance to contain Rogue Exiles" },
+     { "label": "# additional random Modifier", "re": "random", "text": "Map has # additional random Modifier" },
+     { "label": "an additional Shrine", "re": "an additional shrine", "text": "Map contains an additional Shrine" },
+     { "label": "#% increased chance to contain Shrines", "re": "contain shrines", "text": "Map has #% increased chance to contain Shrines" },
+     { "label": "#% increased chance to contain Azmeri Spirits", "re": "contain azmeri", "text": "Map has #% increased chance to contain Azmeri Spirits" },
+     { "label": "an additional Summoning Circle", "re": "additional summoning", "text": "Map contains an additional Summoning Circle" },
+     { "label": "an additional Strongbox", "re": "an additional strongbox", "text": "Map contains an additional Strongbox" },
+     { "label": "#% increased chance to contain Strongboxes", "re": "contain strongboxes", "text": "Map has #% increased chance to contain Strongboxes" },
+     { "label": "Unique Monsters have # additional Rare Modifier", "re": "rare modifier", "text": "Unique Monsters have # additional Rare Modifier" },
+     { "label": "#% increased Gold found", "re": "gold found", "text": "#% increased Gold found in Map" },
+     { "label": "#% increased Rarity of Items found", "re": "items found", "text": "#% increased Rarity of Items found in Map" },
+     { "label": "#% increased Quantity of Waystones found", "re": "waystones found", "text": "#% increased Quantity of Waystones found in Map" },
+     { "label": "#% increased Experience gain", "re": "gain in", "text": "#% increased Experience gain in Map" },
+     { "label": "#% increased Magic Monsters", "re": "magic monsters", "text": "Map has #% increased Magic Monsters" },
+     { "label": "Monsters have #% increased Effectiveness", "re": "effectiveness$", "text": "Monsters have #% increased Effectiveness" },
+     { "label": "#% increased Monster Rarity", "re": "increased monster rarity", "text": "Map has #% increased Monster Rarity" },
+     { "label": "#% increased Pack Size", "re": "size in", "text": "#% increased Pack Size in Map" },
+     { "label": "# additional Rare Chests", "re": "rare chests", "text": "Map contains # additional Rare Chests" },
+     { "label": "#% increased number of Rare Monsters", "re": "number of rare", "text": "Map has #% increased number of Rare Monsters" },
+     { "label": "#% increased chance to contain a Summoning Circle", "re": "a summoning", "text": "Map has #% increased chance to contain a Summoning Circle" }
+    ]
+   },
+   {
+    "name": "Breach tablets",
+    "use": "want",
+    "for": "Breach",
+    "options": [
+     { "label": "Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised", "re": "stabilised", "text": "Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised" },
+     { "label": "Unstable Breaches in Map have #% increased chance to contain Vruun, Marshal of Xesht", "re": "vruun", "text": "Unstable Breaches in Map have #% increased chance to contain Vruun, Marshal of Xesht" },
+     { "label": "#% increased Quantity of Hiveblood found", "re": "hiveblood", "text": "#% increased Quantity of Hiveblood found in Map" },
+     { "label": "Breaches in Map have #% increased Pack Size", "re": "^breaches", "text": "Breaches in Map have #% increased Pack Size" },
+     { "label": "#% increased Effectiveness of Rare Breach Monsters", "re": "rare breach", "text": "#% increased Effectiveness of Rare Breach Monsters in Map" },
+     { "label": "Wombgifts have #% chance to drop one Level higher", "re": "higher", "text": "Wombgifts have #% chance to drop one Level higher in Map" },
+     { "label": "#% increased Quantity of Wombgifts found", "re": "of wombgifts", "text": "#% increased Quantity of Wombgifts found in Map" }
+    ]
+   },
+   {
+    "name": "Expedition tablets",
+    "use": "want",
+    "for": "Expedition",
+    "options": [
+     { "label": "Verisium Remnants have +#% chance to add an additional Runic Modifier", "re": "add an", "text": "Verisium Remnants have +#% chance to add an additional Runic Modifier in Map" },
+     { "label": "Expeditions contain # Additional Verisium Sentries", "re": "sentries", "text": "Expeditions contain # Additional Verisium Sentries in Map" },
+     { "label": "Expeditions contain # buried Strongboxes", "re": "buried", "text": "Expeditions contain # buried Strongboxes in Map" },
+     { "label": "Expeditions have +#% Surpassing chance to Duplicate Runic Monsters", "re": "duplicate", "text": "Expeditions have +#% Surpassing chance to Duplicate Runic Monsters in Map" },
+     { "label": "Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant", "re": "contain an", "text": "Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant" },
+     { "label": "#% increased Expedition Explosive Area of Effect", "re": "area of", "text": "#% increased Expedition Explosive Area of Effect in Map" },
+     { "label": "Expeditions contain # Additional Boss encased in ice", "re": "in ice", "text": "Expeditions contain # Additional Boss encased in ice in Map" },
+     { "label": "#% increased Expedition Monster Rarity", "re": "rarity in", "text": "#% increased Expedition Monster Rarity in Map" },
+     { "label": "Monsters from Verisium Remnants drop #% increased Verisium", "re": "from verisium", "text": "Monsters from Verisium Remnants drop #% increased Verisium" },
+     { "label": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters", "re": "logbooks", "text": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map" },
+     { "label": "#% increased number of Runic Monster Markers", "re": "markers", "text": "Map contains #% increased number of Runic Monster Markers" },
+     { "label": "The first # unearthed Runic Monsters will be Rare Monsters", "re": "first", "text": "The first # unearthed Runic Monsters will be Rare Monsters in Map" },
+     { "label": "Expeditions contain # Vaal Relics", "re": "relics", "text": "Expeditions contain # Vaal Relics in Map" }
+    ]
+   },
+   {
+    "name": "Delirium tablets",
+    "use": "want",
+    "for": "Delirium",
+    "options": [
+     { "label": "Delirium Fog in Map spawns #% increased Mirror Shards", "re": "shards", "text": "Delirium Fog in Map spawns #% increased Mirror Shards" },
+     { "label": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses", "re": "to spawn", "text": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses" },
+     { "label": "Delirium Fog in Map applies #% increased Deliriousness to Players", "re": "applies", "text": "Delirium Fog in Map applies #% increased Deliriousness to Players" },
+     { "label": "Delirium Fog in Map spawns #% increased Fracturing Mirrors", "re": "mirrors", "text": "Delirium Fog in Map spawns #% increased Fracturing Mirrors" },
+     { "label": "Delirium Fog in Map lasts # additional seconds before dissipating", "re": "lasts", "text": "Delirium Fog in Map lasts # additional seconds before dissipating" },
+     { "label": "Delirium Fog in Map dissipates #% slower", "re": "slower", "text": "Delirium Fog in Map dissipates #% slower" },
+     { "label": "#% increased Stack size of Simulacrum Splinters found", "re": "stack", "text": "#% increased Stack size of Simulacrum Splinters found in Map" },
+     { "label": "Delirium Monsters in Map have #% increased Pack Size", "re": "delirium monsters", "text": "Delirium Monsters in Map have #% increased Pack Size" },
+     { "label": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # seconds", "re": "timer", "text": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # seconds" }
+    ]
+   },
+   {
+    "name": "Ritual tablets",
+    "use": "want",
+    "for": "Ritual",
+    "options": [
+     { "label": "Ritual Altars in Map allow rerolling Favours # additional times", "re": "allow", "text": "Ritual Altars in Map allow rerolling Favours # additional times" },
+     { "label": "Favours Rerolled at Ritual Altars in Map have #% chance to cost no Tribute", "re": "to cost", "text": "Favours Rerolled at Ritual Altars in Map have #% chance to cost no Tribute" },
+     { "label": "Deferring Favours at Ritual Altars in Map costs #% reduced Tribute", "re": "deferring", "text": "Deferring Favours at Ritual Altars in Map costs #% reduced Tribute" },
+     { "label": "Favours Deferred at Ritual Altars in Map reappear #% sooner", "re": "sooner", "text": "Favours Deferred at Ritual Altars in Map reappear #% sooner" },
+     { "label": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare", "re": "to be rare", "text": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare" },
+     { "label": "Ritual Favours in Map have #% increased chance to be Omens", "re": "omens", "text": "Ritual Favours in Map have #% increased chance to be Omens" },
+     { "label": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Magic", "re": "be magic", "text": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Magic" },
+     { "label": "Rerolling Favours at Ritual Altars in Map costs #% reduced Tribute", "re": "rerolling favours at", "text": "Rerolling Favours at Ritual Altars in Map costs #% reduced Tribute" },
+     { "label": "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute", "re": "map grant", "text": "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute" }
+    ]
+   },
+   {
+    "name": "Overseer tablets",
+    "use": "want",
+    "for": "Overseer",
+    "options": [
+     { "label": "# additional Essences", "re": "additional essences", "text": "Map contains # additional Essences" },
+     { "label": "# additional Shrines", "re": "additional shrines", "text": "Map contains # additional Shrines" },
+     { "label": "# additional Azmeri Spirits", "re": "l azmeri spirits", "text": "Map contains # additional Azmeri Spirits" },
+     { "label": "# additional Strongboxes", "re": "additional strongboxes", "text": "Map contains # additional Strongboxes" },
+     { "label": "Bosses grant #% increased Experience", "re": "bosses grant", "text": "Map Bosses grant #% increased Experience" },
+     { "label": "#% increased Quantity of Items dropped by Map Bosses", "re": "quantity of items", "text": "#% increased Quantity of Items dropped by Map Bosses" },
+     { "label": "#% increased Rarity of Items dropped by Map Bosses", "re": "rarity of items dropped", "text": "#% increased Rarity of Items dropped by Map Bosses" },
+     { "label": "#% increased Quantity of Waystones dropped by Map Bosses", "re": "waystones dropped", "text": "#% increased Quantity of Waystones dropped by Map Bosses" }
+    ]
+   },
+   {
+    "name": "Abyss tablets",
+    "use": "want",
+    "for": "Abyss",
+    "options": [
+     { "label": "#% chance to contain four additional Abysses", "re": "contain four", "text": "Map has #% chance to contain four additional Abysses" },
+     { "label": "an additional Abyss", "re": "an additional abyss", "text": "Map contains an additional Abyss" },
+     { "label": "Abysses in Map have #% increased chance to lead to an Abyssal Depths", "re": "to an", "text": "Abysses in Map have #% increased chance to lead to an Abyssal Depths" },
+     { "label": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to #%", "re": "up to", "text": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to #%" },
+     { "label": "#% increased chance for Abyssal monsters in Map to have Abyssal Modifiers", "re": "map to", "text": "#% increased chance for Abyssal monsters in Map to have Abyssal Modifiers" },
+     { "label": "#% increased chance for Desecrated Currency from Abysses", "re": "currency", "text": "#% increased chance for Desecrated Currency from Abysses in Map" },
+     { "label": "Abyss Pits in Map are twice as likely to have Rewards", "re": "twice", "text": "Abyss Pits in Map are twice as likely to have Rewards" },
+     { "label": "Abysses in Map spawn #% increased Monsters", "re": "increased monsters", "text": "Abysses in Map spawn #% increased Monsters" },
+     { "label": "# additional Rare Monsters are spawned from Abysses", "re": "spawned", "text": "# additional Rare Monsters are spawned from Abysses in Map" }
+    ]
+   },
+   {
+    "name": "Temple tablets",
+    "use": "want",
+    "for": "Temple",
+    "options": [
+     { "label": "#% chance to add a Vaal Beacon Unique Monster to the Map", "re": "a vaal", "text": "#% chance to add a Vaal Beacon Unique Monster to the Map" },
+     { "label": "# extra pack of Monsters around Vaal Beacons", "re": "pack of", "text": "# extra pack of Monsters around Vaal Beacons in Map" },
+     { "label": "#% chance for an extra packs of Monsters around Vaal Beacons", "re": "packs", "text": "#% chance for an extra packs of Monsters around Vaal Beacons in Map" },
+     { "label": "#% increased Pack Size for Monsters around Vaal Beacons", "re": "size for", "text": "#% increased Pack Size for Monsters around Vaal Beacons in Map" },
+     { "label": "#% increased chance Vaal Beacon Chests are Rare", "re": "rare in", "text": "#% increased chance Vaal Beacon Chests are Rare in Map" },
+     { "label": "#% increased chance Vaal Beacons summon additional Monsters", "re": "beacons summon", "text": "#% increased chance Vaal Beacons summon additional Monsters in Map" },
+     { "label": "#% chance to gain an additional Crystal from Vaal Beacons", "re": "to gain", "text": "#% chance to gain an additional Crystal from Vaal Beacons in Map" }
+    ]
+   }
+  ]
+ }
+}
