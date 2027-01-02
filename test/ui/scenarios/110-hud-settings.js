@@ -45,6 +45,13 @@ module.exports = {
     await t.wait(100);
     t.check(await t.eval(`Hud.edit === false`) && /Arrange/i.test(await btn()), 'when main says arranging is over, the card goes back');
 
+    // the plate slider in Settings: shows what main says, and asks main when moved
+    await t.emit('hud-status', { on: true, edit: false, opacity: 0.3 });
+    t.check(await t.eval(`document.getElementById('hudPlate').value === '0.3'`), 'the slider shows the plate main says');
+    await t.eval(`const p = document.getElementById('hudPlate'); p.value = '0.6'; p.dispatchEvent(new Event('input', { bubbles: true }))`);
+    await t.wait(400);
+    t.check((await calls('hudOpacity')).some((c) => c[1] === 0.6), 'moving the slider asks main for the new plate');
+
     // the switch for folding the panel to its icon when a map starts: on to begin with, and kept
     t.check(await t.eval(`document.getElementById('hudCollapse').checked === true`), 'folding the panel when a map starts is on to begin with');
     await t.eval(`const c = document.getElementById('hudCollapse'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true }))`);

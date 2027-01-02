@@ -27,16 +27,16 @@ const clockHtml = (snap, now) => {
       + (m.done ? '<span class="dn ' + (m.result === 'fail' ? 'bad' : 'ok') + '">' + (m.result === 'fail' ? '✗ Failed' : '✓ Done') + '</span>' : '');
 };
 const mapHtml = (m) => {
-  return '<b class="nm">' + esc(m.name || 'Map') + '</b>' + (m.tier ? '<span class="tr">' + esc(m.tier) + '</span>' : '')
+  return '<b class="nm">' + esc(m.name || 'Map') + '</b>' + (m.tier ? '<span class="tr">' + esc(String(m.tier).replace(/^Tier /, 'T')) + '</span>' : '')
       + (m.xp ? '<span class="xp ' + esc(m.xp.cls || '') + '">XP ' + m.xp.pct + '%</span>' : '');
 };
 const statsHtml = (s) => {
-  return '<span class="lb">Today</span><span>' + s.n + ' map' + (s.n === 1 ? '' : 's') + '</span><span>avg ⏱ ' + fmt(s.avg) + '</span><span>💀 ' + (Math.round(s.dead * 10) / 10) + '/map</span>';
+  return '<span class="lb">Today</span><span>' + s.n + ' map' + (s.n === 1 ? '' : 's') + '</span><span>avg ' + fmt(s.avg) + '</span><span>💀 ' + (Math.round(s.dead * 10) / 10) + '</span>';
 };
 const trialHtml = (t) => {
-  return '<b class="nm">' + esc(t.title) + '</b><span class="st">' + esc(t.state) + '</span>'
+  return '<b class="nm">' + esc(String(t.title).replace(/^Trial of (the )?/, '')) + '</b>' + (t.state && t.state !== 'Trial ongoing' ? '<span class="st">' + esc(t.state) + '</span>' : '')
       + ((t.keys || []).length ? '<span class="ks">' + t.keys.map((k) => '<i class="key ' + esc(String(k.kind).toLowerCase()) + (k.n ? '' : ' none') + '">🗝 ' + k.n + '</i>').join('') + '</span>' : '')
-      + (t.crystals ? '<span class="cr">💎 ' + t.crystals + ' left</span>' : '');
+      + (t.crystals ? '<span class="cr">💎 ' + t.crystals + '</span>' : '');
 };
 
 // what each widget shows for a snapshot; '' means there is nothing to show (the widget stays away)

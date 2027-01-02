@@ -1,7 +1,7 @@
 // Reading Client.txt: who is playing and where (the catch-up), the new lines as the game writes them (the tail), the run's spoken lines and rewards
 // (scan), and the area loads for the speedrun timer (areas).
 //
-// createLogTail({ fs, parser, send }) → { start(path), stop(), ready(), path(), catchup(), scan(path), areas(path, sinceStamp) }
+// createLogTail({ fs, parser, send }) → { start(path), stop(), ready(), path(), catchup(), scan(path), areas(path, sinceStamp), battles(path, sinceStamp) }
 //   start(path)  answers at once (is there a file); the catch-up and the friends are read in turns with the rest of the program after that, and ready() answers when that is done
 //   parser   a createLogParser() from main/logparse.js: what a line means, and who counts as a friend
 //   send     send(type, data): hands an event to the page (zone, area, level, named, reward, say, key...)
@@ -70,6 +70,33 @@ async function scanRun(fs, parser, learn, p) {
     }
   } finally { fs.closeSync(fd); }
   return events;
+}
+
+// Every area load, zone name and death of the character since a moment, oldest first, read forward from the start of the log: what the Conquerors' battles played before the app knew them are made of.
+// [{ t: 'area', time, id, level, seed } | { t: 'zone', time, zone } | { t: 'death', time }]. The friends' deaths are not the character's (the parser knows who the friends are).
+async function battleEvents(fs, parser, learn, p, sinceStamp) {
+  if (!p) return [];
+  let st, fd; try { st = fs.statSync(p); fd = fs.openSync(p, 'r'); } catch { return []; }
+  const CH = 4 * 1024 * 1024, MAX = 256 * 1024 * 1024, out = [];
+  try {
+    await learn(p);
+    let carry = Buffer.alloc(0);
+    for (let pos = Math.max(0, st.size - MAX); pos < st.size;) {
+      const buf = Buffer.alloc(Math.min(CH, st.size - pos));
+      fs.readSync(fd, buf, 0, buf.length, pos); pos += buf.length;
+      const all = Buffer.concat([carry, buf]), nl = pos >= st.size ? all.length - 1 : all.lastIndexOf(10);
+      if (nl < 0) { carry = all; continue; }
+      carry = all.subarray(nl + 1);
+      await parseInTurns(parser, all.subarray(0, nl + 1).toString('utf8'), (t, d) => {
+        if (sinceStamp && d.time && d.time < sinceStamp) return;
+        if (t === 'area') out.push({ t, time: d.time, id: d.id, level: d.level, seed: d.seed });
+        else if (t === 'zone') out.push({ t, time: d.time, zone: d.zone });
+        else if (t === 'named' && d.time) out.push({ t: 'death', time: d.time });
+      });
+      await yieldToLoop();
+    }
+  } finally { fs.closeSync(fd); }
+  return out;
 }
 
 // the friends seen in the newest part of the log (read before anything decides who is playing). A step at a time, with a turn for the rest of the
@@ -231,7 +258,7 @@ function createLogTail({ fs = nodeFs, parser, send }) {
     return { ok: true, path: p };
   }
 
-  return { start: startTail, stop: stopTail, ready: () => starting, path: () => (tail ? tail.path : null), catchup: () => catchup, scan: (p) => scanRun(fs, parser, learned, p), areas: (p, sinceStamp) => areas(fs, p, sinceStamp) };
+  return { start: startTail, stop: stopTail, ready: () => starting, path: () => (tail ? tail.path : null), catchup: () => catchup, scan: (p) => scanRun(fs, parser, learned, p), areas: (p, sinceStamp) => areas(fs, p, sinceStamp), battles: (p, sinceStamp) => battleEvents(fs, parser, learned, p, sinceStamp) };
 }
 
 module.exports = { createLogTail };

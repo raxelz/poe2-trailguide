@@ -31,7 +31,7 @@ test('the defaults: where the log is is not set, the overlay is 480 x 760, and e
     priceCheck: 'Control+Shift+C', portfolio: 'Control+Shift+Z', timerPause: 'Control+Shift+P', timerFinish: '', timerSplit: '', timerReset: '', economy: 'Control+Shift+E', toggle: 'Control+Shift+Space',
     clickThrough: 'Control+Shift+X', compact: 'Control+Shift+Down', next: 'Control+Shift+Right', prev: 'Control+Shift+Left', hud: 'Control+Shift+H', hudEdit: 'Control+Shift+L', waystoneCheck: '',
   });
-  assert.deepEqual(DEFAULTS.hud, { on: false, widgets: {} }); // the on-screen layer is off until it is turned on
+  assert.deepEqual(DEFAULTS.hud, { on: false, widgets: {}, opacity: 0 }); // the on-screen layer is off until it is turned on
 });
 
 test('before load: asking gets the defaults (a copy, so nothing can change DEFAULTS)', () => {

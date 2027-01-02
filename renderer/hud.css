@@ -6,13 +6,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: transparent;
 body.edit #field { background: rgba(0, 0, 0, .38); }
 
 /* a widget: a small dark plate, in the app's colours */
-.hw { position: fixed; transform-origin: 0 0; display: flex; align-items: center; gap: 10px; padding: 5px 11px; white-space: nowrap; font-size: 17px; font-weight: 600;
-  background: rgba(22, 17, 12, .84); border: 1px solid #6b5a3a; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, .55); text-shadow: 0 1px 2px #000; }
+.hw { position: fixed; transform-origin: 0 0; display: flex; align-items: center; gap: 7px; padding: 1px 6px; white-space: nowrap; font-size: 12px; line-height: 17px; font-weight: 600;
+  background: rgba(14, 11, 8, var(--plate, 0)); border: 1px solid transparent; border-radius: 4px; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 6px #000; }
 .hw.off { display: none; }
 .hw .lb { color: #bba878; font-weight: 500; }
 .hw .nm { color: #e8c872; font-weight: 700; }
 .hw .tr, .hw .st { color: #cdbf9a; font-weight: 500; }
-.hw .clk { color: #e8c872; font-size: 22px; font-variant-numeric: tabular-nums; min-width: 66px; }
+.hw .clk { color: #e8c872; font-size: 14px; font-variant-numeric: tabular-nums; }
 .hw .clk.late { color: #e0a64a; } .hw .clk.slow { color: #f0675a; }
 .hw .dth { color: #f0675a; } .hw .dep { color: #9ad45a; font-variant-numeric: tabular-nums; }
 .hw .dn.ok { color: #7fd47f; } .hw .dn.bad { color: #f0675a; }
@@ -29,6 +29,7 @@ body:not(.edit) .hw { pointer-events: none; }
   background: rgba(22, 17, 12, .95); border: 1px solid #e8c872; box-shadow: 0 4px 18px rgba(0, 0, 0, .7); z-index: 10; }
 #bar .hint { color: #bba878; font-size: 13px; }
 #bar label { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; font-size: 13px; cursor: pointer; }
+#bar .plate { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; } #bar .plate input { width: 90px; }
 #bar button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 6px; border: 1px solid #6b5a3a; background: #2b2217; color: #f1e6c8; cursor: pointer; }
 #bar button:hover { border-color: #e8c872; }
 #bar button.primary { background: linear-gradient(#b8742a, #7a4519); border-color: #e8c872; font-weight: 700; }

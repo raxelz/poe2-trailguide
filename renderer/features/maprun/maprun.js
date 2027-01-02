@@ -6,7 +6,8 @@ import { store } from '../../lib/store.js';
 import { iconUrl } from '../../lib/icons.js';
 import { WAYSTONE_ART } from './waystones.js';
 
-const RUN_ID = /^(Map|G3_10$|Sanctum_)/i; // the areas that are a run: a map, the Trial of Chaos or the Trial of the Sekhemas
+const CONQ_ID = /^Conquerors_(\w*_Endgame$|Castle_)/i; // the Conquerors' battles of the endgame (Conquerors_Karui_Offence_Endgame, Conquerors_Castle_Maraketh…); the same names without Endgame are the campaign's story zones
+const RUN_ID = /^(Map|Conquerors_(\w*_Endgame$|Castle_)|G3_10$|Sanctum_)/i; // the areas that are a run: a map, a Conquerors' battle, the Trial of Chaos or the Trial of the Sekhemas
 const BARYA = 'https://cdn.poe2db.tw/image/Art/2DItems/Currency/Sanctum/BalbalaCoin1.webp'; // the Djinn Barya, which opens a Trial of the Sekhemas (poe2db: the trade site has no picture of it)
 const ULTIMATUM = 'https://cdn.poe2db.tw/image/Art/2DItems/Maps/UltimatumTrialItem.webp'; // the Inscribed Ultimatum, which opens a Trial of Chaos (poe2db: the trade site has no picture of it)
 
@@ -43,6 +44,39 @@ const MapRun = {
     });
     return filled;
   },
+  // The Conquerors' battles played before they were counted, from the log's events ({ t: 'area' | 'zone' | 'death', time, … }, oldest first). A battle is the same area and seed from its first
+  // load to the area loaded after the last time you were in it (the trips out count, as they do live); another run's area ends it; its name is the zone the game named after the load, its
+  // deaths the ones between its loads. Battles already in the history (the same area within a minute of the first load) and ones with no way out in the log (still going) are left alone.
+  // Returns how many were added.
+  applyBattles(evs, now) {
+    const ms = (e) => this.logMs(e.time), runs = [];
+    let cur = null, here = null; // cur: the battle being built; here: the one the character is in right now
+    const leave = (t) => { if (here) { here.out = t; here.spent += Math.max(0, Math.min(t - here.in, 2 * 3600e3)); here = null; } };
+    for (const e of evs) {
+      if (e.t === 'area') {
+        const t = ms(e); leave(t);
+        if (!RUN_ID.test(String(e.id))) continue; // a hideout or a town: the battle waits
+        if (cur && cur.id === e.id && String(cur.seed) === String(e.seed)) { cur.spent += Math.max(0, Math.min(t - cur.out, 2 * 3600e3)); here = cur; here.in = t; continue; } // back in it (the trip out counts)
+        cur = null;
+        if (CONQ_ID.test(String(e.id)) && e.level >= 60) { cur = { id: e.id, seed: e.seed, name: '', level: 0, at: t, spent: 0, deaths: 0, in: t, out: t }; runs.push(cur); here = cur; }
+      } else if (e.t === 'zone' && here && !here.name) here.name = e.zone;
+      else if (e.t === 'death' && here) here.deaths++;
+    }
+    if (here) runs.pop(); // the one the log ends in: the live count has it
+    const have = this.hist.map((h) => ({ id: h.id, at: h.at }));
+    const add = runs.filter((r) => !have.some((h) => h.id === r.id && Math.abs(h.at - r.at) < 60000) && (r.spent >= 10000 || r.deaths)).map((r) => ({ id: r.id, name: r.name, level: 0, xp: 0, ups: 0, upTo: 0, spent: r.spent, deaths: r.deaths, dep: 0, depN: 0, depDeaths: 0, done: false, result: '', at: r.at, ex: false }));
+    if (!add.length) return 0;
+    this.hist.push(...add); this.hist.sort((a, b) => b.at - a.at); this.hist.length = Math.min(this.hist.length, 1000);
+    return add.length;
+  },
+  // once, at the first start with the battles: read them out of the game log
+  async fillBattles() {
+    const evs = await api.logBattles('');
+    if (!evs?.length) return 0; // the log could not be read: try again next time
+    const n = this.applyBattles(evs);
+    store.set('mapHist', this.hist); store.set('mapConqFill', true); this.draw(); this.drawLast();
+    return n;
+  },
   stampOf(ms) { const d = new Date(ms), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); },
   // once, at the first start with the Depths: read them out of the game log for the maps already in the history
   async fillDepths() {
@@ -58,7 +92,7 @@ const MapRun = {
   onArea(d0, catchup) {
     const r = this.run, dep = this.inDepths(d0.id) && !!r && /^Map/i.test(String(r.id)) && !r.done && !!r.since; // (only from a map you are in: a Depths is entered from its map)
     const d = dep ? { ...d0, id: r.id, seed: r.seed, level: r.level } : d0; // in a Depths the run goes on as the map's own
-    const map = /^Map/i.test(String(d.id)) || this.isTrial(d); this.ask = false;
+    const map = /^Map/i.test(String(d.id)) || this.isTrial(d); this.ask = false; // (a battle, like a trial, comes with level 0: see adj)
     this.depFlush(r, catchup ? Math.min(r?.beat || r?.inDep || 0, clock.now()) : clock.now()); // the time in the Depths so far (after a restart: up to the last beat)
     // The time in the map so far counts. After a reload or restart (catch-up) it counts up to the last moment this app saw it running (the beat), so a reload in the middle of a map does not lose it; the time the app was closed does not count.
     if (r?.since) { r.spent += Math.max(0, (catchup ? Math.min(r.beat || r.since, clock.now()) : clock.now()) - r.since); r.since = 0; r.left = clock.now(); }
@@ -248,7 +282,7 @@ const MapRun = {
   tierBar(view, tier) {
     if (view !== 'maps' && view !== 'map') return '';
     const n = {}; this.hist.forEach((h) => { n[this.tierNo(h)] = (n[this.tierNo(h)] || 0) + 1; });
-    const opts = Object.keys(n).map(Number).sort((a, b) => b - a).map((k) => '<option value="' + k + '"' + (String(k) === tier ? ' selected' : '') + '>' + (k ? 'T' + k : 'No tier (trials)') + ' · ' + n[k] + '</option>').join('');
+    const opts = Object.keys(n).map(Number).sort((a, b) => b - a).map((k) => '<option value="' + k + '"' + (String(k) === tier ? ' selected' : '') + '>' + (k ? 'T' + k : 'No tier (trials, battles)') + ' · ' + n[k] + '</option>').join('');
     return '<div class="mhtier"><label>Tier <select id="mhTier"><option value="">All tiers</option>' + opts + '</select></label></div>';
   },
   // By map: a click on a heading sorts by it, a second click turns it around. Each starts with the best first (fastest, fewest deaths, most runs, A to Z). The choice is kept.
@@ -274,7 +308,7 @@ const MapRun = {
     this.drawStats();
     const el = $('#lastMap'); if (!el) return;
     // only in the hideout or a town: in another kind of area (a league tower, the Abyss, a Delirium or Breach instance) the last map's card was a stale card that looked like the area you just walked into
-    const r = this.run, id = String(peers.Xp.area?.id || ''), show = !!r && peers.Campaign.flat.length && peers.Campaign.campaignDone() && !/^Map|Endgame|^G3_10$|^Sanctum_/i.test(id) && (!id || /hideout|town/i.test(id)) && !this.isFolded();
+    const r = this.run, id = String(peers.Xp.area?.id || ''), show = !!r && peers.Campaign.flat.length && peers.Campaign.campaignDone() && !/^Map|Endgame|^Conquerors_Castle_|^G3_10$|^Sanctum_/i.test(id) && (!id || /hideout|town/i.test(id)) && !this.isFolded();
     el.classList.toggle('hidden', !show);
     if (!show) return;
     if (!this.folding) { el.classList.remove('folding'); el.style.maxHeight = ''; }
@@ -324,9 +358,11 @@ const MapRun = {
   plain(id) { return /^Map/i.test(String(id)) && !/^Map(Uber|Unique)/i.test(String(id)); }, // the boss and unique maps have fixed levels
   // the Trial of Chaos (area G3_10) and the Trial of the Sekhemas (Sanctum_...) are run like a map, but only at their endgame level (in the campaign they are level 38 and 22, a step of the story). They have no tier: level 0 keeps them out of the tier advice
   trialId(id) { return /^(G3_10$|Sanctum_)/.test(String(id)); },
-  isTrial(d) { return this.trialId(d?.id) && d.level === 0 && d.raw >= 60; },
+  // a Conquerors' battle (the Karui's offence or defence, the siege of a castle…) is run like a map and has no tier either, so it is treated like a trial: level 0, the log's level kept as raw
+  conqId(id) { return CONQ_ID.test(String(id)); },
+  isTrial(d) { return (this.trialId(d?.id) || this.conqId(d?.id)) && d.level === 0 && d.raw >= 60; },
   adj(d) {
-    if (this.trialId(d?.id) && d.level >= 60) return { ...d, level: 0, raw: d.level };
+    if ((this.trialId(d?.id) || this.conqId(d?.id)) && d.level >= 60) return { ...d, level: 0, raw: d.level };
     return d && this.plain(d.id) && this.off() ? { ...d, level: d.level - this.off(), raw: d.level } : d; // level: for the tier; raw: what the game generated (XP uses that)
   },
   // the Trialmaster (Chaos) or the Advisor after the boss (Sekhemas) says it when you win: the run is a success, the clock stops
@@ -422,6 +458,7 @@ if (!store.get('mapLvFix', false)) {
 }
 setInterval(() => MapRun.tick(), 1000);
 if (api?.logAreas && !store.get('mapDepFill', false)) MapRun.fillDepths().catch(() => {});
+if (api?.logBattles && !store.get('mapConqFill', false)) MapRun.fillBattles().catch(() => {});
 // the Mapping tab draws when you open it (and then every second with the map clock)
 $('#tabs [data-tab="mapping"]').addEventListener('click', () => MapRun.draw());
 $('#tmMaps').addEventListener('change', (e) => { if (e.target.id === 'mhTier') { store.set('mhTier', e.target.value); MapRun.draw(); } });

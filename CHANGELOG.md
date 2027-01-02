@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.17.20
+
+### Added
+- **A background opacity slider for the widgets**, ⚙ → On-screen widgets (and on the arranging bar, to see it live): the dark plate behind each widget, from none (the default: only the text, with a dark outline) to solid.
+
+### Changed
+- **The on-screen widgets are small one-line chips** (about 12 px, a faint plate, no frame), starting as a tight stack just right of the panel's icon at the top left.
+- **The panel folds to its icon, in the top-left of the screen, when you turn the widgets on**, and still folds when a map starts. If you pinned the icon somewhere, that is where it stays. The switch under ⚙ → On-screen widgets covers both.
+
+### Fixed
+- **The Conquerors' battles of the endgame are runs now.** The siege of a castle (Lazarin Castle, Morukoa Castle…) and the other endgame battles (the Karui's offence and defence, the Faridun and Picts ones, the docks, the goblin camp…) were not seen as maps: no card, no clock, no deaths, nothing in the Mapping tab, the compact mode or the on-screen widgets. They are now run like a map, with no tier (they are under "No tier (trials, battles)" in the tier filter). The campaign's own story zones with the same names are unchanged. **The battles you played before are added to your history**, once, the first time it starts: the app reads the game log for each battle (its name, the time from the first load to the last time you left it, the trips to the hideout included, and your deaths in it), and leaves out ones that are already in the history and the one you are in.
+
 ## 0.17.19
 
 ### Added
