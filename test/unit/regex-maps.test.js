@@ -150,6 +150,17 @@ test('a click goes through the page’s use, the other one, then nothing; a righ
   right(); assert.equal(sel['0:0'], true);
 });
 
+test('the + and − on a button set or clear their own state, whatever the page starts with', async () => {
+  const { wireChip, signs } = await load('picks.js');
+  const sel = {}, chip = {}, on = (to) => ({ target: { dataset: { to } }, preventDefault() {} });
+  wireChip(chip, { sel, key: '0:0', first: 'no', done() {} });
+  const after = (to) => { chip.onclick(on(to)); return sel['0:0']; };
+  assert.deepEqual(['in', 'in', 'out', 'in', 'out', 'out'].map(after), [true, undefined, 'no', true, 'no', undefined]);
+  chip.oncontextmenu(on('out'));
+  assert.deepEqual(sel, {}, 'a right click on a sign does nothing');
+  assert.match(signs('no'), /data-to="in" aria-pressed="false".*data-to="out" aria-pressed="true"/);
+});
+
 test('where only one can be asked for, asking for another replaces it and leaves the ruled out ones', async () => {
   const { wireChip } = await load('picks.js');
   const sel = { '2:0': true, '2:1': 'no', '3:0': true }, chip = {};
