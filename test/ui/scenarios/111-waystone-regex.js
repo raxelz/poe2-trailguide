@@ -4,6 +4,7 @@ const button = (page, label) => `[...document.querySelectorAll('${page} .chip')]
 const press = (page, label) => `${button(page, label)}.click()`;
 const state = (page, label) => `${button(page, label)}.className`;
 const rightClick = (page, label) => `${button(page, label)}.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true, bubbles: true }))`;
+const sign = (page, label, to) => `${button(page, label)}.querySelector('[data-to="${to}"]').click()`;
 const heads = (page) => `[...document.querySelectorAll('${page} .grp h4')].map((h) => h.textContent)`;
 
 module.exports = {
@@ -26,6 +27,13 @@ module.exports = {
     t.check((await t.eval(state('#rxWaystone', 'Faster'))) === 'chip on', 'a right click asks for it straight away');
     await t.eval(rightClick('#rxWaystone', 'Faster'));
     t.check((await t.eval(state('#rxWaystone', 'Faster'))) === 'chip ', 'and again clears it');
+    await t.eval(sign('#rxWaystone', 'Poison', 'in'));
+    t.check((await t.eval(state('#rxWaystone', 'Poison'))) === 'chip on', '+ asks for a mod');
+    await t.eval(sign('#rxWaystone', 'Poison', 'out'));
+    t.check((await t.eval(state('#rxWaystone', 'Poison'))) === 'chip not', '− rules it out instead');
+    await t.eval(sign('#rxWaystone', 'Poison', 'out'));
+    t.check((await t.eval(state('#rxWaystone', 'Poison'))) === 'chip ', 'and the same sign again clears it');
+    t.check(await t.eval(`${button('#rxWaystone', '20%+')}.querySelector('.pm') === null`), 'a minimum has no signs');
     await t.eval(rightClick('#rxWaystone', '20%+'));
     await t.eval(press('#rxWaystone', '30%+'));
     t.check(await t.eval(`document.querySelectorAll('#rxWaystone .chip.on').length === 2 && document.querySelectorAll('#rxWaystone .chip.not').length === 2`), 'one minimum of a number at a time');

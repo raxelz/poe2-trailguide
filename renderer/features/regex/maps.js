@@ -1,13 +1,13 @@
 // The Regex tool's Waystones and Tablets pages (data/waystones.json, built by scripts/waystone-mods.js): what the picks make as a
 // search, and how the pages are drawn. The methods at the end are mixed onto the Regex object: `this` is the Regex tool.
 import { $$, esc } from '../../lib/dom.js';
-import { OUT, chipClass, wireChip } from './picks.js';
+import { OUT, chipClass, signs, wireChip } from './picks.js';
 
 export const MAP_PAGES = { waystone: '#rxWaystone', tablet: '#rxTablet' };
 
 const NOTE = {
-  waystone: 'Click a mod your build cannot run: every waystone with it is left out. Click it again to require it instead (or right-click). “Any of” and “All of” are for the required mods.',
-  tablet: 'Pick the tablet kinds, then click the mods you want; click again to rule one out (or right-click). “Any of” highlights tablets with at least one wanted mod; “All of” needs every one.',
+  waystone: 'Press <b>−</b> on the mods your build cannot run: every waystone with one is left out. <b>+</b> requires a mod instead. Clicking the name goes through both; a right click requires. “Any of” and “All of” are for the required mods.',
+  tablet: 'Pick the tablet kinds, then <b>+</b> on the mods you want and <b>−</b> on those to rule out. Clicking the name goes through both; a right click rules out. “Any of” highlights tablets with at least one wanted mod; “All of” needs every one.',
 };
 const MODS = ['avoid', 'want']; // the groups whose buttons can be asked for or ruled out; the rest are only asked for
 const FIRST = { avoid: OUT }; // what the first click does, where it is not "look for it"
@@ -39,7 +39,7 @@ export function shown(groups, sel) {
   return groups.map((g, gi) => [g, gi]).filter(([g, gi]) => !g.for || !types.length || types.includes(g.for) || held(gi));
 }
 
-const chip = (g, gi, o, oi, sel) => `<span class="chip ${chipClass(sel[gi + ':' + oi])}" data-k="${gi}:${oi}" data-use="${g.use}" data-single="${g.use === 'min' ? gi : ''}" title="${esc(o.text || o.re)}">${esc(o.label)}</span>`;
+const chip = (g, gi, o, oi, sel) => `<span class="chip ${chipClass(sel[gi + ':' + oi])}" data-k="${gi}:${oi}" data-use="${g.use}" data-single="${g.use === 'min' ? gi : ''}" title="${esc(o.text || o.re)}">${esc(o.label)}${MODS.includes(g.use) ? signs(sel[gi + ':' + oi]) : ''}</span>`;
 
 const group = (g, gi, sel) => {
   const [before, after] = HEAD[g.use];

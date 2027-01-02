@@ -6,7 +6,7 @@ import { $, $$, esc, toast } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
 import { createSavedPresets } from './presets.js';
 import { MAP_PAGES, createMapPages, search } from './maps.js';
-import { OUT, chipClass, wireChip } from './picks.js';
+import { OUT, chipClass, signs, wireChip } from './picks.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
 export function createRegex({ api, peers }) {
@@ -43,24 +43,24 @@ const Regex = {
     const active = this.activePreset();
     let h = `<div class="grp"><h4>Act presets <span class="muted">(click again to clear)</span></h4><div class="chips">${Object.keys(V.presets || {}).map((k) => `<span class="chip preset ${active === k ? 'on' : ''}" data-p="${esc(k)}" title="${esc(this.presetKeys(k).length)} buttons">${esc(k)}</span>`).join('')}</div></div>`;
     const inPreset = new Set(active ? this.presetKeys(active) : []);
-    h = '<div class="muted small">Click to look for something, click again to rule it out (or right-click), a third time to clear.</div>' + h;
+    h = '<div class="muted small"><b>+</b> looks for it, <b>−</b> rules it out. Clicking the name goes through both; a right click rules out.</div>' + h;
     // saved picks are kept by position, so a new group goes at the end of the file and says with "after" where it is shown
     const shown = V.groups.map((g, gi) => [g, gi]).filter(([g]) => !g.after);
     V.groups.forEach((g, gi) => { if (g.after) shown.splice(shown.findIndex(([x]) => x.name === g.after) + 1, 0, [g, gi]); });
     shown.forEach(([g, gi]) => {
       h += `<div class="grp"><h4>${esc(g.name)}${g.type === 'single' ? ' <span class="muted">(pick one)</span>' : g.join === 'and' ? ' <span class="muted">(needs all you pick)</span>' : ''}</h4>${g.note ? `<div class="muted small" style="margin:-2px 0 5px">${esc(g.note)}</div>` : ''}<div class="chips">` +
-        g.options.map((o, oi) => `<span class="chip ${chipClass(sv[gi + ':' + oi])} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" ${Array.isArray(o.and) ? 'data-only="1" ' : ''}title="${esc(o.re)}">${esc(o.label)}</span>`).join('') + '</div></div>';
+        g.options.map((o, oi) => `<span class="chip ${chipClass(sv[gi + ':' + oi])} ${inPreset.has(gi + ':' + oi) ? 'inp' : ''}" data-k="${gi}:${oi}" data-single="${g.type === 'single' ? gi : ''}" ${Array.isArray(o.and) ? 'data-only="1" ' : ''}title="${esc(o.re)}">${esc(o.label)}${Array.isArray(o.and) ? '' : signs(sv[gi + ':' + oi])}</span>`).join('') + '</div></div>';
     });
     h += `<div class="grp"><h4>Custom terms</h4><input id="rxCustom" placeholder="e.g. lacquered|ruby  (separate with |)" value="${esc(sv.custom || '')}"></div>`;
     h += `<div class="grp"><h4>Exclude</h4><input id="rxExcl" placeholder="e.g. quiver  → adds a !quiver filter" value="${esc(sv.excl || '')}"></div>`;
     $('#rxVendor').innerHTML = h;
 
     const sr = this.sel.relic;
-    let r = `<div class="muted small">Click a relic mod to look for it, again to rule it out (or right-click). "Any of" highlights relics with at least one of the wanted mods; "All of" needs every one on the same relic.</div>
+    let r = `<div class="muted small"><b>+</b> looks for a relic mod, <b>−</b> rules it out. Clicking the name goes through both; a right click rules out. "Any of" highlights relics with at least one of the wanted mods; "All of" needs every one on the same relic.</div>
       <div class="seg" style="margin-top:6px"><button data-j="any" class="${sr._join !== 'all' ? 'on' : ''}">Any of</button><button data-j="all" class="${sr._join === 'all' ? 'on' : ''}">All of</button></div>`;
     for (const kind of ['prefix', 'suffix']) {
       r += `<div class="grp"><h4>${kind === 'prefix' ? 'Prefixes' : 'Suffixes'}</h4><div class="chips">` +
-        this.relics.map((m, i) => (m.kind === kind ? `<span class="chip ${chipClass(sr[i])}" data-r="${i}" title="${esc(m.re)}">${esc(m.mod.replace(/#/g, 'x'))}<span class="sz">${m.sizes.map((s) => s[0]).join('/')}</span></span>` : '')).join('') + '</div></div>';
+        this.relics.map((m, i) => (m.kind === kind ? `<span class="chip ${chipClass(sr[i])}" data-r="${i}" title="${esc(m.re)}">${esc(m.mod.replace(/#/g, 'x'))}<span class="sz">${m.sizes.map((s) => s[0]).join('/')}</span>${signs(sr[i])}</span>` : '')).join('') + '</div></div>';
     }
     r += `<div class="muted small">S/M/L = small, medium, large relic.</div>`;
     $('#rxRelic').innerHTML = r;

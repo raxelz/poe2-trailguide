@@ -1,6 +1,14 @@
 <div id="rxWaystone" class="">
 <div class="muted small">
-Click a mod your build cannot run: every waystone with it is left out. Click it again to require it instead (or right-click). “Any of” and “All of” are for the required mods.
+Press
+<b>
+−
+</b>
+on the mods your build cannot run: every waystone with one is left out.
+<b>
++
+</b>
+requires a mod instead. Clicking the name goes through both; a right click requires. “Any of” and “All of” are for the required mods.
 </div>
 <div class="seg" style="margin-top:6px">
 <button data-j="any" class="on">
@@ -19,46 +27,102 @@ Mods: Monsters hit harder
 <div class="chips">
 <span class="chip " data-k="0:0" data-use="avoid" data-single="" title="#% increased Monster Damage">
 More damage
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip not" data-k="0:1" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Fire">
 Extra fire
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="true" title="Rule it out">
+</button>
 </span>
 <span class="chip on" data-k="0:2" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Cold">
 Extra cold
+<button type="button" class="pm" data-to="in" aria-pressed="true" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:3" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Lightning">
 Extra lightning
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:4" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Chaos">
 Extra chaos
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:5" data-use="avoid" data-single="" title="Monsters have #% increased Critical Hit Chance
 Monsters have +#% Critical Damage Bonus">
 Critical hits
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:6" data-use="avoid" data-single="" title="Monsters have #% increased Attack, Cast and Movement Speed">
 Faster
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:7" data-use="avoid" data-single="" title="Monster Damage Penetrates #% Elemental Resistances">
 Penetrate resistances
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:8" data-use="avoid" data-single="" title="Monsters have #% increased Accuracy Rating">
 More accuracy
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:9" data-use="avoid" data-single="" title="Monsters Break Armour equal to #% of Physical Damage dealt">
 Break armour
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:10" data-use="avoid" data-single="" title="Monsters have #% chance to inflict Bleeding on Hit">
 Bleeding
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:11" data-use="avoid" data-single="" title="Monsters have #% chance to Poison on Hit">
 Poison
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:12" data-use="avoid" data-single="" title="Monsters have #% increased Stun Buildup">
 Stun buildup
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="0:13" data-use="avoid" data-single="" title="Monster have #% increased Elemental Ailment Application">
 Elemental ailments
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 </div>
 </div>
@@ -71,28 +135,60 @@ Mods: Monsters are tougher
 <div class="chips">
 <span class="chip " data-k="1:0" data-use="avoid" data-single="" title="#% more Monster Life">
 More life
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="1:1" data-use="avoid" data-single="" title="Monsters gain #% of maximum Life as Extra maximum Energy Shield">
 Energy shield
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="1:2" data-use="avoid" data-single="" title="Monsters are Armoured">
 Armoured
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="1:3" data-use="avoid" data-single="" title="Monsters are Evasive">
 Evasive
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="1:4" data-use="avoid" data-single="" title="+#% Monster Elemental Resistances">
 Elemental resistances
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="1:5" data-use="avoid" data-single="" title="Monsters have #% increased Stun Threshold
 Monsters have #% increased Ailment Threshold">
 Hard to stun
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="1:6" data-use="avoid" data-single="" title="Monsters take #% reduced Extra Damage from Critical Hits">
 Less critical damage taken
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="1:7" data-use="avoid" data-single="" title="#% less effect of Curses on Monsters">
 Less curse effect
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 </div>
 </div>
@@ -105,33 +201,73 @@ Mods: On you
 <div class="chips">
 <span class="chip " data-k="2:0" data-use="avoid" data-single="" title="#% maximum Player Resistances">
 Lower max resistances
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="2:1" data-use="avoid" data-single="" title="Players have #% less Recovery Rate of Life and Energy Shield">
 Less recovery
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="2:2" data-use="avoid" data-single="" title="Players gain #% reduced Flask Charges">
 Fewer flask charges
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="2:3" data-use="avoid" data-single="" title="Players have #% less Cooldown Recovery Rate">
 Slower cooldowns
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip not" data-k="2:4" data-use="avoid" data-single="" title="Players are periodically Cursed with Enfeeble">
 Enfeeble curse
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="true" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="2:5" data-use="avoid" data-single="" title="Players are periodically Cursed with Temporal Chains">
 Temporal Chains curse
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="2:6" data-use="avoid" data-single="" title="Players are periodically Cursed with Elemental Weakness">
 Elemental Weakness curse
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="2:7" data-use="avoid" data-single="" title="Area has patches of Ignited Ground">
 Burning ground
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="2:8" data-use="avoid" data-single="" title="Area has patches of Chilled Ground">
 Chilled ground
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="2:9" data-use="avoid" data-single="" title="Area has patches of Shocked Ground">
 Shocked ground
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 </div>
 </div>
@@ -144,9 +280,17 @@ Mods: State
 <div class="chips">
 <span class="chip " data-k="3:0" data-use="avoid" data-single="" title="corrupted">
 Corrupted
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 <span class="chip " data-k="3:1" data-use="avoid" data-single="" title="delirious">
 Delirious
+<button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
+</button>
+<button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
+</button>
 </span>
 </div>
 </div>
