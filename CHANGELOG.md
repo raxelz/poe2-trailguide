@@ -3,8 +3,12 @@
 ## 0.17.19
 
 ### Added
+- **Waystone check** (`Ctrl+Shift+W`, or your own key under ⚙ → Hotkeys). Point at a waystone in the game and press it: a card by the mouse shows **red** (it has a mod you marked **−**), **yellow** (no such mod, but a number at its top is below your minimum) or **green**, with what is bad, what is good and what else is on it. It uses the marks and minimums picked on Tools → Regex → Waystones. The card does not take the mouse and goes away after a few seconds.
 - **Regex for waystones and tablets** (Tools → Regex → **Waystones** / **Tablets**). On a waystone, click the mods your build cannot run and the search leaves those waystones out; add minimums for drop chance, item rarity, pack size, monster rarity, effectiveness or revives. On tablets, pick the kinds and the mods you want, any of them or all of them, and how many uses are left. Both keep their own presets. The mods are taken from the game's data, and each search word is chosen to match its mod only.
 - **Every mod button can ask for a mod or rule it out**, on all four Regex pages. Each has a **+** and a **−**. Clicking the name goes through both and then clears (on Waystones it starts with ruling out), and a right click goes straight to the second one. Presets remember both.
+
+### Fixed
+- **Linux:** the item hotkeys (price check, portfolio) often found no item, because the copy was pressed while the hotkey was still held. The app now presses it again until the item arrives.
 
 ## 0.17.18
 

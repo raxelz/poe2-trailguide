@@ -22,7 +22,8 @@
    "next": "Control+Shift+Right",
    "prev": "Control+Shift+Left",
    "hud": "Control+Shift+H",
-   "hudEdit": "Control+Shift+L"
+   "hudEdit": "Control+Shift+L",
+   "waystoneCheck": "Control+Shift+W"
   },
   "hud": {
    "on": false,
@@ -43,7 +44,8 @@
    "next": "Control+Shift+Right",
    "prev": "Control+Shift+Left",
    "hud": "Control+Shift+H",
-   "hudEdit": "Control+Shift+L"
+   "hudEdit": "Control+Shift+L",
+   "waystoneCheck": "Control+Shift+W"
   }
  },
  "after": {},
@@ -70,7 +72,8 @@
    "next": "Control+Shift+Right",
    "prev": "Control+Shift+Left",
    "hud": "Control+Shift+H",
-   "hudEdit": "Control+Shift+L"
+   "hudEdit": "Control+Shift+L",
+   "waystoneCheck": "Control+Shift+W"
   },
   "hud": {
    "on": false,
@@ -91,7 +94,8 @@
    "next": "Control+Shift+Right",
    "prev": "Control+Shift+Left",
    "hud": "Control+Shift+H",
-   "hudEdit": "Control+Shift+L"
+   "hudEdit": "Control+Shift+L",
+   "waystoneCheck": "Control+Shift+W"
   }
  },
  "saved": true

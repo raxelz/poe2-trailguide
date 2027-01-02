@@ -2,11 +2,12 @@
 // search, and how the pages are drawn. The methods at the end are mixed onto the Regex object: `this` is the Regex tool.
 import { $$, esc } from '../../lib/dom.js';
 import { OUT, chipClass, signs, wireChip } from './picks.js';
+import { checkWaystone } from './check.js';
 
 export const MAP_PAGES = { waystone: '#rxWaystone', tablet: '#rxTablet' };
 
 const NOTE = {
-  waystone: 'Press <b>−</b> on the mods your build cannot run: every waystone with one is left out. <b>+</b> requires a mod instead. Clicking the name goes through both; a right click requires. “Any of” and “All of” are for the required mods.',
+  waystone: 'Press <b>−</b> on the mods your build cannot run: every waystone with one is left out. <b>+</b> requires a mod instead. Clicking the name goes through both; a right click requires. “Any of” and “All of” are for the required mods. The waystone check key (⚙ → Hotkeys) judges the hovered waystone by these marks.',
   tablet: 'Pick the tablet kinds, then <b>+</b> on the mods you want and <b>−</b> on those to rule out. Clicking the name goes through both; a right click rules out. “Any of” highlights tablets with at least one wanted mod; “All of” needs every one.',
 };
 const MODS = ['avoid', 'want']; // the groups whose buttons can be asked for or ruled out; the rest are only asked for
@@ -57,6 +58,10 @@ export function pageHtml(mode, groups, sel) {
 export function createMapPages() {
   return {
     maps: { waystone: { groups: [] }, tablet: { groups: [] } },
+    // the waystone check key: what the marks on the Waystones page say about a copied waystone
+    checkWaystone(text) {
+      return checkWaystone(text, this.maps.waystone.groups, this.sel.waystone || {});
+    },
     // the page is drawn when it is the one open, and not before
     renderOpenMap() {
       if (MAP_PAGES[this.mode]) this.renderMap(this.mode, MAP_PAGES[this.mode]);

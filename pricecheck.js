@@ -6,7 +6,7 @@ const { BrowserWindow, ipcMain, clipboard, screen, shell, Menu } = require('elec
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
-const { copyKeys, copyHint, iconFile } = require('./main/platform.js');
+const { copyKeys, copyUntilFound, copyHint, iconFile } = require('./main/platform.js');
 
 const ORIGIN = 'https://www.pathofexile.com';
 const PARTITION = 'persist:poetrade';
@@ -110,7 +110,7 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     return null;
   }
 
-  // Linux and macOS: press copy with each way in turn until an item shows up
+  // Linux and macOS: press copy (main/platform.js says how, and how often) until an item shows up
   const keys = copyKeys(process.platform);
   let keyErrors = [];
   async function waitForItem() {
@@ -118,13 +118,10 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     return null;
   }
   async function copyWithKeys() {
-    keyErrors = [];
-    for (const press of keys) {
-      const r = await press();
-      if (!r.ok) { keyErrors.push(r.error); log('copy key failed', r.error); continue; }
-      const t = await waitForItem(); if (t) return t;
-    }
-    return null;
+    const r = await copyUntilFound(keys, waitForItem);
+    keyErrors = r.errors;
+    for (const error of r.errors) log('copy key failed', error);
+    return r.text;
   }
 
   async function copyHoveredItem() {
@@ -390,8 +387,8 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
     if (pcWin && !pcWin.isDestroyed() && pcWin.isFocused()) { pcWin.hide(); await new Promise((r) => setTimeout(r, 90)); }
     try { return await copyHoveredItem(); } catch (e) { log('copy crashed', String(e && e.stack || e)); return null; }
   }
-  // for the portfolio: the same copy as the price check, without the popup. undefined = another copy is under way (the key was pressed twice), null = no item there
-  async function copyForPortfolio() {
+  // for the portfolio and the waystone check: the same copy as the price check, without the popup. undefined = another copy is under way (the key was pressed twice), null = no item there
+  async function copyHovered() {
     if (busy) return undefined; busy = true;
     try { return await grabItem(); } finally { busy = false; }
   }
@@ -427,6 +424,6 @@ module.exports = function setupPriceCheck({ app, getSettings, saveSettings, prel
 
   app.on('will-quit', () => { try { ps && ps.kill(); } catch {} });
   setTimeout(startKeys, 3000); // warm up so the first check is instant
-  return { trigger, showPopup, copyForPortfolio };
+  return { trigger, showPopup, copyHovered };
 };
 module.exports.tipBounds = tipBounds;

@@ -33,6 +33,16 @@ test('hotkeys: the portfolio key adds the item under the mouse (and is claimed r
   assert.deepEqual(hotkeyWorld({ hotkeys: { ...HOTKEYS, portfolio: 'Control+Shift+Z' }, taken: ['Control+Shift+Z'] }).h.register(), ['Control+Shift+Z']); // another program has it
 });
 
+test('hotkeys: the waystone check key is claimed last, so a key of your own with the same combination keeps it', () => {
+  const t = hotkeyWorld({ hotkeys: { ...HOTKEYS, waystoneCheck: 'Control+Shift+W' } });
+  t.h.register();
+  assert.deepEqual(t.log.filter((l) => l[0] === 'register').at(-1), ['register', 'Control+Shift+W']);
+  const clash = hotkeyWorld({ hotkeys: { ...HOTKEYS, timerSplit: 'Control+Shift+W', waystoneCheck: 'Control+Shift+W' } });
+  assert.deepEqual(clash.h.register(), ['Control+Shift+W']);
+  clash.log.length = 0; clash.press('Control+Shift+W');
+  assert.deepEqual(clash.log, [['timer', 'split']]);
+});
+
 test('hotkeys: every key is claimed, in this order, after letting go of the old ones', () => {
   const t = hotkeyWorld();
   assert.deepEqual(t.h.register(), []);

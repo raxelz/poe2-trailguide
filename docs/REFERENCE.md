@@ -54,6 +54,7 @@ The trade site allows about 5 searches per 10 seconds; the popup shows a countdo
 | Ctrl+Shift+H | On-screen widgets on/off (see below) |
 | Ctrl+Shift+L | Arrange the on-screen widgets: the layer takes the mouse so you can drag and resize them; Done or Esc ends it |
 | Ctrl+Shift+Z | Add the item under the mouse to your portfolio (Market → 💼 Portfolio). Keep Ctrl and Shift held and tap Z for the next item (a press while the last copy is still under way is ignored) |
+| Ctrl+Shift+W | Waystone check (see below) |
 
 All hotkeys can be changed under ⚙ → Hotkeys: click a box and press the key; it saves straight away and shows ✓ (active) or ✗ (taken by another program).
 
@@ -110,6 +111,9 @@ Reads your character level (last level-up, searched up to 256 MB back in the log
 - a bar chart of XP % for the area levels around you
 - which waystone tiers give full XP at your level
 A short warning pops up when you walk into an area that costs XP. You can type other levels to plan ahead.
+
+## Waystone check (Ctrl+Shift+W)
+Point at a waystone in the game and press the key. The app copies it (as a price check does) and judges it by what is picked on Tools → Regex → **Waystones**: **red** if it has a mod marked **−**, **yellow** if not but a number at its top is below a picked minimum (or it is unidentified), **green** otherwise. The card by the mouse lists what is bad, good (mods marked **+**, minimums met), below your minimum and also on it. Your own Exclude and Custom terms count too. With nothing picked it says so and only lists the mods. The card takes no clicks and goes away after 8 seconds.
 
 ## Regex tab
 Four pages: **Vendor**, **Relics**, **Waystones** and **Tablets**. On **Waystones** you pick the mods you cannot run and the minimums you want for the numbers at the top of a waystone. On **Tablets** you pick the kinds, the mods and the uses left. On all four pages a mod button has three states: looked for, ruled out (struck through in red) and off, set with the **+** and **−** on it. A click on the name goes round the three (on Waystones starting with ruled out) and a right click goes straight to the second one. **Any of** / **All of** (Relics, Waystones, Tablets) applies to the mods looked for. Their data is `data/waystones.json`, built from the game's data by `node scripts/waystone-mods.js <export data folder>`.

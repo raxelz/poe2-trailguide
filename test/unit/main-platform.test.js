@@ -72,6 +72,19 @@ function zipOf(files) {
   return Buffer.concat([...parts, ...list, end]);
 }
 
+test('copying goes round the ways again until an item arrives: on Linux a press made while the hotkey is held never reaches the game', async () => {
+  const pressed = [], way = (name, ok = true) => async () => { pressed.push(name); return ok ? { ok } : { ok, error: name + ': not found' }; };
+  let waits = 0;
+  assert.deepEqual(await p.copyUntilFound([way('xdotool'), way('ydotool', false)], async () => (++waits === 2 ? 'item' : null)), { text: 'item', errors: [] });
+  assert.deepEqual(pressed, ['xdotool', 'ydotool', 'xdotool']);
+  pressed.length = 0;
+  assert.deepEqual(await p.copyUntilFound([way('xdotool'), way('ydotool', false)], async () => null), { text: null, errors: ['ydotool: not found'] });
+  assert.equal(pressed.length, 6); // three rounds, then it is taken that there is no item there
+  pressed.length = 0;
+  assert.deepEqual(await p.copyUntilFound([way('xdotool', false), way('ydotool', false)], async () => 'never asked'), { text: null, errors: ['xdotool: not found', 'ydotool: not found'] });
+  assert.equal(pressed.length, 2); // nothing can press a key: no point in going round again
+});
+
 test('unzip: unpacks, and refuses a file that would land outside the folder', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trailguide-zip-')), zip = path.join(dir, 'a.zip'), to = path.join(dir, 'out');
   fs.writeFileSync(zip, zipOf({ 'main.js': 'hello', 'renderer/index.html': '<p>' }));

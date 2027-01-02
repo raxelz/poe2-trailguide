@@ -1,0 +1,13 @@
+/* The waystone check's card, over the game: dark, with the light down its left side. */
+html, body { margin: 0; background: transparent; overflow: hidden; }
+body { font: 13px/1.4 "Segoe UI", system-ui, sans-serif; color: #ece3cf; user-select: none; }
+#card { --light: #9a917d; box-sizing: border-box; padding: 9px 12px 10px; background: #14110df5; border: 1px solid #6a5a38; border-left: 6px solid var(--light); border-radius: 8px; }
+#card.red { --light: #d4533c; } #card.yellow { --light: #e0b23c; } #card.green { --light: #5fae4e; }
+.head { display: flex; align-items: center; gap: 8px; }
+.light { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--light); color: #14110d; font-weight: 800; text-align: center; line-height: 20px; }
+.title { font-size: 15px; }
+.name { margin-top: 2px; color: #9a917d; font-size: 11.5px; }
+.list { margin-top: 7px; }
+.list h4 { margin: 0 0 1px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #9a917d; }
+.list.bad h4 { color: #f08a75; } .list.good h4 { color: #8fd17e; } .list.below h4 { color: #f0ca6a; }
+.note { margin-top: 7px; color: #c9bd9f; }

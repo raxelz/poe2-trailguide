@@ -63,7 +63,7 @@ module.exports = [
   },
   {
     // The other pages are plain scripts; itemparse.js also loads in Node (module.exports) for its tests.
-    files: ['renderer/economy.js', 'renderer/pricecheck.js', 'renderer/pctip.js', 'renderer/itemparse.js'],
+    files: ['renderer/economy.js', 'renderer/pricecheck.js', 'renderer/pctip.js', 'renderer/waycheck.js', 'renderer/itemparse.js'],
     languageOptions: { sourceType: 'script', globals: { ...g(browser), module: 'readonly', ItemParse: 'readonly' } },
   },
   {

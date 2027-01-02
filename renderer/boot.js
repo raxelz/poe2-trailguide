@@ -91,6 +91,7 @@ export async function boot({ api: connection, peers }) {
   api.onLevel((d) => { MapRun.onLevelUp(d); Chars.onLevel(d); Vendors.onLevel(d); Xp.onLevel(d);Timer.onEvent({ lvlName: d.name, level: d.level, time: null }); });
   api.onLogStatus(showLog);
   api.onPortfolioAdd((text) => Prices.folioAdd(text));
+  api.onWaystoneCheck((text) => api.waycheckShow(Regex.checkWaystone(text))); // the waystone check key: judged here, shown by the mouse
   api.onRouteStep((d) => Campaign.step(d));
   api.onClickThrough(TitleBar.onClickThrough);
   api.onToast((m) => toast(m, 4000));

@@ -1,0 +1,14 @@
+{
+ "light": "red",
+ "title": "Don’t run",
+ "name": "Desolate Route · Waystone (Tier 15)",
+ "bad": [
+  "Enfeeble curse"
+ ],
+ "good": [],
+ "below": [],
+ "other": [
+  "Extra fire"
+ ],
+ "note": ""
+}

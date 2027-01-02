@@ -58,6 +58,8 @@
   "update:install",
   "update:page",
   "update:skip",
+  "waycheck:show",
+  "waycheck:size",
   "win:clickthrough",
   "win:collapse",
   "win:collapsed",
@@ -97,6 +99,8 @@
   "toast",
   "update",
   "update-progress",
+  "waycheck:result",
+  "waystone-check",
   "zone"
  ]
 }

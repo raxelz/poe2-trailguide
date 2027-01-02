@@ -62,6 +62,8 @@
  "onToast",
  "onUpdate",
  "onUpdateProgress",
+ "onWaycheck",
+ "onWaystoneCheck",
  "onZone",
  "open",
  "openDataFolder",
@@ -94,5 +96,7 @@
  "updateGet",
  "updateInstall",
  "updatePage",
- "updateSkip"
+ "updateSkip",
+ "waycheckShow",
+ "waycheckSize"
 ]

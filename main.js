@@ -58,10 +58,20 @@ const sendToPage = (type, data) => { const w = overlayWin(); if (w && !w.isDestr
 // the portfolio key: the item under the mouse goes to the page, which adds it to the Market's portfolio (and says so)
 async function addToPortfolio() {
   if (!priceCheck) return;
-  const text = await priceCheck.copyForPortfolio();
+  const text = await priceCheck.copyHovered();
   if (text === undefined) return; // another copy is under way
   if (text) sendToPage('portfolio-add', text);
   else sendToPage('toast', 'No item under the mouse — hover an item in the game and press the portfolio key');
+}
+// ── the waystone check: the hovered waystone goes to the overlay's page, which knows your marks; its verdict comes back to a card by the mouse ──
+const waycheck = require('./main/waycheck.js').createWaycheck({
+  BrowserWindow, screen, page: (name) => path.join(__dirname, 'renderer', name), preload: path.join(__dirname, 'preload.js'), platform: process.platform,
+});
+async function checkWaystone() {
+  if (!priceCheck) return;
+  waycheck.mark();
+  const text = await priceCheck.copyHovered();
+  if (text !== undefined) sendToPage('waystone-check', text || ''); // undefined: another copy is under way
 }
 // ── the on-screen layer: a see-through, click-through window with the widgets you placed (see main/hud.js) ──
 const hud = require('./main/hud.js').createHud({
@@ -76,7 +86,7 @@ const hotkeys = require('./main/hotkeys.js').createHotkeys({
     timer: (cmd) => overlayWin().webContents.send('timer', cmd),
     clickThrough: () => overlay.setClickThrough(!overlay.clickThrough()), compact: () => overlay.setCompact(!overlay.compact()),
     step: (n) => overlayWin().webContents.send('route-step', n),
-    hud: () => { hud.toggle(); trayMenu.refresh(); }, hudEdit: () => { hud.toggleEdit(); trayMenu.refresh(); },
+    hud: () => { hud.toggle(); trayMenu.refresh(); }, hudEdit: () => { hud.toggleEdit(); trayMenu.refresh(); }, waystoneCheck: checkWaystone,
   },
 });
 const trayMenu = require('./main/tray.js').createTray({
@@ -143,7 +153,7 @@ const builds = require('./main/builds.js').createBuilds({
 // what the page can ask of the main process (see main/ipc.js)
 require('./main/ipc.js').registerIpc(ipcMain, {
   updates, store, cfg, saveSettings, version: APP_VERSION, defaultHotkeys: DEFAULTS.hotkeys, hotkeys, rebuildTray: () => trayMenu.build(),
-  logFiles, logTail, logStatus: { get: () => logStatus, set: (v) => { logStatus = v; } }, ninja, data, builds, overlay, hud,
+  logFiles, logTail, logStatus: { get: () => logStatus, set: (v) => { logStatus = v; } }, ninja, data, builds, overlay, hud, waycheck,
   backup: require('./main/backup.js').createBackup({ fs, settings: cfg, version: APP_VERSION,
     saveDialog: (options) => dialog.showSaveDialog(overlayWin(), options), openDialog: (options) => dialog.showOpenDialog(overlayWin(), options) }),
   win: overlayWin, openDialog: (options) => dialog.showOpenDialog(overlayWin(), options), windowOf: (sender) => BrowserWindow.fromWebContents(sender),
@@ -196,6 +206,6 @@ else {
       devWatch.start(); // (running from source only) after the window is up, not while it is being made
     });
   }));
-  app.on('will-quit', () => { health.release(); hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); hud.close(); });
+  app.on('will-quit', () => { health.release(); hotkeys.release(); logTail.stop(); overlay.stopHotZone(); overlay.dragEnd(); hud.close(); waycheck.close(); });
   app.on('window-all-closed', () => app.quit());
 }

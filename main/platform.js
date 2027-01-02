@@ -63,6 +63,23 @@ const copyKeys = (platform, execFile = nodeExecFile) => (COPY[platform] || []).m
   execFile(cmd, args, { timeout: 2000 }, (err, _out, stderr) => done(err ? { ok: false, error: `${cmd}: ${String(stderr || err.message).trim()}` } : { ok: true }));
 }));
 
+// press copy with each way in turn until an item shows up (waitForItem), and then round again: on Linux the app has the keyboard for as
+// long as its hotkey is held, so a copy pressed at once never reaches the game.
+async function copyUntilFound(keys, waitForItem, rounds = 3) {
+  const errors = [];
+  for (let round = 0; round < rounds; round++) {
+    errors.length = 0;
+    for (const press of keys) {
+      const r = await press();
+      if (!r.ok) { errors.push(r.error); continue; }
+      const text = await waitForItem();
+      if (text) return { text, errors };
+    }
+    if (errors.length === keys.length) break; // nothing here can press a key
+  }
+  return { text: null, errors };
+}
+
 // what to tell the person when the key could not be pressed or nothing was copied
 function copyHint(platform, errors) {
   const failed = errors.length > 0;
@@ -75,4 +92,4 @@ function copyHint(platform, errors) {
 const iconFile = (platform) => (platform === 'win32' ? 'icon.ico' : 'icon.png');
 const trayIconFile = (platform) => (platform === 'darwin' ? 'icon-tray.png' : iconFile(platform));
 
-module.exports = { steamLibraries, unixLogPaths, unixGameDirs, copyKeys, copyHint, iconFile, trayIconFile };
+module.exports = { steamLibraries, unixLogPaths, unixGameDirs, copyKeys, copyUntilFound, copyHint, iconFile, trayIconFile };
