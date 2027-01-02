@@ -41,6 +41,7 @@ function registerHud(handle, on, d) {
   handle('hud:hello', () => d.hud.hello());
   handle('hud:save', (_e, widgets) => d.hud.saveLayout(widgets));
   handle('hud:reset', () => d.hud.resetLayout());
+  handle('hud:opacity', (_e, v) => d.hud.setOpacity(v));
 }
 
 function registerBackup(handle, d) {
@@ -73,6 +74,7 @@ function registerLog(handle, d, pickFile) {
   handle('log:pick', () => pickFile({ title: 'Select Path of Exile 2 Client.txt', filters: [{ name: 'Client.txt', extensions: ['txt'] }], properties: ['openFile'] }));
   // speedrun timer: every area load since a moment (or since the newest Riverbank start), read backwards from the log
   handle('log:areas', (_e, sinceStamp) => d.logTail.areas(d.cfg().logPath, sinceStamp));
+  handle('log:battles', (_e, sinceStamp) => d.logTail.battles(d.logTail.path() || d.cfg().logPath, sinceStamp || '').catch((e) => { console.error(e); return []; }));
   handle('log:scan', () => d.logTail.scan(d.logTail.path() || d.cfg().logPath).catch((e) => { console.error(e); return []; }));
   handle('log:catchup', async () => { await d.logTail.ready(); return { ...(d.logTail.catchup() || {}), status: d.logStatus.get() }; }); // the catch-up is read in turns after the log is started
   handle('log:start', (_e, p) => { d.cfg().logPath = p; d.saveSettings(); const status = d.logTail.start(p); d.logStatus.set(status); return status; });
@@ -94,7 +96,7 @@ function registerWindow(handle, on, d) {
   handle('win:hide', () => d.win().hide());
   handle('win:minimize', () => d.win().minimize()); // a real minimise: it stays on the taskbar
   handle('win:economy', () => d.openEconomy());
-  handle('win:collapse', (_e, collapsed, kind) => d.overlay.setCollapsed(!!collapsed, kind));
+  handle('win:collapse', (_e, collapsed, kind, corner) => d.overlay.setCollapsed(!!collapsed, kind, !!corner));
   handle('win:collapsed', () => d.overlay.state());
   handle('win:compact', (_e, compact) => d.overlay.setCompact(!!compact));
   on('win:compact-height', (_e, h) => d.overlay.fitCompact(+h || 0));

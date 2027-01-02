@@ -13,7 +13,7 @@ module.exports = {
     let c = await widget('clock');
     t.check(c.shown && /⏱ 12:34/.test(c.text) && /💀 1/.test(c.text) && /Depths 1:12 ×2/.test(c.text), 'the clock says the map\'s time, the deaths and the Depths time: ' + c.text);
     t.check(c.left === '10vw' && c.top === '10vh', 'and sits where the layout puts it: ' + c.left + ' ' + c.top);
-    t.check(/Cenotes.*Tier 15.*XP 90%/.test((await widget('map')).text), 'the map widget says the name, tier and XP');
+    t.check(/Cenotes.*T15.*XP 90%/.test((await widget('map')).text), 'the map widget says the name, tier and XP');
     t.check(/5 maps/.test((await widget('stats')).text), 'the stats widget says today\'s maps');
     t.check(!(await widget('trial')).shown, 'a widget that is switched off is not drawn while you play');
     await t.snapshot('playing', '#field');
@@ -48,6 +48,14 @@ module.exports = {
     await t.wait(200);
     saved = await call('hudSave');
     t.check(saved && saved[1].trial.on === true, 'a switch in the bar turns a widget on');
+
+    // the plate behind the widgets: none to begin with; main can set it, and the bar's slider asks main
+    t.check(await t.page(`getComputedStyle(document.querySelector('.hw[data-id="stats"]')).backgroundColor === 'rgba(14, 11, 8, 0)' || getComputedStyle(document.querySelector('.hw[data-id="stats"]')).backgroundColor === 'rgba(0, 0, 0, 0)'`), 'there is no plate behind a widget to begin with');
+    await t.emit('hud-opacity', 0.5);
+    t.check(await t.page(`getComputedStyle(document.querySelector('.hw[data-id="stats"]')).backgroundColor`) === 'rgba(14, 11, 8, 0.5)', 'a plate of one half draws one');
+    await t.page(`(() => { const p = document.getElementById('plate'); p.value = '0.2'; p.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await t.wait(400);
+    t.check((await call('hudOpacity'))?.[1] === 0.2, 'the bar slider asks main for the new plate');
 
     // Done and Escape leave it, through main
     await t.click('#done');

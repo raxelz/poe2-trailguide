@@ -129,8 +129,11 @@ function createOverlay({ win, settings, saveSettings, screen, defaultBounds, ref
   }
 
   // ── collapse to a small draggable icon ────────────────────────────────────
-  function setCollapsed(on, kind) {
-    if (!win() || win().isDestroyed() || on === collapsed) return;
+  // corner: the icon goes to the top-left of the screen it is on (unless it is pinned somewhere), instead of where the window was
+  const cornerOf = (b) => { const wa = screen.getDisplayNearestPoint({ x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }).workArea; return { x: wa.x + 8, y: wa.y + 8 }; };
+  function setCollapsed(on, kind, corner) {
+    if (!win() || win().isDestroyed()) return;
+    if (on === collapsed) { if (on && corner && !settings().orbPin) { const p = cornerOf(win().getBounds()); win().setBounds(ORB_BOUNDS(p.x, p.y)); } return; } // (already the icon: only moved)
     if (on) collapseKind = MINI[kind] ? kind : 'orb';
     dragEnd();
     if (on) {
@@ -139,7 +142,7 @@ function createOverlay({ win, settings, saveSettings, screen, defaultBounds, ref
       if (size.on()) settings().compactBounds = from; else settings().bounds = from;
       collapsed = true;
       // pinned orb → its fixed spot; otherwise → the overlay's top-left corner
-      const target = settings().orbPin || { x: from.x, y: from.y };
+      const target = settings().orbPin || (corner ? cornerOf(from) : { x: from.x, y: from.y });
       const p = clampTo(target.x, target.y, mini().w, mini().h);
       win().setResizable(false);
       win().setMinimumSize(mini().w, mini().h); win().setMaximumSize(mini().w, mini().h); // the collapsed form can never grow

@@ -39,6 +39,10 @@ function paint() {
   }
 }
 
+// the plate behind the widgets: 0 is only the text
+const plateEl = document.getElementById('plate');
+function setPlate(v) { const a = Number.isFinite(+v) ? Math.min(1, Math.max(0, +v)) : 0; document.documentElement.style.setProperty('--plate', String(a)); plateEl.value = String(a); }
+plateEl.addEventListener('input', () => { setPlate(plateEl.value); clearTimeout(plateEl.t); plateEl.t = setTimeout(() => api.hudOpacity(+plateEl.value), 200); });
 const save = async () => { const l = await api.hudSave(layout); if (l) { layout = l; place(); } };
 function setEdit(on) {
   edit = !!on; document.body.classList.toggle('edit', edit); bar.classList.toggle('hidden', !edit); place(); paint();
@@ -71,5 +75,6 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && edit) api.
 api.onHudState((s) => { snap = s; paint(); });
 api.onHudLayout((l) => { layout = l; place(); paint(); });
 api.onHudEdit(setEdit);
-api.hudHello().then((h) => { if (!h) return; layout = h.layout; snap = h.state; place(); setEdit(h.edit); });
+api.onHudOpacity(setPlate);
+api.hudHello().then((h) => { if (!h) return; layout = h.layout; snap = h.state; setPlate(h.opacity); place(); setEdit(h.edit); });
 setInterval(paint, 500);

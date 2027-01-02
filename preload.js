@@ -20,10 +20,11 @@ contextBridge.exposeInMainWorld('api', {
   ninja: (rel, force) => ipcRenderer.invoke('ninja:get', rel, !!force),
   copy: (t) => ipcRenderer.invoke('clip:write', t),
   open: (u) => ipcRenderer.invoke('open', u),
-  collapse: (on, kind) => ipcRenderer.invoke('win:collapse', on, kind),
+  collapse: (on, kind, corner) => ipcRenderer.invoke('win:collapse', on, kind, corner),
   compact: (on) => ipcRenderer.invoke('win:compact', on),
   fitCompact: (height) => ipcRenderer.send('win:compact-height', height),
   logAreas: (since) => ipcRenderer.invoke('log:areas', since || null),
+  logBattles: (since) => ipcRenderer.invoke('log:battles', since || null),
   dragStart: () => ipcRenderer.send('drag:start'),
   dragEnd: () => ipcRenderer.send('drag:end'),
   orbMenu: () => ipcRenderer.send('orb:menu'),
@@ -105,11 +106,13 @@ contextBridge.exposeInMainWorld('api', {
   hudSet: (on) => ipcRenderer.invoke('hud:set', on),
   hudEdit: (on) => ipcRenderer.invoke('hud:edit', on),
   hudReset: () => ipcRenderer.invoke('hud:reset'),
+  hudOpacity: (v) => ipcRenderer.invoke('hud:opacity', v),
   onHudStatus: on('hud-status'),
   // ... and in the layer's own page
   hudHello: () => ipcRenderer.invoke('hud:hello'),
   hudSave: (widgets) => ipcRenderer.invoke('hud:save', widgets),
   onHudState: on('hud:state'),
   onHudLayout: on('hud:layout'),
-  onHudEdit: on('hud:edit')
+  onHudEdit: on('hud:edit'),
+  onHudOpacity: on('hud:opacity')
 });

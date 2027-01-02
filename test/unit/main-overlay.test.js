@@ -594,3 +594,19 @@ test('with the real timers and clock: the drag limit counts real time', (ctx) =>
   assert.equal(t.calls('setBounds').length, before + 1); // the end puts the icon back on the screen (once) and the drag has stopped
   assert.deepEqual(t.last('setBounds')[1], { x: 200, y: 200, width: 68, height: 68 }); // where it was, not at the newer cursor
 });
+
+test('collapse to the corner: the icon goes to the top-left of the screen it was on, unless it is pinned; an icon already collapsed is only moved', () => {
+  const a = world({ settings: {}, displays: [DISPLAY, { x: 1920, y: 0, width: 1920, height: 1040 }], start: { x: 2200, y: 300, width: 480, height: 760 } });
+  a.o.setCollapsed(true, 'orb', true);
+  assert.deepEqual(a.w.bounds, { x: 1928, y: 8, width: 68, height: 68 }, 'the corner of the second screen, where the window was');
+  assert.deepEqual(a.w.settings.bounds, { x: 2200, y: 300, width: 480, height: 760 }, 'the full size is still remembered where it was');
+  const b = world({ settings: { orbPin: { x: 400, y: 500 } } });
+  b.o.setCollapsed(true, 'orb', true);
+  assert.deepEqual(b.w.bounds, { x: 400, y: 500, width: 68, height: 68 }, 'a pinned icon stays where it is pinned');
+  const c = world({ settings: {} });
+  c.o.setCollapsed(true);
+  assert.deepEqual(c.w.bounds, { x: 100, y: 100, width: 68, height: 68 });
+  c.clear(); c.o.setCollapsed(true, 'orb', true);
+  assert.deepEqual(c.w.bounds, { x: 8, y: 8, width: 68, height: 68 }, 'already the icon: it moves to the corner');
+  assert.equal(c.calls('save').length, 0);
+});

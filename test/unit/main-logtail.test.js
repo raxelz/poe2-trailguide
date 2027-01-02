@@ -411,3 +411,14 @@ test('scan stops after about 50,000 events (checked between steps)', async () =>
   const ev = await make().scan(p);
   assert.equal(ev.length > 70000 && ev.length < 100000, true, 'events: ' + ev.length);
 });
+
+test('battles: every area load, zone and death of the character since a time, oldest first; a friend\'s death is not counted', async () => {
+  const t = make();
+  const p = file(L(0, ': Pal has joined the area.') + area(1, 'HideoutFarmlands', 65) + area(10, 'Conquerors_Castle_Maraketh', 80) + zone(11, 'Lazarin Castle') + slain(20, 'Hero') + slain(30, 'Pal') + area(40, 'HideoutFarmlands', 65));
+  const all = await t.battles(p);
+  assert.deepEqual(all.map((e) => [e.t, e.id || e.zone || '']), [['area', 'HideoutFarmlands'], ['area', 'Conquerors_Castle_Maraketh'], ['zone', 'Lazarin Castle'], ['death', ''], ['area', 'HideoutFarmlands']]);
+  assert.deepEqual(all[1], { t: 'area', time: at(10), id: 'Conquerors_Castle_Maraketh', level: 80, seed: '77' });
+  assert.deepEqual((await t.battles(p, at(15))).map((e) => e.t), ['death', 'area']);
+  assert.deepEqual(await t.battles(null), []);
+  assert.deepEqual(await t.battles(path.join(dir, 'nothing-here.txt')), []);
+});

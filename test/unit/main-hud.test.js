@@ -38,7 +38,7 @@ test('turning it on makes a see-through, click-through window as big as the scre
   win.emit('ready-to-show');
   assert.ok(win.log.some((l) => l[0] === 'showInactive'), 'shown without taking focus');
   assert.equal(w.cfg.hud.on, true); assert.equal(w.saved, 1);
-  assert.deepEqual(w.told.at(-1), ['hud-status', { on: true, edit: false }]);
+  assert.deepEqual(w.told.at(-1), ['hud-status', { on: true, edit: false, opacity: 0 }]);
 });
 
 test('with no overlay window yet, the main screen is used', () => {
@@ -51,7 +51,7 @@ test('turning it off closes the window and says so; turning it on again makes a 
   const w = world();
   w.hud.setOn(true); w.hud.setOn(false);
   assert.equal(w.wins[0].destroyed, true);
-  assert.deepEqual(w.hud.status(), { on: false, edit: false });
+  assert.deepEqual(w.hud.status(), { on: false, edit: false, opacity: 0 });
   w.hud.setOn(true);
   assert.equal(w.wins.length, 2);
   assert.equal(w.hud.toggle().on, false);
@@ -61,7 +61,7 @@ test('arranging: the layer takes the mouse and focus and the page is told; leavi
   const w = world();
   w.hud.setOn(true);
   const win = w.wins[0];
-  assert.deepEqual(w.hud.setEdit(true), { on: true, edit: true });
+  assert.deepEqual(w.hud.setEdit(true), { on: true, edit: true, opacity: 0 });
   assert.deepEqual(win.log.filter((l) => l[0] === 'setIgnoreMouseEvents').at(-1), ['setIgnoreMouseEvents', false, { forward: true }]);
   assert.deepEqual(win.log.filter((l) => l[0] === 'setFocusable').at(-1), ['setFocusable', true]);
   assert.ok(win.log.some((l) => l[0] === 'focus'));
@@ -74,16 +74,16 @@ test('arranging: the layer takes the mouse and focus and the page is told; leavi
 
 test('arranging while it is off turns it on first; turning it off ends arranging', () => {
   const w = world();
-  assert.deepEqual(w.hud.toggleEdit(), { on: true, edit: true });
+  assert.deepEqual(w.hud.toggleEdit(), { on: true, edit: true, opacity: 0 });
   w.hud.setOn(false);
-  assert.deepEqual(w.hud.status(), { on: false, edit: false });
+  assert.deepEqual(w.hud.status(), { on: false, edit: false, opacity: 0 });
 });
 
 test('the newest snapshot is passed on, and kept for a layer that opens later', () => {
   const w = world();
   w.hud.push({ n: 1 }); // nothing open: kept only
   w.hud.setOn(true);
-  assert.deepEqual(w.hud.hello(), { layout: normalize({}), edit: false, state: { n: 1 } });
+  assert.deepEqual(w.hud.hello(), { layout: normalize({}), edit: false, state: { n: 1 }, opacity: 0 });
   w.hud.push({ n: 2 });
   assert.deepEqual(w.wins[0].sent.at(-1), ['hud:state', { n: 2 }]);
 });
@@ -110,7 +110,7 @@ test('on start it comes back if it was on; a settings file with no hud section i
   w.hud.restore();
   assert.equal(w.wins.length, 1);
   const bare = world({ cfg: {} });
-  assert.deepEqual(bare.hud.status(), { on: false, edit: false });
+  assert.deepEqual(bare.hud.status(), { on: false, edit: false, opacity: 0 });
   assert.deepEqual(bare.hud.layout(), DEFAULT_LAYOUT);
   bare.hud.restore();
   assert.equal(bare.wins.length, 0);
@@ -122,4 +122,22 @@ test('the layer follows the overlay to another screen when asked', () => {
   w.overlay.getBounds = () => ({ x: 100, y: 100, width: 480, height: 700 });
   w.hud.follow();
   assert.deepEqual(w.wins[0].bounds, { x: 0, y: 0, width: 1920, height: 1080 });
+});
+
+test('the plate behind the widgets: none unless set, kept between 0 and 1, saved, sent to the layer and told to the overlay; a bad value is none', () => {
+  const { plate } = require('../../main/hud.js');
+  assert.equal(plate(undefined), 0); assert.equal(plate(''), 0); assert.equal(plate(null), 0); assert.equal(plate('x'), 0);
+  assert.equal(plate(0.5), 0.5); assert.equal(plate('0.35'), 0.35); assert.equal(plate(7), 1); assert.equal(plate(-1), 0); assert.equal(plate(0.123), 0.12);
+});
+
+test('setting the plate: saved, sent to the open layer, told to the overlay, and in the layer\'s hello', () => {
+  const w = world();
+  w.hud.setOn(true); const saved = w.saved;
+  assert.deepEqual(w.hud.setOpacity('0.4'), { on: true, edit: false, opacity: 0.4 });
+  assert.equal(w.cfg.hud.opacity, 0.4); assert.equal(w.saved, saved + 1);
+  assert.deepEqual(w.wins[0].sent.at(-1), ['hud:opacity', 0.4]);
+  assert.deepEqual(w.told.at(-1), ['hud-status', { on: true, edit: false, opacity: 0.4 }]);
+  assert.equal(w.hud.hello().opacity, 0.4);
+  assert.equal(w.hud.setOpacity(9).opacity, 1);
+  w.hud.setOn(false); assert.equal(w.hud.setOpacity(0).opacity, 0, 'with the layer off it is only saved');
 });

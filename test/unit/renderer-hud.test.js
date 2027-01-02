@@ -22,10 +22,10 @@ test('the clock: the map\'s time keeps counting from the snapshot while it runs,
 test('the map, the stats and the Trial widgets say what they should, and nothing when there is nothing', async () => {
   const { widgetHtml } = await load('model.js');
   const snap = { at: 0, map: { name: 'A <b>', tier: 'Tier 15', xp: { pct: 85, cls: 'warn' }, ms: 0, running: false }, stats: { n: 1, avg: 90000, dead: 0.25 }, trial: { title: 'Trial of the Sekhemas', state: 'Boss defeated', keys: [{ kind: 'Gold', n: 2 }, { kind: 'Silver', n: 0 }], crystals: 2 } };
-  assert.match(widgetHtml('map', snap, 0), /A &lt;b&gt;.*Tier 15.*class="xp warn">XP 85%/); // names are escaped
-  assert.match(widgetHtml('stats', snap, 0), /1 map<.*avg ⏱ 1:30.*💀 0.3\/map/);
+  assert.match(widgetHtml('map', snap, 0), /A &lt;b&gt;.*T15.*class="xp warn">XP 85%/); // names are escaped
+  assert.match(widgetHtml('stats', snap, 0), /1 map<.*avg 1:30.*💀 0.3</);
   const t = widgetHtml('trial', snap, 0);
-  assert.match(t, /Trial of the Sekhemas.*Boss defeated/); assert.match(t, /key gold">🗝 2/); assert.match(t, /key silver none">🗝 0/); assert.match(t, /💎 2 left/);
+  assert.match(t, /Sekhemas.*Boss defeated/); assert.match(t, /key gold">🗝 2/); assert.match(t, /key silver none">🗝 0/); assert.match(t, /💎 2</);
   for (const id of ['clock', 'map', 'stats', 'trial']) assert.equal(widgetHtml(id, { at: 0, map: null, stats: null, trial: null }, 0), '', id + ' has nothing to say');
   assert.equal(widgetHtml('stats', { at: 0, stats: { n: 0 } }, 0), '');
   assert.equal(widgetHtml('clock', null, 0), '');
@@ -106,4 +106,18 @@ test('a map that starts while the layer is on folds the panel to its icon, once;
   assert.equal(folded.length, 1, 'not while the widgets are being arranged');
   H.edit = false; H.on = false; H.push(); H.on = true; peers.MapRun.run = { ...first, id: 'MapD' }; H.push();
   assert.equal(folded.length, 1, 'a map that began while the layer was off is not a start either');
+});
+
+test('turning the layer on folds the panel to the top-left icon, but not when it was already on at start, and not with the switch off', async () => {
+  const folded = [];
+  const H = await hudFor(peersFor(), { hudPush() {}, collapse: (...a) => folded.push(a) });
+  H.status({ on: true, edit: false }); // the first status is how it was at the start
+  assert.deepEqual(folded, []);
+  H.status({ on: false, edit: false }); H.status({ on: true, edit: false });
+  assert.deepEqual(folded, [[true, 'orb', true]]);
+  H.status({ on: true, edit: true }); assert.equal(folded.length, 1, 'arranging is not turning on');
+  const Q = await hudFor(peersFor(), { hudPush() {}, collapse: (...a) => folded.push(a) });
+  globalThis.localStorage = { getItem: (k) => (k === 'hudCollapse' ? 'false' : null), setItem() {} };
+  Q.status({ on: false, edit: false }); Q.status({ on: true, edit: false });
+  assert.equal(folded.length, 1, 'with the switch off nothing folds');
 });

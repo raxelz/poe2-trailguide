@@ -50,8 +50,8 @@ test('the channels, and which of them are one-way messages (on) rather than ques
   const on = Object.keys(w.kinds).filter((c) => w.kinds[c] === 'on').sort();
   assert.deepEqual(on, ['drag:end', 'drag:start', 'hud:push', 'orb:menu', 'waycheck:show', 'waycheck:size', 'win:compact-height', 'win:hot-rect']);
   assert.deepEqual(Object.keys(w.kinds).sort(), [
-    'backup:open', 'backup:save', 'builds:downloads', 'builds:get', 'builds:import', 'clip:write', 'data:folder', 'data:get', 'drag:end', 'drag:start', 'hotkeys:status', 'hud:edit', 'hud:hello', 'hud:push', 'hud:reset', 'hud:save', 'hud:set', 'hud:status', 'itemInfo:refresh',
-    'log:areas', 'log:autodetect', 'log:catchup', 'log:pick', 'log:scan', 'log:start', 'ninja:get', 'open', 'orb:menu', 'orb:pin', 'report:open', 'settings:get', 'settings:set',
+    'backup:open', 'backup:save', 'builds:downloads', 'builds:get', 'builds:import', 'clip:write', 'data:folder', 'data:get', 'drag:end', 'drag:start', 'hotkeys:status', 'hud:edit', 'hud:hello', 'hud:opacity', 'hud:push', 'hud:reset', 'hud:save', 'hud:set', 'hud:status', 'itemInfo:refresh',
+    'log:areas', 'log:autodetect', 'log:battles', 'log:catchup', 'log:pick', 'log:scan', 'log:start', 'ninja:get', 'open', 'orb:menu', 'orb:pin', 'report:open', 'settings:get', 'settings:set',
     'update:check', 'update:download', 'update:get', 'update:install', 'update:page', 'update:skip', 'waycheck:show', 'waycheck:size', 'win:clickthrough', 'win:collapse', 'win:collapsed', 'win:compact',
     'win:compact-height', 'win:economy', 'win:hide', 'win:hot-rect', 'win:minimize', 'win:pin', 'win:quit',
   ]);
@@ -112,11 +112,14 @@ test('on/off channels hand a real true or false to the overlay', async () => {
   for (const [sent, on] of [[undefined, false], [1, true]]) {
     w.calls.length = 0;
     await w.call('win:collapse', sent, 'timer');
-    assert.deepEqual(w.calls, [['overlay.setCollapsed', on, 'timer']]);
+    assert.deepEqual(w.calls, [['overlay.setCollapsed', on, 'timer', false]]);
   }
   w.calls.length = 0;
   await w.call('win:collapse', true);
-  assert.deepEqual(w.calls, [['overlay.setCollapsed', true, undefined]]);
+  assert.deepEqual(w.calls, [['overlay.setCollapsed', true, undefined, false]]);
+  w.calls.length = 0;
+  await w.call('win:collapse', true, 'orb', true);
+  assert.deepEqual(w.calls, [['overlay.setCollapsed', true, 'orb', true]]);
 });
 
 test('the one-way messages: the compact height is a number (0 when it is not one), the rest just call the overlay', () => {

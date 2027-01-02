@@ -7,12 +7,15 @@
 const WIDGETS = ['clock', 'map', 'stats', 'trial'];
 // where each widget is at first: x and y are a share of the screen (0 to 1) for its top left corner, s its size (1 = as designed)
 const DEFAULT_LAYOUT = {
-  clock: { on: true, x: 0.435, y: 0.02, s: 1 },
-  map: { on: true, x: 0.435, y: 0.085, s: 1 },
-  stats: { on: true, x: 0.012, y: 0.48, s: 1 },
-  trial: { on: true, x: 0.8, y: 0.28, s: 1 },
+  clock: { on: true, x: 0.045, y: 0.012, s: 1 },
+  map: { on: true, x: 0.045, y: 0.042, s: 1 },
+  stats: { on: true, x: 0.045, y: 0.072, s: 1 },
+  trial: { on: true, x: 0.045, y: 0.102, s: 1 },
 };
 const ON_TOP = 'screen-saver'; // stays above a borderless-fullscreen game
+
+// how dark the plate behind each widget is, 0 (none: only the text) to 1; none unless set
+const plate = (v) => (v === null || v === '' || !Number.isFinite(+v) ? 0 : Math.min(1, Math.max(0, Math.round(+v * 100) / 100)));
 
 // the layout as it is saved, with a place for every widget (a widget missing from the file, or with a wrong number, gets its first place)
 function normalize(saved) {
@@ -31,7 +34,7 @@ function createHud({ BrowserWindow, screen, settings, saveSettings, page, preloa
   const cfg = () => { const s = settings(); if (!s.hud || typeof s.hud !== 'object') s.hud = { on: false, widgets: {} }; return s.hud; };
   const alive = () => !!win && !win.isDestroyed();
   const layout = () => normalize(cfg().widgets);
-  const status = () => ({ on: !!cfg().on, edit });
+  const status = () => ({ on: !!cfg().on, edit, opacity: plate(cfg().opacity) });
 
   // the screen the game is on: the one the overlay is on (it sits over the game), else the main one
   function display() {
@@ -87,7 +90,14 @@ function createHud({ BrowserWindow, screen, settings, saveSettings, page, preloa
     // the overlay's page says what the widgets should show (about once a second): the newest is kept for a layer that opens later
     push(snapshot) { last = snapshot; if (alive()) win.webContents.send('hud:state', snapshot); },
     // what the layer's page asks for when it starts
-    hello: () => ({ layout: layout(), edit, state: last }),
+    hello: () => ({ layout: layout(), edit, state: last, opacity: plate(cfg().opacity) }),
+    // the slider for the plate behind the widgets (in Settings, and on the layer's own bar)
+    setOpacity(v) {
+      cfg().opacity = plate(v); saveSettings();
+      if (alive()) win.webContents.send('hud:opacity', cfg().opacity);
+      tell();
+      return status();
+    },
     // the layer's page: the widgets were moved, resized or switched off (or put back)
     saveLayout(widgets) {
       cfg().widgets = normalize(widgets); saveSettings();
@@ -103,4 +113,4 @@ function createHud({ BrowserWindow, screen, settings, saveSettings, page, preloa
   };
 }
 
-module.exports = { createHud, normalize, DEFAULT_LAYOUT, WIDGETS };
+module.exports = { createHud, normalize, plate, DEFAULT_LAYOUT, WIDGETS };

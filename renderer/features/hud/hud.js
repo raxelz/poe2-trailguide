@@ -6,7 +6,7 @@ import { store } from '../../lib/store.js';
 
 export function createHud({ api, clock, peers }) {
   const Hud = {
-    on: false, edit: false, timer: 0, seen: undefined,
+    on: false, edit: false, timer: 0, seen: undefined, known: false, plateT: 0,
     // what each widget needs, as plain numbers and words (renderer/features/hud/model.js turns them into what you see)
     // the map you are in: its name and tier, the XP it costs, the clock, the deaths and the Depths
     mapPart(run, here) {
@@ -44,9 +44,12 @@ export function createHud({ api, clock, peers }) {
     push() { if (!this.on) { this.seen = undefined; return; } const snap = this.snapshot(); this.watch(snap); api.hudPush(snap); },
     // the layer was turned on or off, or put into arranging (here, or by the hotkey or the tray)
     status(s) {
-      this.on = !!s?.on; this.edit = !!s?.edit;
+      const was = this.on, known = this.known; this.on = !!s?.on; this.edit = !!s?.edit; this.known = true;
+      // the layer was just turned on (not: it was already on when the app started): the panel goes to the top-left of the screen as the icon
+      if (known && !was && this.on && store.get('hudCollapse', true)) api.collapse(true, 'orb', true);
       const sw = $('#hudOn'); if (sw) sw.checked = this.on;
       const hb = $('#btnHud'); if (hb) hb.classList.toggle('on', this.on);
+      const pl = $('#hudPlate'); if (pl && s && s.opacity !== undefined && document.activeElement !== pl) pl.value = String(s.opacity);
       const eb = $('#hudEditBtn'); if (eb) eb.textContent = this.edit ? 'Done arranging' : 'Arrange the widgets…';
       if (this.on) this.push();
     },
@@ -61,6 +64,7 @@ export function createHud({ api, clock, peers }) {
         hb.title = 'On-screen widgets: the map’s clock and more, drawn over the game' + (key ? ' (' + key + ')' : '') + '. Right-click to move them.';
       }
       const cb = $('#hudCollapse'); if (cb) { cb.checked = store.get('hudCollapse', true); cb.onchange = () => store.set('hudCollapse', cb.checked); }
+      const pl = $('#hudPlate'); if (pl) pl.oninput = () => { clearTimeout(this.plateT); this.plateT = setTimeout(() => api.hudOpacity(+pl.value), 200); };
       const sw = $('#hudOn'); if (sw) sw.onchange = async () => this.status(await api.hudSet(sw.checked));
       const eb = $('#hudEditBtn'); if (eb) eb.onclick = async () => this.status(await api.hudEdit(!this.edit));
       const rs = $('#hudResetBtn'); if (rs) rs.onclick = () => api.hudReset();

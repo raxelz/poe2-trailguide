@@ -121,7 +121,7 @@ test('tier filter: the choice lists the tiers there are runs of, highest first, 
   const MapRun = await make();
   MapRun.hist = [{ level: 71 }, { level: 71 }, { level: 72 }, { level: 0 }];
   const bar = MapRun.tierBar('map', '8');
-  assert.match(bar, /<option value="">All tiers<\/option><option value="8" selected>T8 · 1<\/option><option value="7">T7 · 2<\/option><option value="0">No tier \(trials\) · 1<\/option>/);
+  assert.match(bar, /<option value="">All tiers<\/option><option value="8" selected>T8 · 1<\/option><option value="7">T7 · 2<\/option><option value="0">No tier \(trials, battles\) · 1<\/option>/);
   assert.equal(MapRun.tierBar('tier', ''), '');
   assert.equal(MapRun.tierBar('rated', ''), '');
   assert.notEqual(MapRun.tierBar('maps', ''), '');
