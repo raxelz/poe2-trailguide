@@ -1,9 +1,11 @@
-// The Regex tool: search strings for the in-game stash and vendor filters, and the copy button in the title bar.
+// The Regex tool: search strings for the in-game stash and vendor filters (vendors, relics, and in maps.js waystones and tablets), and
+// the copy button in the title bar.
 // The code below is moved from app.js as it was (same indentation, so the move can be checked line by line); only the connection to the game (api), the clock and the other
 // objects of the page (peers) are now handed in.
 import { $, $$, esc, toast } from '../../lib/dom.js';
 import { store } from '../../lib/store.js';
 import { createSavedPresets } from './presets.js';
+import { MAP_PAGES, createMapPages, search } from './maps.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
 export function createRegex({ api, peers }) {
@@ -14,11 +16,13 @@ const Regex = {
   async init() {
     this.vendor = (await api.data('vendor')) || { groups: [], presets: {} };
     this.relics = (await api.data('relics')) || [];
+    this.maps = (await api.data('waystones')) || this.maps;
+    for (const mode of Object.keys(MAP_PAGES)) this.sel[mode] ||= {};
     Object.keys(this.sel.vendor).forEach((k) => { if (k.startsWith('preset:')) delete this.sel.vendor[k]; }); // old format
     $$('#rxMode button').forEach((b) => (b.onclick = () => {
       this.mode = b.dataset.m; this.naming = null; $$('#rxMode button').forEach((x) => x.classList.toggle('on', x === b));
-      $('#rxVendor').classList.toggle('hidden', this.mode !== 'vendor'); $('#rxRelic').classList.toggle('hidden', this.mode !== 'relic');
-      this.update();
+      for (const [mode, id] of Object.entries({ vendor: '#rxVendor', relic: '#rxRelic', ...MAP_PAGES })) $(id).classList.toggle('hidden', this.mode !== mode);
+      this.renderOpenMap(); this.update();
     }));
     const copy = async () => { const s = this.build(); if (!s) return; await api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
     $('#rxCopy').onclick = copy;
@@ -58,6 +62,7 @@ const Regex = {
     }
     r += `<div class="muted small">S/M/L = small, medium, large relic.</div>`;
     $('#rxRelic').innerHTML = r;
+    this.renderOpenMap();
 
     // presets replace the whole button selection (custom terms and exclusions stay)
     $$('#rxVendor .chip.preset').forEach((c) => (c.onclick = () => {
@@ -93,6 +98,7 @@ const Regex = {
     return Object.keys(this.vendor.presets || {}).find((n) => this.presetKeys(n).sort().join(',') === cur) || null;
   },
   build() {
+    if (this.maps[this.mode]) return search(this.maps[this.mode].groups, this.sel[this.mode]);
     if (this.mode === 'vendor') {
       // Mods are "any of". The item types group ("types": true) works on top of that: with mods picked, picking some weapon
       // types hides the weapons you did not pick (a "!" term), while armour and jewellery with the mods still show.
@@ -149,7 +155,7 @@ const Regex = {
     $('#rxTip').innerHTML = `<b>Copy Regex</b><code>${esc(s)}</code><p>Click the button to copy it, then paste it into the in-game search.</p><button class="rxgo" type="button">Custom regex</button>`;
   }
 };
-// your own presets (presets.js): mixed on, so `this` there is the Regex tool
-Object.assign(Regex, createSavedPresets());
+// your own presets (presets.js) and the waystone and tablet pages (maps.js): mixed on, so `this` there is the Regex tool
+Object.assign(Regex, createSavedPresets(), createMapPages());
 return Regex;
 }

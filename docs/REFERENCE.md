@@ -112,6 +112,8 @@ Reads your character level (last level-up, searched up to 256 MB back in the log
 A short warning pops up when you walk into an area that costs XP. You can type other levels to plan ahead.
 
 ## Regex tab
+Four pages: **Vendor**, **Relics**, **Waystones** and **Tablets**. On **Waystones** you press the mods you cannot run (the search leaves those waystones out) and the minimums you want for the numbers at the top of a waystone. On **Tablets** you pick the kinds and the mods you want (**Any of** or **All of**) and the uses left. Their data is `data/waystones.json`, built from the game's data by `node scripts/waystone-mods.js <export data folder>`.
+
 Pick options; the string updates live. **Act presets** replace the current button selection (click the active one again to clear it); the buttons a preset uses glow gold, and you can add or remove single buttons afterwards. There is a **% increased damage** group (any, elemental, fire, cold, lightning, chaos, attack, melee, projectile, minion) and one-hand and two-hand sword types next to the other weapons. **My presets** are your own: pick what you want, press **＋ Save what is picked** and name it. A preset keeps the buttons (by their names, so a data update does not move them), the custom and excluded terms, or for relics the mods and "Any of / All of". While it is picked you can rename or delete it; saving under the same name replaces it. Press **Copy**, then paste into the vendor, stash or relic search box. PoE2 allows 250 characters.
 
 ## On-screen widgets (Ctrl+Shift+H, the ▣ button in the header, ⚙ → On-screen widgets)

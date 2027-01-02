@@ -162,7 +162,7 @@
       <div class="seg toolsnav" role="tablist" aria-label="Tools"><button data-tool="tools">Overview</button><button data-tool="regex">Regex</button><button data-tool="timer">Timer</button></div>
       <div class="tgroup">In the app</div>
       <div class="tgrid">
-        <button class="tcard" data-tool="regex"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 8v5M8.3 9.2l4.4 2.6M12.7 9.2l-4.4 2.6"/></svg></span><span class="tc-t"><b>Regex builder</b><small>Vendor, stash and relic searches</small></span><span class="tc-go" aria-hidden="true">›</span></button>
+        <button class="tcard" data-tool="regex"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 8v5M8.3 9.2l4.4 2.6M12.7 9.2l-4.4 2.6"/></svg></span><span class="tc-t"><b>Regex builder</b><small>Vendor, relic, waystone and tablet searches</small></span><span class="tc-go" aria-hidden="true">›</span></button>
         <button class="tcard" data-tool="timer"><span class="tc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9M9.5 3h5M12 3v3M18.5 6.5L20 5"/></svg></span><span class="tc-t"><b>Speedrun timer</b><small>Split every act of your run</small></span><span class="tc-go" aria-hidden="true">›</span></button>
       </div>
       <div class="tgroup">On the web</div>
@@ -204,6 +204,8 @@
       <div class="seg" id="rxMode">
         <button data-m="vendor" class="on">Vendor</button>
         <button data-m="relic">Relics</button>
+        <button data-m="waystone">Waystones</button>
+        <button data-m="tablet">Tablets</button>
       </div>
       <div class="rxout">
         <code id="rxString"></code>
@@ -213,6 +215,8 @@
       <div id="rxMine"></div>
       <div id="rxVendor"></div>
       <div id="rxRelic" class="hidden"></div>
+      <div id="rxWaystone" class="hidden"></div>
+      <div id="rxTablet" class="hidden"></div>
     </section>
 
     <!-- PRICES -->
@@ -313,7 +317,7 @@
       <details class="checkcard foldcard" id="setCampaign">
         <summary><span class="hd"><b>Campaign</b><small>Reset your progress, or open the data folder</small></span></summary>
         <div class="row"><button id="resetProgress">Reset progress</button><button id="openData">Open data folder</button></div>
-        <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code> or <code>relics.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
+        <div class="muted small">Put an edited <code>route.json</code>, <code>vendor.json</code>, <code>relics.json</code> or <code>waystones.json</code> in the data folder to override the built-in one (e.g. for 1.0's new acts).</div>
       </details>
       <details class="checkcard foldcard" id="setBackup">
         <summary><span class="hd"><b>Backup</b><small>Keep a copy of your data, or move it to another PC</small></span></summary>
@@ -331,7 +335,7 @@
       <div class="checkcard about">
         <div class="sh"><b><img class="logo" src="icon.svg" alt=""> PoE2 Trailguide</b></div>
         <p>A small overlay that guides you through the Path of Exile 2 campaign: what to do next, what not to miss, and how to find your way.</p>
-        <p>It reads the game’s log file to follow along, so many steps tick themselves. It also has a speedrun timer, a search builder for vendors and relics, and price checks.</p>
+        <p>It reads the game’s log file to follow along, so many steps tick themselves. It also has a speedrun timer, a search builder for vendors, relics, waystones and tablets, and price checks.</p>
         <div class="row"><button id="tourBtn">Show the tour</button><button id="reportBtn">Report a problem ↗</button></div>
         <p class="muted small">Reporting opens a new issue on GitHub with your app version and system filled in. You need a GitHub account, and issues are public.</p>
       </div>

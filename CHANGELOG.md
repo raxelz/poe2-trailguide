@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.19
+
+### Added
+- **Regex for waystones and tablets** (Tools → Regex → **Waystones** / **Tablets**). On a waystone, press the mods your build cannot run and the search leaves those waystones out; add minimums for drop chance, item rarity, pack size, monster rarity, effectiveness or revives. On tablets, pick the kinds and the mods you want, any of them or all of them, and how many uses are left. Both keep their own presets. The mods are taken from the game's data, and each search word is chosen to match its mod only.
+
 ## 0.17.18
 
 ### Added
