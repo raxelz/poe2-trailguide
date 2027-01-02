@@ -46,11 +46,30 @@ module.exports = {
     const saved = await t.eval(text);
     await t.click('#rxClear');
     t.check((await t.eval(text)) === 'Pick options below…', 'Clear empties the page');
+
+    // the dots, and the button that rules out the red ones
+    t.check(await t.eval(`document.querySelectorAll('#rxWaystone .chip[data-tone="bad"]').length > 3 && document.querySelectorAll('#rxWaystone h4[data-tone="good"]').length === 6`), 'red dots on the mods bad for everyone, green by the numbers where more is better');
+    await t.click('#rxWaystone .rxbad');
+    t.check(await t.eval(`[...document.querySelectorAll('#rxWaystone .chip[data-tone="bad"]')].every((c) => c.classList.contains('not'))`), '“− the red ones” rules out every red mod');
+    await t.snapshot('dots', '#rxWaystone');
+    await t.click('#rxWaystone .rxbad');
+    t.check(await t.eval(`!document.querySelector('#rxWaystone .chip.not')`), 'pressed again it takes them back');
+    await t.click('#rxClear');
     await t.click('#rxMine [data-mine]');
     t.check((await t.eval(text)) === saved, 'the preset brings the picks back');
 
+    // the same marks as a search on the trade site, opened in the browser
+    t.check(await t.eval(`!document.querySelector('#rxTrade').classList.contains('hidden')`), 'the Waystones page has the trade site button');
+    await t.answer('priceData', { ok: true, data: { result: [{ id: 'explicit', entries: [{ id: 'explicit.stat_1', text: 'Monsters deal #% of Damage as Extra Fire' }] }] } });
+    await t.answer('priceSearch', { ok: true, total: 7, url: 'https://example.test/trade2/search/poe2/League/abc' });
+    await t.click('#rxTrade');
+    const asked = await t.eval(`JSON.stringify(window.__calls.filter((c) => c[0] === 'priceSearch').at(-1)?.[1] ?? null)`);
+    t.check(asked && asked.includes('map.waystone') && asked.includes('explicit.stat_1') && asked.includes('map_filters'), 'it asks the trade site for waystones with the marks');
+    t.check(await t.eval(`window.__calls.some((c) => c[0] === 'priceSite' && c[1].includes('/trade2/search/'))`), 'and opens the search in the browser');
+
     await t.click('#rxMode [data-m="tablet"]');
     t.check((await t.eval(heads('#rxTablet'))).includes('Mods: Breach tablets'), 'every kind’s mods while no kind is picked');
+    t.check(await t.eval(`document.querySelector('#rxTrade').classList.contains('hidden')`), 'the trade site button is only on the Waystones page');
     await t.eval(press('#rxTablet', 'Abyss'));
     t.check(!(await t.eval(heads('#rxTablet'))).includes('Mods: Breach tablets'), 'then only the picked kind’s');
     await t.eval(press('#rxTablet', 'an additional Abyss'));

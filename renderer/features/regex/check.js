@@ -61,14 +61,14 @@ const anyMark = (sel) => Object.entries(sel).some(([key, value]) => (/^\d+:\d+$/
 
 // groups and sel: the Waystones page's buttons and what is picked on it. text: the copied item ('' when nothing was copied).
 export function checkWaystone(text, groups, sel) {
-  if (!text) return result('none', 'No item under the mouse', { note: 'Point at a waystone in the game and press the key again.' });
-  if (!/^Item Class: Waystones?\s*$/m.test(text)) return result('none', 'That is not a waystone', { note: 'Point at a waystone and press the key again.' });
+  if (!text) return result('none', 'No item under the mouse', { note: 'Hover a waystone in the game, then press the key.' });
+  if (!/^Item Class: Waystones?\s*$/m.test(text)) return result('none', 'That is not a waystone', { note: 'Hover a waystone in the game, then press the key.' });
   const item = read(text), out = result('none', '', { name: item.name });
-  if (item.body.includes('Unidentified')) return { ...out, light: 'yellow', title: 'Unidentified', note: 'Its mods are hidden until it is identified.' };
+  if (item.body.includes('Unidentified')) return { ...out, light: 'yellow', title: 'Can’t judge it yet', note: 'It isn’t identified, so its mods are hidden. Identify it, then check again.' };
   judgeMods(groups, sel, item, out);
   judgeMinimums(groups, sel, item, out);
-  if (!anyMark(sel)) return { ...out, title: 'Nothing marked yet', note: 'Press − on the mods you cannot run: Tools → Regex → Waystones.' };
-  if (out.bad.length) return { ...out, light: 'red', title: 'Don’t run' };
-  if (out.below.length) return { ...out, light: 'yellow', title: 'Safe, but below your minimum' };
-  return { ...out, light: 'green', title: 'Safe to run' };
+  if (!anyMark(sel)) return { ...out, title: 'No rules set yet', setup: true, note: 'Click − on the mods you never want to run, then check again.' };
+  if (out.bad.length) return { ...out, light: 'red', title: 'Skip it' };
+  if (out.below.length) return { ...out, light: 'yellow', title: 'Below your minimum' };
+  return { ...out, light: 'green', title: 'Good to run' };
 }

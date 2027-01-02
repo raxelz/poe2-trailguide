@@ -3,8 +3,8 @@ module.exports = {
   name: 'waycheck-card',
   page: 'waycheck.html',
   async run(t) {
-    const verdict = { light: 'red', title: 'Don’t run', name: 'Desolate Route · Waystone (Tier 15)', bad: ['Enfeeble curse'], good: ['Waystone drop chance +115% (you want 100%+)'],
-      below: ['Pack size +18% (you want 20%+)'], other: ['Extra fire', '<b>not markup</b>'], note: '' };
+    const verdict = { light: 'red', title: 'Skip it', name: 'Desolate Route · Waystone (Tier 15)', bad: ['Enfeeble curse', '<b>not markup</b>'], good: ['Waystone drop chance +115% (you want 100%+)'],
+      below: ['Pack size +18% (you want 20%+)'], other: ['Extra fire'], note: '' };
     await t.emit('waycheck', verdict);
     await t.snapshot('red', '#card');
     t.check(await t.page(`window.__calls.some((c) => c[0] === 'waycheckSize' && c[1] > 60)`), 'the card says how tall it is');

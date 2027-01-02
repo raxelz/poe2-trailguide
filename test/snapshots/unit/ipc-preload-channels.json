@@ -46,9 +46,11 @@
   "price:ninjaBuilds",
   "price:pending",
   "price:pin",
+  "price:rules",
   "price:search",
   "price:site",
   "price:text",
+  "price:waystone",
   "report:open",
   "settings:get",
   "settings:set",
@@ -87,11 +89,13 @@
   "log-status",
   "named",
   "nokey",
+  "open-waystone-rules",
   "orb-pinned",
   "passive",
   "pctip:html",
   "portfolio-add",
   "price:item",
+  "price:waystone",
   "reward",
   "route-step",
   "say",
@@ -101,6 +105,7 @@
   "update-progress",
   "waycheck:result",
   "waystone-check",
+  "waystone-price",
   "zone"
  ]
 }

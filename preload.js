@@ -66,6 +66,11 @@ contextBridge.exposeInMainWorld('api', {
   updateSkip: (v) => ipcRenderer.invoke('update:skip', v),
   // price check
   onPriceItem: on('price:item'),
+  onWaystonePrice: on('waystone-price'), // a waystone in a price check: the overlay's page judges it (by your marks) and the verdict goes to the popup
+  priceWaystone: (verdict) => ipcRenderer.send('price:waystone', verdict),
+  onPriceWaystone: on('price:waystone'),
+  priceRules: () => ipcRenderer.invoke('price:rules'),
+  onOpenWaystoneRules: on('open-waystone-rules'),
   onPortfolioAdd: on('portfolio-add'),
   // the waystone check: the copied item goes to the overlay's page, what it makes of it to the card by the mouse (main/waycheck.js)
   onWaystoneCheck: on('waystone-check'),

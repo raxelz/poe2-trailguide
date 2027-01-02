@@ -7,6 +7,7 @@ import { store } from '../../lib/store.js';
 import { createSavedPresets } from './presets.js';
 import { MAP_PAGES, createMapPages, search } from './maps.js';
 import { OUT, chipClass, signs, wireChip } from './picks.js';
+import { tradeQuery, fitSearch } from './trade.js';
 
 // eslint-disable-next-line max-lines-per-function -- one factory around the objects below; their methods are measured one by one
 export function createRegex({ api, peers }) {
@@ -27,6 +28,7 @@ const Regex = {
     }));
     const copy = async () => { const s = this.build(); if (!s) return; await api.copy(s); toast('Copied — paste into the in-game search (Ctrl+F)'); };
     $('#rxCopy').onclick = copy;
+    $('#rxTrade').onclick = () => this.searchTrade();
     $('#btnRx').innerHTML = RX_ICON;
     $('#rxTip').onclick = (e) => { // "Custom regex": the Regex tab, in the full window
       if (!e.target.closest('.rxgo')) return;
@@ -143,9 +145,27 @@ const Regex = {
     const s = this.build();
     $('#rxString').textContent = s || 'Pick options below…';
     const l = $('#rxLen'); l.textContent = s ? `${s.length} / 250 characters` : ''; l.classList.toggle('over', s.length > 250);
+    $('#rxTrade').classList.toggle('hidden', this.mode !== 'waystone'); // only the Waystones page can be searched on the trade site
     const mn = $('#rxMixed'); if (mn) { mn.classList.toggle('hidden', !(this.mode === 'vendor' && this.mixed && s)); }
     this.drawSaved();
     this.syncButton();
+  },
+  // the Waystones page's marks as a search on the trade site, opened in the browser: − mods left out, + mods required, the picked minimums
+  async searchTrade() {
+    const stats = await api.priceData('stats');
+    if (!stats.ok) { toast('Could not load the trade site’s mod list: ' + stats.error); return; }
+    const explicit = stats.data.result.find((g) => g.id === 'explicit')?.entries || [];
+    const build = (limit) => tradeQuery(this.maps.waystone.groups, this.sel.waystone || {}, explicit, limit);
+    const first = build(Infinity);
+    if (!first.asked) { toast('Mark some mods with − or + or pick a minimum first: the search is what you marked'); return; }
+    toast('Asking the trade site…');
+    // the site refuses a search with too many mods: the ones that matter most are kept (see trade.js)
+    const { found, error } = await fitSearch(first.total, build, (query) => api.priceSearch(query));
+    if (!found) { toast('The trade site did not answer: ' + error + (/too complex/i.test(error) ? ' Not even a few mods fit: try fewer marks.' : '')); return; }
+    const { answer, built } = found;
+    api.priceSite(answer.url);
+    this.unsent = new Set(built.unsent); this.renderOpenMap(); // the marks the search left out are drawn dashed
+    toast((answer.total ? answer.total + ' waystones listed' : 'Nothing listed with these marks') + (built.unsent.length ? ' · ' + built.unsent.length + ' marks left out (dashed): the site takes only a few filters' : ''));
   },
   // compact mode: a copy button in the header, only while something is picked
   syncButton() {

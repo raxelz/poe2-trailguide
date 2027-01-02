@@ -233,7 +233,7 @@ Pick one in **⚙ Settings → Overlay → Look**. Both fade with the *Backgroun
 
 | Key | What it does |
 |---|---|
-| `Ctrl+Shift+C` | Price check the item under your mouse |
+| `Ctrl+Shift+C` | Price check the item under your mouse (on a waystone it also shows red, yellow or green by the mods you marked in the Regex tool) |
 | `Ctrl+Shift+Space` | Show / hide the overlay |
 | `Ctrl+Shift+X` | Click-through on / off (the mouse goes to the game) |
 | `Ctrl+Shift+←` / `→` | Look at the previous / next campaign stop |
@@ -241,7 +241,6 @@ Pick one in **⚙ Settings → Overlay → Look**. Both fade with the *Backgroun
 | `Ctrl+Shift+P` | Speedrun timer: start / pause / resume |
 | `Ctrl+Shift+E` | Economy tracker |
 | `Ctrl+Shift+Z` | Add the item under your mouse to your portfolio |
-| `Ctrl+Shift+W` | Check the waystone under your mouse: red, yellow or green by the mods and minimums you marked in the Regex tool |
 | `Ctrl+Shift+H` | On-screen widgets on / off (the map's clock and more, drawn over the game; also the ▣ button in the header; right-click it to arrange) |
 | `Ctrl+Shift+L` | Arrange the on-screen widgets (drag them where you want them) |
 

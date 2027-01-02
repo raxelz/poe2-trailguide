@@ -6,20 +6,20 @@
     "name": "Monsters hit harder",
     "use": "avoid",
     "options": [
-     { "label": "More damage", "re": "increased monster", "text": "#% increased Monster Damage" },
-     { "label": "Extra fire", "re": "extra fire", "text": "Monsters deal #% of Damage as Extra Fire" },
-     { "label": "Extra cold", "re": "extra cold", "text": "Monsters deal #% of Damage as Extra Cold" },
-     { "label": "Extra lightning", "re": "lightning", "text": "Monsters deal #% of Damage as Extra Lightning" },
-     { "label": "Extra chaos", "re": "chaos", "text": "Monsters deal #% of Damage as Extra Chaos" },
-     { "label": "Critical hits", "re": "bonus", "text": "Monsters have #% increased Critical Hit Chance\nMonsters have +#% Critical Damage Bonus" },
-     { "label": "Faster", "re": "speed", "text": "Monsters have #% increased Attack, Cast and Movement Speed" },
-     { "label": "Penetrate resistances", "re": "penetrates", "text": "Monster Damage Penetrates #% Elemental Resistances" },
+     { "label": "More damage", "re": "increased monster", "text": "#% increased Monster Damage", "tone": "warn" },
+     { "label": "Extra fire", "re": "extra fire", "text": "Monsters deal #% of Damage as Extra Fire", "tone": "warn" },
+     { "label": "Extra cold", "re": "extra cold", "text": "Monsters deal #% of Damage as Extra Cold", "tone": "warn" },
+     { "label": "Extra lightning", "re": "lightning", "text": "Monsters deal #% of Damage as Extra Lightning", "tone": "warn" },
+     { "label": "Extra chaos", "re": "chaos", "text": "Monsters deal #% of Damage as Extra Chaos", "tone": "bad" },
+     { "label": "Critical hits", "re": "bonus", "text": "Monsters have #% increased Critical Hit Chance\nMonsters have +#% Critical Damage Bonus", "tone": "warn" },
+     { "label": "Faster", "re": "speed", "text": "Monsters have #% increased Attack, Cast and Movement Speed", "tone": "warn" },
+     { "label": "Penetrate resistances", "re": "penetrates", "text": "Monster Damage Penetrates #% Elemental Resistances", "tone": "bad" },
      { "label": "More accuracy", "re": "accuracy", "text": "Monsters have #% increased Accuracy Rating" },
-     { "label": "Break armour", "re": "break", "text": "Monsters Break Armour equal to #% of Physical Damage dealt" },
-     { "label": "Bleeding", "re": "inflict", "text": "Monsters have #% chance to inflict Bleeding on Hit" },
-     { "label": "Poison", "re": "poison", "text": "Monsters have #% chance to Poison on Hit" },
-     { "label": "Stun buildup", "re": "buildup", "text": "Monsters have #% increased Stun Buildup" },
-     { "label": "Elemental ailments", "re": "application", "text": "Monster have #% increased Elemental Ailment Application" }
+     { "label": "Break armour", "re": "break", "text": "Monsters Break Armour equal to #% of Physical Damage dealt", "tone": "warn" },
+     { "label": "Bleeding", "re": "inflict", "text": "Monsters have #% chance to inflict Bleeding on Hit", "tone": "warn" },
+     { "label": "Poison", "re": "poison", "text": "Monsters have #% chance to Poison on Hit", "tone": "warn" },
+     { "label": "Stun buildup", "re": "buildup", "text": "Monsters have #% increased Stun Buildup", "tone": "warn" },
+     { "label": "Elemental ailments", "re": "application", "text": "Monster have #% increased Elemental Ailment Application", "tone": "warn" }
     ]
    },
    {
@@ -40,16 +40,16 @@
     "name": "On you",
     "use": "avoid",
     "options": [
-     { "label": "Lower max resistances", "re": "maximum player", "text": "#% maximum Player Resistances" },
-     { "label": "Less recovery", "re": "rate of", "text": "Players have #% less Recovery Rate of Life and Energy Shield" },
-     { "label": "Fewer flask charges", "re": "flask", "text": "Players gain #% reduced Flask Charges" },
-     { "label": "Slower cooldowns", "re": "cooldown", "text": "Players have #% less Cooldown Recovery Rate" },
-     { "label": "Enfeeble curse", "re": "enfeeble", "text": "Players are periodically Cursed with Enfeeble" },
-     { "label": "Temporal Chains curse", "re": "chains", "text": "Players are periodically Cursed with Temporal Chains" },
-     { "label": "Elemental Weakness curse", "re": "weakness", "text": "Players are periodically Cursed with Elemental Weakness" },
-     { "label": "Burning ground", "re": "ignited", "text": "Area has patches of Ignited Ground" },
-     { "label": "Chilled ground", "re": "chilled", "text": "Area has patches of Chilled Ground" },
-     { "label": "Shocked ground", "re": "shocked", "text": "Area has patches of Shocked Ground" }
+     { "label": "Player max resistances", "re": "maximum player", "text": "#% maximum Player Resistances", "tone": "bad" },
+     { "label": "Less recovery", "re": "rate of", "text": "Players have #% less Recovery Rate of Life and Energy Shield", "tone": "bad" },
+     { "label": "Fewer flask charges", "re": "flask", "text": "Players gain #% reduced Flask Charges", "tone": "warn" },
+     { "label": "Slower cooldowns", "re": "cooldown", "text": "Players have #% less Cooldown Recovery Rate", "tone": "warn" },
+     { "label": "Enfeeble curse", "re": "enfeeble", "text": "Players are periodically Cursed with Enfeeble", "tone": "bad" },
+     { "label": "Temporal Chains curse", "re": "chains", "text": "Players are periodically Cursed with Temporal Chains", "tone": "bad" },
+     { "label": "Elemental Weakness curse", "re": "weakness", "text": "Players are periodically Cursed with Elemental Weakness", "tone": "bad" },
+     { "label": "Burning ground", "re": "ignited", "text": "Area has patches of Ignited Ground", "tone": "warn" },
+     { "label": "Chilled ground", "re": "chilled", "text": "Area has patches of Chilled Ground", "tone": "warn" },
+     { "label": "Shocked ground", "re": "shocked", "text": "Area has patches of Shocked Ground", "tone": "warn" }
     ]
    },
    {
@@ -70,7 +70,8 @@
      { "label": "100%+", "re": "p chance: \\+\\d\\d\\d%" },
      { "label": "150%+", "re": "p chance: \\+(1[5-9]\\d|[2-9]\\d\\d)%" },
      { "label": "200%+", "re": "p chance: \\+[2-9]\\d\\d%" }
-    ]
+    ],
+    "tone": "good"
    },
    {
     "name": "Item rarity",
@@ -81,7 +82,8 @@
      { "label": "30%+", "re": "m rarity: \\+([3-9]\\d|\\d\\d\\d)%" },
      { "label": "40%+", "re": "m rarity: \\+([4-9]\\d|\\d\\d\\d)%" },
      { "label": "50%+", "re": "m rarity: \\+([5-9]\\d|\\d\\d\\d)%" }
-    ]
+    ],
+    "tone": "good"
    },
    {
     "name": "Pack size",
@@ -92,7 +94,8 @@
      { "label": "20%+", "re": "ck size: \\+([2-9]\\d|\\d\\d\\d)%" },
      { "label": "30%+", "re": "ck size: \\+([3-9]\\d|\\d\\d\\d)%" },
      { "label": "40%+", "re": "ck size: \\+([4-9]\\d|\\d\\d\\d)%" }
-    ]
+    ],
+    "tone": "good"
    },
    {
     "name": "Monster rarity",
@@ -102,7 +105,8 @@
      { "label": "20%+", "re": "r rarity: \\+([2-9]\\d|\\d\\d\\d)%" },
      { "label": "30%+", "re": "r rarity: \\+([3-9]\\d|\\d\\d\\d)%" },
      { "label": "40%+", "re": "r rarity: \\+([4-9]\\d|\\d\\d\\d)%" }
-    ]
+    ],
+    "tone": "good"
    },
    {
     "name": "Monster effectiveness",
@@ -112,7 +116,8 @@
      { "label": "20%+", "re": "ctiveness: \\+([2-9]\\d|\\d\\d\\d)%" },
      { "label": "30%+", "re": "ctiveness: \\+([3-9]\\d|\\d\\d\\d)%" },
      { "label": "40%+", "re": "ctiveness: \\+([4-9]\\d|\\d\\d\\d)%" }
-    ]
+    ],
+    "tone": "good"
    },
    {
     "name": "Revives left",
@@ -123,7 +128,8 @@
      { "label": "2+", "re": "ves available: [2-9]" },
      { "label": "3+", "re": "ves available: [3-9]" },
      { "label": "4+", "re": "ves available: [4-9]" }
-    ]
+    ],
+    "tone": "good"
    }
   ]
  },

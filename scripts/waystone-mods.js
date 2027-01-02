@@ -3,6 +3,7 @@
 // Each mod gets the shortest piece of its own text that no other mod or line of the item has, so a search for it finds that mod only.
 // A mod the export adds to waystones stops the script until it has a short name in WAYSTONE.
 const fs = require('fs'), path = require('path');
+const { applyTones } = require('./waystone-tones.js');
 
 const clean = (s) => String(s).replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/g, '$1');
 const linesOf = (text) => clean(text).split('\n').map((l) => l.trim()).filter(Boolean);
@@ -30,7 +31,7 @@ const WAYSTONE = {
   'Monsters are tougher': { MapMonsterLifeIncrease: 'More life', MapMonsterEnergyShield: 'Energy shield', MapMonsterArmoured: 'Armoured',
     MapMonsterEvasive: 'Evasive', MapMonsterElementalResistances: 'Elemental resistances', MapMonsterStunAilmentThreshold: 'Hard to stun',
     MapMonstersBaseSelfCriticalMultiplier: 'Less critical damage taken', MapMonstersCurseEffectOnSelf: 'Less curse effect' },
-  'On you': { MapPlayerMaximumResists: 'Lower max resistances', MapPlayerRecoveryRate: 'Less recovery', MapPlayerFlaskChargeGain: 'Fewer flask charges',
+  'On you': { MapPlayerMaximumResists: 'Player max resistances', MapPlayerRecoveryRate: 'Less recovery', MapPlayerFlaskChargeGain: 'Fewer flask charges',
     MapPlayerCooldownRecovery: 'Slower cooldowns', MapPlayerEnfeeble: 'Enfeeble curse', MapPlayerTemporalChains: 'Temporal Chains curse',
     MapPlayerElementalWeakness: 'Elemental Weakness curse', MapSpreadBurningGround: 'Burning ground', MapSpreadChilledGround: 'Chilled ground',
     MapSpreadShockedGround: 'Shocked ground' },
@@ -122,7 +123,7 @@ function waystoneGroups(list) {
     name, use: 'avoid', options: Object.entries(types).flatMap(([type, label]) => effects.filter((m) => m.type === type).map((m) => option(m, label))),
   }));
   const state = { name: 'State', use: 'avoid', options: [{ label: 'Corrupted', re: 'corrupted' }, { label: 'Delirious', re: 'delirious' }] };
-  return [...avoid, state, ...minimums()];
+  return applyTones([...avoid, state, ...minimums()]); // the dots: bad, depends on the build, more is better (scripts/waystone-tones.js)
 }
 
 function tabletGroups(list, bases, mods) {

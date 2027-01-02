@@ -1,66 +1,78 @@
 <div id="rxWaystone" class="">
-<div class="muted small">
-Press
-<b>
-−
-</b>
-on the mods your build cannot run: every waystone with one is left out.
-<b>
-+
-</b>
-requires a mod instead. Clicking the name goes through both; a right click requires. “Any of” and “All of” are for the required mods. The waystone check key (⚙ → Hotkeys) judges the hovered waystone by these marks.
+<div class="rxkey small muted">
+<span data-tone="bad">
+bad for nearly everyone
+</span>
+<span data-tone="warn">
+depends on your build
+</span>
+<span data-tone="good">
+more is better
+</span>
+<span class="rxcount" title="The trade site takes 12 filters when you are not logged in; more when you are">
+4 / 12 filters
+</span>
+<button class="rxbad" type="button" title="Marks − on every red one, or clears them when they all are">
+− the red ones
+</button>
 </div>
 <div class="seg" style="margin-top:6px">
-<button data-j="any" class="on">
+<button data-j="any" title="At least one of the mods you look for (+)" class="on">
 Any of
 </button>
-<button data-j="all" class="">
+<button data-j="all" title="Every mod you look for (+)" class="">
 All of
 </button>
 </div>
 <div class="grp">
-<h4>
+<h4 title="">
 Mods: Monsters hit harder
 <span class="muted">
 </span>
 </h4>
 <div class="chips">
-<span class="chip " data-k="0:0" data-use="avoid" data-single="" title="#% increased Monster Damage">
+<span class="chip " data-tone="warn" data-k="0:0" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+#% increased Monster Damage">
 More damage
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip not" data-k="0:1" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Fire">
+<span class="chip not" data-tone="warn" data-k="0:1" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monsters deal #% of Damage as Extra Fire">
 Extra fire
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="true" title="Rule it out">
 </button>
 </span>
-<span class="chip on" data-k="0:2" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Cold">
+<span class="chip on" data-tone="warn" data-k="0:2" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monsters deal #% of Damage as Extra Cold">
 Extra cold
 <button type="button" class="pm" data-to="in" aria-pressed="true" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:3" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Lightning">
+<span class="chip " data-tone="warn" data-k="0:3" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monsters deal #% of Damage as Extra Lightning">
 Extra lightning
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:4" data-use="avoid" data-single="" title="Monsters deal #% of Damage as Extra Chaos">
+<span class="chip " data-tone="bad" data-k="0:4" data-use="avoid" data-single="" title="Bad for almost every build
+Monsters deal #% of Damage as Extra Chaos">
 Extra chaos
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:5" data-use="avoid" data-single="" title="Monsters have #% increased Critical Hit Chance
+<span class="chip " data-tone="warn" data-k="0:5" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monsters have #% increased Critical Hit Chance
 Monsters have +#% Critical Damage Bonus">
 Critical hits
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
@@ -68,14 +80,16 @@ Critical hits
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:6" data-use="avoid" data-single="" title="Monsters have #% increased Attack, Cast and Movement Speed">
+<span class="chip " data-tone="warn" data-k="0:6" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monsters have #% increased Attack, Cast and Movement Speed">
 Faster
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:7" data-use="avoid" data-single="" title="Monster Damage Penetrates #% Elemental Resistances">
+<span class="chip " data-tone="bad" data-k="0:7" data-use="avoid" data-single="" title="Bad for almost every build
+Monster Damage Penetrates #% Elemental Resistances">
 Penetrate resistances
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
@@ -89,35 +103,40 @@ More accuracy
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:9" data-use="avoid" data-single="" title="Monsters Break Armour equal to #% of Physical Damage dealt">
+<span class="chip " data-tone="warn" data-k="0:9" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monsters Break Armour equal to #% of Physical Damage dealt">
 Break armour
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:10" data-use="avoid" data-single="" title="Monsters have #% chance to inflict Bleeding on Hit">
+<span class="chip " data-tone="warn" data-k="0:10" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monsters have #% chance to inflict Bleeding on Hit">
 Bleeding
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:11" data-use="avoid" data-single="" title="Monsters have #% chance to Poison on Hit">
+<span class="chip " data-tone="warn" data-k="0:11" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monsters have #% chance to Poison on Hit">
 Poison
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:12" data-use="avoid" data-single="" title="Monsters have #% increased Stun Buildup">
+<span class="chip " data-tone="warn" data-k="0:12" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monsters have #% increased Stun Buildup">
 Stun buildup
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="0:13" data-use="avoid" data-single="" title="Monster have #% increased Elemental Ailment Application">
+<span class="chip " data-tone="warn" data-k="0:13" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Monster have #% increased Elemental Ailment Application">
 Elemental ailments
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
@@ -127,7 +146,7 @@ Elemental ailments
 </div>
 </div>
 <div class="grp">
-<h4>
+<h4 title="">
 Mods: Monsters are tougher
 <span class="muted">
 </span>
@@ -193,76 +212,86 @@ Less curse effect
 </div>
 </div>
 <div class="grp">
-<h4>
+<h4 title="">
 Mods: On you
 <span class="muted">
 </span>
 </h4>
 <div class="chips">
-<span class="chip " data-k="2:0" data-use="avoid" data-single="" title="#% maximum Player Resistances">
-Lower max resistances
+<span class="chip " data-tone="bad" data-k="2:0" data-use="avoid" data-single="" title="Bad for almost every build
+#% maximum Player Resistances">
+Player max resistances
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="2:1" data-use="avoid" data-single="" title="Players have #% less Recovery Rate of Life and Energy Shield">
+<span class="chip " data-tone="bad" data-k="2:1" data-use="avoid" data-single="" title="Bad for almost every build
+Players have #% less Recovery Rate of Life and Energy Shield">
 Less recovery
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="2:2" data-use="avoid" data-single="" title="Players gain #% reduced Flask Charges">
+<span class="chip " data-tone="warn" data-k="2:2" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Players gain #% reduced Flask Charges">
 Fewer flask charges
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="2:3" data-use="avoid" data-single="" title="Players have #% less Cooldown Recovery Rate">
+<span class="chip " data-tone="warn" data-k="2:3" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Players have #% less Cooldown Recovery Rate">
 Slower cooldowns
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip not" data-k="2:4" data-use="avoid" data-single="" title="Players are periodically Cursed with Enfeeble">
+<span class="chip not" data-tone="bad" data-k="2:4" data-use="avoid" data-single="" title="Bad for almost every build
+Players are periodically Cursed with Enfeeble">
 Enfeeble curse
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="true" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="2:5" data-use="avoid" data-single="" title="Players are periodically Cursed with Temporal Chains">
+<span class="chip " data-tone="bad" data-k="2:5" data-use="avoid" data-single="" title="Bad for almost every build
+Players are periodically Cursed with Temporal Chains">
 Temporal Chains curse
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="2:6" data-use="avoid" data-single="" title="Players are periodically Cursed with Elemental Weakness">
+<span class="chip " data-tone="bad" data-k="2:6" data-use="avoid" data-single="" title="Bad for almost every build
+Players are periodically Cursed with Elemental Weakness">
 Elemental Weakness curse
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="2:7" data-use="avoid" data-single="" title="Area has patches of Ignited Ground">
+<span class="chip " data-tone="warn" data-k="2:7" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Area has patches of Ignited Ground">
 Burning ground
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="2:8" data-use="avoid" data-single="" title="Area has patches of Chilled Ground">
+<span class="chip " data-tone="warn" data-k="2:8" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Area has patches of Chilled Ground">
 Chilled ground
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
 <button type="button" class="pm" data-to="out" aria-pressed="false" title="Rule it out">
 </button>
 </span>
-<span class="chip " data-k="2:9" data-use="avoid" data-single="" title="Area has patches of Shocked Ground">
+<span class="chip " data-tone="warn" data-k="2:9" data-use="avoid" data-single="" title="Bad if it hits your weak spot
+Area has patches of Shocked Ground">
 Shocked ground
 <button type="button" class="pm" data-to="in" aria-pressed="false" title="Look for it">
 </button>
@@ -272,7 +301,7 @@ Shocked ground
 </div>
 </div>
 <div class="grp">
-<h4>
+<h4 title="">
 Mods: State
 <span class="muted">
 </span>
@@ -295,7 +324,8 @@ Delirious
 </div>
 </div>
 <div class="grp">
-<h4>
+<h4 data-tone="good" title="More is better
+">
 At least: Waystone drop chance
 <span class="muted">
 (pick one)
@@ -320,7 +350,8 @@ At least: Waystone drop chance
 </div>
 </div>
 <div class="grp">
-<h4>
+<h4 data-tone="good" title="More is better
+">
 At least: Item rarity
 <span class="muted">
 (pick one)
@@ -342,7 +373,8 @@ At least: Item rarity
 </div>
 </div>
 <div class="grp">
-<h4>
+<h4 data-tone="good" title="More is better
+">
 At least: Pack size
 <span class="muted">
 (pick one)
@@ -364,7 +396,8 @@ At least: Pack size
 </div>
 </div>
 <div class="grp">
-<h4>
+<h4 data-tone="good" title="More is better
+">
 At least: Monster rarity
 <span class="muted">
 (pick one)
@@ -383,7 +416,8 @@ At least: Monster rarity
 </div>
 </div>
 <div class="grp">
-<h4>
+<h4 data-tone="good" title="More is better
+">
 At least: Monster effectiveness
 <span class="muted">
 (pick one)
@@ -402,7 +436,8 @@ At least: Monster effectiveness
 </div>
 </div>
 <div class="grp">
-<h4>
+<h4 data-tone="good" title="More is better
+">
 At least: Revives left
 <span class="muted">
 (pick one)

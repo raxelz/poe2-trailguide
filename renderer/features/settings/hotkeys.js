@@ -7,7 +7,7 @@ import { S } from '../../lib/state.js';
 export function createHotkeys({ api, peers }) {
 // hotkey editor: click a box and press a combination; it's turned into an Electron accelerator
 const Hotkeys = {
-  LABELS: [['priceCheck', 'Price check (hover an item)'], ['portfolio', 'Add the hovered item to your portfolio'], ['waystoneCheck', 'Waystone check (hover a waystone)'], ['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['compact', 'Compact mode on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker'], ['hud', 'On-screen widgets on/off'], ['hudEdit', 'Arrange the on-screen widgets']],
+  LABELS: [['priceCheck', 'Price check (hover an item)'], ['portfolio', 'Add the hovered item to your portfolio'], ['waystoneCheck', 'Waystone check on its own key (optional)'], ['timerPause', 'Timer: start / pause / resume'], ['timerFinish', 'Timer: stop (finish run)'], ['timerSplit', 'Timer: split (next act)'], ['timerReset', 'Timer: reset'], ['toggle', 'Show / hide overlay'], ['clickThrough', 'Click-through on/off'], ['compact', 'Compact mode on/off'], ['prev', 'Campaign: previous stop'], ['next', 'Campaign: next stop'], ['economy', 'Economy tracker'], ['hud', 'On-screen widgets on/off'], ['hudEdit', 'Arrange the on-screen widgets']],
   KEYMAP: { ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', '+': 'Plus', Escape: 'Esc' },
   init() {
     this.draw(S.hotkeys);
