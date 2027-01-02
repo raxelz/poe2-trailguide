@@ -241,6 +241,7 @@ Pick one in **⚙ Settings → Overlay → Look**. Both fade with the *Backgroun
 | `Ctrl+Shift+P` | Speedrun timer: start / pause / resume |
 | `Ctrl+Shift+E` | Economy tracker |
 | `Ctrl+Shift+Z` | Add the item under your mouse to your portfolio |
+| `Ctrl+Shift+W` | Check the waystone under your mouse: red, yellow or green by the mods and minimums you marked in the Regex tool |
 | `Ctrl+Shift+H` | On-screen widgets on / off (the map's clock and more, drawn over the game; also the ▣ button in the header; right-click it to arrange) |
 | `Ctrl+Shift+L` | Arrange the on-screen widgets (drag them where you want them) |
 
@@ -251,7 +252,7 @@ Every hotkey can be changed under ⚙ → **Hotkeys**: click a box and press the
 ## ❖ More to know
 
 - **Everything, in detail:** the **[full reference](docs/REFERENCE.md)** explains each tab, the log hints, the data files and the offline picture cache.
-- **Your data stays yours.** The app reads the game log and public web data (poe.ninja, the trade site's public search, the community wiki). It does not read the game's memory and does not press keys for you, except `Ctrl+C` when you price check.
+- **Your data stays yours.** The app reads the game log and public web data (poe.ninja, the trade site's public search, the community wiki). It does not read the game's memory and does not press keys for you, except `Ctrl+C` when you price check, add an item to your portfolio or check a waystone.
 - **Change the route yourself.** ⚙ → **Open data folder**: drop an edited `route.json`, `wayfinding.json`, `vendor.json` or `relics.json` there and it overrides the built-in one. No rebuild needed.
 - **Changelog:** [CHANGELOG.md](CHANGELOG.md) lists what changed in every version.
 

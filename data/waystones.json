@@ -63,6 +63,7 @@
    {
     "name": "Waystone drop chance",
     "use": "min",
+    "line": "p chance:",
     "options": [
      { "label": "60%+", "re": "p chance: \\+([6-9]\\d|\\d\\d\\d)%" },
      { "label": "80%+", "re": "p chance: \\+([8-9]\\d|\\d\\d\\d)%" },
@@ -74,6 +75,7 @@
    {
     "name": "Item rarity",
     "use": "min",
+    "line": "m rarity:",
     "options": [
      { "label": "20%+", "re": "m rarity: \\+([2-9]\\d|\\d\\d\\d)%" },
      { "label": "30%+", "re": "m rarity: \\+([3-9]\\d|\\d\\d\\d)%" },
@@ -84,6 +86,7 @@
    {
     "name": "Pack size",
     "use": "min",
+    "line": "ck size:",
     "options": [
      { "label": "15%+", "re": "ck size: \\+(1[5-9]|[2-9]\\d|\\d\\d\\d)%" },
      { "label": "20%+", "re": "ck size: \\+([2-9]\\d|\\d\\d\\d)%" },
@@ -94,6 +97,7 @@
    {
     "name": "Monster rarity",
     "use": "min",
+    "line": "r rarity:",
     "options": [
      { "label": "20%+", "re": "r rarity: \\+([2-9]\\d|\\d\\d\\d)%" },
      { "label": "30%+", "re": "r rarity: \\+([3-9]\\d|\\d\\d\\d)%" },
@@ -103,6 +107,7 @@
    {
     "name": "Monster effectiveness",
     "use": "min",
+    "line": "ctiveness:",
     "options": [
      { "label": "20%+", "re": "ctiveness: \\+([2-9]\\d|\\d\\d\\d)%" },
      { "label": "30%+", "re": "ctiveness: \\+([3-9]\\d|\\d\\d\\d)%" },
@@ -112,6 +117,7 @@
    {
     "name": "Revives left",
     "use": "min",
+    "line": "ves available:",
     "options": [
      { "label": "1+", "re": "ves available: [1-9]" },
      { "label": "2+", "re": "ves available: [2-9]" },

@@ -3,7 +3,7 @@
 // What a hotkey does is handed in as `actions`, so this runs on its own in tests with a fake `globalShortcut`.
 
 // globalShortcut: Electron's. settings(): the saved settings (its `hotkeys` say which key does what; it is asked each time since the object can be replaced).
-// actions: { priceCheck(), portfolio(), toggle(), economy(), timer(name), clickThrough(), compact(), step(+1 | -1), hud(), hudEdit() }
+// actions: { priceCheck(), portfolio(), toggle(), economy(), timer(name), clickThrough(), compact(), step(+1 | -1), hud(), hudEdit(), waystoneCheck() }
 function createHotkeys({ globalShortcut, settings, actions }) {
   // claim every hotkey again (after the keys were changed in Settings); returns the keys another program already holds
   function register() {
@@ -24,6 +24,7 @@ function createHotkeys({ globalShortcut, settings, actions }) {
     reg(h.prev, () => actions.step(-1));
     reg(h.hud, () => actions.hud());
     reg(h.hudEdit, () => actions.hudEdit());
+    reg(h.waystoneCheck, () => actions.waystoneCheck()); // claimed last: a key of your own that has the same combination keeps it
     return fails;
   }
 

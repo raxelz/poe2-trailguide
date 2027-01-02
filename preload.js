@@ -67,6 +67,11 @@ contextBridge.exposeInMainWorld('api', {
   // price check
   onPriceItem: on('price:item'),
   onPortfolioAdd: on('portfolio-add'),
+  // the waystone check: the copied item goes to the overlay's page, what it makes of it to the card by the mouse (main/waycheck.js)
+  onWaystoneCheck: on('waystone-check'),
+  waycheckShow: (result) => ipcRenderer.send('waycheck:show', result),
+  onWaycheck: on('waycheck:result'),
+  waycheckSize: (h) => ipcRenderer.send('waycheck:size', h),
   pricePending: () => ipcRenderer.invoke('price:pending'),
   priceSearch: (q, league) => ipcRenderer.invoke('price:search', q, league),
   priceData: (name) => ipcRenderer.invoke('price:data', name),

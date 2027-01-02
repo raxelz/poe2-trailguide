@@ -69,6 +69,8 @@
   "pctip:hide",
   "pctip:show",
   "pctip:size",
+  "waycheck:show",
+  "waycheck:size",
   "win:compact-height",
   "win:hot-rect"
  ]

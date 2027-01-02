@@ -6,7 +6,7 @@
 // ipcMain: electron's. d: everything a handler talks to (see main.js for the real ones):
 //   updates, store, cfg(), saveSettings(), version, defaultHotkeys, hotkeys, rebuildTray(), logFiles, logTail, logStatus {get,set},
 //   ninja, data, builds, overlay, win(), openDialog(options), windowOf(sender), openExternal(url), openPath(p), writeClipboard(text),
-//   openEconomy(), orbMenu(), quit(), reportUrl(), backup
+//   openEconomy(), orbMenu(), quit(), reportUrl(), backup, waycheck
 function registerIpc(ipcMain, d) {
   const handle = (channel, fn) => ipcMain.handle(channel, fn);
   const on = (channel, fn) => ipcMain.on(channel, fn);
@@ -27,6 +27,9 @@ function registerIpc(ipcMain, d) {
   registerWindow(handle, on, d);
   registerBackup(handle, d);
   registerHud(handle, on, d);
+  // the waystone check's card (main/waycheck.js): the overlay's page says what to show, the card's page how tall it turned out
+  on('waycheck:show', (_e, result) => d.waycheck.show(result));
+  on('waycheck:size', (_e, h) => d.waycheck.size(h));
 }
 
 // the on-screen layer (main/hud.js): the overlay's page says what to show and turns it on or off; the layer's own page asks for its layout and saves it

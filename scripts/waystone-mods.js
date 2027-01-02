@@ -52,8 +52,8 @@ const MINIMUMS = [
   ['Monster rarity', 'r rarity', [20, 30, 40]], ['Monster effectiveness', 'ctiveness', [20, 30, 40]],
 ];
 const minimums = () => [
-  ...MINIMUMS.map(([name, label, steps]) => ({ name, use: 'min', options: steps.map((n) => ({ label: n + '%+', re: `${label}: \\+${atLeast(n)}%` })) })),
-  { name: 'Revives left', use: 'min', options: [1, 2, 3, 4].map((n) => ({ label: n + '+', re: `ves available: [${n}-9]` })) },
+  ...MINIMUMS.map(([name, label, steps]) => ({ name, use: 'min', line: label + ':', options: steps.map((n) => ({ label: n + '%+', re: `${label}: \\+${atLeast(n)}%` })) })),
+  { name: 'Revives left', use: 'min', line: 'ves available:', options: [1, 2, 3, 4].map((n) => ({ label: n + '+', re: `ves available: [${n}-9]` })) },
 ];
 
 // The shortest run of whole words (5 letters or more) in one of the mod's lines that none of the other texts has, and failing that of
